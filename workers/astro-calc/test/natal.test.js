@@ -195,8 +195,7 @@ test("Natal positions match independent Swiss Ephemeris fixtures across hemisphe
         saturn: 122.862880, uranus: 213.322017, neptune: 250.405529,
         pluto: 190.325518
       }
-    }
-    ,
+    },
     {
       name: "Tromso",
       place: { name: "Tromso, Norway", lat: 69.6492, lon: 18.9553 },
