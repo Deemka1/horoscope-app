@@ -884,3 +884,54 @@ body {
 .natal-wheel-legend i { display: inline-block; width: 14px; height: 2px; background: var(--accent); }
 .natal-wheel-legend .legend-supportive { background: #77b9a2; }
 .natal-wheel-legend .legend-tense { background: #d98787; }
+
+
+/* Натальная карта: расширенная легенда и линии выносок */
+.natal-wheel-leader {
+    stroke: var(--accent);
+    stroke-width: .8;
+    stroke-dasharray: 2 2;
+    opacity: .7;
+}
+.natal-wheel-legend {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+}
+.natal-legend-aspects,
+.natal-legend-planets {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px 12px;
+}
+.natal-legend-aspects span,
+.natal-legend-planets span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.natal-legend-aspects i {
+    width: 18px;
+    height: 2px;
+    display: inline-block;
+    background: var(--accent);
+}
+.natal-legend-aspects .legend-supportive { background: #77b9a2; }
+.natal-legend-aspects .legend-tense { background: #d98787; }
+.natal-legend-aspects .legend-neutral { background: var(--accent); opacity: .55; }
+.natal-legend-planets {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+.natal-legend-planet {
+    color: var(--text-muted);
+    font-size: .72rem;
+}
+.natal-legend-planet b {
+    color: var(--text);
+    font-size: .68rem;
+    min-width: 20px;
+    text-align: center;
+}
+.natal-legend-note { margin: 0; text-align: center; }
