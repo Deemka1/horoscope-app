@@ -6,6 +6,7 @@ on:
       - "workers/astro-calc/**"
       - ".github/workflows/test_natal_worker.yml"
       - ".github/scripts/staging-smoke.mjs"
+      - ".github/scripts/production-smoke.mjs"
   push:
     branches:
       - "feat/independent-natal-engine"
@@ -47,3 +48,6 @@ jobs:
           done
           echo "Cloudflare staging smoke test failed"
           exit 1
+
+      - name: Smoke-test deployed Cloudflare production Worker
+        run: node ../../.github/scripts/production-smoke.mjs
