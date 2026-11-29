@@ -195,6 +195,71 @@ test("Natal positions match independent Swiss Ephemeris fixtures across hemisphe
         saturn: 122.862880, uranus: 213.322017, neptune: 250.405529,
         pluto: 190.325518
       }
+    },
+    {
+      name: "Tromso",
+      place: { name: "Tromso, Norway", lat: 69.6492, lon: 18.9553 },
+      birth: { year: 2001, month: 6, day: 21, hour: 12, minute: 0 },
+      utc: "2001-06-21T10:00:00.000Z",
+      ascendant: 174.286624,
+      planets: {
+        sun: 90.094325, moon: 88.991389, mercury: 82.911177,
+        venus: 44.868615, mars: 260.278875, jupiter: 85.102516,
+        saturn: 67.788271, uranus: 324.632807, neptune: 308.342927,
+        pluto: 253.473553
+      }
+    },
+    {
+      name: "Singapore",
+      place: { name: "Singapore", lat: 1.3521, lon: 103.8198 },
+      birth: { year: 2023, month: 10, day: 29, hour: 12, minute: 0 },
+      utc: "2023-10-29T04:00:00.000Z",
+      ascendant: 288.937407,
+      planets: {
+        sun: 215.467287, moon: 39.641875, mercury: 221.210638,
+        venus: 169.142585, mars: 221.601969, jupiter: 41.191886,
+        saturn: 330.545865, uranus: 51.697629, neptune: 355.283730,
+        pluto: 297.972009
+      }
+    },
+    {
+      name: "Reykjavik",
+      place: { name: "Reykjavik, Iceland", lat: 64.1466, lon: -21.9426 },
+      birth: { year: 1980, month: 12, day: 21, hour: 12, minute: 0 },
+      utc: "1980-12-21T12:00:00.000Z",
+      ascendant: 274.839006,
+      planets: {
+        sun: 269.790672, moon: 86.373944, mercury: 264.192032,
+        venus: 244.031905, mars: 292.624290, jupiter: 188.592044,
+        saturn: 189.075352, uranus: 237.858686, neptune: 262.663138,
+        pluto: 203.959297
+      }
+    },
+    {
+      name: "Buenos Aires",
+      place: { name: "Buenos Aires, Argentina", lat: -34.6037, lon: -58.3816 },
+      birth: { year: 1995, month: 4, day: 2, hour: 12, minute: 0 },
+      utc: "1995-04-02T15:00:00.000Z",
+      ascendant: 72.195359,
+      planets: {
+        sun: 12.406674, moon: 41.155518, mercury: 0.575719,
+        venus: 336.480914, mars: 133.632733, jupiter: 255.381502,
+        saturn: 348.332665, uranus: 300.030362, neptune: 295.374148,
+        pluto: 240.362942
+      }
+    },
+    {
+      name: "Tokyo",
+      place: { name: "Tokyo, Japan", lat: 35.6762, lon: 139.6503 },
+      birth: { year: 2011, month: 3, day: 11, hour: 14, minute: 46 },
+      utc: "2011-03-11T05:46:00.000Z",
+      ascendant: 134.498597,
+      planets: {
+        sun: 350.305830, moon: 60.127462, mercury: 2.811684,
+        venus: 310.820502, mars: 342.780730, jupiter: 10.130993,
+        saturn: 195.635084, uranus: 359.954982, neptune: 329.197353,
+        pluto: 277.285427
+      }
     }
   ];
 
