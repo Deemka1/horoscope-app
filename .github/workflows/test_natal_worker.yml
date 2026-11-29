@@ -1,0 +1,53 @@
+name: Natal Worker Tests
+
+on:
+  pull_request:
+    paths:
+      - "workers/astro-calc/**"
+      - ".github/workflows/test_natal_worker.yml"
+      - ".github/scripts/staging-smoke.mjs"
+      - ".github/scripts/production-smoke.mjs"
+  push:
+    branches:
+      - "feat/independent-natal-engine"
+    paths:
+      - "workers/astro-calc/**"
+      - ".github/workflows/test_natal_worker.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/astro-calc
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+      - name: Run unit tests
+        run: npm test
+      - name: Bundle Cloudflare Worker without deploying
+        run: npx --yes wrangler@latest deploy --dry-run --outdir=dist
+
+      - name: Smoke-test deployed Cloudflare staging Worker
+        run: |
+          for attempt in $(seq 1 24); do
+            node ../../.github/scripts/staging-smoke.mjs && exit 0
+            echo "Staging is not ready yet (attempt $attempt/24); retrying in 10 seconds"
+            sleep 10
+          done
+          echo "Cloudflare staging smoke test failed"
+          exit 1
+
+      - name: Smoke-test deployed Cloudflare production Worker
+        run: node ../../.github/scripts/production-smoke.mjs

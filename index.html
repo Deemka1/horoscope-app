@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.09.6">
+    <link rel="stylesheet" href="styles.css?v=2026.11.29.5">
 </head>
 <body>
     <div class="app">
@@ -42,12 +42,15 @@
             <div class="screen" id="screen-ascendant">
                 <div class="screen-header">
                     <h1 class="screen-title">Асцендент</h1>
-                    <p class="screen-subtitle">Ваша восходящая карта</p>
+                    <p class="screen-subtitle">Натальная карта по месту и времени рождения</p>
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">Город рождения</label>
-                    <input type="text" class="form-input" id="cityInput" placeholder="Москва" value="Москва">
+                    <input type="text" class="form-input" id="cityInput" placeholder="Москва" value="Москва" autocomplete="off">
+                    <button type="button" class="city-search-btn" id="citySearchBtn" onclick="searchBirthCity()">Найти город</button>
+                    <div class="city-search-status" id="citySearchStatus" aria-live="polite"></div>
+                    <div class="city-suggestions" id="citySuggestions"></div>
                 </div>
                 
                 <div class="form-row">
@@ -99,11 +102,11 @@
                 <div class="consent-block">
                     <input type="checkbox" id="consentCheckbox">
                     <label for="consentCheckbox">
-                        Согласен на обработку данных для расчёта. Данные не хранятся. <a href="privacy.html" target="_blank">Политика</a>
+                        Согласен на обработку данных для расчёта. Данные не хранятся. <a href="./privacy.html" target="_blank">Политика</a>
                     </label>
                 </div>
                 
-                <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать</button>
+                <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать натальную карту</button>
                 <div id="ascendantResult"></div>
             </div>
             
@@ -123,7 +126,7 @@
                 <div class="about-section">
                     <h2 class="about-title">Что мы считаем</h2>
                     <p class="about-text">
-                        Положение Солнца, Луны, Меркурия, Венеры и Марса. Статус Меркурия (прямой или ретроградный). Асцендент по вашему месту и времени рождения.
+                        Положение Солнца, Луны и восьми планет, их аспекты, Асцендент и 12 домов натальной карты по месту и времени рождения.
                     </p>
                 </div>
                 
@@ -133,7 +136,7 @@
                         Мы <strong>не сохраняем</strong> ваши данные. Город, дата и время рождения используются только в момент расчёта и сразу удаляются из памяти сервера.
                     </p>
                     <p class="about-text">
-                        <a href="privacy.html" target="_blank" class="about-link">Полная политика конфиденциальности</a>
+                        <a href="./privacy.html" target="_blank" class="about-link">Полная политика конфиденциальности</a>
                     </p>
                 </div>
                 
@@ -160,6 +163,6 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.11.09.6"></script>
+    <script src="app.js?v=2026.11.29.6"></script>
 </body>
 </html>

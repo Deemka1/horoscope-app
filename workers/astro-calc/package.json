@@ -1,0 +1,16 @@
+{
+  "name": "astro-natal-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test && node --check ../../app.js",
+    "dev": "npx wrangler@latest dev",
+    "deploy": "npx wrangler@latest deploy",
+    "deploy:production": "npx wrangler@latest deploy --env production"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
+    "astronomy-engine": "2.1.19",
+    "tz-lookup": "6.1.25"
+  }
+}
