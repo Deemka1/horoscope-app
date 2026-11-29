@@ -117,7 +117,7 @@ function renderForecast() {
             ? timeline.exact_aspect_events.slice(0, 10).map(item => `
                 <div class="timeline-event">
                     <div class="timeline-event-title">${item.planet1} — ${item.planet2}: ${item.aspect}</div>
-                    <div class="timeline-event-meta">Точное соединение аспектов: ${item.exact_at} МСК · ${item.house1}-й и ${item.house2}-й дома</div>
+                    <div class="timeline-event-meta">Точное время аспекта: ${item.exact_at} МСК · ${item.house1}-й и ${item.house2}-й дома</div>
                 </div>
             `).join('')
             : '<div class="forecast-text">Точных мажорных аспектов в выбранном периоде не найдено.</div>';
