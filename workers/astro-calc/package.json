@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test && node --check ../../app.js",
     "dev": "npx wrangler@latest dev",
     "deploy": "npx wrangler@latest deploy"
   },
