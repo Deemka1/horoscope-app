@@ -152,10 +152,18 @@ function planetLongitude(body, date) {
   return normalize360(Astronomy.Ecliptic(Astronomy.GeoVector(body, date, true)).elon);
 }
 
-function calculateRetrograde(body, date) {
+export function calculateRetrograde(body, date) {
   if (body === Astronomy.Body.Sun || body === Astronomy.Body.Moon) return false;
-  const before = new Date(date.getTime() - 12 * 60 * 60 * 1000);
-  const after = new Date(date.getTime() + 12 * 60 * 60 * 1000);
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    throw new RangeError("Некорректный момент времени");
+  }
+
+  // Estimate the instantaneous geocentric longitude direction locally.
+  // A 1-hour central difference is less affected by curvature across a long
+  // interval and is more representative near a station (direction reversal).
+  const halfWindowMs = 30 * 60 * 1000;
+  const before = new Date(date.getTime() - halfWindowMs);
+  const after = new Date(date.getTime() + halfWindowMs);
   const movement = signedAngle(planetLongitude(body, after) - planetLongitude(body, before));
   return movement < 0;
 }
