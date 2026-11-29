@@ -387,3 +387,56 @@ test("Natal positions match independent Swiss Ephemeris fixtures across hemisphe
     }
   }
 });
+
+
+test("Polar dates without an ecliptic-horizon intersection fail with a clear client error", () => {
+  assert.throws(
+    () => calculateAscendant(new Date("2024-06-21T12:00:00.000Z"), 89, 0),
+    { name: "RangeError", message: /эклиптика не пересекает горизонт/i }
+  );
+});
+
+test("Historical timezone offsets are resolved from the selected location", () => {
+  const helsinki1942 = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1942, month: 6, day: 1, hour: 12, minute: 0 }
+  });
+  assert.equal(helsinki1942.calculation.timezone, "Europe/Helsinki");
+  assert.equal(helsinki1942.calculation.utcOffset, "+03:00");
+  assert.equal(helsinki1942.calculation.utc, "1942-06-01T09:00:00.000Z");
+
+  const moscow2010 = calculateNatalChart({
+    place: { name: "Moscow, Russia", lat: 55.7558, lon: 37.6173 },
+    birth: { year: 2010, month: 7, day: 1, hour: 12, minute: 0 }
+  });
+  assert.equal(moscow2010.calculation.timezone, "Europe/Moscow");
+  assert.equal(moscow2010.calculation.utcOffset, "+04:00");
+  assert.equal(moscow2010.calculation.utc, "2010-07-01T08:00:00.000Z");
+});
+
+test("Valid local times on both sides of a DST transition retain their proper offsets", () => {
+  const before = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 2024, month: 3, day: 31, hour: 1, minute: 30 }
+  });
+  const after = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 2024, month: 3, day: 31, hour: 4, minute: 30 }
+  });
+  assert.equal(before.calculation.utcOffset, "+02:00");
+  assert.equal(after.calculation.utcOffset, "+03:00");
+  assert.equal(before.calculation.utc, "2024-03-30T23:30:00.000Z");
+  assert.equal(after.calculation.utc, "2024-03-31T01:30:00.000Z");
+});
+
+test("Retrograde calculation rejects invalid instants and always returns a boolean", () => {
+  assert.throws(() => calculateRetrograde(Astronomy.Body.Mercury, new Date("invalid")), RangeError);
+  for (const body of [
+    Astronomy.Body.Mercury, Astronomy.Body.Venus, Astronomy.Body.Mars,
+    Astronomy.Body.Jupiter, Astronomy.Body.Saturn, Astronomy.Body.Uranus,
+    Astronomy.Body.Neptune, Astronomy.Body.Pluto
+  ]) {
+    const result = calculateRetrograde(body, new Date("2026-11-30T00:00:00.000Z"));
+    assert.equal(typeof result, "boolean");
+  }
+});
