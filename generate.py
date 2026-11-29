@@ -480,6 +480,34 @@ def get_astro_data(target_date):
     }
 
 
+
+ASTRO_CACHE = {}
+
+
+def get_cached_astro_data(target_date):
+    """Calculate each Moscow-noon ephemeris snapshot only once per generation."""
+    if target_date not in ASTRO_CACHE:
+        ASTRO_CACHE[target_date] = get_astro_data(target_date)
+    return ASTRO_CACHE[target_date]
+
+
+def get_period_sample_dates(period_start, period_end, period_name, today):
+    """Daily samples for week/month forecasts; only future/current dates for active periods."""
+    if period_name in ("this_week", "this_month"):
+        sample_start = max(period_start, today)
+        return [
+            sample_start + timedelta(days=offset)
+            for offset in range((period_end - sample_start).days + 1)
+        ]
+    if period_name in ("next_week", "next_month"):
+        return [
+            period_start + timedelta(days=offset)
+            for offset in range((period_end - period_start).days + 1)
+        ]
+    return [period_start]
+
+
+
 def get_solar_house_context(horoscope_sign, planet_positions, major_aspects):
     """Map transiting signs to whole-sign houses from the horoscope Sun sign."""
     sign_index = SIGN_ORDER.index(horoscope_sign)
@@ -583,6 +611,133 @@ def build_transit_interpretations(planet_positions, contextual_aspects, limit=3)
     return interpretations
 
 
+
+def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
+    """Summarize daily planetary sign changes and aspect-orb trends for a forecast period."""
+    sign_index = SIGN_ORDER.index(horoscope_sign)
+    aspect_tracks = {}
+    planet_changes = []
+    previous_positions = None
+
+    for sample_date, astro in zip(sample_dates, astro_samples):
+        positions = {planet["key"]: planet for planet in astro["planet_positions"]}
+
+        if previous_positions is not None:
+            for planet_key, current in positions.items():
+                previous = previous_positions[planet_key]
+                if previous["sign"] != current["sign"]:
+                    house_number = (
+                        SIGN_ORDER.index(current["sign"]) - sign_index
+                    ) % 12 + 1
+                    planet_changes.append({
+                        "planet": current["name"],
+                        "planet_key": planet_key,
+                        "from_sign": SIGN_RU.get(previous["sign"], previous["sign"]),
+                        "to_sign": SIGN_RU.get(current["sign"], current["sign"]),
+                        "from_date": previous["sample_date"].strftime("%d.%m"),
+                        "observed_on": sample_date.strftime("%d.%m"),
+                        "house": house_number,
+                        "house_topic": SIGN_HOUSE_TOPICS[house_number - 1],
+                    })
+
+        _, contextual_aspects = get_solar_house_context(
+            horoscope_sign, astro["planet_positions"], astro["major_aspects"]
+        )
+        for aspect in contextual_aspects:
+            key = (
+                aspect["planet1_key"],
+                aspect["planet2_key"],
+                aspect["aspect"],
+            )
+            aspect_tracks.setdefault(key, []).append({
+                "date": sample_date,
+                "orb": aspect["orb"],
+                "house1": aspect["house1"],
+                "house2": aspect["house2"],
+            })
+
+        previous_positions = {
+            key: {**planet, "sample_date": sample_date}
+            for key, planet in positions.items()
+        }
+
+    aspect_events = []
+    for (planet1_key, planet2_key, aspect_name), observations in aspect_tracks.items():
+        observations.sort(key=lambda item: item["date"])
+        closest = min(observations, key=lambda item: item["orb"])
+        first = observations[0]
+        last = observations[-1]
+
+        if len(observations) == 1:
+            phase = "зафиксирован в одном дневном срезе"
+        elif closest["date"] == observations[-1]["date"]:
+            phase = "становится точнее к концу периода"
+        elif closest["date"] == observations[0]["date"]:
+            phase = "после начала периода постепенно расходится"
+        else:
+            phase = f'наиболее точен около {closest["date"].strftime("%d.%m")}'
+
+        first_planet = next(
+            item for item in astro_samples[0]["planet_positions"]
+            if item["key"] == planet1_key
+        )
+        second_planet = next(
+            item for item in astro_samples[0]["planet_positions"]
+            if item["key"] == planet2_key
+        )
+
+        first_topic = SIGN_HOUSE_TOPICS[closest["house1"] - 1]
+        second_topic = SIGN_HOUSE_TOPICS[closest["house2"] - 1]
+        aspect_events.append({
+            "planet1": first_planet["name"],
+            "planet2": second_planet["name"],
+            "planet1_key": planet1_key,
+            "planet2_key": planet2_key,
+            "aspect": aspect_name,
+            "first_seen": first["date"].strftime("%d.%m"),
+            "last_seen": last["date"].strftime("%d.%m"),
+            "closest_date": closest["date"].strftime("%d.%m"),
+            "closest_orb": closest["orb"],
+            "orb_at_first_seen": first["orb"],
+            "orb_at_last_seen": last["orb"],
+            "phase": phase,
+            "house1": closest["house1"],
+            "house2": closest["house2"],
+            "house1_topic": first_topic,
+            "house2_topic": second_topic,
+            "interpretation": (
+                f'Аспект {aspect_name} связывает темы '
+                f'{PLANET_THEMES[planet1_key]} и {PLANET_THEMES[planet2_key]}. '
+                f'{ASPECT_INTERPRETATIONS[aspect_name]} '
+                f'В солнечном гороскопе он затрагивает сферы '
+                f'{first_topic} и {second_topic}.'
+            ),
+        })
+
+    aspect_events.sort(key=lambda item: (item["closest_orb"], item["closest_date"]))
+    planet_priority = {
+        "sun": 1, "moon": 2, "mercury": 3, "venus": 4, "mars": 5,
+        "jupiter": 6, "saturn": 7, "uranus": 8, "neptune": 9, "pluto": 10,
+    }
+    planet_changes.sort(
+        key=lambda item: (planet_priority.get(item["planet_key"], 99), item["observed_on"])
+    )
+
+    return {
+        "sample_count": len(sample_dates),
+        "sample_start": sample_dates[0].strftime("%d.%m.%Y"),
+        "sample_end": sample_dates[-1].strftime("%d.%m.%Y"),
+        "sampling_note": (
+            "Планетные положения и аспекты рассчитаны на 12:00 по Москве для каждого дня. "
+            "Даты смены знака показывают первый дневной срез с новым знаком; точный час "
+            "перехода в этой сводке не определяется."
+        ),
+        "aspect_events": aspect_events[:12],
+        "planet_sign_changes": planet_changes[:12],
+    }
+
+
+
 def get_period_info(today, period):
     """Return the calendar range and the date used for the transit snapshot."""
     tomorrow = today + timedelta(days=1)
@@ -658,7 +813,16 @@ for sign in SIGNS:
     sign_data = {}
     for period_name in PERIODS:
         period_start, period_end, astro_date = get_period_info(today, period_name)
-        astro = get_astro_data(astro_date)
+        astro = get_cached_astro_data(astro_date)
+        sample_dates = get_period_sample_dates(
+            period_start, period_end, period_name, today
+        )
+        sample_astro = [get_cached_astro_data(sample_date) for sample_date in sample_dates]
+        period_timeline = (
+            build_period_timeline(sign.title(), sample_dates, sample_astro)
+            if period_name in ("this_week", "next_week", "this_month", "next_month")
+            else None
+        )
         texts = get_text_for_period(sign, period_name, astro_date)
         
         sun_ru = SIGN_RU.get(astro['sun_sign'], astro['sun_sign'])
@@ -698,6 +862,7 @@ for sign in SIGNS:
             "solar_houses": solar_houses,
             "major_aspects": contextual_aspects,
             "transit_interpretations": transit_interpretations,
+            "period_timeline": period_timeline,
             "venus": venus_text,
             "mars": mars_text,
             "focus": texts['focus'],
@@ -706,7 +871,7 @@ for sign in SIGNS:
         }
     horoscope[sign] = sign_data
 
-today_astro = get_astro_data(today)
+today_astro = get_cached_astro_data(today)
 horoscope['meta'] = {
     'generated_at': RUN_AT.strftime('%Y-%m-%d %H:%M:%S %Z'),
     'current_moon': SIGN_RU.get(today_astro['moon_sign'], today_astro['moon_sign']),
