@@ -37,6 +37,40 @@ test("Nonexistent local time during DST jump is rejected", () => {
   }), /ambiguous|exist|time|DateTime|multiple|gap/i);
 });
 
+
+test("DST gaps and repeated wall times are rejected in multiple time zones", () => {
+  const cases = [
+    {
+      name: "New York spring gap",
+      place: { name: "New York, USA", lat: 40.7128, lon: -74.0060 },
+      birth: { year: 2024, month: 3, day: 10, hour: 2, minute: 30 }
+    },
+    {
+      name: "New York autumn fold",
+      place: { name: "New York, USA", lat: 40.7128, lon: -74.0060 },
+      birth: { year: 2024, month: 11, day: 3, hour: 1, minute: 30 }
+    },
+    {
+      name: "Sydney spring gap",
+      place: { name: "Sydney, Australia", lat: -33.8688, lon: 151.2093 },
+      birth: { year: 2024, month: 10, day: 6, hour: 2, minute: 30 }
+    },
+    {
+      name: "Sydney autumn fold",
+      place: { name: "Sydney, Australia", lat: -33.8688, lon: 151.2093 },
+      birth: { year: 2024, month: 4, day: 7, hour: 2, minute: 30 }
+    }
+  ];
+
+  for (const fixture of cases) {
+    assert.throws(
+      () => calculateNatalChart({ place: fixture.place, birth: fixture.birth }),
+      undefined,
+      fixture.name
+    );
+  }
+});
+
 test("Invalid calendar dates are rejected", () => {
   assert.throws(() => calculateNatalChart({
     place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
@@ -260,6 +294,84 @@ test("Natal positions match independent Swiss Ephemeris fixtures across hemisphe
         saturn: 195.635084, uranus: 359.954982, neptune: 329.197353,
         pluto: 277.285427
       }
+    },
+    {
+      name: "Longyearbyen high Arctic latitude",
+      place: { name: "Longyearbyen, Svalbard", lat: 78.2232, lon: 15.6469 },
+      birth: { year: 1990, month: 1, day: 15, hour: 12, minute: 0 },
+      utc: "1990-01-15T11:00:00.000Z",
+      ascendant: 338.396653,
+      planets: {
+        sun: 295.035826, moon: 166.980168, mercury: 281.374455,
+        venus: 300.710349, mars: 259.879432, jupiter: 93.370881,
+        saturn: 287.309601, uranus: 276.610869, neptune: 282.564233,
+        pluto: 227.427361
+      }
+    },
+    {
+      name: "Utqiagvik Arctic Alaska",
+      place: { name: "Utqiagvik, Alaska, USA", lat: 71.2906, lon: -156.7887 },
+      birth: { year: 2000, month: 6, day: 1, hour: 12, minute: 0 },
+      utc: "2000-06-01T20:00:00.000Z",
+      ascendant: 153.753974,
+      planets: {
+        sun: 71.607841, moon: 62.126815, mercury: 93.872661,
+        venus: 68.999149, mars: 80.069111, jupiter: 53.689301,
+        saturn: 53.243356, uranus: 320.801630, neptune: 306.416699,
+        pluto: 251.538286
+      }
+    },
+    {
+      name: "Singapore near equator",
+      place: { name: "Singapore", lat: 1.3521, lon: 103.8198 },
+      birth: { year: 2000, month: 6, day: 1, hour: 12, minute: 0 },
+      utc: "2000-06-01T04:00:00.000Z",
+      ascendant: 141.737385,
+      planets: {
+        sun: 70.968756, moon: 52.244060, mercury: 92.931706,
+        venus: 68.179877, mars: 79.614862, jupiter: 53.534845,
+        saturn: 53.160180, uranus: 320.805490, neptune: 306.424947,
+        pluto: 251.556353
+      }
+    },
+    {
+      name: "Reykjavik",
+      place: { name: "Reykjavik, Iceland", lat: 64.1466, lon: -21.9426 },
+      birth: { year: 1980, month: 12, day: 1, hour: 12, minute: 0 },
+      utc: "1980-12-01T12:00:00.000Z",
+      ascendant: 258.622326,
+      planets: {
+        sun: 249.459026, moon: 182.365254, mercury: 233.518238,
+        venus: 219.177867, mars: 277.173686, jupiter: 186.103843,
+        saturn: 187.781844, uranus: 236.689878, neptune: 261.910856,
+        pluto: 203.442586
+      }
+    },
+    {
+      name: "Buenos Aires",
+      place: { name: "Buenos Aires, Argentina", lat: -34.6037, lon: -58.3816 },
+      birth: { year: 1995, month: 7, day: 9, hour: 12, minute: 0 },
+      utc: "1995-07-09T15:00:00.000Z",
+      ascendant: 185.747440,
+      planets: {
+        sun: 106.945373, moon: 247.004412, mercury: 88.251749,
+        venus: 95.319898, mars: 173.193173, jupiter: 246.403604,
+        saturn: 354.743081, uranus: 298.975663, neptune: 294.366837,
+        pluto: 238.056761
+      }
+    },
+    {
+      name: "Tokyo",
+      place: { name: "Tokyo, Japan", lat: 35.6762, lon: 139.6503 },
+      birth: { year: 2010, month: 3, day: 21, hour: 6, minute: 0 },
+      utc: "2010-03-20T21:00:00.000Z",
+      ascendant: 4.641287,
+      planets: {
+        sun: 0.143394, moon: 58.107186, mercury: 6.401060,
+        venus: 16.582586, mars: 120.902876, jupiter: 344.641069,
+        saturn: 181.377174, uranus: 356.776800, neptune: 327.393342,
+        pluto: 275.341818
+      }
     }
   ];
 
@@ -273,5 +385,61 @@ test("Natal positions match independent Swiss Ephemeris fixtures across hemisphe
       const difference = Math.abs(((planet.longitude - expected + 540) % 360) - 180);
       assert.ok(difference < 0.1, `${fixture.name} ${planet.key}: expected ~${expected}°, received ${planet.longitude}°`);
     }
+  }
+});
+
+
+test("Ascendant remains defined at near-polar latitude across solstices", () => {
+  for (const date of [
+    new Date("2024-06-21T12:00:00.000Z"),
+    new Date("2024-12-21T12:00:00.000Z")
+  ]) {
+    const value = calculateAscendant(date, 89, 0);
+    assert.ok(Number.isFinite(value) && value >= 0 && value < 360);
+  }
+});
+
+test("Historical timezone offsets are resolved from the selected location", () => {
+  const helsinki1942 = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1942, month: 6, day: 1, hour: 12, minute: 0 }
+  });
+  assert.equal(helsinki1942.calculation.timezone, "Europe/Helsinki");
+  assert.equal(helsinki1942.calculation.utcOffset, "+03:00");
+  assert.equal(helsinki1942.calculation.utc, "1942-06-01T09:00:00.000Z");
+
+  const moscow2010 = calculateNatalChart({
+    place: { name: "Moscow, Russia", lat: 55.7558, lon: 37.6173 },
+    birth: { year: 2010, month: 7, day: 1, hour: 12, minute: 0 }
+  });
+  assert.equal(moscow2010.calculation.timezone, "Europe/Moscow");
+  assert.equal(moscow2010.calculation.utcOffset, "+04:00");
+  assert.equal(moscow2010.calculation.utc, "2010-07-01T08:00:00.000Z");
+});
+
+test("Valid local times on both sides of a DST transition retain their proper offsets", () => {
+  const before = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 2024, month: 3, day: 31, hour: 1, minute: 30 }
+  });
+  const after = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 2024, month: 3, day: 31, hour: 4, minute: 30 }
+  });
+  assert.equal(before.calculation.utcOffset, "+02:00");
+  assert.equal(after.calculation.utcOffset, "+03:00");
+  assert.equal(before.calculation.utc, "2024-03-30T23:30:00.000Z");
+  assert.equal(after.calculation.utc, "2024-03-31T01:30:00.000Z");
+});
+
+test("Retrograde calculation rejects invalid instants and always returns a boolean", () => {
+  assert.throws(() => calculateRetrograde(Astronomy.Body.Mercury, new Date("invalid")), RangeError);
+  for (const body of [
+    Astronomy.Body.Mercury, Astronomy.Body.Venus, Astronomy.Body.Mars,
+    Astronomy.Body.Jupiter, Astronomy.Body.Saturn, Astronomy.Body.Uranus,
+    Astronomy.Body.Neptune, Astronomy.Body.Pluto
+  ]) {
+    const result = calculateRetrograde(body, new Date("2026-11-30T00:00:00.000Z"));
+    assert.equal(typeof result, "boolean");
   }
 });

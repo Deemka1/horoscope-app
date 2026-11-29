@@ -113,7 +113,7 @@ export function calculateAscendant(date, latitude, longitude) {
   }
 
   if (roots.length === 0) {
-    throw new Error("Не удалось определить Асцендент для этих координат и времени");
+    throw new RangeError("Не удалось определить Асцендент для этих координат и времени. Проверьте широту, долготу и время рождения.");
   }
   return roots[0];
 }
