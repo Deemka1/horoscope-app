@@ -213,7 +213,8 @@ export function calculateNatalChart(input) {
   if (!place || !birth) throw new TypeError("Не хватает места или даты рождения");
   const latitude = Number(place.lat);
   const longitude = Number(place.lon);
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+      !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new RangeError("Выберите корректное место рождения");
   }
 
@@ -254,7 +255,8 @@ export function calculateNatalChart(input) {
       timezone: timeZone,
       utc: date.toISOString(),
       localTime: resolved.local,
-      utcOffset: resolved.offset
+      utcOffset: resolved.offset,
+      timeAccuracy: birth.approximate === true ? "approximate" : "exact"
     },
     place: {
       name: String(place.name ?? "Место рождения").slice(0, 160),
