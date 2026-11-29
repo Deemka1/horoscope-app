@@ -42,3 +42,23 @@ test("Invalid calendar dates are rejected", () => {
     birth: { year: 1990, month: 2, day: 30, hour: 12, minute: 0 }
   }));
 });
+
+test("Ascendant matches an independent Swiss Ephemeris reference", () => {
+  // 1990-05-15 14:30 in Helsinki (UTC+03:00), Placidus reference Asc = 167.8339°.
+  // The result should be effectively identical; this engine's documented ephemeris
+  // accuracy is much finer than the deliberately generous 0.05° test tolerance.
+  const value = calculateAscendant(
+    new Date("1990-05-15T11:30:00.000Z"),
+    60.1699,
+    24.9384
+  );
+  const difference = Math.abs(((value - 167.8339 + 540) % 360) - 180);
+  assert.ok(difference < 0.05, `expected ~167.8339°, received ${value}°`);
+});
+
+test("Repeated local time during DST fallback is rejected", () => {
+  assert.throws(() => calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 2024, month: 10, day: 27, hour: 3, minute: 30 }
+  }));
+});
