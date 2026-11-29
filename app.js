@@ -1,5 +1,5 @@
 const VERSION = '2026.11.29.6';
-const ASTRO_API = 'https://astro-calc-staging.fit-for.workers.dev';
+const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let horoscopeData = null;
 let currentSign = null;
