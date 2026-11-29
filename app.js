@@ -1,4 +1,4 @@
-const VERSION = '2026.11.29.1';
+const VERSION = '2026.11.29.2';
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
@@ -18,7 +18,7 @@ const PERIODS = [
 
 fetch('horoscope.json?v=' + VERSION)
     .then(r => r.json())
-    .then(data => { horoscopeData = data; })
+    .then(data => { horoscopeData = data; if (currentSign) renderForecast(); })
     .catch(err => console.error('Ошибка загрузки:', err));
 
 document.querySelectorAll('.tab-item').forEach(tab => {
@@ -83,6 +83,15 @@ function renderForecast() {
             ).join('<br>')
             : 'На выбранный момент значимых мажорных аспектов в заданных орбисах нет.';
 
+        const transitInterpretations = Array.isArray(data.transit_interpretations) && data.transit_interpretations.length
+            ? data.transit_interpretations.map(item => `
+                <div class="transit-insight">
+                    <div class="transit-insight-title">${item.title} · орб ${Number(item.orb).toFixed(2)}°</div>
+                    <div class="forecast-text">${item.interpretation}</div>
+                </div>
+            `).join('')
+            : '<div class="forecast-text">На эту дату нет аспектов, для которых подготовлена интерпретация.</div>';
+
         html += `
             <div class="forecast-card">
                 <div class="forecast-meta">
@@ -97,6 +106,11 @@ function renderForecast() {
                 <div class="forecast-section">
                     <div class="forecast-label">Главные аспекты на дату</div>
                     <div class="forecast-text">${aspectRows}</div>
+                </div>
+                <div class="forecast-section">
+                    <div class="forecast-label">Как читать транзиты</div>
+                    ${transitInterpretations}
+                    <div class="forecast-text" style="opacity: .65; margin-top: 6px;">Это символическая интерпретация транзитов в общем солнечном гороскопе, а не персональный прогноз по натальной карте.</div>
                 </div>
                 <div class="forecast-section">
                     <div class="forecast-label">Сферы знака</div>
