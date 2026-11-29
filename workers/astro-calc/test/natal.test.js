@@ -37,6 +37,40 @@ test("Nonexistent local time during DST jump is rejected", () => {
   }), /ambiguous|exist|time|DateTime|multiple|gap/i);
 });
 
+
+test("DST gaps and repeated wall times are rejected in multiple time zones", () => {
+  const cases = [
+    {
+      name: "New York spring gap",
+      place: { name: "New York, USA", lat: 40.7128, lon: -74.0060 },
+      birth: { year: 2024, month: 3, day: 10, hour: 2, minute: 30 }
+    },
+    {
+      name: "New York autumn fold",
+      place: { name: "New York, USA", lat: 40.7128, lon: -74.0060 },
+      birth: { year: 2024, month: 11, day: 3, hour: 1, minute: 30 }
+    },
+    {
+      name: "Sydney spring gap",
+      place: { name: "Sydney, Australia", lat: -33.8688, lon: 151.2093 },
+      birth: { year: 2024, month: 10, day: 6, hour: 2, minute: 30 }
+    },
+    {
+      name: "Sydney autumn fold",
+      place: { name: "Sydney, Australia", lat: -33.8688, lon: 151.2093 },
+      birth: { year: 2024, month: 4, day: 7, hour: 2, minute: 30 }
+    }
+  ];
+
+  for (const fixture of cases) {
+    assert.throws(
+      () => calculateNatalChart({ place: fixture.place, birth: fixture.birth }),
+      undefined,
+      fixture.name
+    );
+  }
+});
+
 test("Invalid calendar dates are rejected", () => {
   assert.throws(() => calculateNatalChart({
     place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
@@ -260,8 +294,7 @@ test("Natal positions match independent Swiss Ephemeris fixtures across hemisphe
         saturn: 195.635084, uranus: 359.954982, neptune: 329.197353,
         pluto: 277.285427
       }
-    }
-    ,
+    },
     {
       name: "Longyearbyen high Arctic latitude",
       place: { name: "Longyearbyen, Svalbard", lat: 78.2232, lon: 15.6469 },
