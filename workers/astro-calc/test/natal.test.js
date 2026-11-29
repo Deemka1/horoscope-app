@@ -85,3 +85,18 @@ test("Planet longitudes match independent Swiss Ephemeris reference values", () 
     assert.ok(difference < 0.1, `${planet.key}: expected ~${expected[planet.key]}°, received ${planet.longitude}°`);
   }
 });
+
+test("Approximate birth time is explicitly marked in the result", () => {
+  const chart = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30, approximate: true }
+  });
+  assert.equal(chart.calculation.timeAccuracy, "approximate");
+});
+
+test("Out-of-range geographic coordinates are rejected", () => {
+  assert.throws(() => calculateNatalChart({
+    place: { name: "Invalid", lat: 120, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  }));
+});
