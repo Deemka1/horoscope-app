@@ -636,6 +636,7 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
                         "to_sign": SIGN_RU.get(current["sign"], current["sign"]),
                         "from_date": previous["sample_date"].strftime("%d.%m"),
                         "observed_on": sample_date.strftime("%d.%m"),
+                        "_sort_date": sample_date,
                         "house": house_number,
                         "house_topic": SIGN_HOUSE_TOPICS[house_number - 1],
                     })
@@ -714,14 +715,19 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
             ),
         })
 
-    aspect_events.sort(key=lambda item: (item["closest_orb"], item["closest_date"]))
     planet_priority = {
-        "sun": 1, "moon": 2, "mercury": 3, "venus": 4, "mars": 5,
-        "jupiter": 6, "saturn": 7, "uranus": 8, "neptune": 9, "pluto": 10,
+        "sun": 5, "moon": 5, "mercury": 5, "venus": 5, "mars": 5,
+        "jupiter": 3, "saturn": 3, "uranus": 1, "neptune": 1, "pluto": 1,
     }
+    aspect_events.sort(key=lambda item: (
+        -(planet_priority.get(item["planet1_key"], 0) + planet_priority.get(item["planet2_key"], 0)),
+        item["closest_orb"],
+    ))
     planet_changes.sort(
-        key=lambda item: (planet_priority.get(item["planet_key"], 99), item["observed_on"])
+        key=lambda item: (planet_priority.get(item["planet_key"], 99), item["_sort_date"])
     )
+    for change in planet_changes:
+        change.pop("_sort_date", None)
 
     return {
         "sample_count": len(sample_dates),
