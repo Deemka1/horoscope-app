@@ -802,3 +802,85 @@ body {
     font-size: .78rem;
     line-height: 1.4;
 }
+
+
+/* Натальная карта: круговая схема */
+.natal-wheel-section { margin-top: 22px; }
+.natal-wheel-wrap {
+    width: 100%;
+    max-width: 430px;
+    margin: 12px auto 8px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: radial-gradient(circle, rgba(212,175,55,.07), rgba(10,10,15,.08) 68%);
+}
+.natal-wheel { display: block; width: 100%; height: auto; overflow: visible; }
+.natal-wheel-outer, .natal-wheel-ring, .natal-wheel-inner {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+}
+.natal-wheel-ring { stroke: var(--accent); stroke-opacity: .55; }
+.natal-wheel-house-line { stroke: var(--border); stroke-width: .8; }
+.natal-wheel-sign {
+    fill: var(--accent);
+    font-family: sans-serif;
+    font-size: 17px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+.natal-wheel-house {
+    fill: var(--text-muted);
+    font-family: Inter, sans-serif;
+    font-size: 9px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+.natal-wheel-aspect { stroke-width: 1.15; opacity: .58; }
+.natal-wheel-aspect.supportive { stroke: #77b9a2; }
+.natal-wheel-aspect.tense { stroke: #d98787; stroke-dasharray: 3 2; }
+.natal-wheel-aspect.neutral { stroke: var(--accent); opacity: .38; }
+.natal-wheel-planet circle {
+    fill: var(--bg-card);
+    stroke: var(--accent);
+    stroke-width: 1.1;
+}
+.natal-wheel-planet text {
+    fill: var(--text);
+    font: 600 7px Inter, sans-serif;
+    text-anchor: middle;
+}
+.natal-wheel-planet .natal-wheel-retro {
+    fill: var(--accent);
+    font-size: 8px;
+}
+.natal-wheel-asc { stroke: var(--accent); stroke-width: 1.7; }
+.natal-wheel-asc-label {
+    fill: var(--accent);
+    font: 600 10px Inter, sans-serif;
+}
+.natal-wheel-center {
+    fill: var(--text);
+    font: 500 12px Inter, sans-serif;
+    text-anchor: middle;
+    letter-spacing: 1.5px;
+}
+.natal-wheel-center-sub {
+    fill: var(--text-muted);
+    font: 8px Inter, sans-serif;
+    text-anchor: middle;
+    letter-spacing: 2px;
+}
+.natal-wheel-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 14px;
+    color: var(--text-muted);
+    font-size: .68rem;
+}
+.natal-wheel-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.natal-wheel-legend i { display: inline-block; width: 14px; height: 2px; background: var(--accent); }
+.natal-wheel-legend .legend-supportive { background: #77b9a2; }
+.natal-wheel-legend .legend-tense { background: #d98787; }

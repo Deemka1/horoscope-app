@@ -1,0 +1,31 @@
+name: Frontend Checks
+
+on:
+  pull_request:
+    paths:
+      - "app.js"
+      - "styles.css"
+      - "index.html"
+      - ".github/workflows/test_frontend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Check natal wheel integration
+        run: |
+          grep -q "function buildNatalWheel(data)" app.js
+          grep -q "buildNatalWheel(data)" app.js
+          grep -q "natal-wheel" styles.css
+          grep -q "2026.11.29.8" index.html
