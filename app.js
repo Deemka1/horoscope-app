@@ -264,7 +264,7 @@ async function searchBirthCity() {
     suggestions.innerHTML = '';
 
     try {
-        const response = await fetch(\`\${ASTRO_API}/geocode?q=\${encodeURIComponent(query)}\`);
+        const response = await fetch(`${ASTRO_API}/geocode?q=${encodeURIComponent(query)}`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось найти город');
         if (!Array.isArray(data.places) || data.places.length === 0) {
@@ -295,64 +295,64 @@ async function searchBirthCity() {
 
 function renderNatalChart(data) {
     const approximate = data.calculation.timeAccuracy === 'approximate';
-    const planets = data.planets.map(planet => \`
+    const planets = data.planets.map(planet => `
         <div class="result-row">
-            <span class="result-label">\${escapeHtml(planet.name)}\${planet.retrograde ? ' ℞' : ''}</span>
-            <span class="result-value">\${escapeHtml(planet.sign)} \${Number(planet.degree).toFixed(2)}° · \${planet.house} дом</span>
+            <span class="result-label">${escapeHtml(planet.name)}${planet.retrograde ? ' ℞' : ''}</span>
+            <span class="result-value">${escapeHtml(planet.sign)} ${Number(planet.degree).toFixed(2)}° · ${planet.house} дом</span>
         </div>
-    \`).join('');
+    `).join('');
 
-    const houses = data.houses.map(house => \`
+    const houses = data.houses.map(house => `
         <div class="natal-house">
-            <span>\${house.number} дом</span>
-            <strong>\${escapeHtml(house.sign)}</strong>
+            <span>${house.number} дом</span>
+            <strong>${escapeHtml(house.sign)}</strong>
         </div>
-    \`).join('');
+    `).join('');
 
     const aspects = data.aspects.length
-        ? data.aspects.map(aspect => \`
+        ? data.aspects.map(aspect => `
             <div class="result-row">
-                <span class="result-label">\${escapeHtml(aspect.planet1)} — \${escapeHtml(aspect.aspect)} — \${escapeHtml(aspect.planet2)}</span>
-                <span class="result-value">\${Number(aspect.orb).toFixed(2)}°</span>
+                <span class="result-label">${escapeHtml(aspect.planet1)} — ${escapeHtml(aspect.aspect)} — ${escapeHtml(aspect.planet2)}</span>
+                <span class="result-value">${Number(aspect.orb).toFixed(2)}°</span>
             </div>
-        \`).join('')
+        `).join('')
         : '<p class="natal-muted">В заданных орбисах главные аспекты не найдены.</p>';
 
-    return \`
+    return `
         <div class="result-card natal-result">
-            <h3 class="result-title">Асцендент в знаке \${escapeHtml(data.ascendant.sign)}</h3>
+            <h3 class="result-title">Асцендент в знаке ${escapeHtml(data.ascendant.sign)}</h3>
             <div class="result-row">
                 <span class="result-label">Градус Асцендента</span>
-                <span class="result-value">\${Number(data.ascendant.degree).toFixed(2)}°</span>
+                <span class="result-value">${Number(data.ascendant.degree).toFixed(2)}°</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Место рождения</span>
-                <span class="result-value">\${escapeHtml(data.place.name.split(',')[0])}</span>
+                <span class="result-value">${escapeHtml(data.place.name.split(',')[0])}</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Местное время</span>
-                <span class="result-value">\${escapeHtml(data.calculation.localTime)} \${approximate ? '(примерно)' : ''}</span>
+                <span class="result-value">${escapeHtml(data.calculation.localTime)} ${approximate ? '(примерно)' : ''}</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Часовой пояс</span>
-                <span class="result-value">\${escapeHtml(data.calculation.timezone)} · UTC\${escapeHtml(data.calculation.utcOffset)}</span>
+                <span class="result-value">${escapeHtml(data.calculation.timezone)} · UTC${escapeHtml(data.calculation.utcOffset)}</span>
             </div>
-            \${approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : ''}
+            ${approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : ''}
             <div class="natal-section">
                 <h4>Положения планет</h4>
-                \${planets}
+                ${planets}
             </div>
             <details class="natal-details">
                 <summary>Все 12 домов · Whole Sign</summary>
-                <div class="natal-house-grid">\${houses}</div>
+                <div class="natal-house-grid">${houses}</div>
             </details>
             <details class="natal-details">
-                <summary>Главные аспекты · \${data.aspects.length}</summary>
-                <div class="natal-aspects">\${aspects}</div>
+                <summary>Главные аспекты · ${data.aspects.length}</summary>
+                <div class="natal-aspects">${aspects}</div>
             </details>
-            <p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Время UTC: \${escapeHtml(data.calculation.utc)}.</p>
+            <p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Время UTC: ${escapeHtml(data.calculation.utc)}.</p>
         </div>
-    \`;
+    `;
 }
 
 async function calculateAscendant() {
@@ -391,7 +391,7 @@ async function calculateAscendant() {
     resultDiv.innerHTML = '';
 
     try {
-        const response = await fetch(\`\${ASTRO_API}/calculate\`, {
+        const response = await fetch(`${ASTRO_API}/calculate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ place: selectedBirthPlace, birth })
