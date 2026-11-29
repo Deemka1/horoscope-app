@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateAscendant, calculateNatalChart } from "../src/index.js";
+import * as Astronomy from "astronomy-engine";
+import { calculateAscendant, calculateNatalChart, calculateRetrograde } from "../src/index.js";
 
 test("Ascendant is a valid tropical longitude", () => {
   const date = new Date("2000-01-01T12:00:00.000Z");
@@ -103,6 +104,30 @@ test("Approximate birth time is explicitly marked in the result", () => {
     birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30, approximate: true }
   });
   assert.equal(chart.calculation.timeAccuracy, "approximate");
+});
+
+
+test("Retrograde direction matches independent Swiss Ephemeris station fixtures", () => {
+  // Station instants were independently located with Swiss Ephemeris 2.10.03.
+  // Check six hours on either side, where the expected longitude direction is stable.
+  const cases = [
+    ["Mercury", Astronomy.Body.Mercury, "2025-11-29T17:38:33.000Z", true, false],
+    ["Venus", Astronomy.Body.Venus, "2026-11-14T00:27:30.000Z", true, false],
+    ["Mars", Astronomy.Body.Mars, "2027-01-10T12:59:27.000Z", false, true],
+    ["Jupiter", Astronomy.Body.Jupiter, "2026-03-11T03:30:08.000Z", true, false],
+    ["Saturn", Astronomy.Body.Saturn, "2026-12-10T23:31:02.000Z", true, false],
+    ["Uranus", Astronomy.Body.Uranus, "2026-09-10T18:27:19.000Z", false, true],
+    ["Neptune", Astronomy.Body.Neptune, "2026-12-12T22:17:21.000Z", true, false],
+    ["Pluto", Astronomy.Body.Pluto, "2026-10-16T02:40:15.000Z", true, false]
+  ];
+
+  for (const [name, body, station, beforeExpected, afterExpected] of cases) {
+    const stationMs = Date.parse(station);
+    const before = calculateRetrograde(body, new Date(stationMs - 6 * 60 * 60 * 1000));
+    const after = calculateRetrograde(body, new Date(stationMs + 6 * 60 * 60 * 1000));
+    assert.equal(before, beforeExpected, `${name}: direction six hours before station`);
+    assert.equal(after, afterExpected, `${name}: direction six hours after station`);
+  }
 });
 
 test("Out-of-range geographic coordinates are rejected", () => {
