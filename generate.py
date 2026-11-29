@@ -377,24 +377,210 @@ MOSCOW_LOCATION = {"lng": 37.6173, "lat": 55.7558, "tz_str": "Europe/Moscow"}
 RUN_AT = datetime.now(MOSCOW_TZ)
 
 
+PLANET_CONFIG = (
+    ("sun", "Солнце"),
+    ("moon", "Луна"),
+    ("mercury", "Меркурий"),
+    ("venus", "Венера"),
+    ("mars", "Марс"),
+    ("jupiter", "Юпитер"),
+    ("saturn", "Сатурн"),
+    ("uranus", "Уран"),
+    ("neptune", "Нептун"),
+    ("pluto", "Плутон"),
+)
+
+SIGN_ORDER = (
+    "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+    "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"
+)
+
+SIGN_HOUSE_TOPICS = (
+    "личность и инициативы",
+    "деньги и личные ресурсы",
+    "общение и обучение",
+    "дом и семья",
+    "творчество и романтика",
+    "работа и повседневные привычки",
+    "партнёрства и договорённости",
+    "общие ресурсы и глубокие перемены",
+    "путешествия и мировоззрение",
+    "карьера и общественная роль",
+    "друзья и долгосрочные планы",
+    "отдых и завершение дел",
+)
+
+MAJOR_ASPECTS = (
+    ("соединение", 0, 8.0),
+    ("секстиль", 60, 4.0),
+    ("квадрат", 90, 6.0),
+    ("трин", 120, 6.0),
+    ("оппозиция", 180, 8.0),
+)
+
+
+def calculate_major_aspects(planet_positions):
+    """Find major geocentric aspects using absolute ecliptic longitudes."""
+    aspects = []
+    for index, first in enumerate(planet_positions):
+        for second in planet_positions[index + 1:]:
+            raw_difference = abs(first["longitude"] - second["longitude"]) % 360
+            difference = min(raw_difference, 360 - raw_difference)
+            for aspect_name, exact_angle, max_orb in MAJOR_ASPECTS:
+                orb = abs(difference - exact_angle)
+                # The luminaries receive a wider orb; keep the rule explicit and consistent.
+                allowed_orb = max_orb + (
+                    2.0 if first["key"] in ("sun", "moon") or second["key"] in ("sun", "moon") else 0.0
+                )
+                if orb <= allowed_orb:
+                    aspects.append({
+                        "planet1": first["name"],
+                        "planet2": second["name"],
+                        "aspect": aspect_name,
+                        "angle": exact_angle,
+                        "orb": round(orb, 2),
+                    })
+                    break
+    return sorted(aspects, key=lambda item: (item["orb"], item["planet1"], item["planet2"]))
+
+
 def get_astro_data(target_date):
-    """Calculate planetary positions for 12:00 local Moscow time on target_date."""
+    """Calculate tropical geocentric planetary positions for noon in Moscow."""
     subject = AstrologicalSubjectFactory.from_birth_data(
         name="ASTRO transits",
         year=target_date.year, month=target_date.month, day=target_date.day,
         hour=12, minute=0,
         **MOSCOW_LOCATION, online=False
     )
+
+    planet_positions = []
+    for attribute, display_name in PLANET_CONFIG:
+        point = getattr(subject, attribute)
+        planet_positions.append({
+            "key": attribute,
+            "name": display_name,
+            "sign": normalize_sign(point.sign),
+            "degree": round(point.position, 2),
+            "longitude": float(point.abs_pos),
+            "retrograde": bool(point.retrograde) if point.retrograde is not None else False,
+        })
+
+    sun_sign = normalize_sign(subject.sun.sign)
     return {
-        "sun_sign": normalize_sign(subject.sun.sign),
+        "sun_sign": sun_sign,
         "moon_sign": normalize_sign(subject.moon.sign),
         "moon_position": subject.moon.position,
         "mercury_sign": normalize_sign(subject.mercury.sign),
         "mercury_retrograde": subject.mercury.retrograde,
         "venus_sign": normalize_sign(subject.venus.sign),
         "mars_sign": normalize_sign(subject.mars.sign),
+        "planet_positions": planet_positions,
+        "major_aspects": calculate_major_aspects(planet_positions),
         "date_str": target_date.strftime('%d.%m.%Y')
     }
+
+
+def get_solar_house_context(horoscope_sign, planet_positions, major_aspects):
+    """Map transiting signs to whole-sign houses from the horoscope Sun sign."""
+    sign_index = SIGN_ORDER.index(horoscope_sign)
+    houses = []
+    house_by_planet = {}
+
+    for planet in planet_positions:
+        planet_sign_index = SIGN_ORDER.index(planet["sign"])
+        house_number = (planet_sign_index - sign_index) % 12 + 1
+        house_by_planet[planet["key"]] = house_number
+        houses.append({
+            "planet": planet["name"],
+            "house": house_number,
+            "topic": SIGN_HOUSE_TOPICS[house_number - 1],
+            "retrograde": planet["retrograde"],
+        })
+
+    contextual_aspects = []
+    for aspect in major_aspects:
+        first_key = next(item["key"] for item in planet_positions if item["name"] == aspect["planet1"])
+        second_key = next(item["key"] for item in planet_positions if item["name"] == aspect["planet2"])
+        contextual_aspects.append({
+            **aspect,
+            "planet1_key": first_key,
+            "planet2_key": second_key,
+            "house1": house_by_planet[first_key],
+            "house2": house_by_planet[second_key],
+        })
+
+    return houses, contextual_aspects
+
+
+PLANET_THEMES = {
+    "sun": "личность, жизненная энергия и самовыражение",
+    "moon": "эмоциональные потребности, привычки и чувство безопасности",
+    "mercury": "мышление, обучение, общение и обмен информацией",
+    "venus": "отношения, ценности, симпатии и материальные ресурсы",
+    "mars": "инициатива, действия, желания и способы отстаивать своё",
+    "jupiter": "рост, обучение, мировоззрение и расширение возможностей",
+    "saturn": "ответственность, границы, дисциплина и долгосрочные задачи",
+    "uranus": "свобода, обновление, независимость и неожиданные повороты",
+    "neptune": "воображение, идеалы, вдохновение и склонность к идеализации",
+    "pluto": "глубинные перемены, контроль, интенсивность и перерождение",
+}
+
+ASPECT_INTERPRETATIONS = {
+    "соединение": "Темы этих планет действуют вместе и усиливают друг друга; важно осознанно направлять общий импульс.",
+    "секстиль": "Аспект символизирует возможность для сотрудничества и развития: результат вероятнее там, где человек сам делает первый шаг.",
+    "квадрат": "Возникает напряжение между двумя темами. Оно может требовать пересмотра привычного подхода и конкретных действий, а не избегания вопроса.",
+    "трин": "Аспект символизирует более естественное взаимодействие тем; важно не принимать благоприятные условия как гарантию результата.",
+    "оппозиция": "На первый план выходит необходимость учитывать две разные потребности и искать между ними рабочий баланс.",
+}
+
+
+def build_transit_interpretations(planet_positions, contextual_aspects, limit=3):
+    """Prioritize personally relevant transit aspects and explain their solar-house context."""
+    planet_priority = {
+        "sun": 5, "moon": 5, "mercury": 5, "venus": 5, "mars": 5,
+        "jupiter": 3, "saturn": 3, "uranus": 1, "neptune": 1, "pluto": 1,
+    }
+
+    def relevance_score(aspect):
+        personal_weight = (
+            planet_priority.get(aspect["planet1_key"], 0)
+            + planet_priority.get(aspect["planet2_key"], 0)
+        )
+        return (-personal_weight, aspect["orb"], aspect["planet1"], aspect["planet2"])
+
+    selected_aspects = sorted(contextual_aspects, key=relevance_score)[:limit]
+    interpretations = []
+
+    for aspect in selected_aspects:
+        first_key = aspect["planet1_key"]
+        second_key = aspect["planet2_key"]
+        first_topic = SIGN_HOUSE_TOPICS[aspect["house1"] - 1]
+        second_topic = SIGN_HOUSE_TOPICS[aspect["house2"] - 1]
+        orb = aspect["orb"]
+
+        if orb < 1:
+            strength = "очень точный"
+        elif orb < 3:
+            strength = "точный"
+        else:
+            strength = "заметный"
+
+        interpretations.append({
+            "title": f'{aspect["planet1"]} — {aspect["planet2"]}: {aspect["aspect"]}',
+            "aspect": aspect["aspect"],
+            "orb": orb,
+            "strength": strength,
+            "houses": [aspect["house1"], aspect["house2"]],
+            "interpretation": (
+                f'В символической астрологии этот аспект связывает темы: '
+                f'{PLANET_THEMES[first_key]}; {PLANET_THEMES[second_key]}. '
+                f'{ASPECT_INTERPRETATIONS[aspect["aspect"]]} '
+                f'В солнечном гороскопе он акцентирует две сферы: '
+                f'{first_topic}; {second_topic}.'
+            ),
+        })
+
+    return interpretations
 
 
 def get_period_info(today, period):
@@ -498,9 +684,20 @@ for sign in SIGNS:
         if astro["mercury_retrograde"] and period_name in ["today", "tomorrow"]:
             avoid_text += ". Меркурий ретроградный: перепроверяй документы."
         
+        solar_houses, contextual_aspects = get_solar_house_context(
+            sign.title(), astro["planet_positions"], astro["major_aspects"]
+        )
+        transit_interpretations = build_transit_interpretations(
+            astro["planet_positions"], contextual_aspects
+        )
+
         sign_data[period_name] = {
             "date_ref": format_period_range(period_start, period_end),
             "astro_fact": astro_fact,
+            "planet_positions": astro["planet_positions"],
+            "solar_houses": solar_houses,
+            "major_aspects": contextual_aspects,
+            "transit_interpretations": transit_interpretations,
             "venus": venus_text,
             "mars": mars_text,
             "focus": texts['focus'],

@@ -1,4 +1,4 @@
-const VERSION = '2026.11.09.6';
+const VERSION = '2026.11.29.2';
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
@@ -18,7 +18,7 @@ const PERIODS = [
 
 fetch('horoscope.json?v=' + VERSION)
     .then(r => r.json())
-    .then(data => { horoscopeData = data; })
+    .then(data => { horoscopeData = data; if (currentSign) renderForecast(); })
     .catch(err => console.error('Ошибка загрузки:', err));
 
 document.querySelectorAll('.tab-item').forEach(tab => {
@@ -63,6 +63,35 @@ function renderForecast() {
     
     const data = horoscopeData[currentSign][currentPeriod];
     if (data) {
+        const planetRows = Array.isArray(data.planet_positions)
+            ? data.planet_positions.map(planet => {
+                const signName = SIGN_NAMES[planet.sign.toLowerCase()] || planet.sign;
+                const retrograde = planet.retrograde ? ' · ретроградный' : '';
+                return `${planet.name}: ${signName} ${Number(planet.degree).toFixed(2)}°${retrograde}`;
+            }).join('<br>')
+            : '';
+
+        const houseRows = Array.isArray(data.solar_houses)
+            ? data.solar_houses.map(item =>
+                `${item.planet} — ${item.house}-й дом: ${item.topic}${item.retrograde ? ' (ретроградный)' : ''}`
+            ).join('<br>')
+            : '';
+
+        const aspectRows = Array.isArray(data.major_aspects) && data.major_aspects.length
+            ? data.major_aspects.slice(0, 5).map(item =>
+                `${item.planet1} — ${item.planet2}: ${item.aspect}, орб ${Number(item.orb).toFixed(2)}°; дома ${item.house1} и ${item.house2}`
+            ).join('<br>')
+            : 'На выбранный момент значимых мажорных аспектов в заданных орбисах нет.';
+
+        const transitInterpretations = Array.isArray(data.transit_interpretations) && data.transit_interpretations.length
+            ? data.transit_interpretations.map(item => `
+                <div class="transit-insight">
+                    <div class="transit-insight-title">${item.title} · ${item.strength} аспект · орб ${Number(item.orb).toFixed(2)}°</div>
+                    <div class="forecast-text">${item.interpretation}</div>
+                </div>
+            `).join('')
+            : '<div class="forecast-text">На эту дату нет аспектов, для которых подготовлена интерпретация.</div>';
+
         html += `
             <div class="forecast-card">
                 <div class="forecast-meta">
@@ -70,6 +99,25 @@ function renderForecast() {
                     <span class="forecast-astro">${data.astro_fact}</span>
                 </div>
                 
+                <div class="forecast-section" style="margin-top: 18px;">
+                    <div class="forecast-label">Положения планет</div>
+                    <div class="forecast-text">${planetRows}</div>
+                </div>
+                <div class="forecast-section">
+                    <div class="forecast-label">Главные аспекты на дату</div>
+                    <div class="forecast-text">${aspectRows}</div>
+                </div>
+                <div class="forecast-section">
+                    <div class="forecast-label">Как читать транзиты</div>
+                    ${transitInterpretations}
+                    <div class="forecast-text" style="opacity: .65; margin-top: 6px;">Это символическая интерпретация транзитов в общем солнечном гороскопе, а не персональный прогноз по натальной карте.</div>
+                </div>
+                <div class="forecast-section">
+                    <div class="forecast-label">Сферы знака</div>
+                    <div class="forecast-text">${houseRows}</div>
+                    <div class="forecast-text" style="opacity: .65; margin-top: 6px;">Дома рассчитаны по системе целых знаков от Солнца. Это общий прогноз по знаку, а не персональная натальная карта.</div>
+                </div>
+
                 <div class="planet-row venus">
                     <div class="planet-label">Венера</div>
                     <div class="planet-text">${data.venus}</div>

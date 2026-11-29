@@ -186,6 +186,18 @@ body {
     text-align: right;
 }
 
+.transit-insight {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+.transit-insight:last-child { border-bottom: none; }
+.transit-insight-title {
+    color: var(--accent);
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
 .forecast-section {
     margin-bottom: 22px;
 }
