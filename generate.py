@@ -896,7 +896,8 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
     for event in exact_events["planet_ingresses"]:
         event_moment = datetime.strptime(event["exact_at"], "%d.%m.%Y %H:%M").replace(tzinfo=MOSCOW_TZ)
         event_positions = get_astro_data_at(event_moment)
-        ingress_sign = next(sign for sign, sign_ru in SIGN_RU.items() if sign_ru == event["to_sign"])\n        house_number = (SIGN_ORDER.index(ingress_sign) - sign_index) % 12 + 1
+        ingress_sign = next(sign for sign, sign_ru in SIGN_RU.items() if sign_ru == event["to_sign"])
+        house_number = (SIGN_ORDER.index(ingress_sign) - sign_index) % 12 + 1
         exact_ingresses.append({
             **event, "house": house_number,
             "house_topic": SIGN_HOUSE_TOPICS[house_number - 1],
