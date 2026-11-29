@@ -44,7 +44,7 @@ test("Invalid calendar dates are rejected", () => {
 });
 
 test("Ascendant matches an independent Swiss Ephemeris reference", () => {
-  // 1990-05-15 14:30 in Helsinki (UTC+03:00), Placidus reference Asc = 167.8339°.
+  // 1990-05-15 14:30 in Helsinki (UTC+03:00), Swiss Ephemeris Asc = 167.8339°.
   // The result should be effectively identical; this engine's documented ephemeris
   // accuracy is much finer than the deliberately generous 0.05° test tolerance.
   const value = calculateAscendant(
@@ -61,4 +61,27 @@ test("Repeated local time during DST fallback is rejected", () => {
     place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
     birth: { year: 2024, month: 10, day: 27, hour: 3, minute: 30 }
   }));
+});
+
+test("Planet longitudes match independent Swiss Ephemeris reference values", () => {
+  const chart = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const expected = {
+    sun: 54.376030,
+    moon: 296.904539,
+    mercury: 38.014987,
+    venus: 12.794554,
+    mars: 348.318381,
+    jupiter: 99.537751,
+    saturn: 295.249796,
+    uranus: 279.184427,
+    neptune: 284.353213,
+    pluto: 226.168020
+  };
+  for (const planet of chart.planets) {
+    const difference = Math.abs(((planet.longitude - expected[planet.key] + 540) % 360) - 180);
+    assert.ok(difference < 0.1, `${planet.key}: expected ~${expected[planet.key]}°, received ${planet.longitude}°`);
+  }
 });
