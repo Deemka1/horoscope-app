@@ -86,7 +86,7 @@ function renderForecast() {
         const transitInterpretations = Array.isArray(data.transit_interpretations) && data.transit_interpretations.length
             ? data.transit_interpretations.map(item => `
                 <div class="transit-insight">
-                    <div class="transit-insight-title">${item.title} · орб ${Number(item.orb).toFixed(2)}°</div>
+                    <div class="transit-insight-title">${item.title} · ${item.strength} аспект · орб ${Number(item.orb).toFixed(2)}°</div>
                     <div class="forecast-text">${item.interpretation}</div>
                 </div>
             `).join('')
