@@ -1,4 +1,6 @@
-const VERSION = '2026.11.29.4';
+const VERSION = '2026.11.29.5';
+const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
+let selectedBirthPlace = null;
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
@@ -232,75 +234,184 @@ function toggleTimeInput() {
     document.getElementById('approximateTimeBlock').classList.toggle('hidden', !isApproximate);
 }
 
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[character]));
+}
+
+document.getElementById('cityInput')?.addEventListener('input', () => {
+    selectedBirthPlace = null;
+    document.getElementById('citySearchStatus').textContent = '';
+    document.getElementById('citySuggestions').innerHTML = '';
+});
+
+async function searchBirthCity() {
+    const input = document.getElementById('cityInput');
+    const status = document.getElementById('citySearchStatus');
+    const suggestions = document.getElementById('citySuggestions');
+    const button = document.getElementById('citySearchBtn');
+    const query = input.value.trim();
+
+    if (query.length < 2) {
+        status.textContent = 'Введите название города';
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Ищем...';
+    status.textContent = 'Ищем город и определяем координаты...';
+    suggestions.innerHTML = '';
+
+    try {
+        const response = await fetch(\`\${ASTRO_API}/geocode?q=\${encodeURIComponent(query)}\`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Не удалось найти город');
+        if (!Array.isArray(data.places) || data.places.length === 0) {
+            throw new Error('Город не найден. Попробуйте указать страну.');
+        }
+
+        data.places.forEach(place => {
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'city-option';
+            option.textContent = place.name;
+            option.addEventListener('click', () => {
+                selectedBirthPlace = place;
+                input.value = place.name;
+                suggestions.innerHTML = '';
+                status.textContent = 'Место рождения выбрано';
+            });
+            suggestions.appendChild(option);
+        });
+        status.textContent = 'Нашли варианты. Выберите правильный город из списка.';
+    } catch (error) {
+        status.textContent = error.message || 'Ошибка поиска города';
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Найти город';
+    }
+}
+
+function renderNatalChart(data) {
+    const approximate = data.calculation.timeAccuracy === 'approximate';
+    const planets = data.planets.map(planet => \`
+        <div class="result-row">
+            <span class="result-label">\${escapeHtml(planet.name)}\${planet.retrograde ? ' ℞' : ''}</span>
+            <span class="result-value">\${escapeHtml(planet.sign)} \${Number(planet.degree).toFixed(2)}° · \${planet.house} дом</span>
+        </div>
+    \`).join('');
+
+    const houses = data.houses.map(house => \`
+        <div class="natal-house">
+            <span>\${house.number} дом</span>
+            <strong>\${escapeHtml(house.sign)}</strong>
+        </div>
+    \`).join('');
+
+    const aspects = data.aspects.length
+        ? data.aspects.map(aspect => \`
+            <div class="result-row">
+                <span class="result-label">\${escapeHtml(aspect.planet1)} — \${escapeHtml(aspect.aspect)} — \${escapeHtml(aspect.planet2)}</span>
+                <span class="result-value">\${Number(aspect.orb).toFixed(2)}°</span>
+            </div>
+        \`).join('')
+        : '<p class="natal-muted">В заданных орбисах главные аспекты не найдены.</p>';
+
+    return \`
+        <div class="result-card natal-result">
+            <h3 class="result-title">Асцендент в знаке \${escapeHtml(data.ascendant.sign)}</h3>
+            <div class="result-row">
+                <span class="result-label">Градус Асцендента</span>
+                <span class="result-value">\${Number(data.ascendant.degree).toFixed(2)}°</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Место рождения</span>
+                <span class="result-value">\${escapeHtml(data.place.name.split(',')[0])}</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Местное время</span>
+                <span class="result-value">\${escapeHtml(data.calculation.localTime)} \${approximate ? '(примерно)' : ''}</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Часовой пояс</span>
+                <span class="result-value">\${escapeHtml(data.calculation.timezone)} · UTC\${escapeHtml(data.calculation.utcOffset)}</span>
+            </div>
+            \${approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : ''}
+            <div class="natal-section">
+                <h4>Положения планет</h4>
+                \${planets}
+            </div>
+            <details class="natal-details">
+                <summary>Все 12 домов · Whole Sign</summary>
+                <div class="natal-house-grid">\${houses}</div>
+            </details>
+            <details class="natal-details">
+                <summary>Главные аспекты · \${data.aspects.length}</summary>
+                <div class="natal-aspects">\${aspects}</div>
+            </details>
+            <p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Время UTC: \${escapeHtml(data.calculation.utc)}.</p>
+        </div>
+    \`;
+}
+
 async function calculateAscendant() {
     if (!document.getElementById('consentCheckbox').checked) {
         showAscendantError('Подтвердите согласие на обработку данных');
         return;
     }
 
-    const city = document.getElementById('cityInput').value.trim();
-    const day = document.getElementById('dayInput').value;
-    const month = document.getElementById('monthInput').value;
-    const year = document.getElementById('yearInput').value;
-    const isApproximate = document.getElementById('approximateTime').checked;
-    
-    let hour, minute;
-    if (isApproximate) {
-        [hour, minute] = document.getElementById('timeOfDay').value.split(':');
-    } else {
-        hour = document.getElementById('hourInput').value;
-        minute = document.getElementById('minuteInput').value;
-    }
-
-    if (!city || !day || !month || !year) {
-        showAscendantError('Заполните все поля');
+    if (!selectedBirthPlace) {
+        showAscendantError('Сначала найдите город и выберите правильный вариант из списка.');
         return;
     }
 
+    const isApproximate = document.getElementById('approximateTime').checked;
+    let hour, minute;
+    if (isApproximate) {
+        [hour, minute] = document.getElementById('timeOfDay').value.split(':').map(Number);
+    } else {
+        hour = Number(document.getElementById('hourInput').value);
+        minute = Number(document.getElementById('minuteInput').value);
+    }
+
+    const birth = {
+        year: Number(document.getElementById('yearInput').value),
+        month: Number(document.getElementById('monthInput').value),
+        day: Number(document.getElementById('dayInput').value),
+        hour,
+        minute,
+        approximate: isApproximate
+    };
+
     const btn = document.getElementById('calcBtn');
     const resultDiv = document.getElementById('ascendantResult');
-    
     btn.disabled = true;
     btn.textContent = 'Считаем...';
     resultDiv.innerHTML = '';
 
     try {
-        const url = `https://astro-calc.fit-for.workers.dev/?city=${encodeURIComponent(city)}&year=${year}&month=${month}&day=${day}&hour=${hour}&minute=${minute}&v=${VERSION}`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('Ошибка сети');
+        const response = await fetch(\`\${ASTRO_API}/calculate\`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ place: selectedBirthPlace, birth })
+        });
         const data = await response.json();
-
-        if (data.error) {
-            showAscendantError(data.error);
-        } else {
-            const timeLabel = isApproximate ? ' (примерно)' : '';
-            resultDiv.innerHTML = `
-                <div class="result-card">
-                    <h3 class="result-title">Асцендент в знаке ${data.ascendant.sign}</h3>
-                    <div class="result-row">
-                        <span class="result-label">Градус</span>
-                        <span class="result-value">${data.ascendant.degree_in_sign}</span>
-                    </div>
-                    <div class="result-row">
-                        <span class="result-label">Время</span>
-                        <span class="result-value">${hour}:${minute}${timeLabel}</span>
-                    </div>
-                    <div class="result-row">
-                        <span class="result-label">Город</span>
-                        <span class="result-value">${data.city.split(',')[0]}</span>
-                    </div>
-                    <div class="result-interpretation">${data.interpretation}</div>
-                </div>
-            `;
-        }
+        if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать натальную карту');
+        resultDiv.innerHTML = renderNatalChart(data);
     } catch (error) {
-        showAscendantError('Ошибка соединения. Попробуйте позже.');
+        showAscendantError(error.message || 'Ошибка соединения. Попробуйте позже.');
     } finally {
         btn.disabled = false;
-        btn.textContent = 'Рассчитать';
+        btn.textContent = 'Рассчитать натальную карту';
     }
 }
 
 function showAscendantError(message) {
-    document.getElementById('ascendantResult').innerHTML = `<div class="error-msg">${message}</div>`;
+    const result = document.getElementById('ascendantResult');
+    result.innerHTML = '';
+    const error = document.createElement('div');
+    error.className = 'error-msg';
+    error.textContent = message;
+    result.appendChild(error);
 }
