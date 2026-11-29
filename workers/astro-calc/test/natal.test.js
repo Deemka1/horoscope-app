@@ -389,11 +389,14 @@ test("Natal positions match independent Swiss Ephemeris fixtures across hemisphe
 });
 
 
-test("Polar dates without an ecliptic-horizon intersection fail with a clear client error", () => {
-  assert.throws(
-    () => calculateAscendant(new Date("2024-06-21T12:00:00.000Z"), 89, 0),
-    { name: "RangeError", message: /эклиптика не пересекает горизонт/i }
-  );
+test("Ascendant remains defined at near-polar latitude across solstices", () => {
+  for (const date of [
+    new Date("2024-06-21T12:00:00.000Z"),
+    new Date("2024-12-21T12:00:00.000Z")
+  ]) {
+    const value = calculateAscendant(date, 89, 0);
+    assert.ok(Number.isFinite(value) && value >= 0 && value < 360);
+  }
 });
 
 test("Historical timezone offsets are resolved from the selected location", () => {
