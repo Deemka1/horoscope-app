@@ -1,4 +1,4 @@
-const VERSION = '2026.11.29.6';
+const VERSION = '2026.11.29.8';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let horoscopeData = null;
@@ -391,6 +391,75 @@ function buildNatalReading(data) {
     return { ascendant, planets, houses, houseGuides, aspects };
 }
 
+
+function buildNatalWheel(data) {
+    const zodiac = ['Овен', 'Телец', 'Близнецы', 'Рак', 'Лев', 'Дева', 'Весы', 'Скорпион', 'Стрелец', 'Козерог', 'Водолей', 'Рыбы'];
+    const glyphs = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+    const planetMarks = {
+        'Солнце': 'Со', 'Луна': 'Лу', 'Меркурий': 'Ме', 'Венера': 'Ве', 'Марс': 'Ма',
+        'Юпитер': 'Юп', 'Сатурн': 'Са', 'Уран': 'Ур', 'Нептун': 'Не', 'Плутон': 'Пл'
+    };
+    const ascSignIndex = zodiac.indexOf(data.ascendant.sign);
+    if (ascSignIndex < 0 || !Array.isArray(data.houses) || !Array.isArray(data.planets)) return '';
+    const ascLongitude = ascSignIndex * 30 + Number(data.ascendant.degree || 0);
+    const point = (angle, radius) => {
+        const radians = angle * Math.PI / 180;
+        return { x: 180 + Math.cos(radians) * radius, y: 180 + Math.sin(radians) * radius };
+    };
+    const angleForLongitude = longitude => longitude - ascLongitude + 180;
+    const signLabels = data.houses.map((house, index) => {
+        const signIndex = zodiac.indexOf(house.sign);
+        const label = signIndex >= 0 ? glyphs[signIndex] : String(house.number);
+        const angle = 180 + (index * 30 + 15 - Number(data.ascendant.degree || 0));
+        const p = point(angle, 134);
+        return '<text class="natal-wheel-sign" x="' + p.x.toFixed(2) + '" y="' + p.y.toFixed(2) + '">' + label + '</text>';
+    }).join('');
+    const houseLines = Array.from({ length: 12 }, (_, index) => {
+        const angle = 180 + (index * 30 - Number(data.ascendant.degree || 0));
+        const inner = point(angle, 76);
+        const outer = point(angle, 118);
+        return '<line class="natal-wheel-house-line" x1="' + inner.x.toFixed(2) + '" y1="' + inner.y.toFixed(2) + '" x2="' + outer.x.toFixed(2) + '" y2="' + outer.y.toFixed(2) + '"/>';
+    }).join('');
+    const houseLabels = data.houses.map((house, index) => {
+        const angle = 180 + (index * 30 + 15 - Number(data.ascendant.degree || 0));
+        const p = point(angle, 94);
+        return '<text class="natal-wheel-house" x="' + p.x.toFixed(2) + '" y="' + p.y.toFixed(2) + '">' + house.number + '</text>';
+    }).join('');
+    const positions = {};
+    data.planets.forEach(planet => {
+        const signIndex = zodiac.indexOf(planet.sign);
+        if (signIndex >= 0) positions[planet.name] = angleForLongitude(signIndex * 30 + Number(planet.degree || 0));
+    });
+    const aspectLines = data.aspects.map(aspect => {
+        const first = positions[aspect.planet1];
+        const second = positions[aspect.planet2];
+        if (!Number.isFinite(first) || !Number.isFinite(second)) return '';
+        const a = point(first, 48);
+        const b = point(second, 48);
+        const kind = aspect.aspect === 'трин' || aspect.aspect === 'секстиль' ? 'supportive' :
+            (aspect.aspect === 'квадрат' || aspect.aspect === 'оппозиция' ? 'tense' : 'neutral');
+        return '<line class="natal-wheel-aspect ' + kind + '" x1="' + a.x.toFixed(2) + '" y1="' + a.y.toFixed(2) + '" x2="' + b.x.toFixed(2) + '" y2="' + b.y.toFixed(2) + '"/>';
+    }).join('');
+    const planetNodes = data.planets.map(planet => {
+        const signIndex = zodiac.indexOf(planet.sign);
+        if (signIndex < 0) return '';
+        const angle = angleForLongitude(signIndex * 30 + Number(planet.degree || 0));
+        const p = point(angle, 67);
+        const mark = planetMarks[planet.name] || planet.name.slice(0, 2);
+        return '<g class="natal-wheel-planet" transform="translate(' + p.x.toFixed(2) + ' ' + p.y.toFixed(2) + ')"><circle r="10"/><text y="3.5">' + escapeHtml(mark) + '</text>' +
+            (planet.retrograde ? '<text class="natal-wheel-retro" x="9" y="-7">℞</text>' : '') +
+            '<title>' + escapeHtml(planet.name + ' в ' + planet.sign + ', ' + Number(planet.degree).toFixed(2) + '°') + '</title></g>';
+    }).join('');
+    return '<section class="natal-wheel-section"><h4>Карта рождения</h4>' +
+        '<p class="natal-muted">Круг показывает знаки, 12 домов и положения планет. Асцендент расположен слева.</p>' +
+        '<div class="natal-wheel-wrap"><svg class="natal-wheel" viewBox="0 0 360 360" role="img" aria-label="Круг натальной карты с планетами, знаками и домами">' +
+        '<circle class="natal-wheel-outer" cx="180" cy="180" r="151"/><circle class="natal-wheel-ring" cx="180" cy="180" r="118"/>' +
+        '<circle class="natal-wheel-inner" cx="180" cy="180" r="76"/>' + houseLines + signLabels + houseLabels + aspectLines + planetNodes +
+        '<line class="natal-wheel-asc" x1="20" y1="180" x2="105" y2="180"/><text class="natal-wheel-asc-label" x="24" y="169">ASC</text>' +
+        '<text class="natal-wheel-center" x="180" y="176">ASTRO</text><text class="natal-wheel-center-sub" x="180" y="192">NATAL</text>' +
+        '</svg></div><div class="natal-wheel-legend"><span><i class="legend-planet"></i> Планеты</span><span><i class="legend-supportive"></i> Гармоничные аспекты</span><span><i class="legend-tense"></i> Напряжённые аспекты</span></div></section>';
+}
+
 function renderNatalChart(data) {
     const approximate = data.calculation.timeAccuracy === 'approximate';
     const reading = buildNatalReading(data);
@@ -414,6 +483,7 @@ function renderNatalChart(data) {
         escapeHtml(data.calculation.timezone) + ' · UTC' + escapeHtml(data.calculation.utcOffset) + '</span></div>' +
         (approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : '') +
         '<div class="natal-section"><h4>Положения планет</h4>' + planets + '</div>' +
+        buildNatalWheel(data) +
         '<details class="natal-details" open><summary>Как читать ваши положения</summary>' +
         '<p class="natal-muted">В астрологической традиции планета описывает тему, знак — стиль её проявления, а дом — жизненную сферу, где тема заметнее всего.</p>' +
         '<div class="natal-interpretation-list">' + reading.planets + '</div></details>' +
