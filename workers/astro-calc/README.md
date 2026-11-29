@@ -39,7 +39,7 @@ The response contains the timezone resolved from the selected coordinates, UTC i
 ## Validation and release gates
 
 Before production use:
-1. Run `npm ci && npm test`.
+1. Run `npm install && npm test` (generate and commit a lockfile before production deployment).
 2. Compare sample charts against an independent ephemeris/reference calculator, documenting date, coordinates, timezone, house system, and tolerances.
 3. Validate historical DST cases and ambiguous/nonexistent local times.
 4. Validate city candidates and timezone-border locations.
