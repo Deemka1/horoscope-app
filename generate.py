@@ -559,7 +559,7 @@ def build_transit_interpretations(planet_positions, contextual_aspects, limit=3)
             "houses": [aspect["house1"], aspect["house2"]],
             "interpretation": (
                 f'В астрологической традиции {aspect["aspect"]} связывает темы '
-                f'{PLANET_THEMES[first["key"]} и {PLANET_THEMES[second["key"]]}. '
+                f'{PLANET_THEMES[first["key"]]} и {PLANET_THEMES[second["key"]]}. '
                 f'{ASPECT_INTERPRETATIONS[aspect["aspect"]]} '
                 f'В солнечном гороскопе это затрагивает сферы '
                 f'{first_topic} и {second_topic}.'
