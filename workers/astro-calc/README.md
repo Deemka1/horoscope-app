@@ -7,7 +7,7 @@ This worker is a replacement candidate for the current `astro-calc` Cloudflare W
 - `astronomy-engine@2.1.19`: MIT. Geocentric planetary vectors and ecliptic coordinates.
 - `tz-lookup@6.1.25`: CC0-1.0. Geographic coordinate to IANA time-zone lookup. Its bundled boundary dataset is old (2019), so timezone-border locations need explicit validation before production.
 - `@js-temporal/polyfill@0.5.1`: ISC. Converts a local civil birth time to an instant using IANA timezone rules and rejects ambiguous/nonexistent DST wall times.
-- `wrangler`: Cloudflare deployment tooling; development dependency only.
+- `wrangler`: invoked through `npx` for local development/deployment; not part of the worker runtime dependencies.
 
 No Swiss Ephemeris, Kerykeion, AGPL dependency, or paid ephemeris license is introduced in this worker.
 
