@@ -34,7 +34,7 @@ The response contains the timezone resolved from the selected coordinates, UTC i
 - Whole Sign houses. The Ascendant degree is retained separately; the first house begins at 0° of the Ascendant's sign.
 - Major aspects: conjunction, sextile, square, trine, opposition.
 - Retrograde status is estimated from a symmetric one-hour longitude difference (30 minutes before and after the birth instant).
-- The Ascendant is found as the eastern ecliptic/horizon intersection using local sidereal time, geographic latitude, and date-specific mean obliquity.
+- The Ascendant is found as the eastern ecliptic/horizon intersection using local sidereal time, geographic latitude, and date-specific coordinate rotation. At polar dates where the ecliptic does not intersect the horizon, the API returns a clear validation error instead of an opaque calculation failure.
 
 ## Validation and release gates
 
