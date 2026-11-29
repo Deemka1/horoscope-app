@@ -261,6 +261,85 @@ test("Natal positions match independent Swiss Ephemeris fixtures across hemisphe
         pluto: 277.285427
       }
     }
+    ,
+    {
+      name: "Longyearbyen high Arctic latitude",
+      place: { name: "Longyearbyen, Svalbard", lat: 78.2232, lon: 15.6469 },
+      birth: { year: 1990, month: 1, day: 15, hour: 12, minute: 0 },
+      utc: "1990-01-15T11:00:00.000Z",
+      ascendant: 338.396653,
+      planets: {
+        sun: 295.035826, moon: 166.980168, mercury: 281.374455,
+        venus: 300.710349, mars: 259.879432, jupiter: 93.370881,
+        saturn: 287.309601, uranus: 276.610869, neptune: 282.564233,
+        pluto: 227.427361
+      }
+    },
+    {
+      name: "Utqiagvik Arctic Alaska",
+      place: { name: "Utqiagvik, Alaska, USA", lat: 71.2906, lon: -156.7887 },
+      birth: { year: 2000, month: 6, day: 1, hour: 12, minute: 0 },
+      utc: "2000-06-01T20:00:00.000Z",
+      ascendant: 153.753974,
+      planets: {
+        sun: 71.607841, moon: 62.126815, mercury: 93.872661,
+        venus: 68.999149, mars: 80.069111, jupiter: 53.689301,
+        saturn: 53.243356, uranus: 320.801630, neptune: 306.416699,
+        pluto: 251.538286
+      }
+    },
+    {
+      name: "Singapore near equator",
+      place: { name: "Singapore", lat: 1.3521, lon: 103.8198 },
+      birth: { year: 2000, month: 6, day: 1, hour: 12, minute: 0 },
+      utc: "2000-06-01T04:00:00.000Z",
+      ascendant: 141.737385,
+      planets: {
+        sun: 70.968756, moon: 52.244060, mercury: 92.931706,
+        venus: 68.179877, mars: 79.614862, jupiter: 53.534845,
+        saturn: 53.160180, uranus: 320.805490, neptune: 306.424947,
+        pluto: 251.556353
+      }
+    },
+    {
+      name: "Reykjavik",
+      place: { name: "Reykjavik, Iceland", lat: 64.1466, lon: -21.9426 },
+      birth: { year: 1980, month: 12, day: 1, hour: 12, minute: 0 },
+      utc: "1980-12-01T12:00:00.000Z",
+      ascendant: 258.622326,
+      planets: {
+        sun: 249.459026, moon: 182.365254, mercury: 233.518238,
+        venus: 219.177867, mars: 277.173686, jupiter: 186.103843,
+        saturn: 187.781844, uranus: 236.689878, neptune: 261.910856,
+        pluto: 203.442586
+      }
+    },
+    {
+      name: "Buenos Aires",
+      place: { name: "Buenos Aires, Argentina", lat: -34.6037, lon: -58.3816 },
+      birth: { year: 1995, month: 7, day: 9, hour: 12, minute: 0 },
+      utc: "1995-07-09T15:00:00.000Z",
+      ascendant: 185.747440,
+      planets: {
+        sun: 106.945373, moon: 247.004412, mercury: 88.251749,
+        venus: 95.319898, mars: 173.193173, jupiter: 246.403604,
+        saturn: 354.743081, uranus: 298.975663, neptune: 294.366837,
+        pluto: 238.056761
+      }
+    },
+    {
+      name: "Tokyo",
+      place: { name: "Tokyo, Japan", lat: 35.6762, lon: 139.6503 },
+      birth: { year: 2010, month: 3, day: 21, hour: 6, minute: 0 },
+      utc: "2010-03-20T21:00:00.000Z",
+      ascendant: 4.641287,
+      planets: {
+        sun: 0.143394, moon: 58.107186, mercury: 6.401060,
+        venus: 16.582586, mars: 120.902876, jupiter: 344.641069,
+        saturn: 181.377174, uranus: 356.776800, neptune: 327.393342,
+        pluto: 275.341818
+      }
+    }
   ];
 
   for (const fixture of fixtures) {
