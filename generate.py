@@ -904,7 +904,11 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
         })
 
     return {
-        "exact_aspect_events": exact_aspects[:20],\n        "exact_planet_ingresses": exact_ingresses[:20],\n        "event_time_zone": exact_events["event_time_zone"],\n        "event_time_precision": exact_events["event_time_precision"],\n        "sample_count": len(sample_dates),
+        "exact_aspect_events": exact_aspects[:20],
+        "exact_planet_ingresses": exact_ingresses[:20],
+        "event_time_zone": exact_events["event_time_zone"],
+        "event_time_precision": exact_events["event_time_precision"],
+        "sample_count": len(sample_dates),
         "sample_start": sample_dates[0].strftime("%d.%m.%Y"),
         "sample_end": sample_dates[-1].strftime("%d.%m.%Y"),
         "sampling_note": (
