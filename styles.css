@@ -741,3 +741,64 @@ body {
     font-size: .75rem;
     line-height: 1.45;
 }
+
+
+.natal-reading-intro {
+    margin: 8px 0 14px;
+    color: var(--text-dim);
+    font-size: .88rem;
+    line-height: 1.55;
+}
+.natal-interpretation-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+.natal-interpretation {
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg-card);
+}
+.natal-interpretation strong {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--text);
+    font-size: .86rem;
+    font-weight: 600;
+}
+.natal-interpretation p {
+    margin: 6px 0 0;
+    color: var(--text-dim);
+    font-size: .82rem;
+    line-height: 1.55;
+}
+.natal-orb {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-size: .74rem;
+    font-weight: 400;
+}
+.natal-guide-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+.natal-guide-row {
+    display: grid;
+    gap: 3px;
+    padding: 8px 10px;
+    border-left: 2px solid var(--accent);
+}
+.natal-guide-row strong {
+    color: var(--text);
+    font-size: .8rem;
+    font-weight: 600;
+}
+.natal-guide-row span {
+    color: var(--text-muted);
+    font-size: .78rem;
+    line-height: 1.4;
+}

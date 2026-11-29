@@ -33,13 +33,13 @@ The response contains the timezone resolved from the selected coordinates, UTC i
 - Geocentric planetary positions.
 - Whole Sign houses. The Ascendant degree is retained separately; the first house begins at 0° of the Ascendant's sign.
 - Major aspects: conjunction, sextile, square, trine, opposition.
-- Retrograde status is estimated from a symmetric 24-hour longitude difference.
+- Retrograde status is estimated from a symmetric one-hour longitude difference (30 minutes before and after the birth instant).
 - The Ascendant is found as the eastern ecliptic/horizon intersection using local sidereal time, geographic latitude, and date-specific mean obliquity.
 
 ## Validation and release gates
 
 - Unit tests, runtime dependency audit, Wrangler dry-run, and live staging smoke tests are run in GitHub Actions.
-- Sample charts have been independently compared against Swiss Ephemeris for the checked test cases. This is not a full ephemeris accuracy certification.
+- Sample charts are checked against independent Swiss Ephemeris 2.10.03 fixtures for Helsinki, New York, Sydney, Quito, and Moscow, including all ten planetary longitudes, Ascendant, and local-to-UTC conversion. This is a regression suite for the checked cases, not a full ephemeris accuracy certification.
 - Historical timezone boundaries and city matches near timezone borders still need broader validation.
 - Generate and commit a lockfile before production release.
 
