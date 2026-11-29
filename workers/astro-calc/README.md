@@ -34,29 +34,44 @@ The response contains the timezone resolved from the selected coordinates, UTC i
 - Whole Sign houses. The Ascendant degree is retained separately; the first house begins at 0° of the Ascendant's sign.
 - Major aspects: conjunction, sextile, square, trine, opposition.
 - Retrograde status is estimated from a symmetric 24-hour longitude difference.
-- The Ascendant is found as the eastern ecliptic/horizon intersection using local sidereal time, geographic latitude, and date-specific mean obliquity. It is not the previous Worker formula.
+- The Ascendant is found as the eastern ecliptic/horizon intersection using local sidereal time, geographic latitude, and date-specific mean obliquity.
 
 ## Validation and release gates
 
-Before production use:
-1. Run `npm install && npm test` (generate and commit a lockfile before production deployment).
-2. Compare sample charts against an independent ephemeris/reference calculator, documenting date, coordinates, timezone, house system, and tolerances.
-3. Validate historical DST cases and ambiguous/nonexistent local times.
-4. Validate city candidates and timezone-border locations.
-5. Connect the new API to the UI and update the privacy notice (POST body, no persistence).
-6. Deploy the Worker manually in Cloudflare only after explicit approval and a successful staging test.
+- Unit tests, runtime dependency audit, Wrangler dry-run, and live staging smoke tests are run in GitHub Actions.
+- Sample charts have been independently compared against Swiss Ephemeris for the checked test cases. This is not a full ephemeris accuracy certification.
+- Historical timezone boundaries and city matches near timezone borders still need broader validation.
+- Generate and commit a lockfile before production release.
 
-## Safe staging deployment from the browser
+## Cloudflare deployment: staging and production are separate
 
-The Wrangler name is deliberately `astro-calc-staging`, not `astro-calc`. The current production Worker will not be overwritten.
+The top-level Wrangler target is deliberately `astro-calc-staging`. It is safe to use with the existing staging Worker. A separate named Wrangler environment targets production.
 
-Use Cloudflare Workers Builds to connect this staging Worker to the GitHub branch:
-1. In Cloudflare → Workers & Pages, create a Worker named `astro-calc-staging` and deploy the starter once. Confirm its `workers.dev` subdomain is enabled.
-2. Open that Worker → Settings → Builds → Connect. Connect the GitHub repository `Deemka1/horoscope-app`.
-3. Configure the repository branch as `feat/independent-natal-engine`, root directory as `workers/astro-calc`, build command as `npm install`, and deploy command as `npx wrangler deploy`. Restrict watched paths to `workers/astro-calc/**` if the dashboard offers path filters.
-4. Save the build configuration. A new commit that changes a file under `workers/astro-calc/` should trigger the first build.
-5. Copy the exact staging `workers.dev` URL shown in Cloudflare. Test `/geocode?q=Helsinki` and `POST /calculate` before connecting the frontend.
+### Staging Worker
 
-This uses Cloudflare's own Git integration/build token rather than asking you to paste an API token into chat or GitHub. Do not change the frontend API URL yet. Production remains on the existing `astro-calc` Worker until staging is verified and you explicitly approve the switch.
+- Cloudflare Worker name: `astro-calc-staging`
+- GitHub branch: `feat/independent-natal-engine`
+- Root directory: `workers/astro-calc`
+- Build command: `npm install`
+- Deploy command: `npx wrangler deploy`
+- Watched paths, if available: `workers/astro-calc/**`
 
-Build trigger check: a documentation-only commit in this directory can be used to confirm that the connected Cloudflare Workers Builds integration detects commits on the configured production branch.
+### Production Worker (only when ready)
+
+Create a second Cloudflare Worker named exactly `astro-calc`; do not repurpose or rename the staging Worker.
+
+Connect this second Worker to the same repository and branch, with:
+- GitHub branch: `feat/independent-natal-engine`
+- Root directory: `workers/astro-calc`
+- Build command: `npm install`
+- Deploy command: `npx wrangler deploy --env production`
+- Watched paths, if available: `workers/astro-calc/**`
+
+The production Wrangler environment explicitly names the Worker `astro-calc` and restricts CORS to `https://deemka1.github.io`. The staging default remains `astro-calc-staging`. These targets must never share the same Cloudflare Worker service/build configuration.
+
+After Cloudflare reports the production Worker deployed, test its exact `workers.dev` URL:
+1. `GET /geocode?q=Helsinki`
+2. `POST /calculate` with a synthetic test birth date/time.
+3. Confirm timezone, UTC conversion, Ascendant, ten planets, twelve houses, aspects, and CORS.
+
+Do not switch the frontend API URL or publish GitHub Pages until the production endpoint has passed these checks and the change has been explicitly approved. Do not paste Cloudflare API tokens or secrets into chat or GitHub.
