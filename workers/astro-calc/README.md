@@ -58,3 +58,5 @@ Use Cloudflare Workers Builds to connect this staging Worker to the GitHub branc
 5. Copy the exact staging `workers.dev` URL shown in Cloudflare. Test `/geocode?q=Helsinki` and `POST /calculate` before connecting the frontend.
 
 This uses Cloudflare's own Git integration/build token rather than asking you to paste an API token into chat or GitHub. Do not change the frontend API URL yet. Production remains on the existing `astro-calc` Worker until staging is verified and you explicitly approve the switch.
+
+Build trigger check: a documentation-only commit in this directory can be used to confirm that the connected Cloudflare Workers Builds integration detects commits on the configured production branch.
