@@ -145,7 +145,7 @@ function localBirthInstant(birth, timeZone) {
     throw new RangeError("Проверьте дату и время рождения");
   }
 
-  const plain = Temporal.PlainDateTime.from(fields);
+  const plain = Temporal.PlainDateTime.from(fields, { overflow: "reject" });
   // Rejects dates that do not exist and wall times repeated/skipped by DST.
   const zoned = plain.toZonedDateTime(timeZone, { disambiguation: "reject" });
   return {
