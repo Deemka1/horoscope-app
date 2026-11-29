@@ -508,6 +508,151 @@ def get_period_sample_dates(period_start, period_end, period_name, today):
 
 
 
+ASTRO_MOMENT_CACHE = {}
+
+
+def get_astro_data_at(moment):
+    """Return planetary longitudes for a Moscow-local moment, cached to the minute."""
+    local_moment = moment.astimezone(MOSCOW_TZ).replace(second=0, microsecond=0)
+    cache_key = local_moment.isoformat()
+    if cache_key not in ASTRO_MOMENT_CACHE:
+        subject = AstrologicalSubjectFactory.from_birth_data(
+            name="ASTRO exact transit",
+            year=local_moment.year, month=local_moment.month, day=local_moment.day,
+            hour=local_moment.hour, minute=local_moment.minute, seconds=0,
+            **MOSCOW_LOCATION, online=False
+        )
+        ASTRO_MOMENT_CACHE[cache_key] = {
+            key: {
+                "key": key, "name": display_name,
+                "sign": normalize_sign(getattr(subject, key).sign),
+                "longitude": float(getattr(subject, key).abs_pos) % 360.0,
+                "retrograde": bool(getattr(subject, key).retrograde)
+                    if getattr(subject, key).retrograde is not None else False,
+            }
+            for key, display_name in PLANET_CONFIG
+        }
+    return ASTRO_MOMENT_CACHE[cache_key]
+
+
+EXACT_ASPECT_TARGETS = (
+    ("соединение", (0.0,)),
+    ("секстиль", (60.0, 300.0)),
+    ("квадрат", (90.0, 270.0)),
+    ("трин", (120.0, 240.0)),
+    ("оппозиция", (180.0,)),
+)
+EXACT_EVENT_CACHE = {}
+
+
+def signed_angle_error(longitude, target):
+    return (longitude - target + 180.0) % 360.0 - 180.0
+
+
+def find_exact_transit_events(period_start, period_end):
+    """Scan six-hour brackets and refine exact aspects/ingresses to minute precision."""
+    cache_key = (period_start.isoformat(), period_end.isoformat())
+    if cache_key in EXACT_EVENT_CACHE:
+        return EXACT_EVENT_CACHE[cache_key]
+
+    start = datetime.combine(period_start, datetime.min.time(), tzinfo=MOSCOW_TZ)
+    end = datetime.combine(period_end + timedelta(days=1), datetime.min.time(), tzinfo=MOSCOW_TZ)
+    moments = []
+    cursor = start
+    while cursor < end:
+        moments.append(cursor)
+        cursor += timedelta(hours=6)
+    moments.append(end)
+    samples = [get_astro_data_at(moment) for moment in moments]
+
+    aspect_events, ingress_events = [], []
+    last_aspect_at = {}
+
+    def relative_error(moment, first_key, second_key, target):
+        positions = get_astro_data_at(moment)
+        relative = (positions[second_key]["longitude"] - positions[first_key]["longitude"]) % 360.0
+        return signed_angle_error(relative, target)
+
+    def refine_aspect(left, right, first_key, second_key, target, left_error):
+        low, high, low_error = left, right, left_error
+        while (high - low).total_seconds() > 60:
+            middle = low + (high - low) / 2
+            middle_error = relative_error(middle, first_key, second_key, target)
+            if low_error == 0 or low_error * middle_error <= 0:
+                high = middle
+            else:
+                low, low_error = middle, middle_error
+        return (low + (high - low) / 2).replace(second=0, microsecond=0)
+
+    for index in range(len(moments) - 1):
+        left, right = moments[index], moments[index + 1]
+        first_sample, second_sample = samples[index], samples[index + 1]
+        for planet_index, (first_key, first_planet) in enumerate(first_sample.items()):
+            remaining = list(first_sample.items())[planet_index + 1:]
+            for second_key, second_planet in remaining:
+                next_first, next_second = second_sample[first_key], second_sample[second_key]
+                rel_left = (second_planet["longitude"] - first_planet["longitude"]) % 360.0
+                rel_right = (next_second["longitude"] - next_first["longitude"]) % 360.0
+                rel_step = (rel_right - rel_left + 180.0) % 360.0 - 180.0
+                if abs(rel_step) > 30.0:
+                    continue
+                for aspect_name, targets in EXACT_ASPECT_TARGETS:
+                    for target in targets:
+                        error_left = signed_angle_error(rel_left, target)
+                        error_right = signed_angle_error(rel_right, target)
+                        if error_left == 0 or error_right == 0 or error_left * error_right < 0:
+                            exact_at = refine_aspect(
+                                left, right, first_key, second_key, target, error_left
+                            )
+                            key = (first_key, second_key, aspect_name)
+                            previous = last_aspect_at.get(key)
+                            if previous and abs((exact_at - previous).total_seconds()) < 10800:
+                                continue
+                            last_aspect_at[key] = exact_at
+                            aspect_events.append({
+                                "planet1_key": first_key, "planet2_key": second_key,
+                                "planet1": first_planet["name"], "planet2": second_planet["name"],
+                                "aspect": aspect_name,
+                                "exact_at": exact_at.strftime("%d.%m.%Y %H:%M"),
+                                "_sort_at": exact_at,
+                            })
+
+        for planet_key, current in first_sample.items():
+            following = second_sample[planet_key]
+            if current["sign"] == following["sign"]:
+                continue
+            low, high = left, right
+            while (high - low).total_seconds() > 60:
+                middle = low + (high - low) / 2
+                if get_astro_data_at(middle)[planet_key]["sign"] == current["sign"]:
+                    low = middle
+                else:
+                    high = middle
+            exact_at = (low + (high - low) / 2).replace(second=0, microsecond=0)
+            ingress_events.append({
+                "planet_key": planet_key, "planet": current["name"],
+                "from_sign": SIGN_RU.get(current["sign"], current["sign"]),
+                "to_sign": SIGN_RU.get(following["sign"], following["sign"]),
+                "exact_at": exact_at.strftime("%d.%m.%Y %H:%M"),
+                "_sort_at": exact_at,
+            })
+
+    aspect_events.sort(key=lambda item: item["_sort_at"])
+    ingress_events.sort(key=lambda item: item["_sort_at"])
+    for event in aspect_events + ingress_events:
+        event.pop("_sort_at", None)
+    result = {
+        "aspect_exact_events": aspect_events,
+        "planet_ingresses": ingress_events,
+        "event_time_zone": "Europe/Moscow",
+        "event_time_precision": "до минуты",
+        "event_sampling_hours": 6,
+    }
+    EXACT_EVENT_CACHE[cache_key] = result
+    return result
+
+
+
 def get_solar_house_context(horoscope_sign, planet_positions, major_aspects):
     """Map transiting signs to whole-sign houses from the horoscope Sun sign."""
     sign_index = SIGN_ORDER.index(horoscope_sign)
@@ -734,14 +879,37 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
     for change in planet_changes:
         change.pop("_sort_date", None)
 
+    exact_events = find_exact_transit_events(sample_dates[0], sample_dates[-1])
+    exact_aspects = []
+    for event in exact_events["aspect_exact_events"]:
+        event_moment = datetime.strptime(event["exact_at"], "%d.%m.%Y %H:%M").replace(tzinfo=MOSCOW_TZ)
+        event_positions = get_astro_data_at(event_moment)
+        house1 = (SIGN_ORDER.index(event_positions[event["planet1_key"]]["sign"]) - sign_index) % 12 + 1
+        house2 = (SIGN_ORDER.index(event_positions[event["planet2_key"]]["sign"]) - sign_index) % 12 + 1
+        exact_aspects.append({
+            **event, "house1": house1, "house2": house2,
+            "house1_topic": SIGN_HOUSE_TOPICS[house1 - 1],
+            "house2_topic": SIGN_HOUSE_TOPICS[house2 - 1],
+        })
+
+    exact_ingresses = []
+    for event in exact_events["planet_ingresses"]:
+        event_moment = datetime.strptime(event["exact_at"], "%d.%m.%Y %H:%M").replace(tzinfo=MOSCOW_TZ)
+        event_positions = get_astro_data_at(event_moment)
+        house_number = (SIGN_ORDER.index(event_positions[event["planet_key"]]["sign"]) - sign_index) % 12 + 1
+        exact_ingresses.append({
+            **event, "house": house_number,
+            "house_topic": SIGN_HOUSE_TOPICS[house_number - 1],
+        })
+
     return {
-        "sample_count": len(sample_dates),
+        "exact_aspect_events": exact_aspects[:20],\n        "exact_planet_ingresses": exact_ingresses[:20],\n        "event_time_zone": exact_events["event_time_zone"],\n        "event_time_precision": exact_events["event_time_precision"],\n        "sample_count": len(sample_dates),
         "sample_start": sample_dates[0].strftime("%d.%m.%Y"),
         "sample_end": sample_dates[-1].strftime("%d.%m.%Y"),
         "sampling_note": (
-            "Планетные положения и аспекты рассчитаны на 12:00 по Москве для каждого дня. "
-            "Даты смены знака показывают первый дневной срез с новым знаком; точный час "
-            "перехода в этой сводке не определяется. Краткие аспекты, возникшие и завершившиеся "
+            "Тренды орбисов основаны на ежедневных срезах в 12:00 по Москве. Точные контакты и переходы уточняются отдельным поиском с шагом 6 часов и доводятся до минуты. "
+            "Старые даты смены знака показывают первый дневной срез с новым знаком; точное время приведено отдельно. "
+            "Краткие аспекты, возникшие и завершившиеся "
             "между двумя срезами, могут не попасть в список."
         ),
         "aspect_events": aspect_events[:12],
