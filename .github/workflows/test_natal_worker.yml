@@ -36,3 +36,13 @@ jobs:
         run: npm test
       - name: Bundle Cloudflare Worker without deploying
         run: npx --yes wrangler@latest deploy --dry-run --outdir=dist
+
+      - name: Smoke-test deployed Cloudflare staging Worker
+        run: |
+          for attempt in $(seq 1 24); do
+            node ../../.github/scripts/staging-smoke.mjs && exit 0
+            echo "Staging is not ready yet (attempt $attempt/24); retrying in 10 seconds"
+            sleep 10
+          done
+          echo "Cloudflare staging smoke test failed"
+          exit 1
