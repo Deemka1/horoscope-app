@@ -39,7 +39,7 @@ The response contains the timezone resolved from the selected coordinates, UTC i
 ## Validation and release gates
 
 - Unit tests, runtime dependency audit, Wrangler dry-run, and live staging smoke tests are run in GitHub Actions.
-- Sample charts are checked against independent Swiss Ephemeris 2.10.03 fixtures for Helsinki, New York, Sydney, Quito, and Moscow, including all ten planetary longitudes, Ascendant, and local-to-UTC conversion. This is a regression suite for the checked cases, not a full ephemeris accuracy certification.
+- Sample charts are checked against independently generated Swiss Ephemeris 2.10.03 fixtures for Helsinki, New York, Sydney, Quito, Moscow, Tromsø, Singapore, Reykjavík, Buenos Aires, and Tokyo. Each fixture checks all ten geocentric tropical planetary longitudes, the Ascendant, and local-to-UTC conversion. The set covers both hemispheres, the equator, high northern latitudes, and a range of historical timezone rules. This is a regression suite for the checked cases, not a full ephemeris accuracy certification.
 - Historical timezone boundaries and city matches near timezone borders still need broader validation.
 - Generate and commit a lockfile before production release.
 
