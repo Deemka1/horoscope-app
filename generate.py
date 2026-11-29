@@ -483,6 +483,7 @@ for sign in SIGNS:
         
         mercury_status = "ретроградный" if astro["mercury_retrograde"] else "прямой"
         astro_fact = (
+            f"Срез на {astro['date_str']}: "
             f"Солнце: {sun_ru} | "
             f"Луна: {moon_ru} | "
             f"Меркурий: {mercury_ru} ({mercury_status}) | "
