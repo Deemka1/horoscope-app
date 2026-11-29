@@ -614,6 +614,11 @@ def build_transit_interpretations(planet_positions, contextual_aspects, limit=3)
 
 def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
     """Summarize daily planetary sign changes and aspect-orb trends for a forecast period."""
+    if not sample_dates or len(sample_dates) != len(astro_samples):
+        raise ValueError("Transit timeline requires matching, non-empty dates and ephemeris samples")
+    if any(sample_dates[index] >= sample_dates[index + 1] for index in range(len(sample_dates) - 1)):
+        raise ValueError("Transit timeline sample dates must be strictly increasing")
+
     sign_index = SIGN_ORDER.index(horoscope_sign)
     aspect_tracks = {}
     planet_changes = []
@@ -736,7 +741,8 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
         "sampling_note": (
             "Планетные положения и аспекты рассчитаны на 12:00 по Москве для каждого дня. "
             "Даты смены знака показывают первый дневной срез с новым знаком; точный час "
-            "перехода в этой сводке не определяется."
+            "перехода в этой сводке не определяется. Краткие аспекты, возникшие и завершившиеся "
+            "между двумя срезами, могут не попасть в список."
         ),
         "aspect_events": aspect_events[:12],
         "planet_sign_changes": planet_changes[:12],
