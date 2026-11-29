@@ -1,4 +1,4 @@
-const VERSION = '2026.11.29.3';
+const VERSION = '2026.11.29.4';
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
@@ -113,13 +113,35 @@ function renderForecast() {
             `).join('')
             : '<div class="forecast-text">Смен знаков между дневными срезами не обнаружено.</div>';
 
+        const exactAspectRows = timeline && Array.isArray(timeline.exact_aspect_events) && timeline.exact_aspect_events.length
+            ? timeline.exact_aspect_events.slice(0, 10).map(item => `
+                <div class="timeline-event">
+                    <div class="timeline-event-title">${item.planet1} — ${item.planet2}: ${item.aspect}</div>
+                    <div class="timeline-event-meta">Точное время аспекта: ${item.exact_at} МСК · ${item.house1}-й и ${item.house2}-й дома</div>
+                </div>
+            `).join('')
+            : '<div class="forecast-text">Точных мажорных аспектов в выбранном периоде не найдено.</div>';
+
+        const exactIngressRows = timeline && Array.isArray(timeline.exact_planet_ingresses) && timeline.exact_planet_ingresses.length
+            ? timeline.exact_planet_ingresses.slice(0, 10).map(item => `
+                <div class="timeline-change">
+                    <strong>${item.planet}</strong>: ${item.from_sign} → ${item.to_sign}
+                    <span>Точный переход: ${item.exact_at} МСК · ${item.house}-й дом — ${item.house_topic}</span>
+                </div>
+            `).join('')
+            : '<div class="forecast-text">Переходов планет в другие знаки в выбранном периоде не найдено.</div>';
+
         const periodTimelineBlock = timeline ? `
             <div class="forecast-section timeline-section">
                 <div class="forecast-label">Динамика транзитов в течение периода</div>
                 <div class="timeline-note">Ежедневные срезы: ${timeline.sample_count} · ${timeline.sample_start} — ${timeline.sample_end}</div>
-                <div class="timeline-subtitle">Аспекты и их орбисы</div>
+                <div class="timeline-subtitle">Точные аспекты · ${timeline.event_time_precision || 'уточняются'}</div>
+                ${exactAspectRows}
+                <div class="timeline-subtitle">Точные переходы планет · МСК</div>
+                ${exactIngressRows}
+                <div class="timeline-subtitle">Общая динамика орбисов</div>
                 ${timelineAspectRows}
-                <div class="timeline-subtitle">Переходы планет между знаками</div>
+                <div class="timeline-subtitle">Дневные наблюдения смены знаков</div>
                 ${timelineChangeRows}
                 <div class="timeline-note">${timeline.sampling_note}</div>
             </div>
