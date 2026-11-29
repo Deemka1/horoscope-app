@@ -33,37 +33,26 @@ const degrees = (radiansValue) => radiansValue * 180 / Math.PI;
 const normalize360 = (value) => ((value % 360) + 360) % 360;
 const signedAngle = (value) => ((value + 180) % 360 + 360) % 360 - 180;
 
-function julianDate(date) {
-  return date.getTime() / 86400000 + 2440587.5;
-}
-
-function meanObliquity(date) {
-  const t = (julianDate(date) - 2451545.0) / 36525;
-  const arcSeconds =
-    84381.406 -
-    46.836769 * t -
-    0.0001831 * t ** 2 +
-    0.00200340 * t ** 3 -
-    0.000000576 * t ** 4 -
-    0.0000000434 * t ** 5;
-  return arcSeconds / 3600;
-}
-
-function eclipticEquatorial(longitude, obliquity) {
+function eclipticEquatorial(longitude, date) {
+  // Use Astronomy Engine's true-ecliptic-of-date -> true-equator-of-date
+  // rotation so the coordinates are consistent with its GAST sidereal time.
   const lambda = radians(longitude);
-  const epsilon = radians(obliquity);
-  const rightAscension = normalize360(degrees(Math.atan2(
-    Math.cos(epsilon) * Math.sin(lambda),
-    Math.cos(lambda)
-  )));
-  const declination = degrees(Math.asin(
-    Math.max(-1, Math.min(1, Math.sin(epsilon) * Math.sin(lambda)))
-  ));
-  return { rightAscension, declination };
+  const eclipticVector = [Math.cos(lambda), Math.sin(lambda), 0];
+  const rotation = Astronomy.Rotation_ECT_EQD(date).rot;
+  const x = rotation[0][0] * eclipticVector[0] +
+    rotation[0][1] * eclipticVector[1];
+  const y = rotation[1][0] * eclipticVector[0] +
+    rotation[1][1] * eclipticVector[1];
+  const z = rotation[2][0] * eclipticVector[0] +
+    rotation[2][1] * eclipticVector[1];
+  return {
+    rightAscension: normalize360(degrees(Math.atan2(y, x))),
+    declination: degrees(Math.asin(Math.max(-1, Math.min(1, z))))
+  };
 }
 
-function altitudeSine(longitude, latitude, localSiderealDegrees, obliquity) {
-  const { rightAscension, declination } = eclipticEquatorial(longitude, obliquity);
+function altitudeSine(longitude, latitude, localSiderealDegrees, date) {
+  const { rightAscension, declination } = eclipticEquatorial(longitude, date);
   const hourAngle = radians(signedAngle(localSiderealDegrees - rightAscension));
   const phi = radians(latitude);
   const delta = radians(declination);
@@ -89,21 +78,20 @@ export function calculateAscendant(date, latitude, longitude) {
 
   const gastHours = Astronomy.SiderealTime(date);
   const localSiderealDegrees = normalize360(gastHours * 15 + longitude);
-  const obliquity = meanObliquity(date);
   const step = 0.5;
   const roots = [];
 
   let left = 0;
-  let leftValue = altitudeSine(left, latitude, localSiderealDegrees, obliquity);
+  let leftValue = altitudeSine(left, latitude, localSiderealDegrees, date);
   for (let right = step; right <= 360; right += step) {
-    const rightValue = altitudeSine(right, latitude, localSiderealDegrees, obliquity);
+    const rightValue = altitudeSine(right, latitude, localSiderealDegrees, date);
     if (leftValue === 0 || leftValue * rightValue < 0) {
       let lo = left;
       let hi = right;
       let loValue = leftValue;
       for (let iteration = 0; iteration < 45; iteration += 1) {
         const mid = (lo + hi) / 2;
-        const midValue = altitudeSine(mid, latitude, localSiderealDegrees, obliquity);
+        const midValue = altitudeSine(mid, latitude, localSiderealDegrees, date);
         if (loValue * midValue <= 0) {
           hi = mid;
         } else {
@@ -112,7 +100,7 @@ export function calculateAscendant(date, latitude, longitude) {
         }
       }
       const root = normalize360((lo + hi) / 2);
-      const { rightAscension } = eclipticEquatorial(root, obliquity);
+      const { rightAscension } = eclipticEquatorial(root, date);
       const hourAngle = signedAngle(localSiderealDegrees - rightAscension);
       if (hourAngle < 0 && !roots.some((value) => Math.abs(signedAngle(value - root)) < 0.01)) {
         roots.push(root);
