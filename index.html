@@ -42,12 +42,15 @@
             <div class="screen" id="screen-ascendant">
                 <div class="screen-header">
                     <h1 class="screen-title">Асцендент</h1>
-                    <p class="screen-subtitle">Ваша восходящая карта</p>
+                    <p class="screen-subtitle">Натальная карта по месту и времени рождения</p>
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">Город рождения</label>
-                    <input type="text" class="form-input" id="cityInput" placeholder="Москва" value="Москва">
+                    <input type="text" class="form-input" id="cityInput" placeholder="Москва" value="Москва" autocomplete="off">
+                    <button type="button" class="city-search-btn" id="citySearchBtn" onclick="searchBirthCity()">Найти город</button>
+                    <div class="city-search-status" id="citySearchStatus" aria-live="polite"></div>
+                    <div class="city-suggestions" id="citySuggestions"></div>
                 </div>
                 
                 <div class="form-row">
@@ -103,7 +106,7 @@
                     </label>
                 </div>
                 
-                <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать</button>
+                <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать натальную карту</button>
                 <div id="ascendantResult"></div>
             </div>
             
@@ -123,7 +126,7 @@
                 <div class="about-section">
                     <h2 class="about-title">Что мы считаем</h2>
                     <p class="about-text">
-                        Положение Солнца, Луны, Меркурия, Венеры и Марса. Статус Меркурия (прямой или ретроградный). Асцендент по вашему месту и времени рождения.
+                        Положение Солнца, Луны и восьми планет, их аспекты, Асцендент и 12 домов натальной карты по месту и времени рождения.
                     </p>
                 </div>
                 
