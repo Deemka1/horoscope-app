@@ -54,7 +54,7 @@ Use Cloudflare Workers Builds to connect this staging Worker to the GitHub branc
 1. In Cloudflare → Workers & Pages, create a Worker named `astro-calc-staging` and deploy the starter once. Confirm its `workers.dev` subdomain is enabled.
 2. Open that Worker → Settings → Builds → Connect. Connect the GitHub repository `Deemka1/horoscope-app`.
 3. Configure the repository branch as `feat/independent-natal-engine`, root directory as `workers/astro-calc`, build command as `npm install`, and deploy command as `npx wrangler deploy`. Restrict watched paths to `workers/astro-calc/**` if the dashboard offers path filters.
-4. Save and run the first build. Cloudflare should deploy the Worker named `astro-calc-staging` from the Wrangler config.
+4. Save the build configuration. A new commit that changes a file under `workers/astro-calc/` should trigger the first build.
 5. Copy the exact staging `workers.dev` URL shown in Cloudflare. Test `/geocode?q=Helsinki` and `POST /calculate` before connecting the frontend.
 
 This uses Cloudflare's own Git integration/build token rather than asking you to paste an API token into chat or GitHub. Do not change the frontend API URL yet. Production remains on the existing `astro-calc` Worker until staging is verified and you explicitly approve the switch.
