@@ -5,6 +5,7 @@ on:
     paths:
       - "workers/astro-calc/**"
       - ".github/workflows/test_natal_worker.yml"
+      - ".github/scripts/staging-smoke.mjs"
   push:
     branches:
       - "feat/independent-natal-engine"
