@@ -510,6 +510,65 @@ def get_solar_house_context(horoscope_sign, planet_positions, major_aspects):
     return houses, contextual_aspects
 
 
+PLANET_THEMES = {
+    "sun": "личность, жизненная энергия и самовыражение",
+    "moon": "эмоциональные потребности, привычки и чувство безопасности",
+    "mercury": "мышление, обучение, общение и обмен информацией",
+    "venus": "отношения, ценности, симпатии и материальные ресурсы",
+    "mars": "инициатива, действия, желания и способы отстаивать своё",
+    "jupiter": "рост, обучение, мировоззрение и расширение возможностей",
+    "saturn": "ответственность, границы, дисциплина и долгосрочные задачи",
+    "uranus": "свобода, обновление, независимость и неожиданные повороты",
+    "neptune": "воображение, идеалы, вдохновение и склонность к идеализации",
+    "pluto": "глубинные перемены, контроль, интенсивность и перерождение",
+}
+
+ASPECT_INTERPRETATIONS = {
+    "соединение": "Темы этих планет действуют вместе и усиливают друг друга; важно осознанно направлять общий импульс.",
+    "секстиль": "Аспект символизирует возможность для сотрудничества и развития: результат вероятнее там, где человек сам делает первый шаг.",
+    "квадрат": "Возникает напряжение между двумя темами. Оно может требовать пересмотра привычного подхода и конкретных действий, а не избегания вопроса.",
+    "трин": "Аспект символизирует более естественное взаимодействие тем; важно не принимать благоприятные условия как гарантию результата.",
+    "оппозиция": "На первый план выходит необходимость учитывать две разные потребности и искать между ними рабочий баланс.",
+}
+
+
+def build_transit_interpretations(planet_positions, contextual_aspects, limit=3):
+    """Create concise, sign-specific interpretations from transit aspects and solar houses."""
+    planets_by_name = {planet["name"]: planet for planet in planet_positions}
+    interpretations = []
+
+    for aspect in contextual_aspects[:limit]:
+        first = planets_by_name[aspect["planet1"]]
+        second = planets_by_name[aspect["planet2"]]
+        first_topic = SIGN_HOUSE_TOPICS[aspect["house1"] - 1]
+        second_topic = SIGN_HOUSE_TOPICS[aspect["house2"] - 1]
+        orb = aspect["orb"]
+
+        if orb < 1:
+            strength = "очень точный"
+        elif orb < 3:
+            strength = "точный"
+        else:
+            strength = "заметный"
+
+        interpretations.append({
+            "title": f'{aspect["planet1"]} — {aspect["planet2"]}: {aspect["aspect"]}',
+            "aspect": aspect["aspect"],
+            "orb": orb,
+            "strength": strength,
+            "houses": [aspect["house1"], aspect["house2"]],
+            "interpretation": (
+                f'В астрологической традиции {aspect["aspect"]} связывает темы '
+                f'{PLANET_THEMES[first["key"]} и {PLANET_THEMES[second["key"]]}. '
+                f'{ASPECT_INTERPRETATIONS[aspect["aspect"]]} '
+                f'В солнечном гороскопе это затрагивает сферы '
+                f'{first_topic} и {second_topic}.'
+            ),
+        })
+
+    return interpretations
+
+
 def get_period_info(today, period):
     """Return the calendar range and the date used for the transit snapshot."""
     tomorrow = today + timedelta(days=1)
@@ -614,6 +673,9 @@ for sign in SIGNS:
         solar_houses, contextual_aspects = get_solar_house_context(
             sign.title(), astro["planet_positions"], astro["major_aspects"]
         )
+        transit_interpretations = build_transit_interpretations(
+            astro["planet_positions"], contextual_aspects
+        )
 
         sign_data[period_name] = {
             "date_ref": format_period_range(period_start, period_end),
@@ -621,6 +683,7 @@ for sign in SIGNS:
             "planet_positions": astro["planet_positions"],
             "solar_houses": solar_houses,
             "major_aspects": contextual_aspects,
+            "transit_interpretations": transit_interpretations,
             "venus": venus_text,
             "mars": mars_text,
             "focus": texts['focus'],
