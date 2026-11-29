@@ -56,11 +56,11 @@ The top-level Wrangler target is deliberately `astro-calc-staging`. It is safe t
 - Deploy command: `npx wrangler deploy`
 - Watched paths, if available: `workers/astro-calc/**`
 
-### Production Worker (only when ready)
+### Production Worker (existing service)
 
-Create a second Cloudflare Worker named exactly `astro-calc`; do not repurpose or rename the staging Worker.
+Connect the existing Cloudflare Worker named exactly `astro-calc` to the repository; do not create a duplicate and do not repurpose or rename the staging Worker.
 
-Connect this second Worker to the same repository and branch, with:
+Use:
 - GitHub branch: `feat/independent-natal-engine`
 - Root directory: `workers/astro-calc`
 - Build command: `npm install`
