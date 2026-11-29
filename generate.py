@@ -1,5 +1,6 @@
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from kerykeion import AstrologicalSubjectFactory
 
 SIGN_MAP = {
@@ -371,11 +372,18 @@ YEARLY_TEXTS = {
 def normalize_sign(short_sign):
     return SIGN_MAP.get(short_sign, short_sign)
 
-def get_astro_data(days_offset):
-    target_date = datetime.now() + timedelta(days=days_offset)
+MOSCOW_TZ = ZoneInfo("Europe/Moscow")
+MOSCOW_LOCATION = {"lng": 37.6173, "lat": 55.7558, "tz_str": "Europe/Moscow"}
+RUN_AT = datetime.now(MOSCOW_TZ)
+
+
+def get_astro_data(target_date):
+    """Calculate planetary positions for 12:00 local Moscow time on target_date."""
     subject = AstrologicalSubjectFactory.from_birth_data(
-        name="Future", year=target_date.year, month=target_date.month, day=target_date.day,
-        hour=12, minute=0, lng=37.6173, lat=55.7558, tz_str="Europe/Moscow", online=False
+        name="ASTRO transits",
+        year=target_date.year, month=target_date.month, day=target_date.day,
+        hour=12, minute=0,
+        **MOSCOW_LOCATION, online=False
     )
     return {
         "sun_sign": normalize_sign(subject.sun.sign),
@@ -388,43 +396,84 @@ def get_astro_data(days_offset):
         "date_str": target_date.strftime('%d.%m.%Y')
     }
 
-def get_text_for_period(sign, period):
-    sign_lower = sign.lower()
-    day_of_year = datetime.now().timetuple().tm_yday
-    week_num = datetime.now().isocalendar()[1]
-    month_num = datetime.now().month
-    
+
+def get_period_info(today, period):
+    """Return the calendar range and the date used for the transit snapshot."""
+    tomorrow = today + timedelta(days=1)
+    week_start = today - timedelta(days=today.weekday())
+    next_week_start = week_start + timedelta(days=7)
+
+    next_month_start = date(
+        today.year + (1 if today.month == 12 else 0),
+        1 if today.month == 12 else today.month + 1,
+        1
+    )
+    month_after_next = date(
+        next_month_start.year + (1 if next_month_start.month == 12 else 0),
+        1 if next_month_start.month == 12 else next_month_start.month + 1,
+        1
+    )
+
     if period == "today":
+        return today, today, today
+    if period == "tomorrow":
+        return tomorrow, tomorrow, tomorrow
+    if period == "this_week":
+        return week_start, week_start + timedelta(days=6), today
+    if period == "next_week":
+        return next_week_start, next_week_start + timedelta(days=6), next_week_start
+    if period == "this_month":
+        return date(today.year, today.month, 1), next_month_start - timedelta(days=1), today
+    if period == "next_month":
+        return next_month_start, month_after_next - timedelta(days=1), next_month_start
+    if period == "this_year":
+        return date(today.year, 1, 1), date(today.year, 12, 31), today
+    raise ValueError(f"Unknown forecast period: {period}")
+
+
+def format_period_range(start_date, end_date):
+    if start_date == end_date:
+        return start_date.strftime("%d.%m.%Y")
+    if start_date.year == end_date.year and start_date.month == end_date.month:
+        return f"{start_date.day:02d}–{end_date.strftime('%d.%m.%Y')}"
+    if start_date.year == end_date.year:
+        return f"{start_date.strftime('%d.%m')}–{end_date.strftime('%d.%m.%Y')}"
+    return f"{start_date.strftime('%d.%m.%Y')}–{end_date.strftime('%d.%m.%Y')}"
+
+
+def get_text_for_period(sign, period, reference_date):
+    sign_lower = sign.lower()
+    day_of_year = reference_date.timetuple().tm_yday
+    week_num = reference_date.isocalendar()[1]
+    month_num = reference_date.month
+
+    if period in ("today", "tomorrow"):
         idx = day_of_year % 5
         return {"focus": DAILY_TEXTS[sign_lower]['focus'][idx], "do": DAILY_TEXTS[sign_lower]['do'][idx], "avoid": DAILY_TEXTS[sign_lower]['avoid'][idx]}
-    elif period == "tomorrow":
-        idx = (day_of_year + 1) % 5
-        return {"focus": DAILY_TEXTS[sign_lower]['focus'][idx], "do": DAILY_TEXTS[sign_lower]['do'][idx], "avoid": DAILY_TEXTS[sign_lower]['avoid'][idx]}
-    elif period == "this_week":
-        idx = week_num % 4
-        return {"focus": "Недельный фокус", "do": WEEKLY_TEXTS[sign_lower][idx], "avoid": "Распыления на второстепенное"}
-    elif period == "next_week":
-        idx = (week_num + 1) % 4
-        return {"focus": "Недельный фокус", "do": WEEKLY_TEXTS[sign_lower][idx], "avoid": "Спешки и суеты"}
-    elif period == "this_month":
+    elif period in ("this_week", "next_week"):
+        idx = (week_num - 1) % 4
+        avoid = "Распыления на второстепенное" if period == "this_week" else "Спешки и суеты"
+        return {"focus": "Недельный фокус", "do": WEEKLY_TEXTS[sign_lower][idx], "avoid": avoid}
+    elif period in ("this_month", "next_month"):
         idx = (month_num - 1) % 4
-        return {"focus": "Месячная тема", "do": MONTHLY_TEXTS[sign_lower][idx], "avoid": "Отклонения от курса"}
-    elif period == "next_month":
-        idx = month_num % 4
-        return {"focus": "Месячная тема", "do": MONTHLY_TEXTS[sign_lower][idx], "avoid": "Игнорирования деталей"}
+        avoid = "Отклонения от курса" if period == "this_month" else "Игнорирования деталей"
+        return {"focus": "Месячная тема", "do": MONTHLY_TEXTS[sign_lower][idx], "avoid": avoid}
     elif period == "this_year":
         return {"focus": "Годовая тема", "do": YEARLY_TEXTS[sign_lower], "avoid": "Отклонения от пути"}
     return {"focus": "", "do": "", "avoid": ""}
 
-PERIODS = {"today": 0, "tomorrow": 1, "this_week": 7, "next_week": 14, "this_month": 30, "next_month": 60, "this_year": 365}
+
+PERIODS = ("today", "tomorrow", "this_week", "next_week", "this_month", "next_month", "this_year")
 SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']
 
 horoscope = {}
+today = RUN_AT.date()
 for sign in SIGNS:
     sign_data = {}
-    for period_name, days_offset in PERIODS.items():
-        astro = get_astro_data(days_offset)
-        texts = get_text_for_period(sign, period_name)
+    for period_name in PERIODS:
+        period_start, period_end, astro_date = get_period_info(today, period_name)
+        astro = get_astro_data(astro_date)
+        texts = get_text_for_period(sign, period_name, astro_date)
         
         sun_ru = SIGN_RU.get(astro['sun_sign'], astro['sun_sign'])
         moon_ru = SIGN_RU.get(astro['moon_sign'], astro['moon_sign'])
@@ -434,6 +483,7 @@ for sign in SIGNS:
         
         mercury_status = "ретроградный" if astro["mercury_retrograde"] else "прямой"
         astro_fact = (
+            f"Срез на {astro['date_str']}: "
             f"Солнце: {sun_ru} | "
             f"Луна: {moon_ru} | "
             f"Меркурий: {mercury_ru} ({mercury_status}) | "
@@ -449,7 +499,7 @@ for sign in SIGNS:
             avoid_text += ". Меркурий ретроградный: перепроверяй документы."
         
         sign_data[period_name] = {
-            "date_ref": astro["date_str"],
+            "date_ref": format_period_range(period_start, period_end),
             "astro_fact": astro_fact,
             "venus": venus_text,
             "mars": mars_text,
@@ -459,9 +509,9 @@ for sign in SIGNS:
         }
     horoscope[sign] = sign_data
 
-today_astro = get_astro_data(0)
+today_astro = get_astro_data(today)
 horoscope['meta'] = {
-    'generated_at': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+    'generated_at': RUN_AT.strftime('%Y-%m-%d %H:%M:%S %Z'),
     'current_moon': SIGN_RU.get(today_astro['moon_sign'], today_astro['moon_sign']),
     'current_mercury_rx': today_astro['mercury_retrograde']
 }
