@@ -136,3 +136,77 @@ test("Out-of-range geographic coordinates are rejected", () => {
     birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
   }));
 });
+
+
+test("Natal positions match independent Swiss Ephemeris fixtures across hemispheres and time zones", () => {
+  // Reference values generated independently with Swiss Ephemeris 2.10.03
+  // (geocentric tropical ecliptic longitudes; Whole Sign Ascendant reference).
+  // These cases deliberately span north/south hemispheres, the equator,
+  // negative/positive longitude, leap day, and historical timezone offsets.
+  const fixtures = [
+    {
+      name: "New York",
+      place: { name: "New York, USA", lat: 40.7128, lon: -74.0060 },
+      birth: { year: 2000, month: 1, day: 1, hour: 12, minute: 0 },
+      utc: "2000-01-01T17:00:00.000Z",
+      ascendant: 19.960596,
+      planets: {
+        sun: 280.581304, moon: 225.825076, mercury: 272.213610,
+        venus: 241.817707, mars: 328.124913, jupiter: 25.261596,
+        saturn: 40.391524, uranus: 314.819721, neptune: 303.200396,
+        pluto: 251.462027
+      }
+    },
+    {
+      name: "Sydney",
+      place: { name: "Sydney, Australia", lat: -33.8688, lon: 151.2093 },
+      birth: { year: 1985, month: 7, day: 20, hour: 8, minute: 15 },
+      utc: "1985-07-19T22:15:00.000Z",
+      ascendant: 139.959647,
+      planets: {
+        sun: 117.160888, moon: 141.279227, mercury: 142.724590,
+        venus: 74.845628, mars: 116.605753, jupiter: 313.995909,
+        saturn: 231.495811, uranus: 254.432992, neptune: 271.564309,
+        pluto: 211.940823
+      }
+    },
+    {
+      name: "Quito",
+      place: { name: "Quito, Ecuador", lat: -0.1807, lon: -78.4678 },
+      birth: { year: 2020, month: 2, day: 29, hour: 6, minute: 45 },
+      utc: "2020-02-29T11:45:00.000Z",
+      ascendant: 345.394426,
+      planets: {
+        sun: 340.353235, moon: 44.051361, mercury: 333.298023,
+        venus: 24.864649, mars: 278.965476, jupiter: 289.450787,
+        saturn: 298.114808, uranus: 33.669499, neptune: 348.090958,
+        pluto: 294.245546
+      }
+    },
+    {
+      name: "Moscow",
+      place: { name: "Moscow, Russia", lat: 55.7558, lon: 37.6173 },
+      birth: { year: 1975, month: 11, day: 3, hour: 23, minute: 10 },
+      utc: "1975-11-03T20:10:00.000Z",
+      ascendant: 135.409236,
+      planets: {
+        sun: 220.783614, moon: 224.841631, mercury: 205.999398,
+        venus: 174.259208, mars: 92.614604, jupiter: 16.956120,
+        saturn: 122.862880, uranus: 213.322017, neptune: 250.405529,
+        pluto: 190.325518
+      }
+    }
+  ];
+
+  for (const fixture of fixtures) {
+    const chart = calculateNatalChart({ place: fixture.place, birth: fixture.birth });
+    assert.equal(chart.calculation.utc, fixture.utc, `${fixture.name}: UTC conversion`);
+    const ascDifference = Math.abs(((chart.ascendant.longitude - fixture.ascendant + 540) % 360) - 180);
+    assert.ok(ascDifference < 0.05, `${fixture.name}: expected Ascendant ~${fixture.ascendant}°, received ${chart.ascendant.longitude}°`);
+    for (const planet of chart.planets) {
+      const expected = fixture.planets[planet.key];
+      const difference = Math.abs(((planet.longitude - expected + 540) % 360) - 180);
+      assert.ok(difference < 0.1, `${fixture.name} ${planet.key}: expected ~${expected}°, received ${planet.longitude}°`);
+    }
+  }
+});
