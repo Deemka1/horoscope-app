@@ -600,7 +600,7 @@ def find_exact_transit_events(period_start, period_end):
                     for target in targets:
                         error_left = signed_angle_error(rel_left, target)
                         error_right = signed_angle_error(rel_right, target)
-                        if error_left == 0 or error_right == 0 or error_left * error_right < 0:
+                        if (abs(error_left) <= 15.0 or abs(error_right) <= 15.0) and (error_left == 0 or error_right == 0 or error_left * error_right < 0):
                             exact_at = refine_aspect(
                                 left, right, first_key, second_key, target, error_left
                             )
@@ -896,7 +896,7 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
     for event in exact_events["planet_ingresses"]:
         event_moment = datetime.strptime(event["exact_at"], "%d.%m.%Y %H:%M").replace(tzinfo=MOSCOW_TZ)
         event_positions = get_astro_data_at(event_moment)
-        house_number = (SIGN_ORDER.index(event_positions[event["planet_key"]]["sign"]) - sign_index) % 12 + 1
+        ingress_sign = next(sign for sign, sign_ru in SIGN_RU.items() if sign_ru == event["to_sign"])\n        house_number = (SIGN_ORDER.index(ingress_sign) - sign_index) % 12 + 1
         exact_ingresses.append({
             **event, "house": house_number,
             "house_topic": SIGN_HOUSE_TOPICS[house_number - 1],
