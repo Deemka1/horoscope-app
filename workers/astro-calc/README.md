@@ -51,9 +51,10 @@ Before production use:
 The Wrangler name is deliberately `astro-calc-staging`, not `astro-calc`. Deploying this worker will therefore create a separate staging endpoint and will not overwrite the existing production Worker.
 
 A manual GitHub Actions workflow is provided: `.github/workflows/deploy_natal_worker_staging.yml`. To use it without installing anything locally:
-1. In Cloudflare, create an API token with permission to edit Workers Scripts for this account; copy the account ID from the Cloudflare dashboard.
-2. In GitHub repository Settings → Secrets and variables → Actions, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never paste either value into chat, an issue, or a commit.
-3. Open Actions → Deploy Natal Worker (staging) → Run workflow, select branch `feat/independent-natal-engine`, and run it.
+1. In Cloudflare → Workers & Pages, create a small placeholder Worker named `astro-calc-staging` and deploy it once. This makes the Worker resource exist before CI deploys it.
+2. In Cloudflare → Manage Account → Account API Tokens, create a custom token with Workers Editor scoped only to the `astro-calc-staging` Worker. Copy the account ID from the Cloudflare dashboard.
+3. In GitHub repository Settings → Secrets and variables → Actions, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never paste either value into chat, an issue, or a commit.
+4. Open Actions → Deploy Natal Worker (staging) → Run workflow, select branch `feat/independent-natal-engine`, and run it.
 4. The endpoint will be `https://astro-calc-staging.<your-account-subdomain>.workers.dev` if the workers.dev route is enabled. Copy the actual URL from the successful deployment log.
 5. Test `/geocode?q=Helsinki` and `POST /calculate` before connecting the frontend. The frontend remains pointed at the existing production endpoint until the staging test passes.
 
