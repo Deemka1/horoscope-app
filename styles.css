@@ -198,6 +198,63 @@ body {
     font-weight: 500;
 }
 
+.timeline-section {
+    padding: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.timeline-note {
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    margin: 6px 0 12px;
+}
+.timeline-subtitle {
+    color: var(--accent);
+    font-size: 0.76rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin: 16px 0 8px;
+}
+.timeline-event {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+}
+.timeline-event:last-child { border-bottom: none; }
+.timeline-event-title {
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+.timeline-event-meta {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.45;
+}
+.timeline-event-phase {
+    color: var(--accent);
+    font-size: 0.78rem;
+    margin: 5px 0;
+}
+.timeline-event .forecast-text {
+    font-size: 0.88rem;
+}
+.timeline-change {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.86rem;
+    color: var(--text);
+}
+.timeline-change:last-child { border-bottom: none; }
+.timeline-change span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    margin-top: 3px;
+}
+
 .forecast-section {
     margin-bottom: 22px;
 }

@@ -1,4 +1,4 @@
-const VERSION = '2026.11.29.2';
+const VERSION = '2026.11.29.3';
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
@@ -92,6 +92,39 @@ function renderForecast() {
             `).join('')
             : '<div class="forecast-text">На эту дату нет аспектов, для которых подготовлена интерпретация.</div>';
 
+        const timeline = data.period_timeline;
+        const timelineAspectRows = timeline && Array.isArray(timeline.aspect_events) && timeline.aspect_events.length
+            ? timeline.aspect_events.slice(0, 8).map(item => `
+                <div class="timeline-event">
+                    <div class="timeline-event-title">${item.planet1} — ${item.planet2}: ${item.aspect}</div>
+                    <div class="timeline-event-meta">Наблюдался: ${item.first_seen}–${item.last_seen} · ближе всего к точному: ${item.closest_date} · орб ${Number(item.closest_orb).toFixed(2)}°</div>
+                    <div class="timeline-event-phase">${item.phase}</div>
+                    <div class="forecast-text">${item.interpretation}</div>
+                </div>
+            `).join('')
+            : '<div class="forecast-text">В выбранных дневных срезах мажорные аспекты в заданных орбисах не обнаружены.</div>';
+
+        const timelineChangeRows = timeline && Array.isArray(timeline.planet_sign_changes) && timeline.planet_sign_changes.length
+            ? timeline.planet_sign_changes.slice(0, 8).map(item => `
+                <div class="timeline-change">
+                    <strong>${item.planet}</strong>: ${item.from_sign} → ${item.to_sign}
+                    <span>Первый срез с новым знаком: ${item.observed_on} · ${item.house}-й дом — ${item.house_topic}</span>
+                </div>
+            `).join('')
+            : '<div class="forecast-text">Смен знаков между дневными срезами не обнаружено.</div>';
+
+        const periodTimelineBlock = timeline ? `
+            <div class="forecast-section timeline-section">
+                <div class="forecast-label">Динамика транзитов в течение периода</div>
+                <div class="timeline-note">Ежедневные срезы: ${timeline.sample_count} · ${timeline.sample_start} — ${timeline.sample_end}</div>
+                <div class="timeline-subtitle">Аспекты и их орбисы</div>
+                ${timelineAspectRows}
+                <div class="timeline-subtitle">Переходы планет между знаками</div>
+                ${timelineChangeRows}
+                <div class="timeline-note">${timeline.sampling_note}</div>
+            </div>
+        ` : '';
+
         html += `
             <div class="forecast-card">
                 <div class="forecast-meta">
@@ -112,6 +145,7 @@ function renderForecast() {
                     ${transitInterpretations}
                     <div class="forecast-text" style="opacity: .65; margin-top: 6px;">Это символическая интерпретация транзитов в общем солнечном гороскопе, а не персональный прогноз по натальной карте.</div>
                 </div>
+                ${periodTimelineBlock}
                 <div class="forecast-section">
                     <div class="forecast-label">Сферы знака</div>
                     <div class="forecast-text">${houseRows}</div>
