@@ -39,12 +39,14 @@ function eclipticEquatorial(longitude, date) {
   const lambda = radians(longitude);
   const eclipticVector = [Math.cos(lambda), Math.sin(lambda), 0];
   const rotation = Astronomy.Rotation_ECT_EQD(date).rot;
+  // Astronomy Engine stores rotation matrices in a convention where
+  // RotateVector multiplies by matrix columns (not rows).
   const x = rotation[0][0] * eclipticVector[0] +
-    rotation[0][1] * eclipticVector[1];
-  const y = rotation[1][0] * eclipticVector[0] +
+    rotation[1][0] * eclipticVector[1];
+  const y = rotation[0][1] * eclipticVector[0] +
     rotation[1][1] * eclipticVector[1];
-  const z = rotation[2][0] * eclipticVector[0] +
-    rotation[2][1] * eclipticVector[1];
+  const z = rotation[0][2] * eclipticVector[0] +
+    rotation[1][2] * eclipticVector[1];
   return {
     rightAscension: normalize360(degrees(Math.atan2(y, x))),
     declination: degrees(Math.asin(Math.max(-1, Math.min(1, z))))
