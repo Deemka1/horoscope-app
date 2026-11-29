@@ -96,7 +96,8 @@ test("Exact local birth time is preserved and marked exact", () => {
   assert.equal(chart.calculation.timeAccuracy, "exact");
   assert.equal(chart.calculation.utc, "1990-05-15T13:07:00.000Z");
 });
-\ntest("Approximate birth time is explicitly marked in the result", () => {
+
+test("Approximate birth time is explicitly marked in the result", () => {
   const chart = calculateNatalChart({
     place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
     birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30, approximate: true }
