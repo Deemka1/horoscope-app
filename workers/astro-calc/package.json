@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test && node --check ../../app.js",
     "dev": "npx wrangler@latest dev",
-    "deploy": "npx wrangler@latest deploy"
+    "deploy": "npx wrangler@latest deploy",
+    "deploy:production": "npx wrangler@latest deploy --env production"
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",
