@@ -293,66 +293,137 @@ async function searchBirthCity() {
     }
 }
 
-function renderNatalChart(data) {
-    const approximate = data.calculation.timeAccuracy === 'approximate';
-    const planets = data.planets.map(planet => `
-        <div class="result-row">
-            <span class="result-label">${escapeHtml(planet.name)}${planet.retrograde ? ' ℞' : ''}</span>
-            <span class="result-value">${escapeHtml(planet.sign)} ${Number(planet.degree).toFixed(2)}° · ${planet.house} дом</span>
-        </div>
-    `).join('');
+const NATAL_PLANET_GUIDES = {
+    'Солнце': { theme: 'самооценка, воля и чувство собственного направления', focus: 'то, что помогает ощущать себя собой' },
+    'Луна': { theme: 'эмоциональные потребности, привычки и чувство безопасности', focus: 'то, что даёт внутреннюю опору' },
+    'Меркурий': { theme: 'мышление, обучение и общение', focus: 'как вы воспринимаете информацию и выражаете мысли' },
+    'Венера': { theme: 'симпатии, близость, ценности и чувство прекрасного', focus: 'что вам нравится и что вы цените в отношениях' },
+    'Марс': { theme: 'инициатива, энергия, желания и способ действовать', focus: 'как вы добиваетесь желаемого и отстаиваете границы' },
+    'Юпитер': { theme: 'рост, мировоззрение, смысл и расширение горизонтов', focus: 'где вы ищете возможности и развиваетесь' },
+    'Сатурн': { theme: 'ответственность, дисциплина, ограничения и мастерство', focus: 'где важны терпение и устойчивые навыки' },
+    'Уран': { theme: 'свобода, независимость и обновление', focus: 'где вам важно искать собственный путь' },
+    'Нептун': { theme: 'воображение, вдохновение, идеалы и чувствительность', focus: 'где особенно важны ясность и личные границы' },
+    'Плутон': { theme: 'глубокие перемены, интенсивность и восстановление', focus: 'где опыт может менять ваши взгляды и приоритеты' }
+};
 
-    const houses = data.houses.map(house => `
-        <div class="natal-house">
-            <span>${house.number} дом</span>
-            <strong>${escapeHtml(house.sign)}</strong>
-        </div>
-    `).join('');
+const NATAL_SIGN_GUIDES = {
+    'Овен': 'прямо, инициативно и с готовностью пробовать первым',
+    'Телец': 'последовательно, практично и с опорой на устойчивость',
+    'Близнецы': 'через любопытство, обмен идеями и гибкость',
+    'Рак': 'чутко, заботливо и с вниманием к эмоциональному климату',
+    'Лев': 'творчески, щедро и с потребностью проявить индивидуальность',
+    'Дева': 'внимательно, аналитически и через совершенствование деталей',
+    'Весы': 'через диалог, сотрудничество и поиск равновесия',
+    'Скорпион': 'глубоко, интенсивно и с интересом к скрытым мотивам',
+    'Стрелец': 'широко, открыто и через поиск смысла и перспектив',
+    'Козерог': 'сдержанно, стратегически и с ориентацией на результат',
+    'Водолей': 'независимо, оригинально и с вниманием к новым идеям',
+    'Рыбы': 'интуитивно, образно и с высокой восприимчивостью'
+};
+
+const NATAL_HOUSE_GUIDES = [
+    'личность, самовыражение и начало новых циклов',
+    'личные ресурсы, деньги, таланты и чувство ценности',
+    'общение, обучение, близкое окружение и повседневные поездки',
+    'дом, семья, корни и внутреннее чувство опоры',
+    'творчество, романтика, игра и самовыражение',
+    'работа, повседневные привычки, здоровье и забота о себе',
+    'партнёрства, близкие союзы и взаимодействие один на один',
+    'общие ресурсы, доверие, кризисы и глубокая трансформация',
+    'путешествия, образование, мировоззрение и поиск смысла',
+    'карьера, общественная роль, цели и репутация',
+    'друзья, сообщества, коллективные проекты и планы на будущее',
+    'уединение, восстановление, внутренний мир и завершение циклов'
+];
+
+const NATAL_ASPECT_GUIDES = {
+    'соединение': 'Темы сближаются и действуют как единый узел. Это усиливает их взаимное влияние; характер проявления зависит от участвующих планет.',
+    'секстиль': 'Между темами есть возможность для сотрудничества. Обычно она раскрывается активнее, когда человек сам делает шаг навстречу.',
+    'квадрат': 'Возникает напряжение между разными потребностями. Оно может ощущаться как внутреннее противоречие, но также помогает находить новые способы действия.',
+    'трин': 'Темы поддерживают друг друга и могут проявляться естественно. Полезно осознанно пользоваться этой лёгкостью, а не принимать её как должное.',
+    'оппозиция': 'Темы словно смотрят в разные стороны. Важная задача — замечать обе стороны ситуации и искать баланс, а не выбирать одну навсегда.'
+};
+
+function buildNatalReading(data) {
+    const ascStyle = NATAL_SIGN_GUIDES[data.ascendant.sign] || 'в свойственном этому знаку стиле';
+    const ascendant = 'Асцендент описывает первое впечатление и привычный способ входить в новые ситуации. В ' +
+        data.ascendant.sign + ' это может проявляться ' + ascStyle + '.';
+
+    const planets = data.planets.map(planet => {
+        const guide = NATAL_PLANET_GUIDES[planet.name];
+        const signStyle = NATAL_SIGN_GUIDES[planet.sign] || 'в характерной для этого знака манере';
+        const houseTheme = NATAL_HOUSE_GUIDES[planet.house - 1] || 'жизненные обстоятельства';
+        const retrograde = planet.retrograde
+            ? ' Ретроградность в астрологической традиции связывают с более внутренним способом проживания этой темы и возвращением к ней для переоценки; это не означает проблему или недостаток.'
+            : '';
+        return '<article class="natal-interpretation"><strong>' + escapeHtml(planet.name) + ' в ' +
+            escapeHtml(planet.sign) + ' · ' + planet.house + '-й дом</strong><p>' +
+            escapeHtml(guide.theme) + ' — ' + escapeHtml(guide.focus) + '. В ' +
+            escapeHtml(planet.sign) + ' эта тема может проявляться ' + escapeHtml(signStyle) +
+            '. В ' + planet.house + '-м доме она особенно связана со сферой: ' +
+            escapeHtml(houseTheme) + '.' + escapeHtml(retrograde) + '</p></article>';
+    }).join('');
+
+    const houses = data.houses.map(house =>
+        '<div class="natal-house"><span>' + house.number + ' дом</span><strong>' +
+        escapeHtml(house.sign) + '</strong></div>'
+    ).join('');
+    const houseGuides = data.houses.map(house =>
+        '<div class="natal-guide-row"><strong>' + house.number + '-й дом · ' +
+        escapeHtml(house.sign) + '</strong><span>' +
+        escapeHtml(NATAL_HOUSE_GUIDES[house.number - 1]) + '</span></div>'
+    ).join('');
 
     const aspects = data.aspects.length
-        ? data.aspects.map(aspect => `
-            <div class="result-row">
-                <span class="result-label">${escapeHtml(aspect.planet1)} — ${escapeHtml(aspect.aspect)} — ${escapeHtml(aspect.planet2)}</span>
-                <span class="result-value">${Number(aspect.orb).toFixed(2)}°</span>
-            </div>
-        `).join('')
+        ? data.aspects.map(aspect => {
+            const first = NATAL_PLANET_GUIDES[aspect.planet1];
+            const second = NATAL_PLANET_GUIDES[aspect.planet2];
+            const meaning = NATAL_ASPECT_GUIDES[aspect.aspect] || 'Планеты взаимодействуют между собой.';
+            return '<article class="natal-interpretation"><strong>' +
+                escapeHtml(aspect.planet1) + ' — ' + escapeHtml(aspect.aspect) + ' — ' +
+                escapeHtml(aspect.planet2) + ' <span class="natal-orb">' +
+                Number(aspect.orb).toFixed(2) + '°</span></strong><p>' +
+                escapeHtml(meaning) + ' Здесь взаимодействуют темы: ' +
+                escapeHtml(first.theme) + ' и ' + escapeHtml(second.theme) + '.</p></article>';
+        }).join('')
         : '<p class="natal-muted">В заданных орбисах главные аспекты не найдены.</p>';
 
-    return `
-        <div class="result-card natal-result">
-            <h3 class="result-title">Асцендент в знаке ${escapeHtml(data.ascendant.sign)}</h3>
-            <div class="result-row">
-                <span class="result-label">Градус Асцендента</span>
-                <span class="result-value">${Number(data.ascendant.degree).toFixed(2)}°</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Место рождения</span>
-                <span class="result-value">${escapeHtml(data.place.name.split(',')[0])}</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Местное время</span>
-                <span class="result-value">${escapeHtml(data.calculation.localTime)} ${approximate ? '(примерно)' : ''}</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Часовой пояс</span>
-                <span class="result-value">${escapeHtml(data.calculation.timezone)} · UTC${escapeHtml(data.calculation.utcOffset)}</span>
-            </div>
-            ${approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : ''}
-            <div class="natal-section">
-                <h4>Положения планет</h4>
-                ${planets}
-            </div>
-            <details class="natal-details">
-                <summary>Все 12 домов · Whole Sign</summary>
-                <div class="natal-house-grid">${houses}</div>
-            </details>
-            <details class="natal-details">
-                <summary>Главные аспекты · ${data.aspects.length}</summary>
-                <div class="natal-aspects">${aspects}</div>
-            </details>
-            <p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Время UTC: ${escapeHtml(data.calculation.utc)}.</p>
-        </div>
-    `;
+    return { ascendant, planets, houses, houseGuides, aspects };
+}
+
+function renderNatalChart(data) {
+    const approximate = data.calculation.timeAccuracy === 'approximate';
+    const reading = buildNatalReading(data);
+    const planets = data.planets.map(planet =>
+        '<div class="result-row"><span class="result-label">' + escapeHtml(planet.name) +
+        (planet.retrograde ? ' ℞' : '') + '</span><span class="result-value">' +
+        escapeHtml(planet.sign) + ' ' + Number(planet.degree).toFixed(2) + '° · ' +
+        planet.house + ' дом</span></div>'
+    ).join('');
+
+    return '<div class="result-card natal-result">' +
+        '<h3 class="result-title">Асцендент в знаке ' + escapeHtml(data.ascendant.sign) + '</h3>' +
+        '<p class="natal-reading-intro">' + escapeHtml(reading.ascendant) + '</p>' +
+        '<div class="result-row"><span class="result-label">Градус Асцендента</span><span class="result-value">' +
+        Number(data.ascendant.degree).toFixed(2) + '°</span></div>' +
+        '<div class="result-row"><span class="result-label">Место рождения</span><span class="result-value">' +
+        escapeHtml(data.place.name.split(',')[0]) + '</span></div>' +
+        '<div class="result-row"><span class="result-label">Местное время</span><span class="result-value">' +
+        escapeHtml(data.calculation.localTime) + (approximate ? ' (примерно)' : '') + '</span></div>' +
+        '<div class="result-row"><span class="result-label">Часовой пояс</span><span class="result-value">' +
+        escapeHtml(data.calculation.timezone) + ' · UTC' + escapeHtml(data.calculation.utcOffset) + '</span></div>' +
+        (approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : '') +
+        '<div class="natal-section"><h4>Положения планет</h4>' + planets + '</div>' +
+        '<details class="natal-details" open><summary>Как читать ваши положения</summary>' +
+        '<p class="natal-muted">В астрологической традиции планета описывает тему, знак — стиль её проявления, а дом — жизненную сферу, где тема заметнее всего.</p>' +
+        '<div class="natal-interpretation-list">' + reading.planets + '</div></details>' +
+        '<details class="natal-details"><summary>Все 12 домов и их темы · Whole Sign</summary>' +
+        '<div class="natal-house-grid">' + reading.houses + '</div>' +
+        '<div class="natal-guide-list">' + reading.houseGuides + '</div></details>' +
+        '<details class="natal-details"><summary>Главные аспекты · ' + data.aspects.length + '</summary>' +
+        '<div class="natal-interpretation-list">' + reading.aspects + '</div></details>' +
+        '<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Трактовки описывают символические астрологические значения, а не научную диагностику или неизбежные события. Время UTC: ' +
+        escapeHtml(data.calculation.utc) + '.</p></div>';
 }
 
 async function calculateAscendant() {
