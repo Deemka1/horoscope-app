@@ -503,6 +503,8 @@ def get_solar_house_context(horoscope_sign, planet_positions, major_aspects):
         second_key = next(item["key"] for item in planet_positions if item["name"] == aspect["planet2"])
         contextual_aspects.append({
             **aspect,
+            "planet1_key": first_key,
+            "planet2_key": second_key,
             "house1": house_by_planet[first_key],
             "house2": house_by_planet[second_key],
         })
@@ -533,13 +535,25 @@ ASPECT_INTERPRETATIONS = {
 
 
 def build_transit_interpretations(planet_positions, contextual_aspects, limit=3):
-    """Create concise, sign-specific interpretations from transit aspects and solar houses."""
-    planets_by_name = {planet["name"]: planet for planet in planet_positions}
+    """Prioritize personally relevant transit aspects and explain their solar-house context."""
+    planet_priority = {
+        "sun": 5, "moon": 5, "mercury": 5, "venus": 5, "mars": 5,
+        "jupiter": 3, "saturn": 3, "uranus": 1, "neptune": 1, "pluto": 1,
+    }
+
+    def relevance_score(aspect):
+        personal_weight = (
+            planet_priority.get(aspect["planet1_key"], 0)
+            + planet_priority.get(aspect["planet2_key"], 0)
+        )
+        return (-personal_weight, aspect["orb"], aspect["planet1"], aspect["planet2"])
+
+    selected_aspects = sorted(contextual_aspects, key=relevance_score)[:limit]
     interpretations = []
 
-    for aspect in contextual_aspects[:limit]:
-        first = planets_by_name[aspect["planet1"]]
-        second = planets_by_name[aspect["planet2"]]
+    for aspect in selected_aspects:
+        first_key = aspect["planet1_key"]
+        second_key = aspect["planet2_key"]
         first_topic = SIGN_HOUSE_TOPICS[aspect["house1"] - 1]
         second_topic = SIGN_HOUSE_TOPICS[aspect["house2"] - 1]
         orb = aspect["orb"]
@@ -558,11 +572,11 @@ def build_transit_interpretations(planet_positions, contextual_aspects, limit=3)
             "strength": strength,
             "houses": [aspect["house1"], aspect["house2"]],
             "interpretation": (
-                f'В астрологической традиции {aspect["aspect"]} связывает темы '
-                f'{PLANET_THEMES[first["key"]]} и {PLANET_THEMES[second["key"]]}. '
+                f'В символической астрологии этот аспект связывает темы: '
+                f'{PLANET_THEMES[first_key]}; {PLANET_THEMES[second_key]}. '
                 f'{ASPECT_INTERPRETATIONS[aspect["aspect"]]} '
-                f'В солнечном гороскопе это затрагивает сферы '
-                f'{first_topic} и {second_topic}.'
+                f'В солнечном гороскопе он акцентирует две сферы: '
+                f'{first_topic}; {second_topic}.'
             ),
         })
 
