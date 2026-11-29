@@ -1,4 +1,4 @@
-const VERSION = '2026.11.29.8';
+const VERSION = '2026.11.29.9';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let horoscopeData = null;
