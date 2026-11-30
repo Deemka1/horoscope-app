@@ -1015,3 +1015,27 @@ body {
 @media (max-width: 380px) {
     .transit-planet-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Персональный прогноз: выбор периода и отметки контрольных срезов */
+.forecast-period-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin: 10px 0 14px;
+}
+.forecast-period-buttons .segment { border: 1px solid var(--border); }
+.forecast-period-buttons .segment:disabled { opacity: .55; }
+.forecast-sample-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 14px;
+}
+.forecast-sample-chip {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-dim);
+    font-size: .72rem;
+}
