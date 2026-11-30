@@ -574,6 +574,7 @@ export function calculatePersonalForecast(input) {
       method: "Транзиты рассчитаны в равномерных временных срезах; даты событий показывают окно наблюдения, а не точное время аспекта."
     },
     snapshots,
+    narrative,
     events
   };
 }
