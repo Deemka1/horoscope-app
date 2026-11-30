@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 const BASE_URL = process.env.ASTRO_BASE_URL || 'https://deemka1.github.io/horoscope-app/';
 const API_URL = 'https://astro-calc.fit-for.workers.dev';
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
 const page = await context.newPage();
 const failures = [];
 const analyticsPayloads = [];
@@ -269,7 +269,7 @@ try {
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const screen of ['horoscope', 'spheres', 'history', 'ascendant', 'about']) {
-      await page.locator('.tab-item[data-screen="' + screen + '"]').click();
+      await page.locator('.tab-item[data-screen="' + screen + '"]').tap();
       await page.locator('#screen-' + screen + '.active').waitFor();
       const layout = await page.evaluate(() => {
         const viewport = document.documentElement.clientWidth;
@@ -295,7 +295,7 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.tab-item[data-screen="horoscope"]').click();
-  console.log('BROWSER_ALL_PRIMARY_SCREENS_MOBILE_320_360_390_OK');
+  console.log('BROWSER_ALL_PRIMARY_SCREENS_ANDROID_TOUCH_320_360_390_OK');
 
   if (pwaStatus.deployed) {
     await page.context().setOffline(true);
