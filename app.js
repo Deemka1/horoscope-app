@@ -690,7 +690,11 @@ async function calculatePersonalForecast(period) {
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать персональный прогноз');
         result.innerHTML = renderPersonalForecast(data);
     } catch (error) {
-        result.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуйте позже.') + '</p>';
+        const isNotDeployed = error && /not found|404/i.test(error.message || '');
+        const message = isNotDeployed
+            ? 'Персональный прогноз временно недоступен: сервер расчётов ещё обновляется. Натальная карта сохранена — попробуйте снова немного позже.'
+            : (error.message || 'Ошибка соединения. Проверьте интернет и попробуйте ещё раз.');
+        result.innerHTML = '<p class="error-msg">' + escapeHtml(message) + '</p>';
     } finally {
         buttons.forEach(button => { button.disabled = false; });
     }
