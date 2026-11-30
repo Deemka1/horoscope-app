@@ -2193,6 +2193,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     border-radius: 50%;
     background: var(--bg);
 }
+.astro-event-share { margin: 12px 0 4px; }
 .astro-event-card {
     min-width: 0;
     padding: 13px;
