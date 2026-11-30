@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.21';
+const VERSION = '2026.11.30.25';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -8,6 +8,7 @@ const NATAL_STORAGE_KEY = 'astro.savedNatalCharts.v1';
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
+const SAVED_SIGN_KEY = 'astro.savedSunSign.v1';
 
 const ANALYTICS_API = ASTRO_API + '/analytics';
 const ANALYTICS_CONSENT_KEY = 'astro.analyticsConsent.v1';
@@ -652,9 +653,22 @@ const PERIODS = [
     { id: 'this_year', label: 'Год' }
 ];
 
+// Remember only the selected solar sign on this device; no birth data is stored here.
+try {
+    const savedSign = localStorage.getItem(SAVED_SIGN_KEY);
+    if (savedSign && Object.prototype.hasOwnProperty.call(SIGN_NAMES, savedSign)) currentSign = savedSign;
+} catch (error) {}
+
 fetch('horoscope.json?v=' + VERSION)
     .then(r => r.json())
-    .then(data => { horoscopeData = data; if (currentSign) renderForecast(); })
+    .then(data => {
+        horoscopeData = data;
+        if (currentSign) {
+            const savedCard = document.querySelector(`.sign-card[data-sign="${currentSign}"]`);
+            if (savedCard) savedCard.classList.add('active');
+            renderForecast();
+        }
+    })
     .catch(err => console.error('Ошибка загрузки:', err));
 
 document.querySelectorAll('.tab-item').forEach(tab => {
@@ -675,6 +689,7 @@ document.querySelectorAll('.sign-card').forEach(card => {
         document.querySelectorAll('.sign-card').forEach(c => c.classList.remove('active'));
         card.classList.add('active');
         currentSign = card.dataset.sign;
+        try { localStorage.setItem(SAVED_SIGN_KEY, currentSign); } catch (error) {}
         trackEvent('horoscope_sign_selected', 'horoscope');
         renderForecast();
     });
@@ -748,6 +763,7 @@ function renderForecast() {
         : '';
 
     html += `
+        <p class="forecast-return-note">Твой знак запомнен на этом устройстве — в следующий раз прогноз откроется сразу. Выбор можно изменить выше.</p>
         <article class="forecast-card">
             <div class="forecast-meta">
                 <span class="forecast-date">${SIGN_NAMES[currentSign]} · ${data.date_ref}</span>
