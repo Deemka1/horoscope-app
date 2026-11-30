@@ -621,6 +621,8 @@ function bindDailyHomeActions(data) {
     });
 }
 
+let currentHistoryFilter = 'all';
+
 function renderSavedHistory() {
     const container = document.getElementById('savedHistoryContent');
     if (!container) return;
@@ -641,19 +643,41 @@ function renderSavedHistory() {
         if (cta) cta.addEventListener('click', openNatalCalculator);
         return;
     }
-    container.innerHTML = buildDailyReturnBrief(readSavedNatalCharts()) + '<p class="natal-muted">Последние ' + entries.length + ' персональных прогнозов. Хранятся локально в этом браузере; для переноса используй резервную копию в разделе «Натальная карта».</p>' +
-        entries.map(item => {
-            const period = ({ day: 'День', week: 'Неделя', month: 'Месяц' })[item.period];
-            const date = new Date(item.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-            const narrative = item.data.narrative || {};
-            return '<article class="saved-chart-card history-entry"><div class="saved-chart-heading"><strong>' +
-                period + ' · ' + escapeHtml(date) + '</strong><span>' + escapeHtml(item.chartLabel) + '</span></div>' +
-                (narrative.headline ? '<h3>' + escapeHtml(narrative.headline) + '</h3>' : '') +
-                (narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '') +
-                '<details class="saved-forecast-details"><summary>Открыть полный прогноз</summary>' + renderPersonalForecast(item.data) + '</details>' +
-                '<div class="saved-chart-actions"><button type="button" class="segment history-open-chart" data-chart-id="' + escapeHtml(item.chartId) + '">Открыть натальную карту</button>' +
-                '<button type="button" class="saved-delete-btn history-delete-entry" data-chart-id="' + escapeHtml(item.chartId) + '" data-saved-at="' + escapeHtml(item.savedAt) + '">Удалить прогноз</button></div></article>';
-        }).join('');
+    const counts = { all: entries.length, day: 0, week: 0, month: 0 };
+    entries.forEach(item => { counts[item.period] += 1; });
+    const visibleEntries = currentHistoryFilter === 'all'
+        ? entries : entries.filter(item => item.period === currentHistoryFilter);
+    const filters = [['all', 'Все'], ['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц']];
+    const filterHtml = '<div class="history-toolbar"><div class="history-filter-group" role="group" aria-label="Фильтр истории прогнозов">' +
+        filters.map(([key, label]) => '<button type="button" class="history-filter' +
+            (currentHistoryFilter === key ? ' active' : '') + '" data-history-filter="' + key +
+            '" aria-pressed="' + (currentHistoryFilter === key) + '">' + label +
+            '<span>' + counts[key] + '</span></button>').join('') +
+        '</div><button type="button" class="history-today-link" id="historyTodayBtn">К прогнозу на сегодня</button></div>';
+    const listHtml = visibleEntries.length ? visibleEntries.map(item => {
+        const period = ({ day: 'День', week: 'Неделя', month: 'Месяц' })[item.period];
+        const date = new Date(item.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const narrative = item.data.narrative || {};
+        return '<article class="saved-chart-card history-entry"><div class="saved-chart-heading"><strong>' +
+            period + ' · ' + escapeHtml(date) + '</strong><span>' + escapeHtml(item.chartLabel) + '</span></div>' +
+            (narrative.headline ? '<h3>' + escapeHtml(narrative.headline) + '</h3>' : '') +
+            (narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '') +
+            '<details class="saved-forecast-details"><summary>Открыть полный прогноз</summary>' + renderPersonalForecast(item.data) + '</details>' +
+            '<div class="saved-chart-actions"><button type="button" class="segment history-open-chart" data-chart-id="' + escapeHtml(item.chartId) + '">Открыть натальную карту</button>' +
+            '<button type="button" class="saved-delete-btn history-delete-entry" data-chart-id="' + escapeHtml(item.chartId) + '" data-saved-at="' + escapeHtml(item.savedAt) + '">Удалить прогноз</button></div></article>';
+    }).join('') : '<section class="history-filter-empty"><h3>Таких прогнозов пока нет</h3><p>Здесь появятся сохранённые прогнозы за выбранный период.</p><button type="button" class="segment" data-history-filter="all">Показать всю историю</button></section>';
+    container.innerHTML = buildDailyReturnBrief(readSavedNatalCharts()) + filterHtml +
+        '<p class="natal-muted">Показано ' + visibleEntries.length + ' из ' + entries.length +
+        ' прогнозов. История хранится локально в этом браузере; для переноса используй резервную копию в разделе «Натальная карта».</p>' + listHtml;
+    container.querySelectorAll('[data-history-filter]').forEach(button => button.addEventListener('click', () => {
+        currentHistoryFilter = button.dataset.historyFilter;
+        renderSavedHistory();
+    }));
+    const todayButton = document.getElementById('historyTodayBtn');
+    if (todayButton) todayButton.addEventListener('click', () => {
+        const tab = document.querySelector('.tab-item[data-screen="horoscope"]');
+        if (tab) tab.click();
+    });
     container.querySelectorAll('.history-open-chart').forEach(button => button.addEventListener('click', () => restoreSavedNatalChart(button.dataset.chartId)));
     container.querySelectorAll('.history-delete-entry').forEach(button => button.addEventListener('click', () => {
         const charts = readSavedNatalCharts();

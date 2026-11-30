@@ -232,10 +232,32 @@ try {
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
+  // Recalculate the personal daily forecast from the natal-chart screen after saving.
+  const dailyForecastResponse = page.waitForResponse(response =>
+    response.url().includes('/forecast') && response.request().method() === 'POST' && response.status() < 500
+  );
+  await page.locator('#screen-ascendant .forecast-period-buttons:not(.sphere-periods) .segment').filter({ hasText: /^День$/ }).click();
+  await dailyForecastResponse;
+  await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
+  await page.locator('.tab-item[data-screen="history"]').tap();
+  await page.locator('#savedHistoryContent [data-history-filter="all"]').waitFor();
+  if (await page.locator('#savedHistoryContent .history-entry').count() < 1) {
+    throw new Error('A saved daily personal forecast must appear in local history');
+  }
+  await page.locator('#savedHistoryContent [data-history-filter="week"]').click();
+  await page.locator('#savedHistoryContent .history-filter-empty').waitFor();
+  await page.locator('#savedHistoryContent .history-filter-empty [data-history-filter="all"]').click();
+  await page.locator('#savedHistoryContent .history-entry').first().waitFor();
+  await page.locator('#savedHistoryContent #historyTodayBtn').click();
+  await page.locator('#screen-horoscope.active').waitFor();
+  console.log('BROWSER_HISTORY_FILTERS_AND_TODAY_RETURN_OK');
   console.log('BROWSER_LOCAL_SAVE_OK');
 
 
 
+  // Backup controls live on the natal-chart screen, not on Today.
+  await page.locator('.tab-item[data-screen="ascendant"]').tap();
+  await page.locator('#screen-ascendant.active').waitFor();
   // Backup round trip: export -> delete local copy -> import -> restore chart.
   await page.locator('#savedNatalLibrary .natal-backup-actions').waitFor();
   const downloadPromise = page.waitForEvent('download');
