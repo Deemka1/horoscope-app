@@ -15,6 +15,7 @@ No Swiss Ephemeris, Kerykeion, AGPL dependency, or paid ephemeris license is int
 
 - `GET /geocode?q=...` — returns up to five Nominatim place candidates. The UI must let the user choose the intended city; do not silently assume that the first same-named city is correct.
 - `POST /calculate` — accepts JSON with a selected place (`name`, `lat`, `lon`) and local birth date/time. The request body is not logged or persisted.
+- `POST /transits` — accepts a previously calculated natal chart's ten planetary longitudes and Ascendant longitude, then returns current (or requested ISO moment) planetary positions, Whole Sign natal houses, and major transit-to-natal aspects with orb and applying/separating phase. It does not need the person's birth date, time, or birthplace.
 
 Example request:
 
@@ -26,6 +27,31 @@ Example request:
 ```
 
 The response contains the timezone resolved from the selected coordinates, UTC instant, Ascendant, ten planetary positions, Whole Sign houses, and major aspects.
+
+Transit request example:
+
+```json
+{
+  "natal": {
+    "ascendant": { "longitude": 167.8339 },
+    "planets": [
+      { "key": "sun", "longitude": 54.37603 },
+      { "key": "moon", "longitude": 296.904539 },
+      { "key": "mercury", "longitude": 38.014987 },
+      { "key": "venus", "longitude": 12.794554 },
+      { "key": "mars", "longitude": 348.318381 },
+      { "key": "jupiter", "longitude": 99.537751 },
+      { "key": "saturn", "longitude": 295.249796 },
+      { "key": "uranus", "longitude": 279.184427 },
+      { "key": "neptune", "longitude": 284.353213 },
+      { "key": "pluto", "longitude": 226.16802 }
+    ]
+  },
+  "moment": "2026-11-30T09:00:00.000Z"
+}
+```
+
+If `moment` is omitted, the Worker uses the current UTC instant. Transit aspects use conservative 2–3° orbs and report whether the aspect is exact, applying, separating, or nearly stationary based on a six-hour local motion sample.
 
 ## Calculation conventions
 
