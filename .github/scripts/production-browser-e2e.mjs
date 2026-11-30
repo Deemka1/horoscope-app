@@ -107,7 +107,7 @@ try {
   await page.locator('#consentCheckbox').check();
   await page.locator('#calcBtn').click();
   await page.locator('.natal-result').waitFor({ timeout: 45000 });
-  await page.getByText('Положения планет').waitFor();
+  await page.getByRole('heading', { name: 'Положения планет', exact: true }).waitFor();
   await page.locator('.natal-wheel').waitFor();
   console.log('BROWSER_NATAL_CALCULATION_OK');
 
