@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.13';
+const VERSION = '2026.11.30.14';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -124,6 +124,7 @@ function getCurrentAnalyticsPage() {
     if (window.location.hash.startsWith('#shared-chart=')) return 'shared';
     const active = document.querySelector('.screen.active');
     return active && active.id === 'screen-ascendant' ? 'natal' :
+        active && active.id === 'screen-spheres' ? 'spheres' :
         active && active.id === 'screen-about' ? 'about' : 'horoscope';
 }
 
@@ -1533,6 +1534,22 @@ function openNatalCalculator() {
 }
 
 function openNatalScreenFromHash() {
+    const spherePrefix = '#sphere=';
+    if (window.location.hash.startsWith(spherePrefix)) {
+        const requestedSphere = window.location.hash.slice(spherePrefix.length).toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(LIFE_SPHERES, requestedSphere)) return;
+        currentLifeSphere = requestedSphere;
+        document.querySelectorAll('.tab-item').forEach(tab =>
+            tab.classList.toggle('active', tab.dataset.screen === 'spheres')
+        );
+        document.querySelectorAll('.screen').forEach(screen =>
+            screen.classList.toggle('active', screen.id === 'screen-spheres')
+        );
+        const content = document.querySelector('.content');
+        if (content) content.scrollTop = 0;
+        renderLifeSpheres();
+        return;
+    }
     if (window.location.hash !== '#start-natal') return;
     document.querySelectorAll('.tab-item').forEach(tab =>
         tab.classList.toggle('active', tab.dataset.screen === 'ascendant')
