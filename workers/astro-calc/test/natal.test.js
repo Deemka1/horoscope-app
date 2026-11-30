@@ -524,6 +524,7 @@ test("POST /transits exposes the personal transit calculation through the Worker
 
 
 // Regression coverage for generated personalized interpretation fields.
+// Keep API response summary wording covered by the same forecast contract test.
 test("Personal forecast samples the selected period and groups active transit aspects", () => {
   const natal = calculateNatalChart({
     place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
