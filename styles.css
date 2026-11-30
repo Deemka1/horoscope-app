@@ -1627,3 +1627,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .screen { animation: none; }
     .daily-home-loader { animation-duration: 2s; }
 }
+
+
+/* Keep the optional consent prompt above the persistent mobile tab bar. */
+.analytics-consent-banner { z-index: 120; }
