@@ -35,10 +35,10 @@ function renderSavedNatalLibrary() {
     if (!container) return;
     const charts = readSavedNatalCharts();
     if (!charts.length) {
-        container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты</h3><p class="natal-muted">Здесь появятся карты и история прогнозов, которые вы сохраните на этом устройстве.</p></section>';
+        container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты</h3>' + renderNatalBackupControls() + '<p class="natal-muted">Здесь появятся карты и история прогнозов, которые вы сохраните на этом устройстве.</p></section>';
         return;
     }
-    container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты · ' + charts.length + '</h3>' +
+    container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты · ' + charts.length + '</h3>' + renderNatalBackupControls() +
         charts.map(chart => {
             const data = chart.natalData;
             const label = (data.place && data.place.name ? data.place.name.split(',')[0] : 'Место не указано') +
@@ -59,6 +59,85 @@ function renderSavedNatalLibrary() {
                 '<button type="button" class="saved-delete-btn" onclick="deleteSavedNatalChart(\'' + chart.id + '\')">Удалить</button></div>' +
                 '<div class="saved-chart-history">' + historyHtml + '</div></article>';
         }).join('') + '<p class="natal-footnote">Данные хранятся только в локальном хранилище этого браузера и не синхронизируются между устройствами.</p></section>';
+}
+
+function renderNatalBackupControls() {
+    return '<div class="natal-backup-actions">' +
+        '<button type="button" class="segment" onclick="downloadNatalBackup()">Скачать резервную копию</button>' +
+        '<button type="button" class="segment" onclick="document.getElementById(\'natalBackupFile\').click()">Импортировать файл</button>' +
+        '<input type="file" id="natalBackupFile" accept=".json,application/json" hidden onchange="importNatalBackup(event)">' +
+        '</div><p class="natal-muted">Перенесите JSON-файл на другое устройство или восстановите карты после очистки браузера.</p>';
+}
+
+function downloadNatalBackup() {
+    const charts = readSavedNatalCharts();
+    if (!charts.length) {
+        alert('Пока нечего сохранять: сначала сохраните натальную карту.');
+        return;
+    }
+    const backup = {
+        format: 'astro-natal-backup',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        charts
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'astro-natal-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+function importNatalBackup(event) {
+    const file = event && event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    const input = event.target;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const backup = JSON.parse(String(reader.result || ''));
+            if (!backup || backup.format !== 'astro-natal-backup' || backup.version !== 1 || !Array.isArray(backup.charts)) {
+                throw new Error('Файл не похож на резервную копию ASTRO.');
+            }
+            const imported = backup.charts.filter(chart =>
+                chart && typeof chart.id === 'string' && chart.natalData &&
+                Array.isArray(chart.natalData.planets) &&
+                chart.natalData.ascendant &&
+                Number.isFinite(Number(chart.natalData.ascendant.longitude))
+            ).map(chart => ({
+                id: chart.id.slice(0, 100),
+                savedAt: typeof chart.savedAt === 'string' ? chart.savedAt : new Date().toISOString(),
+                natalData: chart.natalData,
+                forecasts: Array.isArray(chart.forecasts) ? chart.forecasts.filter(item =>
+                    item && ['day', 'week', 'month'].includes(item.period) && item.data && typeof item.data === 'object'
+                ).slice(-8) : []
+            }));
+            if (!imported.length) throw new Error('В файле не найдено корректных натальных карт.');
+            const current = readSavedNatalCharts();
+            const merged = new Map(current.map(chart => [chart.id, chart]));
+            imported.forEach(chart => merged.set(chart.id, chart));
+            const restored = Array.from(merged.values()).sort((a, b) =>
+                new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime()
+            ).slice(0, 5);
+            if (!writeSavedNatalCharts(restored)) throw new Error('Не удалось записать данные. Возможно, в браузере закончилось место.');
+            activeSavedChartId = null;
+            renderSavedNatalLibrary();
+            alert('Импортировано карт: ' + Math.min(imported.length, restored.length) + '.');
+        } catch (error) {
+            alert(error.message || 'Не удалось прочитать резервную копию.');
+        } finally {
+            if (input) input.value = '';
+        }
+    };
+    reader.onerror = () => {
+        alert('Не удалось прочитать выбранный файл.');
+        if (input) input.value = '';
+    };
+    reader.readAsText(file);
 }
 
 function saveCurrentNatalChart() {
