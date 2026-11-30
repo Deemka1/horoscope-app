@@ -47,16 +47,15 @@ try {
 
   // Share preview requires explicit consent and must generate a share URL.
   await page.getByRole('button', { name: 'Поделиться натальной картой' }).click();
-  await page.locator('#shareNatalDialog').waitFor({ state: 'visible', timeout: 10000 }).catch(async () => {
-    await page.locator('.share-preview-dialog, .natal-share-dialog, [role="dialog"]').first().waitFor({ state: 'visible', timeout: 10000 });
-  });
-  const dialog = page.locator('[role="dialog"]').first();
-  if (await dialog.count()) {
-    const checkbox = dialog.locator('input[type="checkbox"]').first();
-    if (await checkbox.count()) await checkbox.check();
-    const create = dialog.getByRole('button', { name: /создать|сформировать|получить ссылку/i });
-    if (await create.count()) await create.click();
-  }
+  const dialog = page.locator('.natal-share-dialog');
+  await dialog.waitFor({ state: 'visible', timeout: 10000 });
+  const checkbox = dialog.locator('#natalShareConsent');
+  await checkbox.waitFor();
+  const create = dialog.locator('[data-share-confirm]');
+  if (!(await create.isDisabled())) throw new Error('Share confirmation must require consent');
+  await checkbox.check();
+  if (await create.isDisabled()) throw new Error('Share confirmation did not unlock after consent');
+  await dialog.locator('[data-share-cancel]').click();
   console.log('BROWSER_SHARE_PREVIEW_OPEN_OK');
 
   if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
