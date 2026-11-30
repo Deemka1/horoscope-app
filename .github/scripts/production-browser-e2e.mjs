@@ -23,6 +23,14 @@ await page.route('**/app.js*', route => route.fulfill({
   contentType: 'application/javascript',
   body: candidateApp
 }));
+await page.route('https://astro-calc.fit-for.workers.dev/geocode?*', async route => {
+  // Keep the browser journey deterministic; the real calculation and forecast APIs remain live.
+  await route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ places: [{ name: 'Helsinki, Finland', lat: 60.1699, lon: 24.9384 }] })
+  });
+});
 await page.route('https://astro-calc.fit-for.workers.dev/analytics', async route => {
   const payload = route.request().postDataJSON();
   analyticsPayloads.push(payload);
