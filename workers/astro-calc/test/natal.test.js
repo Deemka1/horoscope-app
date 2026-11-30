@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as Astronomy from "astronomy-engine";
-import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde, calculatePersonalForecast } from "../src/index.js";
+import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde, calculatePersonalForecast, recordAnalyticsEvent } from "../src/index.js";
 
 test("Ascendant is a valid tropical longitude", () => {
   const date = new Date("2000-01-01T12:00:00.000Z");
@@ -584,4 +584,47 @@ test("POST /forecast exposes period forecast through the Worker API", async () =
   assert.equal(response.status, 200);
   assert.equal(result.calculation.sampleCount, 4);
   assert.equal(result.snapshots.length, 4);
+});
+
+
+test("Analytics accepts only allowlisted event metadata and writes no user payload", () => {
+  let recorded;
+  const env = { ASTRO_EVENTS: { writeDataPoint: (point) => { recorded = point; } } };
+  const input = {
+    event: "natal_calculation_succeeded",
+    page: "natal",
+    sessionId: "123e4567-e89b-42d3-a456-426614174000"
+  };
+  recordAnalyticsEvent(input, env);
+  assert.deepEqual(recorded, {
+    blobs: ["natal_calculation_succeeded", "natal"],
+    doubles: [1],
+    indexes: [input.sessionId]
+  });
+});
+
+test("Analytics rejects arbitrary event names, pages and malformed session IDs", () => {
+  const env = { ASTRO_EVENTS: { writeDataPoint: () => assert.fail("must not write") } };
+  const valid = { event: "page_view", page: "horoscope", sessionId: "123e4567-e89b-42d3-a456-426614174000" };
+  assert.throws(() => recordAnalyticsEvent({ ...valid, event: "custom_payload" }, env), /событие аналитики/i);
+  assert.throws(() => recordAnalyticsEvent({ ...valid, page: "birthplace=Moscow" }, env), /событие аналитики/i);
+  assert.throws(() => recordAnalyticsEvent({ ...valid, sessionId: "not-a-session" }, env), /событие аналитики/i);
+});
+
+test("POST /analytics records an opted-in event and returns no content", async () => {
+  let recorded;
+  const request = new Request("https://astro-calc.test/analytics", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://deemka1.github.io" },
+    body: JSON.stringify({
+      event: "page_view",
+      page: "horoscope",
+      sessionId: "123e4567-e89b-42d3-a456-426614174000"
+    })
+  });
+  const response = await worker.fetch(request, {
+    ASTRO_EVENTS: { writeDataPoint: (point) => { recorded = point; } }
+  });
+  assert.equal(response.status, 204);
+  assert.deepEqual(recorded.blobs, ["page_view", "horoscope"]);
 });
