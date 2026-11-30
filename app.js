@@ -1,6 +1,7 @@
-const VERSION = '2026.11.29.9';
+const VERSION = '2026.11.30.1';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
+let currentNatalForTransits = null;
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
@@ -530,7 +531,12 @@ function renderNatalChart(data) {
         '<div class="natal-guide-list">' + reading.houseGuides + '</div></details>' +
         '<details class="natal-details"><summary>Главные аспекты · ' + data.aspects.length + '</summary>' +
         '<div class="natal-interpretation-list">' + reading.aspects + '</div></details>' +
-        '<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Трактовки описывают символические астрологические значения, а не научную диагностику или неизбежные события. Время UTC: ' +
+        
+        '<section class="personal-transits-section"><h4>Персональные транзиты</h4>' +
+        '<p class="natal-muted">Посмотрим, как сегодняшнее положение планет соотносится именно с вашей натальной картой.</p>' +
+        '<button type="button" class="primary-btn transit-calc-btn" id="transitCalcBtn" onclick="calculatePersonalTransits()">Рассчитать транзиты на сейчас</button>' +
+        '<div id="personalTransitResult" aria-live="polite"></div></section>' +
+'<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Трактовки описывают символические астрологические значения, а не научную диагностику или неизбежные события. Время UTC: ' +
         escapeHtml(data.calculation.utc) + '.</p></div>';
 }
 
@@ -577,6 +583,10 @@ async function calculateAscendant() {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать натальную карту');
+        currentNatalForTransits = {
+            planets: data.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
+            ascendant: { longitude: data.ascendant.longitude }
+        };
         resultDiv.innerHTML = renderNatalChart(data);
     } catch (error) {
         showAscendantError(error.message || 'Ошибка соединения. Попробуйте позже.');
@@ -593,4 +603,68 @@ function showAscendantError(message) {
     error.className = 'error-msg';
     error.textContent = message;
     result.appendChild(error);
+}
+
+const TRANSIT_ASPECT_MEANINGS = {
+    'соединение': 'Две темы оказываются рядом и заметно усиливают взаимное влияние. Важно смотреть, какие именно сферы жизни они затрагивают.',
+    'секстиль': 'Появляется возможность для конструктивного шага. Результат легче получить, если проявить инициативу.',
+    'квадрат': 'Может ощущаться напряжение или необходимость выбрать способ действия. Полезно не торопиться с реакцией и найти практичный выход.',
+    'трин': 'Обстоятельства могут складываться естественнее обычного. Хорошее время, чтобы использовать поддержку осознанно.',
+    'оппозиция': 'На первый план выходит баланс между разными потребностями или людьми. Постарайтесь учесть обе стороны ситуации.'
+};
+
+function renderPersonalTransits(data) {
+    const moment = new Date(data.calculation.moment);
+    const dateLabel = moment.toLocaleString('ru-RU', {
+        day: 'numeric', month: 'long', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+    });
+    const planets = data.transitPlanets.map(planet =>
+        '<div class="transit-planet-row"><span><strong>' + escapeHtml(planet.name) + '</strong>' +
+        (planet.retrograde ? ' <span class="transit-retro">℞</span>' : '') +
+        '<small>' + escapeHtml(planet.sign) + ' ' + Number(planet.degree).toFixed(2) + '°</small></span>' +
+        '<span class="transit-house">' + planet.house + ' дом</span></div>'
+    ).join('');
+    const aspects = data.aspects.slice(0, 8).map(aspect =>
+        '<article class="transit-aspect-card"><div class="transit-aspect-title"><strong>' +
+        escapeHtml(aspect.transitPlanet) + ' · ' + escapeHtml(aspect.aspect) + ' · ' +
+        escapeHtml(aspect.natalPlanet) + '</strong><span>' + Number(aspect.orb).toFixed(2) +
+        '° · ' + escapeHtml(aspect.phase) + '</span></div><p>' +
+        escapeHtml(TRANSIT_ASPECT_MEANINGS[aspect.aspect] || 'Аспект связывает темы двух планет и подчёркивает их взаимодействие.') +
+        '</p></article>'
+    ).join('');
+    return '<div class="transit-result"><p class="transit-time">Срез на ' + escapeHtml(dateLabel) +
+        '</p><h5>Планеты сейчас</h5><div class="transit-planet-grid">' + planets +
+        '</div><h5>Ваши активные аспекты · ' + data.aspects.length + '</h5>' +
+        (aspects || '<p class="natal-muted">На выбранный момент нет точных мажорных аспектов в заданных орбисах.</p>') +
+        '<p class="natal-footnote">Астрологическая интерпретация символическая и не предсказывает неизбежные события.</p></div>';
+}
+
+async function calculatePersonalTransits() {
+    const button = document.getElementById('transitCalcBtn');
+    const result = document.getElementById('personalTransitResult');
+    if (!currentNatalForTransits || !button || !result) return;
+
+    button.disabled = true;
+    button.textContent = 'Рассчитываем транзиты...';
+    result.innerHTML = '<p class="natal-muted">Сопоставляем сегодняшнее небо с вашей натальной картой.</p>';
+    try {
+        const response = await fetch(`${ASTRO_API}/transits`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ natal: currentNatalForTransits })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать персональные транзиты');
+        result.innerHTML = renderPersonalTransits(data);
+    } catch (error) {
+        result.innerHTML = '';
+        const message = document.createElement('p');
+        message.className = 'error-msg';
+        message.textContent = error.message || 'Ошибка соединения. Попробуйте позже.';
+        result.appendChild(message);
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Обновить персональные транзиты';
+    }
 }
