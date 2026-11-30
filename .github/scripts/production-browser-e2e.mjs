@@ -58,7 +58,7 @@ try {
       manifestOk: manifest.name === "ASTRO — твой личный космос" && manifest.display === "standalone",
       scope: registration.scope,
       active: Boolean(registration.active),
-      hasOfflinePage: await caches.open("astro-shell-v1").then(cache => cache.match(offlineUrl)).then(Boolean)
+      hasOfflinePage: await caches.keys().then(async keys => { for (const key of keys.filter(name => name.startsWith("astro-shell-"))) { const cached = await caches.open(key).then(cache => cache.match(offlineUrl)); if (cached) return true; } return false; })
     };
   });
   if (pwaStatus.deployed) {
