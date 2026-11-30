@@ -27,6 +27,13 @@ try {
   // Exercise explicit opt-in and verify the analytics payload contains no birth/chart data.
   const analyticsAccept = page.getByRole('button', { name: 'Разрешить', exact: true });
   if (await analyticsAccept.isVisible().catch(() => false)) {
+    const consentLayers = await page.evaluate(() => ({
+      consent: Number.parseInt(getComputedStyle(document.querySelector('#analyticsConsentBanner')).zIndex, 10) || 0,
+      navigation: Number.parseInt(getComputedStyle(document.querySelector('.tab-bar')).zIndex, 10) || 0
+    }));
+    if (consentLayers.consent <= consentLayers.navigation) {
+      throw new Error(`Analytics consent must remain clickable above mobile navigation: ${JSON.stringify(consentLayers)}`);
+    }
     await analyticsAccept.click();
     await page.waitForFunction(() => window.localStorage.getItem('astro.analyticsConsent.v1') === 'yes');
     await page.waitForFunction(() => document.querySelector('#analyticsConsentBanner')?.hidden === true);
