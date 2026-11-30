@@ -392,6 +392,97 @@ export function calculateTransits(input) {
 }
 
 
+
+const PLANET_THEMES = {
+  sun: "самоопределение, жизненная энергия и личные цели",
+  moon: "эмоциональные потребности, привычки и чувство безопасности",
+  mercury: "мышление, разговоры, обучение и решения",
+  venus: "отношения, симпатии, ценности и удовольствие",
+  mars: "инициатива, смелость, желания и личные границы",
+  jupiter: "рост, возможности, вера в себя и расширение горизонтов",
+  saturn: "ответственность, дисциплина, сроки и долгосрочные решения",
+  uranus: "свобода, обновление, неожиданные повороты и независимость",
+  neptune: "воображение, идеалы, вдохновение и тонкая чувствительность",
+  pluto: "глубокие перемены, контроль, интенсивность и освобождение от старого"
+};
+
+const HOUSE_THEMES = {
+  1: "самопрезентация, личные решения и то, как вы начинаете новое",
+  2: "деньги, личные ресурсы, устойчивость и самоценность",
+  3: "общение, документы, обучение, поездки и ближайшее окружение",
+  4: "дом, семья, личное пространство и внутренние опоры",
+  5: "творчество, романтика, дети, увлечения и удовольствие",
+  6: "работа, повседневные обязанности, здоровье привычек и режим",
+  7: "партнёрства, договорённости, клиенты и открытые отношения",
+  8: "общие финансы, обязательства, доверие и глубокая близость",
+  9: "образование, путешествия, мировоззрение и поиск смысла",
+  10: "карьера, репутация, статус и долгосрочные цели",
+  11: "друзья, сообщества, аудитория и планы на будущее",
+  12: "отдых, уединение, завершение циклов и внутренние процессы"
+};
+
+const ASPECT_TONES = {
+  "соединение": "две темы тесно переплетаются и усиливают друг друга; результат зависит от того, как вы ими распорядитесь",
+  "секстиль": "возникает шанс договориться или сделать полезный шаг, но возможность важно поддержать собственным действием",
+  "квадрат": "две потребности могут вступать в противоречие; напряжение лучше превратить в конкретную задачу, а не в импульсивную реакцию",
+  "трин": "между темами легче найти естественный контакт; важно не принять удобное течение за повод ничего не предпринимать",
+  "оппозиция": "ситуация просит увидеть вторую сторону вопроса и найти баланс между собственными желаниями и внешними обстоятельствами"
+};
+
+function interpretForecastEvent(event) {
+  const transitTheme = PLANET_THEMES[event.transitKey] || "текущие обстоятельства";
+  const natalTheme = PLANET_THEMES[event.natalKey] || "ваши личные установки";
+  const houseTheme = HOUSE_THEMES[event.natalHouse] || "важная сфера жизни";
+  const tone = ASPECT_TONES[event.aspect] || "две темы взаимодействуют и требуют внимания";
+  const phaseText = event.phase === "сходящийся"
+    ? "Аспект усиливается: тема может постепенно становиться заметнее."
+    : event.phase === "расходящийся"
+      ? "Аспект уже ослабевает: полезно осмыслить происходящее и закрепить выводы."
+      : event.phase === "точный"
+        ? "Аспект близок к точному: его символическая тема сейчас выражена ярче."
+        : "Изменения идут медленно; лучше оценивать ситуацию в более широком контексте.";
+  const retrogradeText = event.transitRetrograde
+    ? " Ретроградное движение добавляет мотив пересмотра, возврата к незавершённому или корректировки прежнего подхода."
+    : "";
+  const advice = event.aspect === "квадрат" || event.aspect === "оппозиция"
+    ? "Практический ориентир: отделите факты от ожиданий, обозначьте границы и выберите один посильный следующий шаг."
+    : event.aspect === "секстиль" || event.aspect === "трин"
+      ? "Практический ориентир: используйте благоприятный момент осознанно — инициатива поможет превратить потенциал в результат."
+      : "Практический ориентир: не торопитесь с выводами; соедините обе темы и проверьте, какое решение поддерживает ваши долгосрочные цели.";
+  return {
+    title: event.transitPlanet + " затрагивает тему «" + event.natalPlanet + "»",
+    meaning: event.transitPlanet + " символически активирует " + natalTheme + ". Связь с темой " +
+      transitTheme + " проявляется через " + tone + ". В вашей карте это относится к сфере: " + houseTheme + ".",
+    phase: phaseText + retrogradeText,
+    advice
+  };
+}
+
+function buildForecastNarrative(events, periodLabel) {
+  if (!events.length) {
+    return {
+      headline: "Период для спокойной настройки",
+      overview: "В контрольных точках расчёта не обнаружено мажорных транзитных аспектов в заданных орбисах. Это не означает, что ничего не происходит: прогноз отражает только выбранные астрологические показатели.",
+      focus: "Полезно опираться на реальные обстоятельства, привычный ритм и собственные приоритеты.",
+      advice: "Не ищите обязательный знак или событие — используйте период, чтобы привести планы в соответствие с текущими задачами."
+    };
+  }
+  const top = events.slice(0, 3);
+  const lead = top[0];
+  const focusNames = top.map((event) => event.transitPlanet + " — " + event.natalPlanet).join("; ");
+  const overview = "На " + periodLabel + " выделяются " + events.length +
+    " повторяющихся аспектных тем. Самая заметная связка — " + lead.transitPlanet +
+    " и ваша натальная " + lead.natalPlanet + "; остальные акценты: " + focusNames + ".";
+  const focus = top.map((event) => event.interpretation.meaning).join(" ");
+  const advice = lead.interpretation.advice;
+  return {
+    headline: lead.transitPlanet + " задаёт главный акцент периода",
+    overview,
+    focus,
+    advice
+  };
+}
+
 const FORECAST_PERIODS = {
   day: { days: 1, stepHours: 6, label: "день" },
   week: { days: 7, stepHours: 12, label: "неделю" },
@@ -456,9 +547,21 @@ export function calculatePersonalForecast(input) {
     }
   }
 
-  const events = [...eventMap.values()].sort((a, b) =>
-    b.sampleCount - a.sampleCount || a.closestOrb - b.closestOrb
+  const events = [...eventMap.values()].map((event) => {
+    event.interpretation = interpretForecastEvent(event);
+    const transitWeight = ["sun", "moon", "mercury", "venus", "mars"].includes(event.transitKey) ? 1.45 :
+      ["jupiter", "saturn"].includes(event.transitKey) ? 1.15 : 0.9;
+    const natalWeight = ["sun", "moon", "mercury", "venus", "mars"].includes(event.natalKey) ? 1.2 : 1;
+    const orbWeight = Math.max(0.35, 1 - event.closestOrb / 3);
+    const durationWeight = 1 + Math.min(event.sampleCount, 8) * 0.06;
+    event.priorityScore = Number((transitWeight * natalWeight * orbWeight * durationWeight).toFixed(3));
+    event.priority = event.priorityScore >= 1.35 ? "главная тема" :
+      event.priorityScore >= 0.8 ? "заметная тема" : "дополнительный фон";
+    return event;
+  }).sort((a, b) =>
+    b.priorityScore - a.priorityScore || a.closestOrb - b.closestOrb
   );
+  const narrative = buildForecastNarrative(events, period.label);
 
   return {
     calculation: {
