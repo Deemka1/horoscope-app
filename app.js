@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.12';
+const VERSION = '2026.11.30.13';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -478,6 +478,7 @@ function renderForecast() {
                 <span class="forecast-label">Главная тема периода</span>
                 <p>${data.focus || data.astro_fact || 'Наблюдайте за тем, какие темы выходят на первый план.'}</p>
             </section>
+            <button type="button" class="share-card-btn" data-share-forecast>Поделиться карточкой</button>
 
             <div class="forecast-practical-grid">
                 <section class="forecast-practical">
@@ -528,6 +529,135 @@ function renderForecast() {
             renderForecast();
         });
     });
+    const shareButton = container.querySelector('[data-share-forecast]');
+    if (shareButton) shareButton.addEventListener('click', async () => {
+        shareButton.disabled = true;
+        shareButton.textContent = 'Готовим карточку…';
+        try {
+            const result = await shareAstroCard({
+                eyebrow: SIGN_NAMES[currentSign] + ' · ' + data.date_ref,
+                title: data.focus || data.astro_fact || 'Главная тема периода',
+                body: [data.do ? 'На что направить внимание: ' + data.do : '', data.avoid ? 'Не торопить: ' + data.avoid : ''].filter(Boolean).join('  '),
+                footer: 'ОБЩИЙ ПРОГНОЗ · ' + SIGN_NAMES[currentSign].toUpperCase()
+            });
+            if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
+        } catch (error) {
+            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуйте ещё раз.');
+        } finally {
+            shareButton.disabled = false;
+            shareButton.textContent = 'Поделиться карточкой';
+        }
+    });
+}
+
+async function shareAstroCard({ eyebrow, title, body, footer = 'ASTRO · ТВОЙ ЛИЧНЫЙ КОСМОС' }) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Не удалось подготовить изображение');
+
+    const background = ctx.createLinearGradient(0, 0, 1080, 1350);
+    background.addColorStop(0, '#10152b');
+    background.addColorStop(0.55, '#17162b');
+    background.addColorStop(1, '#090d19');
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    const glow = ctx.createRadialGradient(850, 210, 10, 850, 210, 620);
+    glow.addColorStop(0, 'rgba(174,150,230,0.24)');
+    glow.addColorStop(1, 'rgba(174,150,230,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1080, 900);
+
+    let seed = 37;
+    for (let i = 0; i < 105; i++) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const x = (seed / 233280) * 1080;
+        seed = (seed * 9301 + 49297) % 233280;
+        const y = (seed / 233280) * 1350;
+        const radius = i % 9 === 0 ? 3 : 1.4;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = i % 7 === 0 ? 'rgba(232,211,170,0.8)' : 'rgba(225,222,244,0.48)';
+        ctx.fill();
+    }
+
+    ctx.strokeStyle = 'rgba(220,205,177,0.42)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(850, 250, 112, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(850, 250, 136, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#e8d3aa';
+    ctx.font = '500 30px Arial, sans-serif';
+    ctx.letterSpacing = '8px';
+    ctx.fillText('ASTRO', 84, 112);
+    ctx.font = '24px Arial, sans-serif';
+    ctx.fillStyle = 'rgba(232,211,170,0.9)';
+    ctx.fillText(String(eyebrow || '').toUpperCase().slice(0, 70), 84, 235);
+
+    ctx.fillStyle = '#f5f0e8';
+    ctx.font = '56px Georgia, serif';
+    const titleLines = wrapCardText(ctx, String(title || 'Астрологический прогноз'), 900);
+    let y = 335;
+    titleLines.slice(0, 3).forEach(line => { ctx.fillText(line, 84, y); y += 76; });
+
+    ctx.fillStyle = 'rgba(245,240,232,0.9)';
+    ctx.font = '34px Arial, sans-serif';
+    const bodyLines = wrapCardText(ctx, String(body || '').replace(/\s+/g, ' ').trim(), 900);
+    y += 32;
+    bodyLines.slice(0, 10).forEach(line => {
+        if (y < 1080) { ctx.fillText(line, 84, y); y += 54; }
+    });
+
+    ctx.strokeStyle = 'rgba(220,205,177,0.35)';
+    ctx.beginPath();
+    ctx.moveTo(84, 1160);
+    ctx.lineTo(996, 1160);
+    ctx.stroke();
+    ctx.fillStyle = '#e8d3aa';
+    ctx.font = '26px Arial, sans-serif';
+    ctx.fillText(String(footer).slice(0, 90), 84, 1220);
+    ctx.fillStyle = 'rgba(245,240,232,0.65)';
+    ctx.font = '22px Arial, sans-serif';
+    ctx.fillText('Открой свой прогноз на сайте ASTRO', 84, 1270);
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('Не удалось создать изображение карточки');
+    const file = new File([blob], 'astro-prognoz.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        await navigator.share({ title: 'Мой прогноз · ASTRO', text: 'Мой астрологический прогноз в ASTRO', files: [file] });
+        return 'shared';
+    }
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = 'astro-prognoz.png';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+    return 'downloaded';
+}
+
+function wrapCardText(ctx, text, maxWidth) {
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = '';
+    words.forEach(word => {
+        const candidate = line ? line + ' ' + word : word;
+        if (line && ctx.measureText(candidate).width > maxWidth) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = candidate;
+        }
+    });
+    if (line) lines.push(line);
+    return lines;
 }
 
 function toggleTimeInput() {
@@ -1246,6 +1376,7 @@ function renderLifeSpheres() {
                 '<p>В выбранном периоде расчёт не обнаружил транзитных аспектов к натальным планетам в домах этой сферы. Это не означает, что в жизни ничего не происходит.</p>' +
                 '<p class="sphere-note">Для контекста можно открыть общий персональный прогноз во вкладке «Натальная карта».</p></section>';
         }
+        content += '<button type="button" class="share-card-btn" data-share-sphere>Поделиться карточкой</button>';
         content += '<p class="sphere-disclaimer">Это астрологическая интерпретация транзитов, а не обещание событий и не рекомендация принимать финансовые, медицинские или иные важные решения.</p>';
     }
     container.innerHTML = content;
@@ -1262,6 +1393,32 @@ function renderLifeSpheres() {
     if (natalCta) natalCta.addEventListener('click', openNatalCalculator);
     const loadButton = document.getElementById('sphereLoadBtn');
     if (loadButton) loadButton.addEventListener('click', calculateLifeSpheres);
+    const shareSphereButton = container.querySelector('[data-share-sphere]');
+    if (shareSphereButton) shareSphereButton.addEventListener('click', async () => {
+        shareSphereButton.disabled = true;
+        shareSphereButton.textContent = 'Готовим карточку…';
+        try {
+            const matchingEvents = Array.isArray(lifeSpheresData.events)
+                ? lifeSpheresData.events.filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)))
+                : [];
+            const details = matchingEvents.slice(0, 2).map(event => {
+                const reading = event.interpretation || {};
+                return [reading.title, reading.meaning].filter(Boolean).join(': ');
+            }).filter(Boolean).join('  ');
+            const result = await shareAstroCard({
+                eyebrow: 'Персональный прогноз · ' + ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]),
+                title: sphere.title,
+                body: [sphere.subtitle, lifeSpheresData.narrative && lifeSpheresData.narrative.overview, details].filter(Boolean).join('  '),
+                footer: 'ПЕРСОНАЛЬНАЯ СФЕРА · ASTRO'
+            });
+            if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
+        } catch (error) {
+            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуйте ещё раз.');
+        } finally {
+            shareSphereButton.disabled = false;
+            shareSphereButton.textContent = 'Поделиться карточкой';
+        }
+    });
 }
 
 async function calculateLifeSpheres() {
