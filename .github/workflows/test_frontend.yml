@@ -30,7 +30,7 @@ jobs:
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
           grep -q "2026.11.30.10" index.html
-          grep -q "2026.11.30.9" styles.css
+          grep -q "styles.css?v=2026.11.30.9" index.html
           grep -q "Небесный рисунок твоего рождения" app.js
           grep -q "shared-chart-cta" app.js
           grep -q "start-natal" app.js
