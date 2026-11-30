@@ -1631,3 +1631,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Keep the optional consent prompt above the persistent mobile tab bar. */
 .analytics-consent-banner { z-index: 120; }
+
+
+/* Small reassurance that the daily zodiac choice stays on this device. */
+.forecast-return-note { margin: 0 0 12px; padding: 10px 13px; border: 1px solid rgba(216,194,148,.22); border-radius: 12px; color: var(--text-dim); font-size: .78rem; line-height: 1.5; }
