@@ -206,6 +206,26 @@ try {
   if (await page.locator('#lifeSpheresContent [data-sphere][aria-pressed="true"]').count() !== 1) {
     throw new Error('Exactly one life sphere must be marked selected');
   }
+  await page.evaluate(() => {
+    window.__astroSphereSharePayload = null;
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async payload => { window.__astroSphereSharePayload = payload; } });
+  });
+  await page.locator('#lifeSpheresContent [data-share-sphere]').tap();
+  await page.waitForFunction(() => Boolean(window.__astroSphereSharePayload));
+  const spherePayload = await page.evaluate(() => ({
+    title: window.__astroSphereSharePayload.title,
+    text: window.__astroSphereSharePayload.text,
+    url: window.__astroSphereSharePayload.url,
+    fileType: window.__astroSphereSharePayload.files?.[0]?.type
+  }));
+  if (spherePayload.title !== 'Отношения · ASTRO' ||
+      !spherePayload.url?.endsWith('#sphere=relationships') ||
+      !spherePayload.text?.includes('сфере «Отношения»') ||
+      spherePayload.fileType !== 'image/png') {
+    throw new Error('Sphere share must include its focused deep link and PNG card: ' + JSON.stringify(spherePayload));
+  }
+  console.log('BROWSER_SPHERE_SHARE_DEEP_LINK_OK');
   await page.locator('.tab-item[data-screen="ascendant"]').click();
   console.log('BROWSER_PERSONAL_SPHERES_OK');
 
