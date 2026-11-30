@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.26';
+const VERSION = '2026.11.30.27';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -1407,6 +1407,14 @@ function renderSharedNatalChartFromHash() {
 function renderNatalChart(data) {
     const approximate = data.calculation.timeAccuracy === 'approximate';
     const reading = buildNatalReading(data);
+    const keyPlanets = ['Солнце', 'Луна'];
+    const placements = keyPlanets.map(name => data.planets.find(planet => planet.name === name)).filter(Boolean);
+    const placementCard = (planet, label) =>
+        '<article class="natal-core-placement"><span>' + label + '</span><strong>' +
+        escapeHtml(planet.sign) + '</strong><small>' + escapeHtml(planet.house) + '-й дом</small></article>';
+    const corePlacements = placements.map(planet => placementCard(planet, planet.name)).join('') +
+        '<article class="natal-core-placement natal-core-asc"><span>Асцендент</span><strong>' +
+        escapeHtml(data.ascendant.sign) + '</strong><small>восходящий знак</small></article>';
     const planets = data.planets.map(planet =>
         '<div class="result-row"><span class="result-label">' + escapeHtml(planet.name) +
         (planet.retrograde ? ' ℞' : '') + '</span><span class="result-value">' +
@@ -1415,41 +1423,32 @@ function renderNatalChart(data) {
     ).join('');
 
     return '<div class="result-card natal-result">' +
-        '<h3 class="result-title">Асцендент в знаке ' + escapeHtml(data.ascendant.sign) + '</h3>' +
+        '<header class="natal-result-hero"><span class="natal-eyebrow">ВАША НАТАЛЬНАЯ КАРТА</span>' +
+        '<h3 class="result-title">Три ключевые точки вашей карты</h3>' +
+        '<p class="natal-reading-intro">Солнце связано с самоощущением, Луна — с эмоциональными потребностями, Асцендент — с тем, как вы входите в новые ситуации. Это отправная точка для чтения всей карты.</p>' +
+        '<div class="natal-core-grid">' + corePlacements + '</div></header>' +
+        '<section class="natal-section natal-first-reading"><h4>Ваш Асцендент</h4>' +
         '<p class="natal-reading-intro">' + escapeHtml(reading.ascendant) + '</p>' +
-        '<div class="result-row"><span class="result-label">Градус Асцендента</span><span class="result-value">' +
-        Number(data.ascendant.degree).toFixed(2) + '°</span></div>' +
-        '<div class="result-row"><span class="result-label">Место рождения</span><span class="result-value">' +
-        escapeHtml(data.place.name.split(',')[0]) + '</span></div>' +
-        '<div class="result-row"><span class="result-label">Местное время</span><span class="result-value">' +
-        escapeHtml(data.calculation.localTime) + (approximate ? ' (примерно)' : '') + '</span></div>' +
-        '<div class="result-row"><span class="result-label">Часовой пояс</span><span class="result-value">' +
-        escapeHtml(data.calculation.timezone) + ' · UTC' + escapeHtml(data.calculation.utcOffset) + '</span></div>' +
+        '<p class="natal-muted">Точный градус: ' + Number(data.ascendant.degree).toFixed(2) + '°</p></section>' +
         (approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : '') +
         '<section class="natal-share-actions"><button type="button" class="segment" onclick="openNatalSharePreview()">Поделиться натальной картой</button><p class="natal-muted">Перед отправкой ссылки вы сможете проверить, какие данные станут публичными.</p></section>' +
-        '<div class="natal-section"><h4>Положения планет</h4>' + planets + '</div>' +
-        buildNatalWheel(data) +
-        '<details class="natal-details" open><summary>Как читать ваши положения</summary>' +
-        '<p class="natal-muted">В астрологической традиции планета описывает тему, знак — стиль её проявления, а дом — жизненную сферу, где тема заметнее всего.</p>' +
-        '<div class="natal-interpretation-list">' + reading.planets + '</div></details>' +
-        '<details class="natal-details"><summary>Все 12 домов и их темы · Whole Sign</summary>' +
-        '<div class="natal-house-grid">' + reading.houses + '</div>' +
-        '<div class="natal-guide-list">' + reading.houseGuides + '</div></details>' +
-        '<details class="natal-details"><summary>Главные аспекты · ' + data.aspects.length + '</summary>' +
-        '<div class="natal-interpretation-list">' + reading.aspects + '</div></details>' +
-        
+        '<details class="natal-details natal-progressive"><summary>Положения всех планет · ' + data.planets.length + '</summary><div class="natal-details-content">' + planets + '</div></details>' +
+        '<details class="natal-details natal-progressive"><summary>Как читать положения планет</summary><div class="natal-details-content"><p class="natal-muted">Планета описывает тему, знак — стиль её проявления, а дом — жизненную сферу, где тема заметнее всего.</p>' +
+        '<div class="natal-interpretation-list">' + reading.planets + '</div></div></details>' +
+        '<details class="natal-details natal-progressive"><summary>Круг натальной карты</summary><div class="natal-details-content">' + buildNatalWheel(data) + '</div></details>' +
+        '<details class="natal-details natal-progressive"><summary>Все 12 домов и их темы · Whole Sign</summary><div class="natal-details-content">' +
+        '<div class="natal-house-grid">' + reading.houses + '</div><div class="natal-guide-list">' + reading.houseGuides + '</div></div></details>' +
+        '<details class="natal-details natal-progressive"><summary>Главные аспекты · ' + data.aspects.length + '</summary><div class="natal-details-content"><div class="natal-interpretation-list">' + reading.aspects + '</div></div></details>' +
+        '<details class="natal-details natal-progressive"><summary>Данные расчёта и точность времени</summary><div class="natal-details-content">' +
+        '<div class="result-row"><span class="result-label">Место рождения</span><span class="result-value">' + escapeHtml(data.place.name.split(',')[0]) + '</span></div>' +
+        '<div class="result-row"><span class="result-label">Местное время</span><span class="result-value">' + escapeHtml(data.calculation.localTime) + (approximate ? ' (примерно)' : '') + '</span></div>' +
+        '<div class="result-row"><span class="result-label">Часовой пояс</span><span class="result-value">' + escapeHtml(data.calculation.timezone) + ' · UTC' + escapeHtml(data.calculation.utcOffset) + '</span></div>' +
+        '<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Трактовки описывают символические астрологические значения, а не научную диагностику или неизбежные события. Время UTC: ' + escapeHtml(data.calculation.utc) + '.</p></div></details>' +
         '<div class="save-natal-actions"><button type="button" class="primary-btn" onclick="saveCurrentNatalChart()">' + (activeSavedChartId ? 'Обновить сохранённую карту' : 'Сохранить карту на этом устройстве') + '</button><p class="natal-muted">Сохранение включает данные рождения и рассчитанную карту. Только в этом браузере.</p></div>' +
-        '<section class="personal-transits-section"><h4>Персональный прогноз</h4>'+
-        '<p class="natal-muted">Прогноз строится по транзитам к вашим натальным планетам и домам. Выберите период:</p>' +
-        '<div class="forecast-period-buttons">' +
-        '<button type="button" class="segment active" onclick="calculatePersonalForecast(\'day\')">День</button>' +
-        '<button type="button" class="segment" onclick="calculatePersonalForecast(\'week\')">Неделя</button>' +
-        '<button type="button" class="segment" onclick="calculatePersonalForecast(\'month\')">Месяц</button></div>' +
-        '<div id="personalTransitResult" aria-live="polite"></div></section>' +
-'<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Трактовки описывают символические астрологические значения, а не научную диагностику или неизбежные события. Время UTC: ' +
-        escapeHtml(data.calculation.utc) + '.</p></div>';
+        '<section class="personal-transits-section"><h4>Персональный прогноз</h4><p class="natal-muted">Прогноз строится по транзитам к вашим натальным планетам и домам. Выберите период:</p>' +
+        '<div class="forecast-period-buttons"><button type="button" class="segment active" onclick="calculatePersonalForecast(\'day\')">День</button><button type="button" class="segment" onclick="calculatePersonalForecast(\'week\')">Неделя</button><button type="button" class="segment" onclick="calculatePersonalForecast(\'month\')">Месяц</button></div>' +
+        '<div id="personalTransitResult" aria-live="polite"></div></section></div>';
 }
-
 async function calculateAscendant() {
     if (!document.getElementById('consentCheckbox').checked) {
         showAscendantError('Подтвердите согласие на обработку данных');
