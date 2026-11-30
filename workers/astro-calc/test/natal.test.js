@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as Astronomy from "astronomy-engine";
-import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde } from "../src/index.js";
+import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde, calculatePersonalForecast } from "../src/index.js";
 
 test("Ascendant is a valid tropical longitude", () => {
   const date = new Date("2000-01-01T12:00:00.000Z");
@@ -520,4 +520,56 @@ test("POST /transits exposes the personal transit calculation through the Worker
   assert.equal(result.calculation.moment, "2026-11-30T09:00:00.000Z");
   assert.equal(result.transitPlanets.length, 10);
   assert.ok(Array.isArray(result.aspects));
+});
+
+
+test("Personal forecast samples the selected period and groups active transit aspects", () => {
+  const natal = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const result = calculatePersonalForecast({
+    natal: { planets: natal.planets, ascendant: natal.ascendant },
+    period: "week",
+    moment: "2026-11-30T09:00:00.000Z"
+  });
+  assert.equal(result.calculation.period, "week");
+  assert.equal(result.calculation.sampleCount, 14);
+  assert.equal(result.snapshots.length, 14);
+  assert.ok(result.events.every((event) =>
+    event.sampleCount >= 1 && event.closestOrb >= 0 &&
+    ["соединение", "секстиль", "квадрат", "трин", "оппозиция"].includes(event.aspect)
+  ));
+  assert.ok(result.snapshots[0].moment < result.snapshots.at(-1).moment);
+});
+
+test("Personal forecast rejects unknown periods and invalid moments", () => {
+  const natal = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const input = { natal: { planets: natal.planets, ascendant: natal.ascendant } };
+  assert.throws(() => calculatePersonalForecast({ ...input, period: "year" }), /период/i);
+  assert.throws(() => calculatePersonalForecast({ ...input, period: "day", moment: "bad-date" }), /дата прогноза/i);
+});
+
+test("POST /forecast exposes period forecast through the Worker API", async () => {
+  const natal = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const request = new Request("https://astro-calc.test/forecast", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://deemka1.github.io" },
+    body: JSON.stringify({
+      natal: { planets: natal.planets, ascendant: natal.ascendant },
+      period: "day",
+      moment: "2026-11-30T09:00:00.000Z"
+    })
+  });
+  const response = await worker.fetch(request, {});
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(result.calculation.sampleCount, 4);
+  assert.equal(result.snapshots.length, 4);
 });
