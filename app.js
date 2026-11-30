@@ -277,7 +277,8 @@ function importNatalBackup(event) {
             if (!writeSavedNatalCharts(restored)) throw new Error('Не удалось записать данные. Возможно, в браузере закончилось место.');
             activeSavedChartId = null;
             renderSavedNatalLibrary();
-            alert('Импортировано карт: ' + Math.min(imported.length, restored.length) + '.');
+            renderDailyHomeBrief();
+            alert('Импортировано карт:  + Math.min(imported.length, restored.length) + '.');
         } catch (error) {
             alert(error.message || 'Не удалось прочитать резервную копию.');
         } finally {
@@ -338,6 +339,7 @@ function restoreSavedNatalChart(id) {
         document.querySelector('.content').scrollTop = 0;
     }
     renderSavedNatalLibrary();
+    renderDailyHomeBrief();
 }
 
 function deleteSavedNatalChart(id) {
@@ -348,6 +350,7 @@ function deleteSavedNatalChart(id) {
     }
     if (activeSavedChartId === id) activeSavedChartId = null;
     renderSavedNatalLibrary();
+    renderDailyHomeBrief();
 }
 
 function saveForecastToHistory(period, data) {
