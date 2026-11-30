@@ -763,19 +763,22 @@ function decodeSharedNatalData(token) {
         const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
         const data = JSON.parse(new TextDecoder().decode(bytes));
         const validText = value => typeof value === 'string' && value.length > 0 && value.length <= 40;
-        if (!data || data.version !== 1 || !data.ascendant || !validText(data.ascendant.sign) ||
+        const allowedSigns = Object.keys(NATAL_SIGN_GUIDES);
+        const allowedPlanets = Object.keys(NATAL_PLANET_GUIDES);
+        const allowedAspects = Object.keys(NATAL_ASPECT_GUIDES);
+        if (!data || data.version !== 1 || !data.ascendant || !allowedSigns.includes(data.ascendant.sign) ||
             !Number.isFinite(data.ascendant.degree) || data.ascendant.degree < 0 || data.ascendant.degree >= 30 ||
             !Array.isArray(data.planets) || data.planets.length !== 10 ||
             !Array.isArray(data.houses) || data.houses.length !== 12 ||
             !Array.isArray(data.aspects) || data.aspects.length > 100) return null;
-        const planetsValid = data.planets.every(planet => planet && validText(planet.name) &&
-            validText(planet.sign) && Number.isFinite(planet.degree) && planet.degree >= 0 &&
+        const planetsValid = data.planets.every(planet => planet && allowedPlanets.includes(planet.name) &&
+            allowedSigns.includes(planet.sign) && Number.isFinite(planet.degree) && planet.degree >= 0 &&
             planet.degree < 30 && Number.isInteger(planet.house) && planet.house >= 1 &&
             planet.house <= 12 && typeof planet.retrograde === 'boolean');
         const housesValid = data.houses.every((house, index) => house &&
-            house.number === index + 1 && validText(house.sign));
-        const aspectsValid = data.aspects.every(aspect => aspect && validText(aspect.planet1) &&
-            validText(aspect.planet2) && validText(aspect.aspect) && Number.isFinite(aspect.orb) &&
+            house.number === index + 1 && allowedSigns.includes(house.sign));
+        const aspectsValid = data.aspects.every(aspect => aspect && allowedPlanets.includes(aspect.planet1) &&
+            allowedPlanets.includes(aspect.planet2) && allowedAspects.includes(aspect.aspect) && Number.isFinite(aspect.orb) &&
             aspect.orb >= 0 && aspect.orb <= 30);
         return planetsValid && housesValid && aspectsValid ? data : null;
     } catch (error) {
