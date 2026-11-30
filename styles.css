@@ -1598,3 +1598,36 @@ body {
 .daily-home-next p+p{margin-top:.45rem}
 .daily-home-next small{display:block;margin-top:.55rem;color:var(--text-dim);font-size:.67rem;line-height:1.4}
 @media(max-width:360px){.daily-home-sphere-grid{grid-template-columns:1fr}}
+
+
+/* Mobile polish: clear hierarchy, comfortable touch targets, and safe text wrapping. */
+.daily-home-personal { padding: clamp(15px, 4vw, 20px); }
+.daily-home-personal h2 { font-size: clamp(1.55rem, 7vw, 1.9rem); }
+.daily-home-sphere, .daily-home-event, .daily-home-next { min-width: 0; overflow-wrap: anywhere; }
+.daily-home-sphere h4, .daily-home-sphere-meaning, .daily-home-next p { overflow-wrap: anywhere; }
+.daily-home-actions button { min-height: 46px; }
+.tab-item { min-height: 48px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid #d8c294;
+    outline-offset: 3px;
+}
+@media (max-width: 360px) {
+    .content { padding: 18px 14px 16px; }
+    .screen-header { margin-bottom: 20px; }
+    .screen-title { font-size: 2rem; }
+    .daily-home-personal { border-radius: 16px; }
+    .daily-home-topline { align-items: flex-start; font-size: .7rem; }
+    .daily-home-chart { line-height: 1.45; }
+    .daily-home-sphere-grid { grid-template-columns: 1fr; }
+    .daily-home-sphere { padding: .9rem; }
+    .daily-home-actions { flex-direction: column; align-items: stretch; }
+    .daily-home-actions .primary-btn, .daily-home-actions .daily-home-secondary { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .screen { animation: none; }
+    .daily-home-loader { animation-duration: 2s; }
+}
+
+
+/* Keep the optional consent prompt above the persistent mobile tab bar. */
+.analytics-consent-banner { z-index: 120; }

@@ -9,6 +9,28 @@ const failures = [];
 const analyticsPayloads = [];
 let resolveFirstAnalyticsEvent;
 const firstAnalyticsEvent = new Promise(resolve => { resolveFirstAnalyticsEvent = resolve; });
+// Exercise the candidate branch's responsive CSS against the live production app shell.
+const candidateStyles = await readFile(new URL('../../styles.css', import.meta.url), 'utf8');
+await page.route('**/styles.css*', route => route.fulfill({
+  status: 200,
+  contentType: 'text/css',
+  body: candidateStyles
+}));
+// Load the candidate application logic too; production HTML remains the stable shell.
+const candidateApp = await readFile(new URL('../../app.js', import.meta.url), 'utf8');
+await page.route('**/app.js*', route => route.fulfill({
+  status: 200,
+  contentType: 'application/javascript',
+  body: candidateApp
+}));
+await page.route('https://astro-calc.fit-for.workers.dev/geocode?*', async route => {
+  // Keep the browser journey deterministic; the real calculation and forecast APIs remain live.
+  await route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ places: [{ name: 'Helsinki, Finland', lat: 60.1699, lon: 24.9384 }] })
+  });
+});
 await page.route('https://astro-calc.fit-for.workers.dev/analytics', async route => {
   const payload = route.request().postDataJSON();
   analyticsPayloads.push(payload);
@@ -27,6 +49,13 @@ try {
   // Exercise explicit opt-in and verify the analytics payload contains no birth/chart data.
   const analyticsAccept = page.getByRole('button', { name: 'Разрешить', exact: true });
   if (await analyticsAccept.isVisible().catch(() => false)) {
+    const consentLayers = await page.evaluate(() => ({
+      consent: Number.parseInt(getComputedStyle(document.querySelector('#analyticsConsentBanner')).zIndex, 10) || 0,
+      navigation: Number.parseInt(getComputedStyle(document.querySelector('.tab-bar')).zIndex, 10) || 0
+    }));
+    if (consentLayers.consent <= consentLayers.navigation) {
+      throw new Error(`Analytics consent must remain clickable above mobile navigation: ${JSON.stringify(consentLayers)}`);
+    }
     await analyticsAccept.click();
     await page.waitForFunction(() => window.localStorage.getItem('astro.analyticsConsent.v1') === 'yes');
     await page.waitForFunction(() => document.querySelector('#analyticsConsentBanner')?.hidden === true);
@@ -52,6 +81,12 @@ try {
   await page.locator('#citySearchBtn').click();
   await page.locator('.city-option').first().waitFor({ timeout: 30000 });
   await page.locator('.city-option').first().click();
+  // Use explicit synthetic test data; birth fields intentionally have no defaults.
+  await page.locator('#dayInput').fill('1');
+  await page.locator('#monthInput').fill('1');
+  await page.locator('#yearInput').fill('1990');
+  await page.locator('#hourInput').fill('12');
+  await page.locator('#minuteInput').fill('0');
   await page.locator('#consentCheckbox').check();
   await page.locator('#calcBtn').click();
   await page.locator('.natal-result').waitFor({ timeout: 45000 });
@@ -68,8 +103,10 @@ try {
 
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
-  await page.locator('.saved-chart-card').waitFor();
+  await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
   console.log('BROWSER_LOCAL_SAVE_OK');
+
+
 
   // Backup round trip: export -> delete local copy -> import -> restore chart.
   await page.locator('#savedNatalLibrary .natal-backup-actions').waitFor();
@@ -85,7 +122,7 @@ try {
     throw new Error('Exported backup does not contain the saved natal chart');
   }
   await page.locator('.saved-delete-chart-btn').first().click();
-  await page.locator('.saved-chart-card').waitFor({ state: 'detached' });
+  await page.locator('#savedNatalLibrary .saved-chart-card').waitFor({ state: 'detached' });
   await page.getByText('Здесь появятся карты и история прогнозов').waitFor();
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#natalBackupFile').setInputFiles({
@@ -93,7 +130,7 @@ try {
     mimeType: 'application/json',
     buffer: Buffer.from(backupText)
   });
-  await page.locator('.saved-chart-card').waitFor();
+  await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
   await page.locator('.saved-open-btn').first().click();
   await page.locator('#ascendantResult .natal-result').waitFor();
   await page.locator('.natal-wheel').waitFor();
@@ -111,6 +148,37 @@ try {
   if (await create.isDisabled()) throw new Error('Share confirmation did not unlock after consent');
   await dialog.locator('[data-share-cancel]').click();
   console.log('BROWSER_SHARE_PREVIEW_OPEN_OK');
+
+  // Verify the complete personal Today journey at narrow mobile widths.
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#screen-horoscope.active').waitFor();
+  await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
+  await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor();
+  const sphereCount = await page.locator('#dailyHomeBrief .daily-home-sphere').count();
+  if (sphereCount !== 4) throw new Error(`Today screen rendered ${sphereCount} life spheres instead of 4`);
+  await page.locator('#dailyHomeBrief .daily-home-next').waitFor();
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.waitForTimeout(120);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      content: document.querySelector('.content')?.scrollWidth || 0,
+      nav: document.querySelector('.tab-bar')?.getBoundingClientRect().width || 0
+    }));
+    if (dimensions.document > dimensions.viewport || dimensions.content > dimensions.viewport || dimensions.nav > dimensions.viewport) {
+      throw new Error(`Horizontal overflow at ${width}px: ${JSON.stringify(dimensions)}`);
+    }
+    const cards = await page.locator('#dailyHomeBrief .daily-home-sphere').evaluateAll(nodes => nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, width: rect.width };
+    }));
+    if (cards.some(card => card.left < 0 || card.right > width || card.width < 120)) {
+      throw new Error(`Life-sphere cards do not fit at ${width}px: ${JSON.stringify(cards)}`);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  console.log('BROWSER_TODAY_MOBILE_LAYOUT_320_360_390_OK');
 
   if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
   console.log('ASTRO_PLAYWRIGHT_E2E_OK');
