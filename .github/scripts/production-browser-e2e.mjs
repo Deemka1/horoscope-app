@@ -5,6 +5,11 @@ const API_URL = 'https://astro-calc.fit-for.workers.dev';
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const failures = [];
+const analyticsPayloads = [];
+await page.route('https://astro-calc.fit-for.workers.dev/analytics', async route => {
+  analyticsPayloads.push(route.request().postDataJSON());
+  await route.fulfill({ status: 204 });
+});
 page.on('pageerror', error => failures.push(error.message));
 page.on('console', message => {
   if (message.type() === 'error' && !/favicon|net::ERR_ABORTED/.test(message.text())) failures.push(message.text());
@@ -14,9 +19,20 @@ try {
   const response = await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 60000 });
   if (!response || !response.ok()) throw new Error(`Production page returned ${response?.status()}`);
   await page.waitForSelector('.tab-item[data-screen="ascendant"]');
-  // Keep the automated journey opted out unless the test explicitly covers consent.
-  const analyticsReject = page.getByRole('button', { name: 'Не разрешать', exact: true });
-  if (await analyticsReject.isVisible().catch(() => false)) await analyticsReject.click();
+  // Exercise explicit opt-in and verify the analytics payload contains no birth/chart data.
+  const analyticsAccept = page.getByRole('button', { name: 'Разрешить', exact: true });
+  if (await analyticsAccept.isVisible().catch(() => false)) {
+    await analyticsAccept.click();
+    await page.waitForFunction(() => window.localStorage.getItem('astro.analyticsConsent.v1') === 'yes');
+    await page.waitForFunction(() => document.querySelector('#analyticsConsentBanner')?.hidden === true);
+    await page.waitForFunction(() => window.__astroAnalyticsTestReady === true).catch(() => {});
+    await page.waitForTimeout(100);
+    const firstEvent = analyticsPayloads[0];
+    if (!firstEvent || firstEvent.event !== 'page_view') throw new Error('Analytics opt-in did not send the page_view event');
+    if (Object.keys(firstEvent).sort().join(',') !== 'event,page,sessionId') throw new Error('Analytics payload contains unexpected fields');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(firstEvent.sessionId)) throw new Error('Analytics session ID is not an ephemeral UUID');
+    console.log('BROWSER_ANALYTICS_OPT_IN_PRIVACY_OK');
+  }
 
   // Main navigation and required-consent validation.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
