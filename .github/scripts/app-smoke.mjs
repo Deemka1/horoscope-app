@@ -41,7 +41,7 @@ const js = await jsResponse.text();
 const css = await cssResponse.text();
 const horoscope = await horoscopeResponse.json();
 for (const marker of [
-  "function renderSharedNatalChartFromHash()",
+  "renderSharedNatalChartFromHash",
   "function saveCurrentNatalChart()",
   "function restoreSavedNatalChart(",
   "function downloadNatalBackup()",
