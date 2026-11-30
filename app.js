@@ -12,6 +12,7 @@ let currentPeriod = 'today';
 const ANALYTICS_API = ASTRO_API + '/analytics';
 const ANALYTICS_CONSENT_KEY = 'astro.analyticsConsent.v1';
 const ANALYTICS_SESSION_KEY = 'astro.analyticsSession.v1';
+let analyticsConsentMemory = null;
 const ANALYTICS_EVENTS = new Set([
     'page_view', 'tab_opened', 'horoscope_sign_selected', 'horoscope_period_selected',
     'natal_calculation_started', 'natal_calculation_succeeded', 'natal_calculation_failed',
@@ -22,7 +23,7 @@ const ANALYTICS_EVENTS = new Set([
 
 function analyticsIsEnabled() {
     try { return localStorage.getItem(ANALYTICS_CONSENT_KEY) === 'yes'; }
-    catch (error) { return false; }
+    catch (error) { return analyticsConsentMemory === 'yes'; }
 }
 
 function getAnalyticsSessionId() {
@@ -53,12 +54,13 @@ function trackEvent(eventName, page) {
 function renderAnalyticsConsent() {
     const banner = document.getElementById('analyticsConsentBanner');
     if (!banner) return;
-    let choice = null;
-    try { choice = localStorage.getItem(ANALYTICS_CONSENT_KEY); } catch (error) {}
+    let choice = analyticsConsentMemory;
+    try { choice = localStorage.getItem(ANALYTICS_CONSENT_KEY) || choice; } catch (error) {}
     banner.hidden = choice === 'yes' || choice === 'no';
 }
 
 function chooseAnalyticsConsent(allowed) {
+    analyticsConsentMemory = allowed ? 'yes' : 'no';
     try { localStorage.setItem(ANALYTICS_CONSENT_KEY, allowed ? 'yes' : 'no'); } catch (error) {}
     renderAnalyticsConsent();
     if (allowed) {
@@ -67,6 +69,7 @@ function chooseAnalyticsConsent(allowed) {
 }
 
 function openAnalyticsPreferences() {
+    analyticsConsentMemory = null;
     const banner = document.getElementById('analyticsConsentBanner');
     if (!banner) return;
     try { localStorage.removeItem(ANALYTICS_CONSENT_KEY); } catch (error) {}
