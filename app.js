@@ -568,7 +568,7 @@ function buildNatalReading(data) {
             escapeHtml(planet.sign) + ' · ' + escapeHtml(planet.house) + '-й дом</strong><p>' +
             escapeHtml(guide.theme) + ' — ' + escapeHtml(guide.focus) + '. В ' +
             escapeHtml(planet.sign) + ' эта тема может проявляться ' + escapeHtml(signStyle) +
-            '. В ' + planet.house + '-м доме она особенно связана со сферой: ' +
+            '. В ' + escapeHtml(planet.house) + '-м доме она особенно связана со сферой: ' +
             escapeHtml(houseTheme) + '.' + escapeHtml(retrograde) + '</p></article>';
     }).join('');
 
