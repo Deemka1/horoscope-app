@@ -315,6 +315,7 @@ function saveCurrentNatalChart() {
     const result = document.getElementById('ascendantResult');
     if (result) result.innerHTML = renderNatalChart(currentNatalData);
     renderSavedNatalLibrary();
+    renderDailyHomeBrief();
     trackEvent('natal_chart_saved', 'natal');
 }
 
