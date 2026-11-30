@@ -32,6 +32,7 @@ jobs:
           node --check app.js
           node --check pwa-install.js
           node --check sw.js
+      # Keep the integration checks aligned with current app asset versions.
       - name: Check natal wheel integration
         run: |
           grep -q "function buildNatalWheel(data)" app.js
