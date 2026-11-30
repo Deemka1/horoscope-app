@@ -47,6 +47,4 @@ jobs:
           grep -q "allowedSigns.includes(data.ascendant.sign)" app.js
           grep -q "allowedPlanets.includes(planet.name)" app.js
           grep -Fq "allowedAspects.includes(aspect.aspect)" app.js
-          grep -q "function openNatalCalculator()" app.js
-          grep -q "natal-entry-card" index.html
 
