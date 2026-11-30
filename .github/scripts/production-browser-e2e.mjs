@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const BASE_URL = process.env.ASTRO_BASE_URL || 'https://deemka1.github.io/horoscope-app/';
 const API_URL = 'https://astro-calc.fit-for.workers.dev';
@@ -66,6 +67,34 @@ try {
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('.saved-chart-card').waitFor();
   console.log('BROWSER_LOCAL_SAVE_OK');
+
+  // Backup round trip: export -> delete local copy -> import -> restore chart.
+  await page.locator('#savedNatalLibrary .natal-backup-actions').waitFor();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Скачать резервную копию' }).click();
+  const backupDownload = await downloadPromise;
+  if (!/^astro-natal-backup-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(backupDownload.suggestedFilename())) {
+    throw new Error('Backup download has an unexpected filename');
+  }
+  const backupText = await readFile(await backupDownload.path(), 'utf8');
+  const backup = JSON.parse(backupText);
+  if (backup.format !== 'astro-natal-backup' || backup.version !== 1 || !Array.isArray(backup.charts) || backup.charts.length !== 1) {
+    throw new Error('Exported backup does not contain the saved natal chart');
+  }
+  await page.locator('.saved-delete-chart-btn').first().click();
+  await page.locator('.saved-chart-card').waitFor({ state: 'detached' });
+  await page.getByText('Здесь появятся карты и история прогнозов').waitFor();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#natalBackupFile').setInputFiles({
+    name: backupDownload.suggestedFilename(),
+    mimeType: 'application/json',
+    buffer: Buffer.from(backupText)
+  });
+  await page.locator('.saved-chart-card').waitFor();
+  await page.locator('.saved-open-btn').first().click();
+  await page.locator('#ascendantResult .natal-result').waitFor();
+  await page.locator('.natal-wheel').waitFor();
+  console.log('BROWSER_BACKUP_DELETE_IMPORT_RESTORE_OK');
 
   // Share preview requires explicit consent and must generate a share URL.
   await page.getByRole('button', { name: 'Поделиться натальной картой' }).click();
