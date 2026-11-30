@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as Astronomy from "astronomy-engine";
-import { calculateAscendant, calculateNatalChart, calculateRetrograde } from "../src/index.js";
+import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde } from "../src/index.js";
 
 test("Ascendant is a valid tropical longitude", () => {
   const date = new Date("2000-01-01T12:00:00.000Z");
@@ -442,4 +442,82 @@ test("Retrograde calculation rejects invalid instants and always returns a boole
     const result = calculateRetrograde(body, new Date("2026-11-30T00:00:00.000Z"));
     assert.equal(typeof result, "boolean");
   }
+});
+
+
+test("Personal transits compare current planets with all natal planets", async () => {
+  const { calculateTransits } = await import("../src/index.js");
+  const natal = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const result = calculateTransits({
+    natal: { planets: natal.planets, ascendant: natal.ascendant },
+    moment: "2026-11-30T09:00:00.000Z"
+  });
+
+  assert.equal(result.calculation.moment, "2026-11-30T09:00:00.000Z");
+  assert.equal(result.transitPlanets.length, 10);
+  assert.ok(result.transitPlanets.every((planet) =>
+    Number.isFinite(planet.longitude) && planet.longitude >= 0 && planet.longitude < 360 &&
+    Number.isInteger(planet.house) && planet.house >= 1 && planet.house <= 12
+  ));
+  assert.ok(result.aspects.every((aspect) =>
+    aspect.orb >= 0 && aspect.orb <= 3 &&
+    ["точный", "сходящийся", "расходящийся", "почти неподвижный"].includes(aspect.phase)
+  ));
+  assert.ok(result.aspects.length > 0);
+});
+
+test("Personal transit calculation rejects incomplete or malformed natal data", async () => {
+  const { calculateTransits } = await import("../src/index.js");
+  assert.throws(() => calculateTransits({}), /натальную карту/i);
+  assert.throws(() => calculateTransits({
+    natal: { planets: [], ascendant: { longitude: 10 } }
+  }), /10 планет/i);
+  assert.throws(() => calculateTransits({
+    natal: {
+      planets: Array.from({ length: 10 }, (_, index) => ({
+        key: ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"][index],
+        longitude: index === 0 ? 360 : index * 20
+      })),
+      ascendant: { longitude: 10 }
+    }
+  }), /положения планет/i);
+  assert.throws(() => calculateTransits({
+    natal: {
+      planets: Array.from({ length: 10 }, (_, index) => ({
+        key: ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"][index],
+        longitude: index * 20
+      })),
+      ascendant: { longitude: 10 }
+    },
+    moment: "not-a-date"
+  }), /дата расчёта/i);
+});
+
+
+test("POST /transits exposes the personal transit calculation through the Worker API", async () => {
+  const natal = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const request = new Request("https://astro-calc.test/transits", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "https://deemka1.github.io"
+    },
+    body: JSON.stringify({
+      natal: { planets: natal.planets, ascendant: natal.ascendant },
+      moment: "2026-11-30T09:00:00.000Z"
+    })
+  });
+  const response = await worker.fetch(request, {});
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.calculation.moment, "2026-11-30T09:00:00.000Z");
+  assert.equal(result.transitPlanets.length, 10);
+  assert.ok(Array.isArray(result.aspects));
 });
