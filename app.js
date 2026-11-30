@@ -434,9 +434,8 @@ function renderDailyHomeBrief() {
         activeSavedChartId = null;
         currentNatalData = null;
         currentNatalForTransits = null;
-        container.innerHTML = '<section class="daily-home-empty"><div><span>ТВОЙ ЛИЧНЫЙ ОРИЕНТИР</span><h2>День в контексте твоей карты</h2><p>Сохрани натальную карту, чтобы получать личный прогноз на каждый день — по транзитам к твоим планетам и домам.</p></div><button type="button" class="primary-btn" id="dailyHomeNatalCta">Построить натальную карту</button></section>';
-        const button = document.getElementById('dailyHomeNatalCta');
-        if (button) button.addEventListener('click', openNatalCalculator);
+        // Keep the free general horoscope as the first experience; the natal CTA already follows it.
+        container.innerHTML = '';
         return;
     }
 
