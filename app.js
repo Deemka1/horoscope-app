@@ -55,10 +55,16 @@ function renderSavedNatalLibrary() {
             }).join('') : '<p class="natal-muted">История прогнозов пока пуста. Рассчитайте прогноз для этой карты — он появится здесь.</p>';
             return '<article class="saved-chart-card"><div class="saved-chart-heading"><strong>' + escapeHtml(label) + '</strong>' +
                 '<span>' + history.length + ' прогнозов</span></div><div class="saved-chart-actions">' +
-                '<button type="button" class="segment" onclick="restoreSavedNatalChart(\'' + chart.id + '\')">Открыть карту</button>' +
-                '<button type="button" class="saved-delete-btn" onclick="deleteSavedNatalChart(\'' + chart.id + '\')">Удалить</button></div>' +
+                '<button type="button" class="segment saved-open-btn" data-chart-id="' + escapeHtml(chart.id) + '">Открыть карту</button>' +
+                '<button type="button" class="saved-delete-btn saved-delete-chart-btn" data-chart-id="' + escapeHtml(chart.id) + '">Удалить</button></div>' +
                 '<div class="saved-chart-history">' + historyHtml + '</div></article>';
         }).join('') + '<p class="natal-footnote">Данные хранятся только в локальном хранилище этого браузера и не синхронизируются между устройствами.</p></section>';
+    container.querySelectorAll('.saved-open-btn').forEach(button => {
+        button.addEventListener('click', () => restoreSavedNatalChart(button.dataset.chartId));
+    });
+    container.querySelectorAll('.saved-delete-chart-btn').forEach(button => {
+        button.addEventListener('click', () => deleteSavedNatalChart(button.dataset.chartId));
+    });
 }
 
 function renderNatalBackupControls() {
@@ -559,19 +565,19 @@ function buildNatalReading(data) {
             ? ' Ретроградность в астрологической традиции связывают с более внутренним способом проживания этой темы и возвращением к ней для переоценки; это не означает проблему или недостаток.'
             : '';
         return '<article class="natal-interpretation"><strong>' + escapeHtml(planet.name) + ' в ' +
-            escapeHtml(planet.sign) + ' · ' + planet.house + '-й дом</strong><p>' +
+            escapeHtml(planet.sign) + ' · ' + escapeHtml(planet.house) + '-й дом</strong><p>' +
             escapeHtml(guide.theme) + ' — ' + escapeHtml(guide.focus) + '. В ' +
             escapeHtml(planet.sign) + ' эта тема может проявляться ' + escapeHtml(signStyle) +
-            '. В ' + planet.house + '-м доме она особенно связана со сферой: ' +
+            '. В ' + escapeHtml(planet.house) + '-м доме она особенно связана со сферой: ' +
             escapeHtml(houseTheme) + '.' + escapeHtml(retrograde) + '</p></article>';
     }).join('');
 
     const houses = data.houses.map(house =>
-        '<div class="natal-house"><span>' + house.number + ' дом</span><strong>' +
+        '<div class="natal-house"><span>' + escapeHtml(house.number) + ' дом</span><strong>' +
         escapeHtml(house.sign) + '</strong></div>'
     ).join('');
     const houseGuides = data.houses.map(house =>
-        '<div class="natal-guide-row"><strong>' + house.number + '-й дом · ' +
+        '<div class="natal-guide-row"><strong>' + escapeHtml(house.number) + '-й дом · ' +
         escapeHtml(house.sign) + '</strong><span>' +
         escapeHtml(NATAL_HOUSE_GUIDES[house.number - 1]) + '</span></div>'
     ).join('');
@@ -624,7 +630,7 @@ function buildNatalWheel(data) {
     }).join('');
     const houseLabels = data.houses.map((house, index) => {
         const p = point(180 + (index * 30 + 15 - ascDegree), 94);
-        return '<text class="natal-wheel-house" x="' + p.x.toFixed(2) + '" y="' + p.y.toFixed(2) + '">' + house.number + '</text>';
+        return '<text class="natal-wheel-house" x="' + p.x.toFixed(2) + '" y="' + p.y.toFixed(2) + '">' + escapeHtml(house.number) + '</text>';
     }).join('');
 
     const planetPositions = data.planets.map(planet => {
@@ -758,7 +764,7 @@ function renderSharedNatalChart(data) {
         '<div class="result-row"><span class="result-label">' + escapeHtml(planet.name) +
         (planet.retrograde ? ' ℞' : '') + '</span><span class="result-value">' +
         escapeHtml(planet.sign) + ' ' + Number(planet.degree).toFixed(2) + '° · ' +
-        planet.house + ' дом</span></div>'
+        escapeHtml(planet.house) + ' дом</span></div>'
     ).join('');
     return '<main class="shared-chart-page"><a class="shared-chart-back" href="./index.html">← Открыть ASTRO</a>' +
         '<header class="shared-chart-header"><div class="shared-chart-emblem" aria-hidden="true">✦</div>' +
@@ -855,7 +861,7 @@ function renderNatalChart(data) {
         '<div class="result-row"><span class="result-label">' + escapeHtml(planet.name) +
         (planet.retrograde ? ' ℞' : '') + '</span><span class="result-value">' +
         escapeHtml(planet.sign) + ' ' + Number(planet.degree).toFixed(2) + '° · ' +
-        planet.house + ' дом</span></div>'
+        escapeHtml(planet.house) + ' дом</span></div>'
     ).join('');
 
     return '<div class="result-card natal-result">' +
