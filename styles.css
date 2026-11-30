@@ -1823,3 +1823,160 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
     .sign-card, .segment, .tab-item, .primary-btn { transition: none; }
 }
+
+
+/* ASTRO screen experience — cohesive visual system */
+:root {
+    --bg: #090d18;
+    --bg-card: #111827;
+    --bg-elevated: #172033;
+    --border: rgba(191, 184, 221, .15);
+    --text: #f4f0e9;
+    --text-dim: #b1adbb;
+    --text-muted: #858293;
+    --accent: #d8c9ff;
+    --accent-dim: rgba(216, 201, 255, .11);
+    --gold: #d9bd78;
+}
+body {
+    background:
+        radial-gradient(ellipse at 50% -18%, rgba(108, 91, 157, .19), transparent 48%),
+        var(--bg);
+}
+.content { padding: 22px 18px calc(28px + env(safe-area-inset-bottom)); }
+.screen { max-width: 760px; margin: 0 auto; }
+.screen-header { margin-bottom: 24px; padding-top: 5px; }
+.screen-brand, .natal-entry-kicker, .daily-home-kicker {
+    color: var(--gold); font-size: .66rem; font-weight: 600;
+    letter-spacing: 1.8px; margin-bottom: 9px;
+}
+.screen-title { font-size: clamp(2.15rem, 8vw, 2.8rem); letter-spacing: -.7px; }
+.screen-subtitle { max-width: 560px; font-size: .88rem; line-height: 1.65; }
+.sign-picker-heading { margin: 25px 0 13px; }
+.sign-picker-heading > span, .forecast-label {
+    color: var(--gold); font-size: .65rem; letter-spacing: 1.6px; font-weight: 600;
+}
+.sign-picker-heading h2 {
+    margin: 5px 0 3px; font: 400 1.65rem 'Cormorant Garamond', serif; color: var(--text);
+}
+.sign-picker-heading p { color: var(--text-muted); font-size: .78rem; }
+.signs-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+.sign-card {
+    position: relative; min-height: 82px; padding: 12px 7px 10px;
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    border-radius: 15px; border-color: rgba(191,184,221,.13);
+    background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+}
+.sign-card::before {
+    content: ''; display: block; font-size: 1.35rem; line-height: 1.1;
+    color: var(--gold); font-family: 'Cormorant Garamond', serif;
+}
+.sign-card:nth-child(1)::before { content: '♈'; }
+.sign-card:nth-child(2)::before { content: '♉'; }
+.sign-card:nth-child(3)::before { content: '♊'; }
+.sign-card:nth-child(4)::before { content: '♋'; }
+.sign-card:nth-child(5)::before { content: '♌'; }
+.sign-card:nth-child(6)::before { content: '♍'; }
+.sign-card:nth-child(7)::before { content: '♎'; }
+.sign-card:nth-child(8)::before { content: '♏'; }
+.sign-card:nth-child(9)::before { content: '♐'; }
+.sign-card:nth-child(10)::before { content: '♑'; }
+.sign-card:nth-child(11)::before { content: '♒'; }
+.sign-card:nth-child(12)::before { content: '♓'; }
+.sign-card.active {
+    background: linear-gradient(145deg, rgba(216,201,255,.17), rgba(216,201,255,.06));
+    border-color: rgba(216,201,255,.65);
+    box-shadow: 0 8px 24px rgba(117,96,171,.13), inset 0 0 0 1px rgba(216,201,255,.08);
+}
+.sign-name { font-size: .82rem; }
+.forecast-card, .result-card, .saved-library, .sphere-summary, .sphere-empty,
+.daily-home-loading, .daily-home-empty, .natal-entry-card, .about-section,
+.history-entry, .daily-return-brief {
+    border: 1px solid var(--border); border-radius: 18px;
+    background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+    box-shadow: 0 12px 32px rgba(0,0,0,.12);
+}
+.forecast-card, .result-card { padding: 19px; }
+.forecast-meta { margin-bottom: 15px; padding-bottom: 13px; }
+.forecast-text { font-size: .96rem; line-height: 1.72; }
+.forecast-section { margin-bottom: 18px; }
+.transit-insight { padding: 13px 0; }
+.timeline-section { padding: 15px; border-radius: 14px; }
+.natal-entry-card {
+    margin-top: 28px; padding: 20px; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 100% 0%, rgba(217,189,120,.12), transparent 52%),
+                linear-gradient(145deg, #171d2c, #101622);
+}
+.natal-entry-card::before {
+    content: '✦'; position: absolute; right: 17px; top: 8px;
+    color: rgba(217,189,120,.25); font-size: 3.6rem;
+}
+.natal-entry-copy h2 { max-width: 300px; margin: 3px 0 8px; font: 400 1.65rem/1.08 'Cormorant Garamond',serif; }
+.natal-entry-copy p:not(.natal-entry-kicker) { max-width: 470px; color: var(--text-dim); font-size: .82rem; line-height: 1.6; }
+.natal-entry-btn {
+    width: 100%; margin-top: 17px; padding: 13px 15px; border: 1px solid rgba(217,189,120,.38);
+    border-radius: 12px; background: rgba(217,189,120,.12); color: #f1dfb4;
+    font: 500 .85rem Inter,sans-serif; text-align: left;
+}
+.natal-entry-btn span { float: right; font-size: 1.1rem; }
+.natal-entry-note { margin-top: 9px; color: var(--text-muted); font-size: .7rem; }
+.tab-bar {
+    padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+    background: rgba(9,13,24,.94); border-top-color: rgba(191,184,221,.13);
+}
+.tab-item { min-width: 0; min-height: 53px; gap: 5px; border-radius: 12px; }
+.tab-item.active { background: rgba(216,201,255,.08); }
+.tab-icon { font-size: 1.18rem; }
+.tab-label { font-size: .66rem; letter-spacing: 0; white-space: nowrap; }
+.form-group { margin-bottom: 19px; }
+.form-label { letter-spacing: 1.15px; }
+.form-input, .form-select {
+    min-height: 49px; border-radius: 12px; background: rgba(17,24,39,.9);
+}
+.form-input:focus, .form-select:focus { box-shadow: 0 0 0 3px rgba(216,201,255,.1); }
+.form-row { gap: 8px; }
+.time-toggle, .consent-block { border-radius: 13px; background: rgba(255,255,255,.025); }
+.primary-btn { min-height: 49px; border-radius: 13px; background: #e9e1d4; }
+.result-card { margin-top: 22px; }
+.result-title { color: #e6d7b2; }
+.natal-section { padding-top: 19px; border-top: 1px solid var(--border); }
+.natal-details { padding: 14px 0 0; }
+.natal-details summary { padding: 5px 0; }
+.natal-wheel-wrap { border-radius: 18px; background: radial-gradient(circle, rgba(217,189,120,.09), rgba(17,24,39,.35) 70%); }
+.sphere-switcher { gap: 8px; }
+.sphere-choice { min-height: 42px; border-radius: 999px; padding: 9px 13px; }
+.sphere-summary, .sphere-empty { padding: 19px; }
+.sphere-event, .transit-aspect-card { padding: 15px; border-radius: 14px; background: rgba(255,255,255,.025); border-color: var(--border); }
+.history-entry { padding: 16px; margin: 12px 0; }
+.saved-chart-heading { align-items: flex-start; }
+.saved-chart-actions { flex-wrap: wrap; }
+.saved-chart-actions > * { min-height: 42px; }
+.about-section { padding: 17px; margin-bottom: 13px; }
+button, input, select { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 3px;
+}
+@media (min-width: 700px) {
+    .content { padding: 34px 30px 36px; }
+    .signs-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+    .sign-card { min-height: 94px; }
+    .natal-entry-card { padding: 26px; }
+    .natal-entry-btn { max-width: 330px; }
+}
+@media (max-width: 380px) {
+    .content { padding: 17px 13px calc(22px + env(safe-area-inset-bottom)); }
+    .screen-header { margin-bottom: 20px; }
+    .screen-title { font-size: 2.05rem; }
+    .signs-grid { gap: 7px; }
+    .sign-card { min-height: 76px; padding: 10px 4px; }
+    .sign-name { font-size: .76rem; }
+    .forecast-card, .result-card { padding: 15px; }
+    .tab-bar { padding-left: 2px; padding-right: 2px; }
+    .tab-item { padding: 7px 1px; }
+    .tab-label { font-size: .61rem; }
+    .form-row { gap: 6px; }
+    .form-input { padding: 12px 9px; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
