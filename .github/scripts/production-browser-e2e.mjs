@@ -255,6 +255,9 @@ try {
 
 
 
+  // Backup controls live on the natal-chart screen, not on Today.
+  await page.locator('.tab-item[data-screen="ascendant"]').tap();
+  await page.locator('#screen-ascendant.active').waitFor();
   // Backup round trip: export -> delete local copy -> import -> restore chart.
   await page.locator('#savedNatalLibrary .natal-backup-actions').waitFor();
   const downloadPromise = page.waitForEvent('download');
