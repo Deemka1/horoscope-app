@@ -39,13 +39,14 @@ await page.route('https://astro-calc.fit-for.workers.dev/analytics', async route
 });
 page.on('pageerror', error => failures.push(error.message));
 page.on('console', message => {
-  if (message.type() === 'error' && !/favicon|net::ERR_ABORTED/.test(message.text())) failures.push(message.text());
+  if (message.type() === 'error' && !/favicon|net::ERR_ABORTED|net::ERR_INTERNET_DISCONNECTED/.test(message.text())) failures.push(message.text());
 });
 
 try {
   const response = await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 60000 });
   if (!response || !response.ok()) throw new Error(`Production page returned ${response?.status()}`);
   await page.waitForSelector('.tab-item[data-screen="ascendant"]');
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
   const pwaStatus = await page.evaluate(async () => {
     const manifestResponse = await fetch("./manifest.webmanifest");
     const manifest = await manifestResponse.json();
