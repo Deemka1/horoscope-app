@@ -1,0 +1,39 @@
+name: ASTRO Production Browser E2E
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */12 * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/production-browser-e2e.mjs"
+      - ".github/workflows/production-browser-e2e.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run production browser journey
+        run: node .github/scripts/production-browser-e2e.mjs
+      - name: Upload failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-browser-e2e-failure
+          path: playwright-failure.png
+          if-no-files-found: ignore
