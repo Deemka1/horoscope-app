@@ -24,7 +24,7 @@ permissions:
 
 concurrency:
   group: astro-production-smoke
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   smoke:
@@ -36,16 +36,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Wait for GitHub Pages availability
-        run: |
-          for attempt in $(seq 1 18); do
-            if node -e "fetch('https://deemka1.github.io/horoscope-app/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"; then
-              exit 0
-            fi
-            echo "GitHub Pages is not reachable yet (attempt $attempt/18); retrying in 10 seconds"
-            sleep 10
-          done
-          echo "GitHub Pages did not become available"
-          exit 1
       - name: Run end-to-end production smoke tests
         run: node .github/scripts/app-smoke.mjs
