@@ -106,40 +106,7 @@ try {
   await page.locator('.saved-chart-card').waitFor();
   console.log('BROWSER_LOCAL_SAVE_OK');
 
-  // Verify the complete personal Today journey at narrow mobile widths.
-  await page.locator('.tab-item[data-screen="horoscope"]').click();
-  await page.locator('#screen-horoscope.active').waitFor();
-  await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
-  await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor();
-  const sphereCount = await page.locator('#dailyHomeBrief .daily-home-sphere').count();
-  if (sphereCount !== 4) throw new Error(`Today screen rendered ${sphereCount} life spheres instead of 4`);
-  await page.locator('#dailyHomeBrief .daily-home-next').waitFor();
-  for (const width of [320, 360, 390]) {
-    await page.setViewportSize({ width, height: 844 });
-    await page.waitForTimeout(120);
-    const dimensions = await page.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      document: document.documentElement.scrollWidth,
-      content: document.querySelector('.content')?.scrollWidth || 0,
-      nav: document.querySelector('.tab-bar')?.getBoundingClientRect().width || 0
-    }));
-    if (dimensions.document > dimensions.viewport || dimensions.content > dimensions.viewport || dimensions.nav > dimensions.viewport) {
-      throw new Error(`Horizontal overflow at ${width}px: ${JSON.stringify(dimensions)}`);
-    }
-    const cards = await page.locator('#dailyHomeBrief .daily-home-sphere').evaluateAll(nodes => nodes.map(node => {
-      const rect = node.getBoundingClientRect();
-      return { left: rect.left, right: rect.right, width: rect.width };
-    }));
-    if (cards.some(card => card.left < 0 || card.right > width || card.width < 120)) {
-      throw new Error(`Life-sphere cards do not fit at ${width}px: ${JSON.stringify(cards)}`);
-    }
-  }
-  await page.setViewportSize({ width: 390, height: 844 });
-  console.log('BROWSER_TODAY_MOBILE_LAYOUT_320_360_390_OK');
 
-  // Return to the natal screen before exercising its backup controls.
-  await page.locator('.tab-item[data-screen="ascendant"]').click();
-  await page.locator('#screen-ascendant.active').waitFor();
 
   // Backup round trip: export -> delete local copy -> import -> restore chart.
   await page.locator('#savedNatalLibrary .natal-backup-actions').waitFor();
@@ -181,6 +148,37 @@ try {
   if (await create.isDisabled()) throw new Error('Share confirmation did not unlock after consent');
   await dialog.locator('[data-share-cancel]').click();
   console.log('BROWSER_SHARE_PREVIEW_OPEN_OK');
+
+  // Verify the complete personal Today journey at narrow mobile widths.
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#screen-horoscope.active').waitFor();
+  await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
+  await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor();
+  const sphereCount = await page.locator('#dailyHomeBrief .daily-home-sphere').count();
+  if (sphereCount !== 4) throw new Error(`Today screen rendered ${sphereCount} life spheres instead of 4`);
+  await page.locator('#dailyHomeBrief .daily-home-next').waitFor();
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.waitForTimeout(120);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      content: document.querySelector('.content')?.scrollWidth || 0,
+      nav: document.querySelector('.tab-bar')?.getBoundingClientRect().width || 0
+    }));
+    if (dimensions.document > dimensions.viewport || dimensions.content > dimensions.viewport || dimensions.nav > dimensions.viewport) {
+      throw new Error(`Horizontal overflow at ${width}px: ${JSON.stringify(dimensions)}`);
+    }
+    const cards = await page.locator('#dailyHomeBrief .daily-home-sphere').evaluateAll(nodes => nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, width: rect.width };
+    }));
+    if (cards.some(card => card.left < 0 || card.right > width || card.width < 120)) {
+      throw new Error(`Life-sphere cards do not fit at ${width}px: ${JSON.stringify(cards)}`);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  console.log('BROWSER_TODAY_MOBILE_LAYOUT_320_360_390_OK');
 
   if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
   console.log('ASTRO_PLAYWRIGHT_E2E_OK');
