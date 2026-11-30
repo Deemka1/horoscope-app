@@ -167,9 +167,22 @@ try {
   // Forecast controls must call the live API and render a result.
   await page.getByRole('button', { name: 'День', exact: true }).last().click();
   await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
-  await page.locator('#personalTransitResult .transit-time').waitFor();
-  await page.locator('#personalTransitResult .forecast-sample-list').waitFor();
+  await page.locator('#personalTransitResult .personal-forecast-hero').waitFor();
+  await page.locator('#personalTransitResult .personal-forecast-stats').waitFor();
+  await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Динамика по датам' }).waitFor();
+  await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Методика и точность прогноза' }).waitFor();
   console.log('BROWSER_PERSONAL_FORECAST_OK');
+
+  // The Spheres screen should turn the same natal forecast into a focused life-area view.
+  await page.locator('.tab-item[data-screen="spheres"]').click();
+  await page.locator('#sphereLoadBtn').click();
+  await page.locator('#lifeSpheresContent .sphere-summary').waitFor({ timeout: 45000 });
+  await page.locator('#lifeSpheresContent .sphere-results-heading, #lifeSpheresContent .sphere-empty').waitFor();
+  if (await page.locator('#lifeSpheresContent [data-sphere][aria-pressed="true"]').count() !== 1) {
+    throw new Error('Exactly one life sphere must be marked selected');
+  }
+  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  console.log('BROWSER_PERSONAL_SPHERES_OK');
 
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
