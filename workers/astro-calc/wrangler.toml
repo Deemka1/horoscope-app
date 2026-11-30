@@ -13,3 +13,11 @@ name = "astro-calc"
 
 [env.production.vars]
 ALLOWED_ORIGINS = "https://deemka1.github.io"
+
+[[analytics_engine_datasets]]
+binding = "ASTRO_EVENTS"
+dataset = "astro_events_staging"
+
+[[env.production.analytics_engine_datasets]]
+binding = "ASTRO_EVENTS"
+dataset = "astro_events"
