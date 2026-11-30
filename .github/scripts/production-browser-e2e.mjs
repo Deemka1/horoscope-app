@@ -76,7 +76,7 @@ try {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Скачать резервную копию' }).click();
   const backupDownload = await downloadPromise;
-  if (!/^astro-natal-backup-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(backupDownload.suggestedFilename())) {
+  if (!/^astro-natal-backup-\d{4}-\d{2}-\d{2}\.json$/.test(backupDownload.suggestedFilename())) {
     throw new Error('Backup download has an unexpected filename');
   }
   const backupText = await readFile(await backupDownload.path(), 'utf8');
