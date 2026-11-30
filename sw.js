@@ -1,15 +1,15 @@
-const CACHE_NAME = 'astro-shell-v3';
+const CACHE_NAME = 'astro-shell-v4';
 const BASE_URL = new URL('./', self.location);
 const CORE_ASSETS = [
   './',
   './index.html',
   './offline.html',
-  './styles.css?v=2026.11.30.28',
-  './app.js?v=2026.11.30.25',
+  './styles.css?v=2026.11.30.29',
+  './app.js?v=2026.11.30.26',
   './pwa-install.js?v=1',
   './manifest.webmanifest',
   './icon.svg',
-  './horoscope.json?v=2026.11.30.25'
+  './horoscope.json?v=2026.11.30.26'
 ];
 
 self.addEventListener('install', event => {

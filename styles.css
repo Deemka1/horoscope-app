@@ -1980,3 +1980,42 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+
+/* Returning visitors see their forecast first; the zodiac picker stays one tap away. */
+.sign-picker-panel {
+    margin: 18px 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: rgba(255,255,255,.025);
+    overflow: clip;
+}
+.sign-picker-summary {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 15px;
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+    font-size: .86rem;
+    font-weight: 600;
+}
+.sign-picker-summary::-webkit-details-marker { display: none; }
+.sign-picker-summary::marker { content: ''; }
+.sign-picker-summary-action {
+    flex: 0 0 auto;
+    color: var(--gold);
+    font-size: .72rem;
+    font-weight: 500;
+}
+.sign-picker-panel[open] .sign-picker-summary { border-bottom: 1px solid var(--border); }
+.sign-picker-content { padding: 0 13px 13px; }
+.sign-picker-content .sign-picker-heading { margin-top: 14px; }
+.sign-picker-panel:not([open]) .sign-picker-summary-action span { display: none; }
+@media (max-width: 380px) {
+    .sign-picker-summary { padding-inline: 12px; font-size: .8rem; }
+    .sign-picker-summary-action { font-size: .68rem; }
+}

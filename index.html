@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.30.28">
+    <link rel="stylesheet" href="styles.css?v=2026.11.30.29">
 </head>
 <body>
     <div class="app">
@@ -32,8 +32,14 @@
                 
                 <div id="dailyHomeBrief" aria-live="polite"></div>
 
-                <div class="sign-picker-heading"><span>ОБЩИЙ ПРОГНОЗ</span><h2>Выбери свой знак</h2><p>Это займёт секунду. Знак можно изменить в любой момент.</p></div>
-                <div class="signs-grid" aria-label="Выбор солнечного знака">
+                <details class="sign-picker-panel" id="signPickerPanel">
+                    <summary class="sign-picker-summary">
+                        <span id="signPickerSummaryLabel">Выбери солнечный знак</span>
+                        <span class="sign-picker-summary-action">Выбрать знак <span aria-hidden="true">⌄</span></span>
+                    </summary>
+                    <div class="sign-picker-content">
+                        <div class="sign-picker-heading"><span>ОБЩИЙ ПРОГНОЗ</span><h2>Выбери свой знак</h2><p>Знак можно изменить в любой момент.</p></div>
+                        <div class="signs-grid" aria-label="Выбор солнечного знака">
                     <button class="sign-card" data-sign="aries"><span class="sign-name">Овен</span></button>
                     <button class="sign-card" data-sign="taurus"><span class="sign-name">Телец</span></button>
                     <button class="sign-card" data-sign="gemini"><span class="sign-name">Близнецы</span></button>
@@ -46,7 +52,9 @@
                     <button class="sign-card" data-sign="capricorn"><span class="sign-name">Козерог</span></button>
                     <button class="sign-card" data-sign="aquarius"><span class="sign-name">Водолей</span></button>
                     <button class="sign-card" data-sign="pisces"><span class="sign-name">Рыбы</span></button>
-                </div>
+                        </div>
+                    </div>
+                </details>
                 
                 <div id="forecastContainer"></div>
 
@@ -211,13 +219,13 @@
                 <span class="tab-icon" aria-hidden="true">✦</span>
                 <span class="tab-label">Сегодня</span>
             </button>
-            <button class="tab-item" data-screen="history" aria-label="История">
-                <span class="tab-icon" aria-hidden="true">◷</span>
-                <span class="tab-label">История</span>
-            </button>
             <button class="tab-item" data-screen="spheres" aria-label="Сферы">
                 <span class="tab-icon" aria-hidden="true">✧</span>
                 <span class="tab-label">Сферы</span>
+            </button>
+            <button class="tab-item" data-screen="history" aria-label="История">
+                <span class="tab-icon" aria-hidden="true">◷</span>
+                <span class="tab-label">История</span>
             </button>
             <button class="tab-item" data-screen="ascendant" aria-label="Моя карта">
                 <span class="tab-icon" aria-hidden="true">◐</span>
@@ -230,7 +238,7 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.11.30.25"></script>
+    <script src="app.js?v=2026.11.30.26"></script>
     <script src="pwa-install.js?v=1"></script>
 </body>
 </html>

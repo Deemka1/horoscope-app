@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.25';
+const VERSION = '2026.11.30.26';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -663,6 +663,21 @@ try {
     if (savedSign && Object.prototype.hasOwnProperty.call(SIGN_NAMES, savedSign)) currentSign = savedSign;
 } catch (error) {}
 
+const signPickerPanel = document.getElementById('signPickerPanel');
+const signPickerSummaryLabel = document.getElementById('signPickerSummaryLabel');
+if (signPickerPanel) signPickerPanel.open = !currentSign;
+function updateSignPickerSummary() {
+    if (!signPickerSummaryLabel) return;
+    signPickerSummaryLabel.textContent = currentSign
+        ? 'Солнечный знак: ' + SIGN_NAMES[currentSign]
+        : 'Выбери солнечный знак';
+    const action = signPickerPanel && signPickerPanel.querySelector('.sign-picker-summary-action');
+    if (action) action.innerHTML = currentSign
+        ? 'Изменить <span aria-hidden="true">⌄</span>'
+        : 'Выбрать знак <span aria-hidden="true">⌄</span>';
+}
+updateSignPickerSummary();
+
 fetch('horoscope.json?v=' + VERSION)
     .then(r => r.json())
     .then(data => {
@@ -694,6 +709,8 @@ document.querySelectorAll('.sign-card').forEach(card => {
         card.classList.add('active');
         currentSign = card.dataset.sign;
         try { localStorage.setItem(SAVED_SIGN_KEY, currentSign); } catch (error) {}
+        if (signPickerPanel) signPickerPanel.open = false;
+        updateSignPickerSummary();
         trackEvent('horoscope_sign_selected', 'horoscope');
         renderForecast();
     });
