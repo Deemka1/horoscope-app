@@ -43,3 +43,6 @@ jobs:
           grep -q "isValidImportedNatalChart(chart.natalData)" app.js
           grep -q "escapeHtml(event.natalHouse)" app.js
           grep -q "escapeHtml(Number(calculation.sampleCount) || 0)" app.js
+          grep -q "allowedSigns.includes(data.ascendant.sign)" app.js
+          grep -q "allowedPlanets.includes(planet.name)" app.js
+          grep -q "allowedAspects.includes(aspect.aspect)" app.js
