@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.5';
+const VERSION = '2026.11.30.6';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -761,9 +761,11 @@ function renderSharedNatalChart(data) {
         planet.house + ' дом</span></div>'
     ).join('');
     return '<main class="shared-chart-page"><a class="shared-chart-back" href="./index.html">← Открыть ASTRO</a>' +
-        '<header class="shared-chart-header"><p>ASTRO · НАТАЛЬНАЯ КАРТА</p>' +
-        '<h1>Асцендент в знаке ' + escapeHtml(data.ascendant.sign) + '</h1>' +
-        '<p>Публичная копия натальной карты</p></header>' +
+        '<header class="shared-chart-header"><div class="shared-chart-emblem" aria-hidden="true">✦</div>' +
+        '<p class="shared-chart-kicker">ASTRO · ТВОЯ НАТАЛЬНАЯ КАРТА</p>' +
+        '<h1>Небесный рисунок твоего рождения</h1>' +
+        '<p class="shared-chart-sign">Асцендент в знаке <strong>' + escapeHtml(data.ascendant.sign) + '</strong></p>' +
+        '<p class="shared-chart-lead">Положение планет, 12 домов и главные аспекты — символическая карта небесного момента, с которого началась твоя история.</p></header>' +
         '<section class="shared-chart-card"><p class="shared-chart-privacy">В этой ссылке нет даты, времени и места рождения, имени или истории прогнозов.</p>' +
         '<div class="result-row"><span class="result-label">Градус Асцендента</span><span class="result-value">' +
         Number(data.ascendant.degree).toFixed(2) + '°</span></div>' +
@@ -778,7 +780,12 @@ function renderSharedNatalChart(data) {
         '<details class="natal-details"><summary>Главные аспекты · ' + data.aspects.length + '</summary>' +
         '<div class="natal-interpretation-list">' + reading.aspects + '</div></details>' +
         '<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. ' +
-        'Астрологические трактовки носят символический и развлекательный характер.</p></section></main>';
+        'Астрологические трактовки носят символический и развлекательный характер.</p></section>' +
+        '<section class="shared-chart-invite"><span class="shared-chart-invite-mark" aria-hidden="true">☾</span>' +
+        '<h2>Хочешь узнать свою карту?</h2>' +
+        '<p>Рассчитай Асцендент, положение планет и аспекты по дате, времени и месту рождения.</p>' +
+        '<a class="shared-chart-cta" href="./index.html#start-natal">Рассчитать свою натальную карту <span aria-hidden="true">↗</span></a>' +
+        '<p class="shared-chart-invite-note">Бесплатно · Без регистрации</p></section></main>';
 }
 
 function openNatalSharePreview() {
@@ -1083,6 +1090,21 @@ async function calculatePersonalTransits() {
 }
 
 
+function openNatalScreenFromHash() {
+    if (window.location.hash !== '#start-natal') return;
+    document.querySelectorAll('.tab-item').forEach(tab =>
+        tab.classList.toggle('active', tab.dataset.screen === 'ascendant')
+    );
+    document.querySelectorAll('.screen').forEach(screen =>
+        screen.classList.toggle('active', screen.id === 'screen-ascendant')
+    );
+    const content = document.querySelector('.content');
+    if (content) content.scrollTop = 0;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    if (!renderSharedNatalChartFromHash()) renderSavedNatalLibrary();
+    if (!renderSharedNatalChartFromHash()) {
+        renderSavedNatalLibrary();
+        openNatalScreenFromHash();
+    }
 });
