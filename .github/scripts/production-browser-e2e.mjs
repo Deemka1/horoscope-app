@@ -32,7 +32,10 @@ try {
     await page.waitForFunction(() => document.querySelector('#analyticsConsentBanner')?.hidden === true);
     const firstEvent = await Promise.race([firstAnalyticsEvent, new Promise((_, reject) => setTimeout(() => reject(new Error('Analytics event timeout')), 5000))]);
     if (!firstEvent || firstEvent.event !== 'page_view') throw new Error('Analytics opt-in did not send the page_view event');
-    if (Object.keys(firstEvent).sort().join(',') !== 'event,page,sessionId') throw new Error('Analytics payload contains unexpected fields');
+    if (Object.keys(firstEvent).sort().join(',') !== 'event,page,sessionId,source') throw new Error('Analytics payload contains unexpected fields');
+    if (!['direct', 'youtube', 'tiktok', 'instagram', 'pinterest', 'telegram', 'vk', 'dzen', 'search', 'other'].includes(firstEvent.source)) {
+      throw new Error('Analytics payload contains an unsupported acquisition source');
+    }
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(firstEvent.sessionId)) throw new Error('Analytics session ID is not an ephemeral UUID');
     console.log('BROWSER_ANALYTICS_OPT_IN_PRIVACY_OK');
   }
