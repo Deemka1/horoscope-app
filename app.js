@@ -861,7 +861,7 @@ function renderNatalChart(data) {
         '<div class="result-row"><span class="result-label">' + escapeHtml(planet.name) +
         (planet.retrograde ? ' ℞' : '') + '</span><span class="result-value">' +
         escapeHtml(planet.sign) + ' ' + Number(planet.degree).toFixed(2) + '° · ' +
-        planet.house + ' дом</span></div>'
+        escapeHtml(planet.house) + ' дом</span></div>'
     ).join('');
 
     return '<div class="result-card natal-result">' +
