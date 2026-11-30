@@ -18,6 +18,11 @@ on:
       - "sw.js"
       - "pwa-install.js"
       - "offline.html"
+      - "index.html"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "pwa-install.js"
+      - "offline.html"
 
 permissions:
   contents: read
