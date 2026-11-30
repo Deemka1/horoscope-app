@@ -92,6 +92,8 @@ try {
   console.log('BROWSER_SAVED_SIGN_RETURN_OK');
 
   // Full user journey: geocode -> select city -> calculate natal chart.
+  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('#screen-ascendant.active').waitFor();
   await page.locator('#cityInput').fill('Helsinki');
   await page.locator('#citySearchBtn').click();
   await page.locator('.city-option').first().waitFor({ timeout: 30000 });
