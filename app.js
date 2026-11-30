@@ -891,7 +891,7 @@ function renderForecast() {
     });
 }
 
-async function shareAstroCard({ eyebrow, title, body, footer = 'ASTRO · ТВОЙ ЛИЧНЫЙ КОСМОС' }) {
+async function shareAstroCard({ eyebrow, title, body, footer = 'ASTRO · ТВОЙ ЛИЧНЫЙ КОСМОС', shareUrl, shareTitle, shareText }) {
     const width = 1080;
     const height = 1350;
     const canvas = document.createElement('canvas');
@@ -1001,8 +1001,8 @@ async function shareAstroCard({ eyebrow, title, body, footer = 'ASTRO · ТВО�
     if (!blob) throw new Error('Не удалось создать изображение карточки');
     const file = new File([blob], 'astro-prognoz.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-        const shareUrl = window.location.href.split('#')[0];
-        await navigator.share({ title: 'Мой прогноз · ASTRO', text: 'Открой свой прогноз в ASTRO: ' + shareUrl, url: shareUrl, files: [file] });
+        const destination = shareUrl || window.location.href.split('#')[0];
+        await navigator.share({ title: shareTitle || 'Мой прогноз · ASTRO', text: shareText || 'Открой свой прогноз в ASTRO: ' + destination, url: destination, files: [file] });
         return 'shared';
     }
     const objectUrl = URL.createObjectURL(blob);
@@ -1858,11 +1858,24 @@ function renderLifeSpheres() {
                 const reading = event.interpretation || {};
                 return [reading.title, reading.meaning].filter(Boolean).join(': ');
             }).filter(Boolean).join('  ');
+            const narrative = lifeSpheresData.narrative || {};
+            const periodLabel = ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]);
+            const focusedDetails = matchingEvents.slice(0, 2).map(event => {
+                const reading = event.interpretation || {};
+                return [reading.title, reading.meaning, reading.advice ? 'Ориентир: ' + reading.advice : ''].filter(Boolean).join('. ');
+            }).filter(Boolean).join('  ');
+            const destination = window.location.href.split('#')[0] + '#sphere=' + encodeURIComponent(currentLifeSphere);
             const result = await shareAstroCard({
-                eyebrow: 'Персональный прогноз · ' + ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]),
+                eyebrow: 'Персональный прогноз · ' + periodLabel,
                 title: sphere.title,
-                body: [sphere.subtitle, lifeSpheresData.narrative && lifeSpheresData.narrative.overview, details].filter(Boolean).join('  '),
-                footer: 'ПЕРСОНАЛЬНАЯ СФЕРА · ASTRO'
+                body: [sphere.subtitle, narrative.overview, narrative.focus ? 'Фокус: ' + narrative.focus : '',
+                    narrative.advice ? 'Практический ориентир: ' + narrative.advice : '',
+                    focusedDetails || (!matchingEvents.length ? 'В выбранном периоде нет выделенных транзитных аспектов в домах этой сферы.' : '')]
+                    .filter(Boolean).join('  '),
+                footer: 'ПЕРСОНАЛЬНАЯ СФЕРА · ASTRO',
+                shareUrl: destination,
+                shareTitle: sphere.title + ' · ASTRO',
+                shareText: 'Посмотри персональный астрологический прогноз по сфере «' + sphere.title + '» в ASTRO: ' + destination
             });
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
         } catch (error) {
