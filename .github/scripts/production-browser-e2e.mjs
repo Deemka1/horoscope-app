@@ -232,13 +232,11 @@ try {
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
-  // Return to Today before recalculating: the sphere-period controls are hidden on the chart screen.
-  await page.locator('.tab-item[data-screen="horoscope"]').tap();
-  // Recalculate a daily forecast after saving so it is captured in this chart's local history.
+  // Recalculate the personal daily forecast from the natal-chart screen after saving.
   const dailyForecastResponse = page.waitForResponse(response =>
     response.url().includes('/forecast') && response.request().method() === 'POST' && response.status() < 500
   );
-  await page.locator('#screen-horoscope .forecast-period-buttons .segment').filter({ hasText: /^День$/ }).first().click();
+  await page.locator('#screen-ascendant .forecast-period-buttons:not(.sphere-periods) .segment').filter({ hasText: /^День$/ }).click();
   await dailyForecastResponse;
   await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
   await page.locator('.tab-item[data-screen="history"]').tap();
