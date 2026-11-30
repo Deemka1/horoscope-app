@@ -137,6 +137,10 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   console.log('BROWSER_TODAY_MOBILE_LAYOUT_320_360_390_OK');
 
+  // Return to the natal screen before exercising its backup controls.
+  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('#screen-ascendant.active').waitFor();
+
   // Backup round trip: export -> delete local copy -> import -> restore chart.
   await page.locator('#savedNatalLibrary .natal-backup-actions').waitFor();
   const downloadPromise = page.waitForEvent('download');
