@@ -77,6 +77,8 @@ try {
   console.log('BROWSER_NAVIGATION_AND_CONSENT_OK');
 
   // A returning visitor should see their last selected solar sign immediately.
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#screen-horoscope.active').waitFor();
   await page.locator('.sign-card[data-sign="taurus"]').click();
   await page.locator('#forecastContainer .forecast-card').waitFor();
   await page.locator('#forecastContainer .forecast-return-note').waitFor();
