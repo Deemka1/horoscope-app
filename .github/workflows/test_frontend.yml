@@ -6,6 +6,7 @@ on:
       - "app.js"
       - "styles.css"
       - "index.html"
+      - "privacy.html"
       - ".github/workflows/test_frontend.yml"
 
 permissions:
@@ -29,3 +30,6 @@ jobs:
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
           grep -q "2026.11.30.4" index.html
+          grep -q "function downloadNatalBackup()" app.js
+          grep -q "function importNatalBackup(event)" app.js
+          grep -q "astro-natal-backup" app.js

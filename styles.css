@@ -1095,3 +1095,16 @@ body {
 }
 .saved-forecast summary { cursor: pointer; color: var(--accent); }
 .saved-forecast .transit-result { margin-top: 10px; }
+
+.natal-backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 8px;
+}
+.natal-backup-actions .segment {
+    flex: 1 1 145px;
+    min-height: 40px;
+    border: 1px solid var(--border);
+    font-size: .76rem;
+}
