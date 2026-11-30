@@ -179,7 +179,7 @@ function signPosition(longitude) {
   };
 }
 
-function calculateAspects(planets) {
+export function calculateAspects(planets) {
   const aspects = [];
   for (let i = 0; i < planets.length; i += 1) {
     for (let j = i + 1; j < planets.length; j += 1) {
