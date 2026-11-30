@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.4';
+const VERSION = '2026.11.30.5';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -700,6 +700,147 @@ function buildNatalWheel(data) {
         '<div class="natal-legend-planets">' + planetLegend + '</div>' +
         '<p class="natal-muted natal-legend-note">ASC — Асцендент · ℞ — ретроградная планета</p></div></section>';
 }
+
+function buildShareableNatalData(data) {
+    return {
+        version: 1,
+        ascendant: { sign: data.ascendant.sign, degree: Number(data.ascendant.degree) },
+        planets: data.planets.map(planet => ({
+            name: planet.name, sign: planet.sign, degree: Number(planet.degree),
+            house: Number(planet.house), retrograde: Boolean(planet.retrograde)
+        })),
+        houses: data.houses.map(house => ({ number: Number(house.number), sign: house.sign })),
+        aspects: data.aspects.map(aspect => ({
+            planet1: aspect.planet1, planet2: aspect.planet2,
+            aspect: aspect.aspect, orb: Number(aspect.orb)
+        }))
+    };
+}
+
+function encodeSharedNatalData(data) {
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    let binary = '';
+    bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+    return btoa(binary).split('+').join('-').split('/').join('_').replace(/=+$/g, '');
+}
+
+function decodeSharedNatalData(token) {
+    if (!token || token.length > 20000 || !/^[A-Za-z0-9_-]+$/.test(token)) return null;
+    try {
+        const base64 = token.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - token.length % 4) % 4);
+        const binary = atob(base64);
+        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        const validText = value => typeof value === 'string' && value.length > 0 && value.length <= 40;
+        if (!data || data.version !== 1 || !data.ascendant || !validText(data.ascendant.sign) ||
+            !Number.isFinite(data.ascendant.degree) || data.ascendant.degree < 0 || data.ascendant.degree >= 30 ||
+            !Array.isArray(data.planets) || data.planets.length !== 10 ||
+            !Array.isArray(data.houses) || data.houses.length !== 12 ||
+            !Array.isArray(data.aspects) || data.aspects.length > 100) return null;
+        const planetsValid = data.planets.every(planet => planet && validText(planet.name) &&
+            validText(planet.sign) && Number.isFinite(planet.degree) && planet.degree >= 0 &&
+            planet.degree < 30 && Number.isInteger(planet.house) && planet.house >= 1 &&
+            planet.house <= 12 && typeof planet.retrograde === 'boolean');
+        const housesValid = data.houses.every((house, index) => house &&
+            house.number === index + 1 && validText(house.sign));
+        const aspectsValid = data.aspects.every(aspect => aspect && validText(aspect.planet1) &&
+            validText(aspect.planet2) && validText(aspect.aspect) && Number.isFinite(aspect.orb) &&
+            aspect.orb >= 0 && aspect.orb <= 30);
+        return planetsValid && housesValid && aspectsValid ? data : null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function renderSharedNatalChart(data) {
+    const reading = buildNatalReading(data);
+    const planets = data.planets.map(planet =>
+        '<div class="result-row"><span class="result-label">' + escapeHtml(planet.name) +
+        (planet.retrograde ? ' ℞' : '') + '</span><span class="result-value">' +
+        escapeHtml(planet.sign) + ' ' + Number(planet.degree).toFixed(2) + '° · ' +
+        planet.house + ' дом</span></div>'
+    ).join('');
+    return '<main class="shared-chart-page"><a class="shared-chart-back" href="./index.html">← Открыть ASTRO</a>' +
+        '<header class="shared-chart-header"><p>ASTRO · НАТАЛЬНАЯ КАРТА</p>' +
+        '<h1>Асцендент в знаке ' + escapeHtml(data.ascendant.sign) + '</h1>' +
+        '<p>Публичная копия натальной карты</p></header>' +
+        '<section class="shared-chart-card"><p class="shared-chart-privacy">В этой ссылке нет даты, времени и места рождения, имени или истории прогнозов.</p>' +
+        '<div class="result-row"><span class="result-label">Градус Асцендента</span><span class="result-value">' +
+        Number(data.ascendant.degree).toFixed(2) + '°</span></div>' +
+        '<div class="natal-section"><h4>Положения планет</h4>' + planets + '</div>' +
+        buildNatalWheel(data) +
+        '<details class="natal-details" open><summary>Как читать положения</summary>' +
+        '<p class="natal-reading-intro">' + escapeHtml(reading.ascendant) + '</p>' +
+        '<div class="natal-interpretation-list">' + reading.planets + '</div></details>' +
+        '<details class="natal-details"><summary>Все 12 домов и их темы · Whole Sign</summary>' +
+        '<div class="natal-house-grid">' + reading.houses + '</div><div class="natal-guide-list">' +
+        reading.houseGuides + '</div></details>' +
+        '<details class="natal-details"><summary>Главные аспекты · ' + data.aspects.length + '</summary>' +
+        '<div class="natal-interpretation-list">' + reading.aspects + '</div></details>' +
+        '<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. ' +
+        'Астрологические трактовки носят символический и развлекательный характер.</p></section></main>';
+}
+
+function openNatalSharePreview() {
+    if (!currentNatalData) return;
+    const shareData = buildShareableNatalData(currentNatalData);
+    const dialog = document.createElement('dialog');
+    dialog.className = 'natal-share-dialog';
+    dialog.innerHTML = '<div class="natal-share-dialog-inner"><h3>Предпросмотр публикации</h3>' +
+        '<p>По ссылке будут доступны Асцендент, положения планет, дома, аспекты и их трактовки.</p>' +
+        '<p><strong>Не включаются:</strong> имя, дата и время рождения, город, координаты, сохранённые карты и история прогнозов.</p>' +
+        '<div class="natal-share-preview">' + renderSharedNatalChart(shareData) + '</div>' +
+        '<label class="natal-share-consent"><input type="checkbox" id="natalShareConsent"> Я проверил(а) состав данных и согласен(на) создать публичную ссылку. Её сможет открыть любой, кому я её отправлю.</label>' +
+        '<div class="natal-share-dialog-actions"><button type="button" class="segment" data-share-cancel>Отмена</button>' +
+        '<button type="button" class="primary-btn" data-share-confirm disabled>Создать ссылку</button></div></div>';
+    document.body.appendChild(dialog);
+    const checkbox = dialog.querySelector('#natalShareConsent');
+    const confirmButton = dialog.querySelector('[data-share-confirm]');
+    checkbox.addEventListener('change', () => { confirmButton.disabled = !checkbox.checked; });
+    dialog.querySelector('[data-share-cancel]').addEventListener('click', () => {
+        dialog.close(); dialog.remove();
+    });
+    confirmButton.addEventListener('click', async () => {
+        if (!checkbox.checked) return;
+        const token = encodeSharedNatalData(shareData);
+        const url = window.location.href.split('#')[0] + '#shared-chart=' + token;
+        dialog.close(); dialog.remove();
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: 'Моя натальная карта · ASTRO', text: 'Посмотри мою натальную карту в ASTRO', url });
+                return;
+            } catch (error) {
+                if (error && error.name === 'AbortError') return;
+            }
+        }
+        try {
+            await navigator.clipboard.writeText(url);
+            alert('Ссылка скопирована. Отправьте её тому, с кем хотите поделиться картой.');
+        } catch (error) {
+            window.prompt('Скопируйте публичную ссылку на натальную карту:', url);
+        }
+    });
+    dialog.addEventListener('click', event => {
+        if (event.target === dialog) { dialog.close(); dialog.remove(); }
+    });
+    dialog.showModal();
+}
+
+function renderSharedNatalChartFromHash() {
+    const prefix = '#shared-chart=';
+    if (!window.location.hash.startsWith(prefix)) return false;
+    const sharedData = decodeSharedNatalData(window.location.hash.slice(prefix.length));
+    const content = document.querySelector('.content');
+    const navigation = document.querySelector('.tab-bar');
+    if (!content) return true;
+    if (navigation) navigation.hidden = true;
+    document.body.classList.add('shared-chart-mode');
+    content.innerHTML = sharedData
+        ? renderSharedNatalChart(sharedData)
+        : '<main class="shared-chart-page"><a class="shared-chart-back" href="./index.html">← Открыть ASTRO</a><h1>Ссылка недействительна</h1><p>Не удалось прочитать данные натальной карты. Попросите отправителя создать новую ссылку.</p></main>';
+    return true;
+}
+
 function renderNatalChart(data) {
     const approximate = data.calculation.timeAccuracy === 'approximate';
     const reading = buildNatalReading(data);
@@ -722,6 +863,7 @@ function renderNatalChart(data) {
         '<div class="result-row"><span class="result-label">Часовой пояс</span><span class="result-value">' +
         escapeHtml(data.calculation.timezone) + ' · UTC' + escapeHtml(data.calculation.utcOffset) + '</span></div>' +
         (approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : '') +
+        '<section class="natal-share-actions"><button type="button" class="segment" onclick="openNatalSharePreview()">Поделиться натальной картой</button><p class="natal-muted">Перед отправкой ссылки вы сможете проверить, какие данные станут публичными.</p></section>' +
         '<div class="natal-section"><h4>Положения планет</h4>' + planets + '</div>' +
         buildNatalWheel(data) +
         '<details class="natal-details" open><summary>Как читать ваши положения</summary>' +
@@ -941,4 +1083,6 @@ async function calculatePersonalTransits() {
 }
 
 
-document.addEventListener('DOMContentLoaded', renderSavedNatalLibrary);
+document.addEventListener('DOMContentLoaded', () => {
+    if (!renderSharedNatalChartFromHash()) renderSavedNatalLibrary();
+});
