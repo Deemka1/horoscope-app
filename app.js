@@ -12,6 +12,7 @@ let currentPeriod = 'today';
 const ANALYTICS_API = ASTRO_API + '/analytics';
 const ANALYTICS_CONSENT_KEY = 'astro.analyticsConsent.v1';
 const ANALYTICS_SESSION_KEY = 'astro.analyticsSession.v1';
+const ANALYTICS_SOURCE_KEY = 'astro.analyticsSource.v1';
 let analyticsConsentMemory = null;
 const ANALYTICS_EVENTS = new Set([
     'page_view', 'tab_opened', 'horoscope_sign_selected', 'horoscope_period_selected',
@@ -39,6 +40,47 @@ function getAnalyticsSessionId() {
     }
 }
 
+function getAnalyticsSource() {
+    const allowed = new Set(['direct', 'youtube', 'tiktok', 'instagram', 'pinterest', 'telegram', 'vk', 'dzen', 'search', 'other']);
+    try {
+        const saved = sessionStorage.getItem(ANALYTICS_SOURCE_KEY);
+        if (allowed.has(saved)) return saved;
+
+        const params = new URLSearchParams(window.location.search);
+        const rawSource = (params.get('utm_source') || params.get('src') || '').toLowerCase();
+        const key = rawSource.replace(/[^a-z0-9]/g, '');
+        const aliases = {
+            youtube: 'youtube', youtu: 'youtube', yt: 'youtube',
+            tiktok: 'tiktok', tik tok: 'tiktok',
+            instagram: 'instagram', inst: 'instagram', ig: 'instagram',
+            pinterest: 'pinterest', pin: 'pinterest',
+            telegram: 'telegram', tme: 'telegram', tg: 'telegram',
+            vk: 'vk', vkontakte: 'vk',
+            dzen: 'dzen', zen: 'dzen',
+            google: 'search', yandex: 'search', bing: 'search', search: 'search'
+        };
+        let source = aliases[key] || '';
+        if (!source && document.referrer) {
+            const host = new URL(document.referrer).hostname.toLowerCase();
+            const isHost = (domain) => host === domain || host.endsWith('.' + domain);
+            if (isHost('youtube.com') || isHost('youtu.be')) source = 'youtube';
+            else if (isHost('tiktok.com')) source = 'tiktok';
+            else if (isHost('instagram.com')) source = 'instagram';
+            else if (isHost('pinterest.com') || isHost('pin.it')) source = 'pinterest';
+            else if (isHost('t.me') || isHost('telegram.me')) source = 'telegram';
+            else if (isHost('vk.com')) source = 'vk';
+            else if (isHost('dzen.ru')) source = 'dzen';
+            else if (isHost('google.com') || isHost('yandex.ru') || isHost('bing.com') || isHost('duckduckgo.com')) source = 'search';
+            else source = 'other';
+        }
+        if (!source) source = rawSource ? 'other' : (document.referrer ? 'other' : 'direct');
+        sessionStorage.setItem(ANALYTICS_SOURCE_KEY, source);
+        return source;
+    } catch (error) {
+        return 'direct';
+    }
+}
+
 function trackEvent(eventName, page) {
     if (!analyticsIsEnabled() || !ANALYTICS_EVENTS.has(eventName)) return;
     const sessionId = getAnalyticsSessionId();
@@ -46,7 +88,7 @@ function trackEvent(eventName, page) {
     fetch(ANALYTICS_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event: eventName, page, sessionId }),
+        body: JSON.stringify({ event: eventName, page, sessionId, source: getAnalyticsSource() }),
         keepalive: true
     }).catch(() => {});
 }
