@@ -589,7 +589,7 @@ const ANALYTICS_EVENT_NAMES = new Set([
 ]);
 const ANALYTICS_PAGE_NAMES = new Set(["horoscope", "natal", "shared", "about"]);
 
-function recordAnalyticsEvent(input, env) {
+export function recordAnalyticsEvent(input, env) {
   if (!input || !ANALYTICS_EVENT_NAMES.has(input.event) ||
       !ANALYTICS_PAGE_NAMES.has(input.page) ||
       typeof input.sessionId !== "string" ||
