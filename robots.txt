@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://deemka1.github.io/horoscope-app/sitemap.xml
