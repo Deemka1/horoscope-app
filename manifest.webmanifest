@@ -1,0 +1,21 @@
+{
+  "name": "ASTRO — твой личный космос",
+  "short_name": "ASTRO",
+  "description": "Общие и персональные астрологические прогнозы, натальная карта и жизненные сферы.",
+  "lang": "ru",
+  "start_url": "./",
+  "id": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
