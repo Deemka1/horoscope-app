@@ -233,7 +233,11 @@ try {
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
   // Recalculate a daily forecast after saving so it is captured in this chart's local history.
+  const dailyForecastResponse = page.waitForResponse(response =>
+    response.url().includes('/forecast') && response.request().method() === 'POST' && response.status() < 500
+  );
   await page.locator('.forecast-period-buttons .segment').filter({ hasText: /^День$/ }).last().click();
+  await dailyForecastResponse;
   await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
   await page.locator('.tab-item[data-screen="history"]').tap();
   await page.locator('#savedHistoryContent [data-history-filter="all"]').waitFor();
