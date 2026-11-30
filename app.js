@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.28';
+const VERSION = '2026.11.30.29';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -1578,43 +1578,73 @@ function renderPersonalForecast(data) {
     const narrative = data && data.narrative && typeof data.narrative === 'object' ? data.narrative : {};
     const eventList = data && Array.isArray(data.events) ? data.events : [];
     const snapshots = data && Array.isArray(data.snapshots) ? data.snapshots : [];
-    const formatDate = value => {
+    const now = Date.now();
+    const parseTime = value => {
+        const timestamp = Date.parse(value);
+        return Number.isFinite(timestamp) ? timestamp : null;
+    };
+    const formatDate = (value, options) => {
         const date = new Date(value);
-        return Number.isFinite(date.getTime()) ? date.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Дата не указана';
+        return Number.isFinite(date.getTime())
+            ? date.toLocaleString('ru-RU', options || { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+            : 'Дата уточняется';
     };
-    const eventCard = event => {
-        const first = formatDate(event.firstSeen);
-        const last = formatDate(event.lastSeen);
-        const closest = formatDate(event.closestAt);
+    const houseTopics = {
+        1:'личность и инициатива',2:'ресурсы и деньги',3:'общение и обучение',4:'дом и семья',
+        5:'творчество и романтика',6:'работа и привычки',7:'партнёрства',8:'общие ресурсы и доверие',
+        9:'обучение и путешествия',10:'карьера и цели',11:'друзья и планы',12:'отдых и внутренние процессы'
+    };
+    const events = eventList.filter(event => event && typeof event === 'object')
+        .map(event => ({ event, timestamp: parseTime(event.closestAt) }))
+        .sort((a, b) => (a.timestamp ?? Number.MAX_SAFE_INTEGER) - (b.timestamp ?? Number.MAX_SAFE_INTEGER))
+        .slice(0, 12);
+    const eventCard = ({ event, timestamp }, index) => {
         const interpretation = event.interpretation || {};
-        return '<article class="transit-aspect-card"><div class="transit-aspect-title"><strong>' +
-            escapeHtml(event.transitPlanet) + ' · ' + escapeHtml(event.aspect) + ' · ' + escapeHtml(event.natalPlanet) +
-            '</strong><span>орб ' + Number(event.closestOrb).toFixed(2) + '° · ' + escapeHtml(event.priority || 'тема периода') + '</span></div>' +
-            '<p><strong>' + escapeHtml(interpretation.title || 'Тема аспекта') + '</strong></p>' +
-            '<p>' + escapeHtml(interpretation.meaning || 'Аспект связывает темы двух планет и подчёркивает их взаимодействие.') + '</p>' +
-            '<p>' + escapeHtml(interpretation.phase || event.phase || '') + '</p>' +
-            '<p><strong>Что можно сделать:</strong> ' + escapeHtml(interpretation.advice || 'Наблюдайте за ситуацией и соотносите решения с реальными обстоятельствами.') + '</p>' +
-            '<p class="natal-muted">Ближайший срез: ' + escapeHtml(closest) +
-            '<br>Окно наблюдения: ' + escapeHtml(first) + ' — ' + escapeHtml(last) +
-            '<br>Дом: ' + escapeHtml(event.natalHouse) + ' · ' + escapeHtml(({1:'личность и инициатива',2:'ресурсы и деньги',3:'общение и обучение',4:'дом и семья',5:'творчество и романтика',6:'работа и привычки',7:'партнёрства',8:'общие ресурсы и доверие',9:'обучение и путешествия',10:'карьера и цели',11:'друзья и планы',12:'отдых и внутренние процессы'})[event.natalHouse] || 'сфера жизни') + '.</p></article>';
+        const first = parseTime(event.firstSeen);
+        const last = parseTime(event.lastSeen);
+        const isActive = first !== null && last !== null && now >= first && now <= last;
+        const isUpcoming = timestamp !== null && timestamp >= now;
+        const status = isActive ? 'Сейчас' : isUpcoming ? 'Скоро' : 'Недавно';
+        const statusClass = isActive ? 'is-active' : isUpcoming ? 'is-upcoming' : 'is-past';
+        const dateLabel = timestamp === null ? 'Дата уточняется' : formatDate(timestamp);
+        const title = interpretation.title || [event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'Астрологическая тема';
+        const meaning = interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.';
+        const advice = interpretation.advice || 'Наблюдай за обстоятельствами и соотноси решения с реальной ситуацией.';
+        const house = Number.parseInt(event.natalHouse, 10);
+        return '<li class="astro-event-item"><span class="astro-event-marker" aria-hidden="true"></span>' +
+            '<article class="astro-event-card"><div class="astro-event-top"><time>' + escapeHtml(dateLabel) +
+            '</time><span class="astro-event-status ' + statusClass + '">' + status + '</span></div>' +
+            '<h4>' + escapeHtml(title) + '</h4><p class="astro-event-planets">' +
+            escapeHtml([event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ')) +
+            '</p><p>' + escapeHtml(meaning) + '</p><p class="astro-event-advice"><strong>Ориентир:</strong> ' +
+            escapeHtml(advice) + '</p><details class="astro-event-more"><summary>Почему это событие здесь</summary>' +
+            '<div><p>Период влияния в расчёте: ' + escapeHtml(formatDate(event.firstSeen, {day:'numeric',month:'long'})) +
+            ' — ' + escapeHtml(formatDate(event.lastSeen, {day:'numeric',month:'long'})) + '.</p>' +
+            '<p>Транзит: ' + escapeHtml(event.transitPlanet || '—') + ' · ' + escapeHtml(event.aspect || '—') +
+            ' · натальная планета: ' + escapeHtml(event.natalPlanet || '—') + '.</p>' +
+            '<p>Орбис в ближайшей точке: ' + escapeHtml(Number.isFinite(Number(event.closestOrb)) ? Number(event.closestOrb).toFixed(2) + '°' : 'не указан') +
+            '. Дом натальной карты: ' + escapeHtml(Number.isInteger(house) ? house + '-й' : 'не указан') +
+            (houseTopics[house] ? ' — ' + houseTopics[house] : '') + '.</p>' +
+            '<p>Фаза: ' + escapeHtml(interpretation.phase || event.phase || 'не указана') + '.</p></div></details></article></li>';
     };
-    const events = eventList.filter(event => event && typeof event === 'object').slice(0, 12);
-    const featured = events.length ? eventCard(events[0]) : '<p class="natal-muted">В выбранном периоде не обнаружено аспектов в заданных орбисах. Это не означает отсутствия важных событий.</p>';
-    const otherEvents = events.slice(1).map(eventCard).join('');
     const activeDays = snapshots.map(sample => sample && Number(sample.activeAspects) > 0
         ? '<span class="forecast-sample-chip">' + escapeHtml(formatDate(sample.moment)) +
           ': ' + escapeHtml(Number(sample.activeAspects)) + '</span>' : '').filter(Boolean).join('');
     const overview = narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '';
     const focus = narrative.focus ? '<p class="personal-forecast-focus">' + escapeHtml(narrative.focus) + '</p>' : '';
     const advice = narrative.advice ? '<p class="personal-forecast-advice"><strong>Практический ориентир:</strong> ' + escapeHtml(narrative.advice) + '</p>' : '';
+    const timeline = events.length
+        ? '<ol class="astro-event-timeline" aria-label="Астрологические события по времени">' + events.map(eventCard).join('') + '</ol>'
+        : '<section class="astro-events-empty"><h4>Выраженных транзитных аспектов пока нет</h4><p>В выбранном периоде расчёт не обнаружил аспектов к натальным планетам в заданных орбисах. Это не означает, что в жизни ничего не происходит или что период будет пустым.</p></section>';
     return '<div class="transit-result personal-forecast-result">' +
         '<section class="personal-forecast-hero"><div class="personal-forecast-kicker">ВАШ ЛИЧНЫЙ ПРОГНОЗ ' + escapeHtml(periodNames[calculation.period] || '') + '</div>' +
         '<h3>' + escapeHtml(narrative.headline || 'Главные темы периода') + '</h3>' + overview + focus + advice +
-        '<div class="personal-forecast-stats"><span><strong>' + events.length + '</strong> транзитных тем</span><span><strong>' +
+        '<div class="personal-forecast-stats"><span><strong>' + events.length + '</strong> астрологических тем</span><span><strong>' +
         escapeHtml(Number(calculation.sampleCount) || 0) + '</strong> контрольных срезов</span></div></section>' +
-        '<section class="personal-forecast-feature"><div class="personal-forecast-section-label">ГЛАВНЫЙ АСТРОЛОГИЧЕСКИЙ АКЦЕНТ</div>' + featured + '</section>' +
-        (otherEvents ? '<details class="personal-forecast-details"><summary>Остальные транзитные темы · ' + (events.length - 1) + '</summary><div class="personal-forecast-details-content">' + otherEvents + '</div></details>' : '') +
-        '<details class="personal-forecast-details"><summary>Динамика по датам</summary><div class="personal-forecast-details-content">' +
+        '<section class="astro-events-section"><div class="personal-forecast-section-label">ВРЕМЕННАЯ ЛИНИЯ</div>' +
+        '<h4 class="astro-events-heading">Что происходит и когда</h4><p class="astro-events-intro">События расположены по ближайшей расчётной точке. Даты показывают астрологические окна, а не гарантированные события.</p>' +
+        timeline + '</section>' +
+        '<details class="personal-forecast-details"><summary>Динамика по контрольным датам</summary><div class="personal-forecast-details-content">' +
         '<p class="natal-muted">Количество активных аспектов в контрольных точках выбранного периода.</p><div class="forecast-sample-list">' +
         (activeDays || '<span class="natal-muted">В контрольных точках активных аспектов нет.</span>') +
         '</div></div></details>' +
