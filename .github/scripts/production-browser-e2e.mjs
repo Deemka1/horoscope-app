@@ -46,6 +46,21 @@ try {
   const response = await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 60000 });
   if (!response || !response.ok()) throw new Error(`Production page returned ${response?.status()}`);
   await page.waitForSelector('.tab-item[data-screen="ascendant"]');
+  const pwaStatus = await page.evaluate(async () => {
+    const manifestResponse = await fetch("./manifest.webmanifest");
+    const manifest = await manifestResponse.json();
+    const registration = await navigator.serviceWorker.ready;
+    return {
+      manifestOk: manifestResponse.ok && manifest.name === "ASTRO — твой личный космос" && manifest.display === "standalone",
+      scope: registration.scope,
+      active: Boolean(registration.active),
+      hasOfflinePage: await caches.open("astro-shell-v1").then(cache => cache.match("./offline.html")).then(Boolean)
+    };
+  });
+  if (!pwaStatus.manifestOk || !pwaStatus.active || !pwaStatus.hasOfflinePage || !pwaStatus.scope.endsWith("/horoscope-app/")) {
+    throw new Error("PWA installation/offline shell is not ready: " + JSON.stringify(pwaStatus));
+  }
+  console.log("BROWSER_PWA_MANIFEST_AND_SERVICE_WORKER_OK");
   // Exercise explicit opt-in and verify the analytics payload contains no birth/chart data.
   const analyticsAccept = page.getByRole('button', { name: 'Разрешить', exact: true });
   if (await analyticsAccept.isVisible().catch(() => false)) {
