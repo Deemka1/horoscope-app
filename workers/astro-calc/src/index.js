@@ -817,7 +817,12 @@ export default {
         return json(calculatePersonalForecast(input), 200, headers);
       }
 
-      if (request.method === "POST" && url.pathname.endsWith("/compatibility")) {\n        const input = await request.json();\n        return json(calculateSynastry(input), 200, headers);\n      }\n\n      if (request.method === "POST" && url.pathname.endsWith("/transits")) {
+      if (request.method === "POST" && url.pathname.endsWith("/compatibility")) {
+        const input = await request.json();
+        return json(calculateSynastry(input), 200, headers);
+      }
+
+      if (request.method === "POST" && url.pathname.endsWith("/transits")) {
         const input = await request.json();
         return json(calculateTransits(input), 200, headers);
       }
