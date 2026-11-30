@@ -66,6 +66,12 @@ try {
   await page.locator('#citySearchBtn').click();
   await page.locator('.city-option').first().waitFor({ timeout: 30000 });
   await page.locator('.city-option').first().click();
+  // Use explicit synthetic test data; birth fields intentionally have no defaults.
+  await page.locator('#dayInput').fill('1');
+  await page.locator('#monthInput').fill('1');
+  await page.locator('#yearInput').fill('1990');
+  await page.locator('#hourInput').fill('12');
+  await page.locator('#minuteInput').fill('0');
   await page.locator('#consentCheckbox').check();
   await page.locator('#calcBtn').click();
   await page.locator('.natal-result').waitFor({ timeout: 45000 });
