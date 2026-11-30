@@ -115,6 +115,16 @@ try {
   const restoredSign = await page.locator('.sign-card[data-sign="taurus"]').evaluate(node => node.classList.contains('active'));
   const restoredLabel = await page.locator('#forecastContainer .forecast-date').textContent();
   if (!restoredSign || !restoredLabel.includes('Телец')) throw new Error('Saved solar sign did not restore the matching daily forecast');
+  const pickerState = await page.locator('#signPickerPanel').evaluate(node => ({
+    open: node.open,
+    label: node.querySelector('#signPickerSummaryLabel')?.textContent?.trim(),
+    gridHidden: !node.querySelector('.signs-grid')?.getClientRects().length
+  }));
+  if (pickerState.open || pickerState.label !== 'Солнечный знак: Телец' || !pickerState.gridHidden) {
+    throw new Error('Returning visitor sign picker should be compact and show the saved sign: ' + JSON.stringify(pickerState));
+  }
+  await page.locator('#signPickerPanel > summary').click();
+  await page.locator('#signPickerPanel .sign-card[data-sign="taurus"]').waitFor({ state: 'visible' });
   console.log('BROWSER_SAVED_SIGN_RETURN_OK');
 
   // Full user journey: geocode -> select city -> calculate natal chart.
