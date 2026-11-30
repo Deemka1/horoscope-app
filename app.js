@@ -1229,7 +1229,7 @@ document.addEventListener('DOMContentLoaded', () => {
         openNatalScreenFromHash();
     }
     trackEvent('page_view', getCurrentAnalyticsPage());
-    document.querySelectorAll('.tab-item').forEach(tab => tab.addEventListener('click', () => trackEvent('tab_opened', tab.dataset.screen)));
+    document.querySelectorAll('.tab-item').forEach(tab => tab.addEventListener('click', () => trackEvent('tab_opened', tab.dataset.screen === 'ascendant' ? 'natal' : tab.dataset.screen)));
     document.addEventListener('click', event => {
         if (event.target.closest('.shared-chart-cta')) trackEvent('shared_chart_cta_clicked', 'shared');
     });
