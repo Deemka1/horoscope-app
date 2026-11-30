@@ -2019,3 +2019,39 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .sign-picker-summary { padding-inline: 12px; font-size: .8rem; }
     .sign-picker-summary-action { font-size: .68rem; }
 }
+
+
+/* Natal chart form — clear, calm three-step progression. */
+.natal-form-step {
+    margin: 18px 0;
+    padding: 18px 16px 4px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+}
+.natal-form-step-heading { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 17px; }
+.natal-form-step-heading > span {
+    display: grid; place-items: center; flex: 0 0 29px; width: 29px; height: 29px;
+    border: 1px solid rgba(217,189,120,.35); border-radius: 50%; color: var(--gold);
+    font-size: .7rem; font-weight: 600;
+}
+.natal-form-step-heading h2 {
+    margin: 1px 0 4px; color: var(--text); font: 400 1.45rem/1.1 'Cormorant Garamond', serif;
+}
+.natal-form-step-heading p { margin: 0; color: var(--text-muted); font-size: .75rem; line-height: 1.5; }
+.natal-form-step .form-group { margin-bottom: 15px; }
+.natal-form-step .form-row { margin-bottom: 0; }
+.natal-form-step .time-toggle { margin-bottom: 14px; }
+.natal-form-submit {
+    margin: 22px 0 26px; padding: 16px; border: 1px solid rgba(217,189,120,.2);
+    border-radius: 17px; background: radial-gradient(ellipse at 100% 0%, rgba(217,189,120,.08), transparent 65%), rgba(255,255,255,.018);
+}
+.natal-form-submit .consent-block { margin: 0 0 14px; }
+.natal-form-submit .primary-btn { width: 100%; }
+.natal-form-privacy-note { margin: 10px 2px 0; color: var(--text-muted); font-size: .7rem; line-height: 1.5; }
+@media (max-width: 380px) {
+    .natal-form-step { padding: 15px 12px 3px; }
+    .natal-form-step-heading { gap: 9px; }
+    .natal-form-step-heading p { font-size: .72rem; }
+    .natal-form-submit { padding: 13px; }
+}
