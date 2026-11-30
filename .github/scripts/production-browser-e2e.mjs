@@ -241,6 +241,8 @@ try {
   await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor();
   const sphereCount = await page.locator('#dailyHomeBrief .daily-home-sphere').count();
   if (sphereCount !== 4) throw new Error(`Today screen rendered ${sphereCount} life spheres instead of 4`);
+  await page.locator('#dailyHomeShareBtn').waitFor();
+  if (!(await page.locator('#dailyHomeShareBtn').isVisible())) throw new Error('Personal Today forecast must expose its share-card action');
   await page.locator('#dailyHomeBrief .daily-home-next').waitFor();
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });

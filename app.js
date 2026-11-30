@@ -467,7 +467,7 @@ function renderDailyHomeBrief() {
 
     if (today) {
         container.innerHTML = renderDailyHomeForecast(today.data, place);
-        bindDailyHomeActions();
+        bindDailyHomeActions(today.data);
         return;
     }
 
@@ -487,7 +487,7 @@ function renderDailyHomeBrief() {
         const currentContainer = document.getElementById('dailyHomeBrief');
         if (currentContainer) {
             currentContainer.innerHTML = renderDailyHomeForecast(data, place);
-            bindDailyHomeActions();
+            bindDailyHomeActions(data);
         }
         trackEvent('personal_forecast_succeeded', 'horoscope');
     }).catch(error => {
@@ -572,11 +572,34 @@ function renderDailyHomeForecast(data, place) {
         escapeHtml(date) + '</span></div><p class="daily-home-chart">По натальной карте · ' + escapeHtml(place) + '</p><h2>' +
         escapeHtml(headline) + '</h2><p class="daily-home-overview">' + escapeHtml(overview) + '</p>' + focus + advice + eventHtml + renderDailyHomeSpherePreview(data) + renderDailyHomeNextEvent(data) +
         '<div class="daily-home-actions"><button type="button" class="primary-btn" id="dailyHomeSpheresBtn">Подробно по сферам</button>' +
-        '<button type="button" class="daily-home-secondary" id="dailyHomeHistoryBtn">История прогнозов</button></div>' +
+        '<button type="button" class="daily-home-secondary" id="dailyHomeHistoryBtn">История прогнозов</button>' +
+        '<button type="button" class="share-card-btn" id="dailyHomeShareBtn">Поделиться личным прогнозом</button></div>' +
         '<p class="daily-home-disclaimer">Астрологическая интерпретация — символический ориентир, а не обещание конкретных событий.</p></section>';
 }
 
-function bindDailyHomeActions() {
+function bindDailyHomeActions(data) {
+    const shareButton = document.getElementById('dailyHomeShareBtn');
+    if (shareButton) shareButton.addEventListener('click', async () => {
+        shareButton.disabled = true;
+        shareButton.textContent = 'Готовим карточку…';
+        try {
+            const narrative = data && data.narrative && typeof data.narrative === 'object' ? data.narrative : {};
+            const first = Array.isArray(data && data.events) ? data.events.find(event => event && event.interpretation) : null;
+            const reading = first && first.interpretation ? first.interpretation : {};
+            const result = await shareAstroCard({
+                eyebrow: 'Личный прогноз · ' + new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }),
+                title: narrative.headline || 'Твой день в контексте натальной карты',
+                body: [narrative.overview, narrative.focus, narrative.advice, reading.title ? reading.title + ': ' + (reading.meaning || '') : ''].filter(Boolean).join('  '),
+                footer: 'ЛИЧНЫЙ ПРОГНОЗ · ASTRO'
+            });
+            if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
+        } catch (error) {
+            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуйте ещё раз.');
+        } finally {
+            shareButton.disabled = false;
+            shareButton.textContent = 'Поделиться личным прогнозом';
+        }
+    });
     const spheresButton = document.getElementById('dailyHomeSpheresBtn');
     if (spheresButton) spheresButton.addEventListener('click', () => {
         currentLifePeriod = 'day';
