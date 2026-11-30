@@ -278,7 +278,7 @@ function importNatalBackup(event) {
             activeSavedChartId = null;
             renderSavedNatalLibrary();
             renderDailyHomeBrief();
-            alert('Импортировано карт:  + Math.min(imported.length, restored.length) + '.');
+            alert('Импортировано карт: ' + Math.min(imported.length, restored.length) + '.');
         } catch (error) {
             alert(error.message || 'Не удалось прочитать резервную копию.');
         } finally {
