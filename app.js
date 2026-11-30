@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.19';
+const VERSION = '2026.11.30.20';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -367,6 +367,7 @@ function saveForecastToHistory(period, data) {
     if (writeSavedNatalCharts(charts)) {
         renderSavedNatalLibrary();
         renderSavedHistory();
+        renderDailyHomeBrief();
     }
 }
 
@@ -420,6 +421,41 @@ function buildDailyReturnBrief(charts) {
     return '<section class="daily-return-brief"><div class="daily-return-heading"><span>ТВОЙ ЕЖЕДНЕВНЫЙ ОРИЕНТИР</span><h2>Что изменилось и что впереди</h2></div>' +
         '<div class="daily-return-grid"><article><h3>Со вчерашнего прогноза</h3>' + changeHtml + '</article>' +
         '<article><h3>Ближайшее астрологическое окно</h3>' + nextHtml + '</article></div></section>';
+}
+
+function renderDailyHomeBrief() {
+    const container = document.getElementById('dailyHomeBrief');
+    if (!container) return;
+    const charts = readSavedNatalCharts();
+    if (!charts.length) {
+        container.innerHTML = '<section class="daily-home-empty"><div><span>ТВОЙ ЛИЧНЫЙ ОРИЕНТИР</span><h2>День в контексте твоей карты</h2><p>Сохрани натальную карту, чтобы видеть изменения личных транзитов и ближайшие астрологические окна прямо здесь.</p></div><button type="button" class="primary-btn" id="dailyHomeNatalCta">Построить натальную карту</button></section>';
+        const button = document.getElementById('dailyHomeNatalCta');
+        if (button) button.addEventListener('click', openNatalCalculator);
+        return;
+    }
+    const forecasts = charts.reduce((count, chart) => count + (Array.isArray(chart.forecasts) ? chart.forecasts.length : 0), 0);
+    if (!forecasts) {
+        container.innerHTML = '<section class="daily-home-empty"><div><span>ТВОЙ ЛИЧНЫЙ ОРИЕНТИР</span><h2>Карта уже сохранена</h2><p>Рассчитай персональный прогноз на день, неделю или месяц. Тогда здесь появятся изменения и ближайшие транзитные окна.</p></div><button type="button" class="primary-btn" id="dailyHomeSpheresCta">Открыть личные сферы</button></section>';
+        const button = document.getElementById('dailyHomeSpheresCta');
+        if (button) button.addEventListener('click', () => {
+            document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'spheres'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-spheres'));
+            renderLifeSpheres();
+            const content = document.querySelector('.content');
+            if (content) content.scrollTop = 0;
+        });
+        return;
+    }
+    container.innerHTML = buildDailyReturnBrief(charts) +
+        '<button type="button" class="daily-home-history-link" id="dailyHomeHistoryBtn">Вся история прогнозов <span aria-hidden="true">→</span></button>';
+    const historyButton = document.getElementById('dailyHomeHistoryBtn');
+    if (historyButton) historyButton.addEventListener('click', () => {
+        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'history'));
+        document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-history'));
+        renderSavedHistory();
+        const content = document.querySelector('.content');
+        if (content) content.scrollTop = 0;
+    });
 }
 
 function renderSavedHistory() {
@@ -1674,6 +1710,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAnalyticsConsent();
     if (!renderSharedNatalChartFromHash()) {
         renderSavedNatalLibrary();
+        renderDailyHomeBrief();
         openNatalScreenFromHash();
     }
     trackEvent('page_view', getCurrentAnalyticsPage());
