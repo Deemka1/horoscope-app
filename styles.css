@@ -1577,3 +1577,24 @@ body {
 .daily-home-loading p{color:var(--text-dim);font-size:.85rem;line-height:1.5}
 .daily-home-loader{width:26px;height:26px;margin-top:.9rem;border:2px solid rgba(201,173,120,.2);border-top-color:#c9ad78;border-radius:50%;animation:daily-home-spin .8s linear infinite}
 @keyframes daily-home-spin{to{transform:rotate(360deg)}}
+
+
+/* ASTRO Today: one readable daily journey from theme to life areas and next transit. */
+.daily-home-spheres{margin:1.15rem 0 0}
+.daily-home-section-heading>span,.daily-home-next>span{color:#c9ad78;font-size:.66rem;letter-spacing:.13em;font-weight:700}
+.daily-home-section-heading h3{margin:.35rem 0 .75rem;font-size:1.02rem;font-weight:500}
+.daily-home-sphere-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.daily-home-sphere{min-width:0;padding:.8rem;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.035)}
+.daily-home-sphere-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.35rem}
+.daily-home-sphere-top strong{font-size:.84rem;font-weight:600}
+.daily-home-sphere-top span{flex-shrink:0;color:#d8c294;font-size:.67rem}
+.daily-home-sphere>p{margin:.18rem 0 .55rem;color:var(--text-dim);font-size:.68rem}
+.daily-home-sphere h4{font-size:.79rem;line-height:1.4;font-weight:500}
+.daily-home-sphere-meaning{margin:.35rem 0 0;color:var(--text-dim);font-size:.73rem;line-height:1.45}
+.daily-home-next{margin:1rem 0 0;padding:.95rem;border:1px solid rgba(201,173,120,.2);border-radius:14px;background:rgba(201,173,120,.055)}
+.daily-home-next-date{margin:.45rem 0 .25rem;color:#e4c98f;font-size:.83rem;font-weight:600}
+.daily-home-next h3{margin:.2rem 0 .4rem;font-size:.95rem}
+.daily-home-next p{font-size:.8rem;line-height:1.5;color:var(--text-dim)}
+.daily-home-next p+p{margin-top:.45rem}
+.daily-home-next small{display:block;margin-top:.55rem;color:var(--text-dim);font-size:.67rem;line-height:1.4}
+@media(max-width:360px){.daily-home-sphere-grid{grid-template-columns:1fr}}
