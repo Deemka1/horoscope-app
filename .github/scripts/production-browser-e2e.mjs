@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 const BASE_URL = process.env.ASTRO_BASE_URL || 'https://deemka1.github.io/horoscope-app/';
 const API_URL = 'https://astro-calc.fit-for.workers.dev';
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
+const page = await context.newPage();
 const failures = [];
 const analyticsPayloads = [];
 let resolveFirstAnalyticsEvent;
@@ -70,17 +71,6 @@ try {
     console.log("BROWSER_PWA_MANIFEST_AND_SERVICE_WORKER_OK");
   } else {
     console.log("BROWSER_PWA_CHECK_DEFERRED_UNTIL_PRODUCTION_DEPLOYMENT");
-  }
-
-  // The production service worker can serve its cached main-branch app.js instead of the candidate under test.
-  // Verify the deployed PWA above, then unregister it so Playwright can exercise the PR's candidate assets.
-  if (pwaStatus.deployed) {
-    await page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.getRegistration();
-      if (registration) await registration.unregister();
-      await Promise.all((await caches.keys()).map(key => caches.delete(key)));
-    });
-    await page.reload({ waitUntil: 'networkidle' });
   }
 
   // Exercise explicit opt-in and verify the analytics payload contains no birth/chart data.
