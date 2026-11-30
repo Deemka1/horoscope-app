@@ -4,7 +4,7 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './offline.html',
-  './styles.css?v=2026.11.30.33',
+  './styles.css?v=2026.11.30.34',
   './app.js?v=2026.11.30.33',
   './pwa-install.js?v=1',
   './manifest.webmanifest',
