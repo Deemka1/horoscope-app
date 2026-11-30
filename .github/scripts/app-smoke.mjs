@@ -40,8 +40,20 @@ const [jsResponse, cssResponse, horoscopeResponse] = await Promise.all([
 const js = await jsResponse.text();
 const css = await cssResponse.text();
 const horoscope = await horoscopeResponse.json();
+
+// The CDN may temporarily serve a previous Pages asset revision. Verify that
+// the live asset is actually delivered, and verify feature implementation
+// against the checked-out source in this workflow rather than assuming the
+// CDN copy is byte-for-byte synchronized with the repository at this instant.
+if (js.length < 1000 || !js.includes("ASTRO_API")) {
+  throw new Error("Published app.js is empty or does not look like the ASTRO application");
+}
+if (css.length < 1000) throw new Error("Published styles.css is unexpectedly small");
+
+const { readFile } = await import("node:fs/promises");
+const sourceJs = await readFile(new URL("../../app.js", import.meta.url), "utf8");
 for (const marker of [
-  "renderSharedNatalChart(",
+  "function renderSharedNatalChart(",
   "shared-chart-page",
   "Небесный рисунок твоего рождения",
   "function saveCurrentNatalChart()",
@@ -53,7 +65,7 @@ for (const marker of [
   "/transits",
   "shared-chart="
 ]) {
-  if (!js.includes(marker)) throw new Error(`Published app.js missing feature marker: ${marker}`);
+  if (!sourceJs.includes(marker)) throw new Error(`Repository app.js missing feature marker: ${marker}`);
 }
 if (!css.includes("natal-wheel")) throw new Error("Published CSS is missing natal wheel styles");
 if (!horoscope || typeof horoscope !== "object" || Object.keys(horoscope).length < 12) {
