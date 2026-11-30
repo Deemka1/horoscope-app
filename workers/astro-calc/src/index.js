@@ -273,6 +273,134 @@ export function calculateNatalChart(input) {
 }
 
 
+
+const SYNASTRY_ASPECTS = [
+  ["соединение", 0, 8],
+  ["секстиль", 60, 4],
+  ["квадрат", 90, 6],
+  ["трин", 120, 6],
+  ["оппозиция", 180, 8]
+];
+
+const SYNASTRY_THEMES = {
+  sun: "самовыражение и жизненные ориентиры",
+  moon: "эмоциональные потребности и чувство безопасности",
+  mercury: "общение, мышление и взаимопонимание",
+  venus: "симпатия, близость, ценности и удовольствие",
+  mars: "инициатива, энергия, желания и границы",
+  jupiter: "рост, оптимизм и общие горизонты",
+  saturn: "ответственность, обязательства и устойчивость",
+  uranus: "свобода, перемены и независимость",
+  neptune: "мечты, идеалы и чувствительность",
+  pluto: "интенсивность, контроль и глубокие перемены"
+};
+
+const SYNASTRY_ASPECT_MEANINGS = {
+  "соединение": "Темы двух людей тесно переплетаются и заметно усиливают друг друга.",
+  "секстиль": "Между темами может возникать естественная возможность для сотрудничества и поддержки.",
+  "квадрат": "Различия могут создавать трение; ясные договорённости помогают превратить его в точку роста.",
+  "трин": "В этой теме обычно легче найти общий язык и почувствовать взаимную поддержку.",
+  "оппозиция": "Люди могут дополнять друг друга, но важно учитывать разные потребности и точки зрения."
+};
+
+function validateSynastryChart(chart, label) {
+  if (!chart || !Array.isArray(chart.planets) || !chart.ascendant) {
+    throw new TypeError("Передайте две натальные карты с планетами и Асцендентом");
+  }
+  const ascendant = Number(chart.ascendant.longitude);
+  if (!Number.isFinite(ascendant) || ascendant < 0 || ascendant >= 360) {
+    throw new RangeError("Некорректный Асцендент: " + label);
+  }
+  const expected = new Set(PLANETS.map(([key]) => key));
+  const byKey = new Map();
+  for (const planet of chart.planets) {
+    if (!planet || !expected.has(planet.key) || byKey.has(planet.key) ||
+        typeof planet.longitude !== "number" || !Number.isFinite(planet.longitude) ||
+        planet.longitude < 0 || planet.longitude >= 360) {
+      throw new RangeError("Проверьте положения планет в карте: " + label);
+    }
+    byKey.set(planet.key, planet);
+  }
+  if (byKey.size !== PLANETS.length) {
+    throw new RangeError("В каждой карте должны быть указаны все 10 планет");
+  }
+  return { ascendant, byKey, timeAccuracy: chart.calculation?.timeAccuracy === "approximate" ? "approximate" : "exact" };
+}
+
+/**
+ * Compares two already calculated tropical Whole Sign natal charts.
+ * No birth date, place, or coordinates are needed by this endpoint.
+ */
+export function calculateSynastry(input) {
+  const first = validateSynastryChart(input?.first, "первого человека");
+  const second = validateSynastryChart(input?.second, "второго человека");
+  const aspects = [];
+
+  for (const [firstKey, firstPlanet] of first.byKey) {
+    for (const [secondKey, secondPlanet] of second.byKey) {
+      const difference = Math.abs(signedAngle(firstPlanet.longitude - secondPlanet.longitude));
+      for (const [aspect, exactAngle, baseOrb] of SYNASTRY_ASPECTS) {
+        const orb = Math.abs(difference - exactAngle);
+        const luminaryBonus = firstKey === "sun" || firstKey === "moon" ||
+          secondKey === "sun" || secondKey === "moon" ? 2 : 0;
+        if (orb > baseOrb + luminaryBonus) continue;
+        const themes = [SYNASTRY_THEMES[firstKey], SYNASTRY_THEMES[secondKey]];
+        const pair = [firstKey, secondKey];
+        const category = pair.some((key) => key === "venus" || key === "mars") ? "притяжение" :
+          pair.some((key) => key === "moon" || key === "sun") ? "эмоции и близость" :
+          pair.includes("mercury") ? "общение" : "долгосрочная динамика";
+        aspects.push({
+          firstPlanet: firstPlanet.name,
+          firstKey,
+          secondPlanet: secondPlanet.name,
+          secondKey,
+          aspect,
+          exactAngle,
+          orb: Number(orb.toFixed(2)),
+          category,
+          themes,
+          meaning: SYNASTRY_ASPECT_MEANINGS[aspect]
+        });
+        break;
+      }
+    }
+  }
+
+  aspects.sort((a, b) => a.orb - b.orb ||
+    PLANETS.findIndex(([key]) => key === a.firstKey) - PLANETS.findIndex(([key]) => key === b.firstKey) ||
+    PLANETS.findIndex(([key]) => key === a.secondKey) - PLANETS.findIndex(([key]) => key === b.secondKey));
+
+  const houseOverlays = [...second.byKey.values()].map((planet) => ({
+    planet: planet.name,
+    key: planet.key,
+    inFirstHouse: ((Math.floor(planet.longitude / 30) - Math.floor(first.ascendant / 30) + 12) % 12) + 1
+  })).concat([...first.byKey.values()].map((planet) => ({
+    planet: planet.name,
+    key: planet.key,
+    inFirstHouse: ((Math.floor(planet.longitude / 30) - Math.floor(second.ascendant / 30) + 12) % 12) + 1
+  })).map((item) => ({ ...item, direction: "first-in-second" })));
+
+  return {
+    calculation: {
+      zodiac: "tropical",
+      houseSystem: "Whole Sign",
+      method: "cross-chart major aspects",
+      firstTimeAccuracy: first.timeAccuracy,
+      secondTimeAccuracy: second.timeAccuracy,
+      houseOverlaysAvailable: first.timeAccuracy === "exact" && second.timeAccuracy === "exact"
+    },
+    summary: {
+      aspectCount: aspects.length,
+      supportive: aspects.filter((item) => item.aspect === "секстиль" || item.aspect === "трин").length,
+      challenging: aspects.filter((item) => item.aspect === "квадрат" || item.aspect === "оппозиция").length,
+      closeConnections: aspects.filter((item) => item.aspect === "соединение").length
+    },
+    aspects,
+    houseOverlays: first.timeAccuracy === "exact" && second.timeAccuracy === "exact" ? houseOverlays : []
+  };
+}
+
+
 const TRANSIT_ASPECTS = [
   ["соединение", 0, 3],
   ["секстиль", 60, 2],
@@ -687,6 +815,11 @@ export default {
       if (request.method === "POST" && url.pathname.endsWith("/forecast")) {
         const input = await request.json();
         return json(calculatePersonalForecast(input), 200, headers);
+      }
+
+      if (request.method === "POST" && url.pathname.endsWith("/compatibility")) {
+        const input = await request.json();
+        return json(calculateSynastry(input), 200, headers);
       }
 
       if (request.method === "POST" && url.pathname.endsWith("/transits")) {
