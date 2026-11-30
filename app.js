@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.6';
+const VERSION = '2026.11.30.7';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -98,6 +98,34 @@ function downloadNatalBackup() {
     URL.revokeObjectURL(url);
 }
 
+function isValidImportedNatalChart(data) {
+    const signs = Object.keys(NATAL_SIGN_GUIDES);
+    const planetNames = Object.keys(NATAL_PLANET_GUIDES);
+    const aspectNames = Object.keys(NATAL_ASPECT_GUIDES);
+    const finiteRange = (value, min, max) => Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max;
+
+    if (!data || !data.ascendant || !signs.includes(data.ascendant.sign) ||
+        !finiteRange(data.ascendant.degree, 0, 30) || !finiteRange(data.ascendant.longitude, 0, 360)) return false;
+    if (!Array.isArray(data.planets) || data.planets.length !== 10 || !data.planets.every(planet =>
+        planet && planetNames.includes(planet.name) && signs.includes(planet.sign) &&
+        Number.isInteger(Number(planet.house)) && Number(planet.house) >= 1 && Number(planet.house) <= 12 &&
+        finiteRange(planet.degree, 0, 30) && finiteRange(planet.longitude, 0, 360)
+    )) return false;
+    if (!Array.isArray(data.houses) || data.houses.length !== 12 || !data.houses.every((house, index) =>
+        house && Number(house.number) === index + 1 && signs.includes(house.sign)
+    )) return false;
+    if (!Array.isArray(data.aspects) || data.aspects.length > 45 || !data.aspects.every(aspect =>
+        aspect && planetNames.includes(aspect.planet1) && planetNames.includes(aspect.planet2) &&
+        aspectNames.includes(aspect.aspect) && finiteRange(aspect.orb, 0, 180)
+    )) return false;
+    return Boolean(
+        data.place && typeof data.place.name === 'string' &&
+        data.calculation && typeof data.calculation.localTime === 'string' &&
+        typeof data.calculation.timezone === 'string' && typeof data.calculation.utc === 'string' &&
+        ['exact', 'approximate'].includes(data.calculation.timeAccuracy)
+    );
+}
+
 function importNatalBackup(event) {
     const file = event && event.target && event.target.files && event.target.files[0];
     if (!file) return;
@@ -110,10 +138,7 @@ function importNatalBackup(event) {
                 throw new Error('Файл не похож на резервную копию ASTRO.');
             }
             const imported = backup.charts.filter(chart =>
-                chart && typeof chart.id === 'string' && chart.natalData &&
-                Array.isArray(chart.natalData.planets) &&
-                chart.natalData.ascendant &&
-                Number.isFinite(Number(chart.natalData.ascendant.longitude))
+                chart && typeof chart.id === 'string' && isValidImportedNatalChart(chart.natalData)
             ).map(chart => ({
                 id: chart.id.slice(0, 100),
                 savedAt: typeof chart.savedAt === 'string' ? chart.savedAt : new Date().toISOString(),
@@ -555,7 +580,7 @@ const NATAL_ASPECT_GUIDES = {
 function buildNatalReading(data) {
     const ascStyle = NATAL_SIGN_GUIDES[data.ascendant.sign] || 'в свойственном этому знаку стиле';
     const ascendant = 'Асцендент описывает первое впечатление и привычный способ входить в новые ситуации. В ' +
-        data.ascendant.sign + ' это может проявляться ' + ascStyle + '.';
+        escapeHtml(data.ascendant.sign) + ' это может проявляться ' + ascStyle + '.';
 
     const planets = data.planets.map(planet => {
         const guide = NATAL_PLANET_GUIDES[planet.name];
@@ -618,7 +643,7 @@ function buildNatalWheel(data) {
     const angleForLongitude = longitude => ((longitude - ascLongitude + 180) % 360 + 360) % 360;
     const signLabels = data.houses.map((house, index) => {
         const signIndex = zodiac.indexOf(house.sign);
-        const label = signIndex >= 0 ? glyphs[signIndex] : String(house.number);
+        const label = signIndex >= 0 ? glyphs[signIndex] : escapeHtml(house.number);
         const p = point(180 + (index * 30 + 15 - ascDegree), 134);
         return '<text class="natal-wheel-sign" x="' + p.x.toFixed(2) + '" y="' + p.y.toFixed(2) + '">' + label + '</text>';
     }).join('');
@@ -738,19 +763,22 @@ function decodeSharedNatalData(token) {
         const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
         const data = JSON.parse(new TextDecoder().decode(bytes));
         const validText = value => typeof value === 'string' && value.length > 0 && value.length <= 40;
-        if (!data || data.version !== 1 || !data.ascendant || !validText(data.ascendant.sign) ||
+        const allowedSigns = Object.keys(NATAL_SIGN_GUIDES);
+        const allowedPlanets = Object.keys(NATAL_PLANET_GUIDES);
+        const allowedAspects = Object.keys(NATAL_ASPECT_GUIDES);
+        if (!data || data.version !== 1 || !data.ascendant || !allowedSigns.includes(data.ascendant.sign) ||
             !Number.isFinite(data.ascendant.degree) || data.ascendant.degree < 0 || data.ascendant.degree >= 30 ||
             !Array.isArray(data.planets) || data.planets.length !== 10 ||
             !Array.isArray(data.houses) || data.houses.length !== 12 ||
             !Array.isArray(data.aspects) || data.aspects.length > 100) return null;
-        const planetsValid = data.planets.every(planet => planet && validText(planet.name) &&
-            validText(planet.sign) && Number.isFinite(planet.degree) && planet.degree >= 0 &&
+        const planetsValid = data.planets.every(planet => planet && allowedPlanets.includes(planet.name) &&
+            allowedSigns.includes(planet.sign) && Number.isFinite(planet.degree) && planet.degree >= 0 &&
             planet.degree < 30 && Number.isInteger(planet.house) && planet.house >= 1 &&
             planet.house <= 12 && typeof planet.retrograde === 'boolean');
         const housesValid = data.houses.every((house, index) => house &&
-            house.number === index + 1 && validText(house.sign));
-        const aspectsValid = data.aspects.every(aspect => aspect && validText(aspect.planet1) &&
-            validText(aspect.planet2) && validText(aspect.aspect) && Number.isFinite(aspect.orb) &&
+            house.number === index + 1 && allowedSigns.includes(house.sign));
+        const aspectsValid = data.aspects.every(aspect => aspect && allowedPlanets.includes(aspect.planet1) &&
+            allowedPlanets.includes(aspect.planet2) && allowedAspects.includes(aspect.aspect) && Number.isFinite(aspect.orb) &&
             aspect.orb >= 0 && aspect.orb <= 30);
         return planetsValid && housesValid && aspectsValid ? data : null;
     } catch (error) {
@@ -1005,8 +1033,11 @@ function renderPersonalTransits(data) {
 
 function renderPersonalForecast(data) {
     const periodNames = { day: 'на день', week: 'на неделю', month: 'на месяц' };
-    const narrative = data.narrative || {};
-    const events = data.events.slice(0, 12).map(event => {
+    const calculation = data && data.calculation && typeof data.calculation === 'object' ? data.calculation : {};
+    const narrative = data && data.narrative && typeof data.narrative === 'object' ? data.narrative : {};
+    const eventList = data && Array.isArray(data.events) ? data.events : [];
+    const snapshots = data && Array.isArray(data.snapshots) ? data.snapshots : [];
+    const events = eventList.filter(event => event && typeof event === 'object').slice(0, 12).map(event => {
         const first = new Date(event.firstSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         const last = new Date(event.lastSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         const closest = new Date(event.closestAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -1020,13 +1051,13 @@ function renderPersonalForecast(data) {
             '<p><strong>Что можно сделать:</strong> ' + escapeHtml(interpretation.advice || 'Наблюдайте за ситуацией и соотносите решения с реальными обстоятельствами.') + '</p>' +
             '<p class="natal-muted">Ближайший срез: ' + escapeHtml(closest) +
             '<br>Окно наблюдения: ' + escapeHtml(first) + ' — ' + escapeHtml(last) +
-            '<br>Дом: ' + event.natalHouse + ' · ' + escapeHtml(({1:'личность и инициатива',2:'ресурсы и деньги',3:'общение и обучение',4:'дом и семья',5:'творчество и романтика',6:'работа и привычки',7:'партнёрства',8:'общие ресурсы и доверие',9:'обучение и путешествия',10:'карьера и цели',11:'друзья и планы',12:'отдых и внутренние процессы'})[event.natalHouse] || 'сфера жизни') + '.</p></article>';
+            '<br>Дом: ' + escapeHtml(event.natalHouse) + ' · ' + escapeHtml(({1:'личность и инициатива',2:'ресурсы и деньги',3:'общение и обучение',4:'дом и семья',5:'творчество и романтика',6:'работа и привычки',7:'партнёрства',8:'общие ресурсы и доверие',9:'обучение и путешествия',10:'карьера и цели',11:'друзья и планы',12:'отдых и внутренние процессы'})[event.natalHouse] || 'сфера жизни') + '.</p></article>';
     }).join('');
-    const activeDays = data.snapshots.map((sample, index) => sample.activeAspects > 0
+    const activeDays = snapshots.map((sample, index) => sample && Number(sample.activeAspects) > 0
         ? '<span class="forecast-sample-chip">' + escapeHtml(new Date(sample.moment).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })) +
-          ': ' + sample.activeAspects + '</span>' : '').filter(Boolean).join('');
+          ': ' + escapeHtml(Number(sample.activeAspects)) + '</span>' : '').filter(Boolean).join('');
     return '<div class="transit-result"><p class="transit-time">Персональный прогноз ' +
-        (periodNames[data.calculation.period] || '') + ' · ' + data.calculation.sampleCount +
+        (periodNames[calculation.period] || '') + ' · ' + escapeHtml(Number(calculation.sampleCount) || 0) +
         ' астрономических срезов</p>' +
         (narrative.headline ? '<section class="forecast-narrative"><h5>' + escapeHtml(narrative.headline) +
             '</h5><p>' + escapeHtml(narrative.overview || '') + '</p><p>' + escapeHtml(narrative.focus || '') +
@@ -1035,7 +1066,7 @@ function renderPersonalForecast(data) {
         (events || '<p class="natal-muted">В выбранном периоде не обнаружено аспектов в заданных орбисах. Это не означает отсутствия важных событий.</p>') +
         '<h5>Динамика по датам</h5><div class="forecast-sample-list">' +
         (activeDays || '<span class="natal-muted">В контрольных точках активных аспектов нет.</span>') +
-        '</div><p class="natal-footnote">' + escapeHtml(data.calculation.method) +
+        '</div><p class="natal-footnote">' + escapeHtml(calculation.method || '') +
         ' Интерпретация астрологических символов не является научным прогнозом событий.</p></div>';
 }
 
