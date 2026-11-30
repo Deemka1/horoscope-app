@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.10';
+const VERSION = '2026.11.30.11';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -399,182 +399,127 @@ document.querySelectorAll('.sign-card').forEach(card => {
 
 function renderForecast() {
     const container = document.getElementById('forecastContainer');
-    
+    if (!container) return;
     if (!currentSign) {
-        container.innerHTML = '';
+        container.innerHTML = '<p class="forecast-empty-hint">Выберите знак выше — и откройте общий прогноз на выбранный период.</p>';
         return;
     }
-    
     if (!horoscopeData) {
-        container.innerHTML = '<div class="empty-state">Загрузка данных...</div>';
+        container.innerHTML = '<div class="empty-state">Загрузка прогноза...</div>';
         return;
     }
-    
-    let html = '<div class="segmented">';
+
+    const signData = horoscopeData[currentSign];
+    const data = signData && signData[currentPeriod];
+    if (!data) {
+        container.innerHTML = '<div class="empty-state">Для этого периода пока нет прогноза.</div>';
+        return;
+    }
+
+    let html = '<div class="forecast-switcher" aria-label="Период прогноза">';
     PERIODS.forEach(p => {
-        const active = p.id === currentPeriod ? 'active' : '';
-        html += `<button class="segment ${active}" data-period="${p.id}">${p.label}</button>`;
+        html += `<button class="segment ${p.id === currentPeriod ? 'active' : ''}" data-period="${p.id}">${p.label}</button>`;
     });
     html += '</div>';
-    
-    const data = horoscopeData[currentSign][currentPeriod];
-    if (data) {
-        const planetRows = Array.isArray(data.planet_positions)
-            ? data.planet_positions.map(planet => {
-                const signName = SIGN_NAMES[planet.sign.toLowerCase()] || planet.sign;
-                const retrograde = planet.retrograde ? ' · ретроградный' : '';
-                return `${planet.name}: ${signName} ${Number(planet.degree).toFixed(2)}°${retrograde}`;
-            }).join('<br>')
-            : '';
 
-        const houseRows = Array.isArray(data.solar_houses)
-            ? data.solar_houses.map(item =>
-                `${item.planet} — ${item.house}-й дом: ${item.topic}${item.retrograde ? ' (ретроградный)' : ''}`
-            ).join('<br>')
-            : '';
+    const planetRows = Array.isArray(data.planet_positions)
+        ? data.planet_positions.map(planet => {
+            const signName = SIGN_NAMES[String(planet.sign).toLowerCase()] || planet.sign;
+            const retrograde = planet.retrograde ? ' · ретроградный' : '';
+            return `${planet.name}: ${signName} ${Number(planet.degree).toFixed(2)}°${retrograde}`;
+        }).join('<br>')
+        : 'Нет данных о положениях планет.';
 
-        const aspectRows = Array.isArray(data.major_aspects) && data.major_aspects.length
-            ? data.major_aspects.slice(0, 5).map(item =>
-                `${item.planet1} — ${item.planet2}: ${item.aspect}, орб ${Number(item.orb).toFixed(2)}°; дома ${item.house1} и ${item.house2}`
-            ).join('<br>')
-            : 'На выбранный момент значимых мажорных аспектов в заданных орбисах нет.';
+    const houseRows = Array.isArray(data.solar_houses)
+        ? data.solar_houses.map(item => `${item.planet} — ${item.house}-й дом: ${item.topic}${item.retrograde ? ' (ретроградный)' : ''}`).join('<br>')
+        : '';
 
-        const transitInterpretations = Array.isArray(data.transit_interpretations) && data.transit_interpretations.length
-            ? data.transit_interpretations.map(item => `
-                <div class="transit-insight">
-                    <div class="transit-insight-title">${item.title} · ${item.strength} аспект · орб ${Number(item.orb).toFixed(2)}°</div>
-                    <div class="forecast-text">${item.interpretation}</div>
-                </div>
-            `).join('')
-            : '<div class="forecast-text">На эту дату нет аспектов, для которых подготовлена интерпретация.</div>';
+    const aspectRows = Array.isArray(data.major_aspects) && data.major_aspects.length
+        ? data.major_aspects.slice(0, 8).map(item =>
+            `${item.planet1} — ${item.planet2}: ${item.aspect}, орб ${Number(item.orb).toFixed(2)}°`
+        ).join('<br>')
+        : 'На выбранный момент значимых мажорных аспектов в заданных орбисах нет.';
 
-        const timeline = data.period_timeline;
-        const timelineAspectRows = timeline && Array.isArray(timeline.aspect_events) && timeline.aspect_events.length
-            ? timeline.aspect_events.slice(0, 8).map(item => `
-                <div class="timeline-event">
-                    <div class="timeline-event-title">${item.planet1} — ${item.planet2}: ${item.aspect}</div>
-                    <div class="timeline-event-meta">Наблюдался: ${item.first_seen}–${item.last_seen} · ближе всего к точному: ${item.closest_date} · орб ${Number(item.closest_orb).toFixed(2)}°</div>
-                    <div class="timeline-event-phase">${item.phase}</div>
-                    <div class="forecast-text">${item.interpretation}</div>
-                </div>
-            `).join('')
-            : '<div class="forecast-text">В выбранных дневных срезах мажорные аспекты в заданных орбисах не обнаружены.</div>';
+    const transitInterpretations = Array.isArray(data.transit_interpretations) && data.transit_interpretations.length
+        ? data.transit_interpretations.map(item => `
+            <article class="transit-insight">
+                <div class="transit-insight-title">${item.title}</div>
+                <div class="forecast-text">${item.interpretation}</div>
+            </article>`).join('')
+        : '<p class="forecast-text">Для этого периода пока нет отдельных интерпретаций транзитов.</p>';
 
-        const timelineChangeRows = timeline && Array.isArray(timeline.planet_sign_changes) && timeline.planet_sign_changes.length
-            ? timeline.planet_sign_changes.slice(0, 8).map(item => `
-                <div class="timeline-change">
-                    <strong>${item.planet}</strong>: ${item.from_sign} → ${item.to_sign}
-                    <span>Первый срез с новым знаком: ${item.observed_on} · ${item.house}-й дом — ${item.house_topic}</span>
-                </div>
-            `).join('')
-            : '<div class="forecast-text">Смен знаков между дневными срезами не обнаружено.</div>';
+    const timeline = data.period_timeline;
+    const timelineEvents = timeline && Array.isArray(timeline.aspect_events) && timeline.aspect_events.length
+        ? timeline.aspect_events.slice(0, 8).map(item => `
+            <article class="timeline-event">
+                <div class="timeline-event-title">${item.planet1} — ${item.planet2}: ${item.aspect}</div>
+                <div class="timeline-event-meta">${item.first_seen}–${item.last_seen} · ближайшая дата: ${item.closest_date}</div>
+                <div class="timeline-event-phase">${item.phase}</div>
+                <p class="forecast-text">${item.interpretation}</p>
+            </article>`).join('')
+        : '<p class="forecast-text">В выбранных срезах значимые аспекты не обнаружены.</p>';
+    const timelineChanges = timeline && Array.isArray(timeline.planet_sign_changes) && timeline.planet_sign_changes.length
+        ? timeline.planet_sign_changes.slice(0, 8).map(item => `
+            <div class="timeline-change"><strong>${item.planet}</strong>: ${item.from_sign} → ${item.to_sign}
+            <span>${item.observed_on} · ${item.house}-й дом — ${item.house_topic}</span></div>`).join('')
+        : '';
 
-        const exactAspectRows = timeline && Array.isArray(timeline.exact_aspect_events) && timeline.exact_aspect_events.length
-            ? timeline.exact_aspect_events.slice(0, 10).map(item => `
-                <div class="timeline-event">
-                    <div class="timeline-event-title">${item.planet1} — ${item.planet2}: ${item.aspect}</div>
-                    <div class="timeline-event-meta">Точное время аспекта: ${item.exact_at} МСК · ${item.house1}-й и ${item.house2}-й дома</div>
-                </div>
-            `).join('')
-            : '<div class="forecast-text">Точных мажорных аспектов в выбранном периоде не найдено.</div>';
-
-        const exactIngressRows = timeline && Array.isArray(timeline.exact_planet_ingresses) && timeline.exact_planet_ingresses.length
-            ? timeline.exact_planet_ingresses.slice(0, 10).map(item => `
-                <div class="timeline-change">
-                    <strong>${item.planet}</strong>: ${item.from_sign} → ${item.to_sign}
-                    <span>Точный переход: ${item.exact_at} МСК · ${item.house}-й дом — ${item.house_topic}</span>
-                </div>
-            `).join('')
-            : '<div class="forecast-text">Переходов планет в другие знаки в выбранном периоде не найдено.</div>';
-
-        const periodTimelineBlock = timeline ? `
-            <div class="forecast-section timeline-section">
-                <div class="forecast-label">Динамика транзитов в течение периода</div>
-                <div class="timeline-note">Ежедневные срезы: ${timeline.sample_count} · ${timeline.sample_start} — ${timeline.sample_end}</div>
-                <div class="timeline-subtitle">Точные аспекты · ${timeline.event_time_precision || 'уточняются'}</div>
-                ${exactAspectRows}
-                <div class="timeline-subtitle">Точные переходы планет · МСК</div>
-                ${exactIngressRows}
-                <div class="timeline-subtitle">Общая динамика орбисов</div>
-                ${timelineAspectRows}
-                <div class="timeline-subtitle">Дневные наблюдения смены знаков</div>
-                ${timelineChangeRows}
-                <div class="timeline-note">${timeline.sampling_note}</div>
+    html += `
+        <article class="forecast-card">
+            <div class="forecast-meta">
+                <span class="forecast-date">${SIGN_NAMES[currentSign]} · ${data.date_ref}</span>
+                <span class="forecast-kind">ОБЩИЙ ПРОГНОЗ</span>
             </div>
-        ` : '';
+            <p class="forecast-explainer">Прогноз по солнечному знаку. Он описывает общий астрологический фон и не заменяет персональный прогноз по натальной карте.</p>
 
-        html += `
-            <div class="forecast-card">
-                <div class="forecast-meta">
-                    <span class="forecast-date">${SIGN_NAMES[currentSign]} · ${data.date_ref}</span>
-                    <span class="forecast-astro">${data.astro_fact}</span>
-                </div>
-                
-                <div class="forecast-section" style="margin-top: 18px;">
+            <section class="forecast-lead">
+                <span class="forecast-label">Главная тема периода</span>
+                <p>${data.focus || data.astro_fact || 'Наблюдайте за тем, какие темы выходят на первый план.'}</p>
+            </section>
+
+            <div class="forecast-practical-grid">
+                <section class="forecast-practical">
+                    <span class="forecast-label">На что направить внимание</span>
+                    <p>${data.do || 'Действуйте последовательно и оставляйте время на обдуманные решения.'}</p>
+                </section>
+                <section class="forecast-practical forecast-practical-muted">
+                    <span class="forecast-label">Что лучше не торопить</span>
+                    <p>${data.avoid || 'Не принимайте решения под давлением момента.'}</p>
+                </section>
+            </div>
+
+            <section class="forecast-section">
+                <div class="forecast-label">Астрологический фон</div>
+                ${transitInterpretations}
+            </section>
+
+            <section class="forecast-section">
+                <div class="forecast-label">Отдельные темы</div>
+                <div class="forecast-text">${houseRows || 'Сферы солнечного гороскопа не указаны для этого периода.'}</div>
+                <p class="forecast-disclaimer">Дома здесь отсчитываются от солнечного знака. Это общий, а не персональный прогноз.</p>
+            </section>
+
+            <details class="forecast-details">
+                <summary>Почему прогноз выглядит именно так</summary>
+                <div class="forecast-section">
                     <div class="forecast-label">Положения планет</div>
                     <div class="forecast-text">${planetRows}</div>
                 </div>
                 <div class="forecast-section">
-                    <div class="forecast-label">Главные аспекты на дату</div>
+                    <div class="forecast-label">Главные аспекты</div>
                     <div class="forecast-text">${aspectRows}</div>
                 </div>
-                <div class="forecast-section">
-                    <div class="forecast-label">Как читать транзиты</div>
-                    ${transitInterpretations}
-                    <div class="forecast-text" style="opacity: .65; margin-top: 6px;">Это символическая интерпретация транзитов в общем солнечном гороскопе, а не персональный прогноз по натальной карте.</div>
-                </div>
-                ${periodTimelineBlock}
-                <div class="forecast-section">
-                    <div class="forecast-label">Сферы знака</div>
-                    <div class="forecast-text">${houseRows}</div>
-                    <div class="forecast-text" style="opacity: .65; margin-top: 6px;">Дома рассчитаны по системе целых знаков от Солнца. Это общий прогноз по знаку, а не персональная натальная карта.</div>
-                </div>
+                ${timeline ? `<div class="forecast-section">
+                    <div class="forecast-label">Движение в течение периода</div>
+                    <p class="timeline-note">Дневные срезы: ${timeline.sample_count} · ${timeline.sample_start} — ${timeline.sample_end}</p>
+                    ${timelineEvents}${timelineChanges}
+                    <p class="timeline-note">${timeline.sampling_note || ''}</p>
+                </div>` : ''}
+            </details>
+        </article>`;
 
-                <div class="planet-row venus">
-                    <div class="planet-label">Венера</div>
-                    <div class="planet-text">${data.venus}</div>
-                </div>
-                <div class="planet-row mars">
-                    <div class="planet-label">Марс</div>
-                    <div class="planet-text">${data.mars}</div>
-                </div>
-                
-                <div class="forecast-section" style="margin-top: 18px;">
-                    <div class="forecast-label">Фокус периода</div>
-                    <div class="forecast-text">${data.focus}</div>
-                </div>
-                <div class="forecast-section">
-                    <div class="forecast-label">Рекомендуется</div>
-                    <div class="forecast-text">${data.do}</div>
-                </div>
-                <div class="forecast-section">
-                    <div class="forecast-label">Категорически избегать</div>
-                    <div class="forecast-text">${data.avoid}</div>
-                </div>
-            </div>
-            
-            <div class="premium-teaser">
-                <span class="premium-badge">Скоро</span>
-                <h3 class="premium-title">Полный разбор натальной карты</h3>
-                <p class="premium-text">
-                    Бесплатный гороскоп показывает лишь поверхностные транзиты. 
-                    Полный разбор раскроет ваши кармические задачи, сильные стороны и точки роста.
-                </p>
-                <ul class="premium-features">
-                    <li>Все 12 домов гороскопа с детальной интерпретацией</li>
-                    <li>Аспекты между планетами и их влияние на судьбу</li>
-                    <li>Кармические узлы и задачи воплощения</li>
-                    <li>Прогноз на 12 месяцев с точными датами событий</li>
-                    <li>Совместимость с партнёром (синастрия)</li>
-                </ul>
-                <div class="premium-placeholder">Функция в разработке</div>
-            </div>
-        `;
-    }
-    
     container.innerHTML = html;
-    
-    container.querySelectorAll('.segment').forEach(btn => {
+    container.querySelectorAll('[data-period]').forEach(btn => {
         btn.addEventListener('click', () => {
             currentPeriod = btn.dataset.period;
             trackEvent('horoscope_period_selected', 'horoscope');
