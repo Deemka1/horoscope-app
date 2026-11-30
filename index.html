@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.30.3">
+    <link rel="stylesheet" href="styles.css?v=2026.11.30.4">
 </head>
 <body>
     <div class="app">
@@ -102,12 +102,13 @@
                 <div class="consent-block">
                     <input type="checkbox" id="consentCheckbox">
                     <label for="consentCheckbox">
-                        Согласен на обработку данных для расчёта. Данные не хранятся. <a href="./privacy.html" target="_blank">Политика</a>
+                        Согласен на передачу данных для расчёта. Сохранение на устройстве — только по отдельному нажатию. <a href="./privacy.html" target="_blank">Политика</a>
                     </label>
                 </div>
                 
                 <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать натальную карту</button>
                 <div id="ascendantResult"></div>
+                <div id="savedNatalLibrary"></div>
             </div>
             
             <div class="screen" id="screen-about">
@@ -133,7 +134,7 @@
                 <div class="about-section">
                     <h2 class="about-title">Конфиденциальность</h2>
                     <p class="about-text">
-                        Мы <strong>не сохраняем</strong> ваши данные. Город, дата и время рождения используются только в момент расчёта и сразу удаляются из памяти сервера.
+                        Сервис не хранит данные рождения на сервере. По желанию вы можете отдельно сохранить натальную карту и историю прогнозов в локальном хранилище этого браузера.
                     </p>
                     <p class="about-text">
                         <a href="./privacy.html" target="_blank" class="about-link">Полная политика конфиденциальности</a>
@@ -163,6 +164,6 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.11.30.3"></script>
+    <script src="app.js?v=2026.11.30.4"></script>
 </body>
 </html>
