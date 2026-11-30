@@ -695,3 +695,47 @@ test("Aspect calculation emits at most one major aspect per planet pair", () => 
   assert.equal(new Set(pairs).size, pairs.length);
   assert.ok(result.every((item) => item.orb >= 0 && Number.isFinite(item.orb)));
 });
+
+
+test("Nearby locations on opposite sides of timezone borders resolve independently", () => {
+  const fixtures = [
+    {
+      name: "Badajoz, Spain",
+      place: { name: "Badajoz, Spain", lat: 38.8794, lon: -6.9707 },
+      timezone: "Europe/Madrid",
+      offset: "+01:00",
+      utc: "2024-01-15T11:00:00.000Z"
+    },
+    {
+      name: "Elvas, Portugal",
+      place: { name: "Elvas, Portugal", lat: 38.8815, lon: -7.1630 },
+      timezone: "Europe/Lisbon",
+      offset: "+00:00",
+      utc: "2024-01-15T12:00:00.000Z"
+    },
+    {
+      name: "Raxaul, India",
+      place: { name: "Raxaul, India", lat: 26.9797, lon: 84.8500 },
+      timezone: "Asia/Kolkata",
+      offset: "+05:30",
+      utc: "2024-01-15T06:30:00.000Z"
+    },
+    {
+      name: "Birgunj, Nepal",
+      place: { name: "Birgunj, Nepal", lat: 27.0104, lon: 84.8774 },
+      timezone: "Asia/Kathmandu",
+      offset: "+05:45",
+      utc: "2024-01-15T06:15:00.000Z"
+    }
+  ];
+
+  for (const fixture of fixtures) {
+    const chart = calculateNatalChart({
+      place: fixture.place,
+      birth: { year: 2024, month: 1, day: 15, hour: 12, minute: 0 }
+    });
+    assert.equal(chart.calculation.timezone, fixture.timezone, fixture.name + ": timezone polygon");
+    assert.equal(chart.calculation.utcOffset, fixture.offset, fixture.name + ": historical offset");
+    assert.equal(chart.calculation.utc, fixture.utc, fixture.name + ": local-to-UTC conversion");
+  }
+});
