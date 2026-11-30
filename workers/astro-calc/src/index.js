@@ -582,6 +582,8 @@ export function calculatePersonalForecast(input) {
 
 const ANALYTICS_EVENT_NAMES = new Set([
   "page_view", "tab_opened", "horoscope_sign_selected", "horoscope_period_selected",
+  "natal_entry_cta_clicked", "natal_city_search_started", "natal_city_search_succeeded",
+  "natal_city_search_failed", "natal_city_selected",
   "natal_calculation_started", "natal_calculation_succeeded", "natal_calculation_failed",
   "personal_forecast_succeeded", "personal_forecast_failed",
   "personal_transits_succeeded", "personal_transits_failed",

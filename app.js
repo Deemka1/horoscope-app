@@ -16,6 +16,8 @@ const ANALYTICS_SOURCE_KEY = 'astro.analyticsSource.v1';
 let analyticsConsentMemory = null;
 const ANALYTICS_EVENTS = new Set([
     'page_view', 'tab_opened', 'horoscope_sign_selected', 'horoscope_period_selected',
+    'natal_entry_cta_clicked', 'natal_city_search_started', 'natal_city_search_succeeded',
+    'natal_city_search_failed', 'natal_city_selected',
     'natal_calculation_started', 'natal_calculation_succeeded', 'natal_calculation_failed',
     'personal_forecast_succeeded', 'personal_forecast_failed',
     'personal_transits_succeeded', 'personal_transits_failed',
@@ -611,6 +613,7 @@ async function searchBirthCity() {
         return;
     }
 
+    trackEvent('natal_city_search_started', 'natal');
     button.disabled = true;
     button.textContent = 'Ищем...';
     status.textContent = 'Ищем город и определяем координаты...';
@@ -624,6 +627,7 @@ async function searchBirthCity() {
             throw new Error('Город не найден. Попробуйте указать страну.');
         }
 
+        trackEvent('natal_city_search_succeeded', 'natal');
         data.places.forEach(place => {
             const option = document.createElement('button');
             option.type = 'button';
@@ -631,6 +635,7 @@ async function searchBirthCity() {
             option.textContent = place.name;
             option.addEventListener('click', () => {
                 selectedBirthPlace = place;
+                trackEvent('natal_city_selected', 'natal');
                 input.value = place.name;
                 suggestions.innerHTML = '';
                 status.textContent = 'Место рождения выбрано';
@@ -639,6 +644,7 @@ async function searchBirthCity() {
         });
         status.textContent = 'Нашли варианты. Выберите правильный город из списка.';
     } catch (error) {
+        trackEvent('natal_city_search_failed', 'natal');
         status.textContent = error.message || 'Ошибка поиска города';
     } finally {
         button.disabled = false;
@@ -1264,6 +1270,7 @@ async function calculatePersonalTransits() {
 
 
 function openNatalCalculator() {
+    trackEvent('natal_entry_cta_clicked', 'horoscope');
     document.querySelectorAll('.tab-item').forEach(tab =>
         tab.classList.toggle('active', tab.dataset.screen === 'ascendant')
     );
