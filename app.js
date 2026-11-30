@@ -565,7 +565,7 @@ function buildNatalReading(data) {
             ? ' Ретроградность в астрологической традиции связывают с более внутренним способом проживания этой темы и возвращением к ней для переоценки; это не означает проблему или недостаток.'
             : '';
         return '<article class="natal-interpretation"><strong>' + escapeHtml(planet.name) + ' в ' +
-            escapeHtml(planet.sign) + ' · ' + planet.house + '-й дом</strong><p>' +
+            escapeHtml(planet.sign) + ' · ' + escapeHtml(planet.house) + '-й дом</strong><p>' +
             escapeHtml(guide.theme) + ' — ' + escapeHtml(guide.focus) + '. В ' +
             escapeHtml(planet.sign) + ' эта тема может проявляться ' + escapeHtml(signStyle) +
             '. В ' + planet.house + '-м доме она особенно связана со сферой: ' +
@@ -764,7 +764,7 @@ function renderSharedNatalChart(data) {
         '<div class="result-row"><span class="result-label">' + escapeHtml(planet.name) +
         (planet.retrograde ? ' ℞' : '') + '</span><span class="result-value">' +
         escapeHtml(planet.sign) + ' ' + Number(planet.degree).toFixed(2) + '° · ' +
-        planet.house + ' дом</span></div>'
+        escapeHtml(planet.house) + ' дом</span></div>'
     ).join('');
     return '<main class="shared-chart-page"><a class="shared-chart-back" href="./index.html">← Открыть ASTRO</a>' +
         '<header class="shared-chart-header"><div class="shared-chart-emblem" aria-hidden="true">✦</div>' +
