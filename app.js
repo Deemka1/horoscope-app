@@ -1211,13 +1211,21 @@ async function calculatePersonalForecast(period) {
             body: JSON.stringify({ natal: currentNatalForTransits, period })
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать персональный прогноз');
+        if (!response.ok) {
+            const requestError = new Error(data.error || 'Не удалось рассчитать персональный прогноз');
+            requestError.status = response.status;
+            throw requestError;
+        }
         result.innerHTML = renderPersonalForecast(data);
         trackEvent('personal_forecast_succeeded', 'natal');
         saveForecastToHistory(period, data);
     } catch (error) {
         trackEvent('personal_forecast_failed', 'natal');
-        result.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуйте позже.') + '</p>';
+        const isNotDeployed = error && (error.status === 404 || /not found|404/i.test(error.message || ''));
+        const message = isNotDeployed
+            ? 'Персональный прогноз временно недоступен: сервер расчётов ещё обновляется. Натальная карта сохранена — попробуйте снова немного позже.'
+            : (error.message || 'Ошибка соединения. Проверьте интернет и попробуйте ещё раз.');
+        result.innerHTML = '<p class="error-msg">' + escapeHtml(message) + '</p>';
     } finally {
         buttons.forEach(button => { button.disabled = false; });
     }
