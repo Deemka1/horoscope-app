@@ -272,6 +272,125 @@ export function calculateNatalChart(input) {
   };
 }
 
+
+const TRANSIT_ASPECTS = [
+  ["соединение", 0, 3],
+  ["секстиль", 60, 2],
+  ["квадрат", 90, 3],
+  ["трин", 120, 3],
+  ["оппозиция", 180, 3]
+];
+
+/**
+ * Compares the current sky with a previously calculated natal chart.
+ * The caller sends only planetary longitudes and the natal Ascendant;
+ * birth details and place are not needed for transit calculations.
+ */
+export function calculateTransits(input) {
+  const natal = input?.natal;
+  if (!natal || !Array.isArray(natal.planets) || !natal.ascendant) {
+    throw new TypeError("Передайте натальную карту с планетами и Асцендентом");
+  }
+
+  const ascLongitude = Number(natal.ascendant.longitude);
+  if (!Number.isFinite(ascLongitude) || ascLongitude < 0 || ascLongitude >= 360) {
+    throw new RangeError("Некорректная долгота натального Асцендента");
+  }
+
+  const expectedKeys = new Set(PLANETS.map(([key]) => key));
+  const natalByKey = new Map();
+  for (const planet of natal.planets) {
+    if (!planet || !expectedKeys.has(planet.key) || natalByKey.has(planet.key) ||
+        typeof planet.longitude !== "number" || !Number.isFinite(planet.longitude) ||
+        planet.longitude < 0 || planet.longitude >= 360) {
+      throw new RangeError("Проверьте положения планет в натальной карте");
+    }
+    natalByKey.set(planet.key, planet.longitude);
+  }
+  if (natalByKey.size !== PLANETS.length) {
+    throw new RangeError("В натальной карте должны быть указаны все 10 планет");
+  }
+
+  const date = input.moment === undefined ? new Date() : new Date(input.moment);
+  if (Number.isNaN(date.getTime())) {
+    throw new RangeError("Некорректная дата расчёта транзитов");
+  }
+
+  const beforeDate = new Date(date.getTime() - 3 * 60 * 60 * 1000);
+  const afterDate = new Date(date.getTime() + 3 * 60 * 60 * 1000);
+  const ascSignIndex = Math.floor(ascLongitude / 30);
+
+  const transitPlanets = PLANETS.map(([key, name, body]) => {
+    const position = signPosition(planetLongitude(body, date));
+    return {
+      key,
+      name,
+      sign: position.sign,
+      degree: position.degree,
+      longitude: position.longitude,
+      retrograde: calculateRetrograde(body, date),
+      house: ((position.signIndex - ascSignIndex + 12) % 12) + 1
+    };
+  });
+
+  const beforeLongitudes = new Map(PLANETS.map(([key, , body]) =>
+    [key, planetLongitude(body, beforeDate)]
+  ));
+  const afterLongitudes = new Map(PLANETS.map(([key, , body]) =>
+    [key, planetLongitude(body, afterDate)]
+  ));
+
+  const aspects = [];
+  for (const transit of transitPlanets) {
+    const natalLongitude = natalByKey.get(transit.key);
+    for (const [natalKey, natalValue] of natalByKey) {
+      const natalName = PLANETS.find(([key]) => key === natalKey)[1];
+      const currentDifference = Math.abs(signedAngle(transit.longitude - natalValue));
+      for (const [aspect, exactAngle, maxOrb] of TRANSIT_ASPECTS) {
+        const orb = Math.abs(currentDifference - exactAngle);
+        if (orb > maxOrb) continue;
+
+        const beforeDifference = Math.abs(signedAngle(beforeLongitudes.get(transit.key) - natalValue));
+        const afterDifference = Math.abs(signedAngle(afterLongitudes.get(transit.key) - natalValue));
+        const beforeOrb = Math.abs(beforeDifference - exactAngle);
+        const afterOrb = Math.abs(afterDifference - exactAngle);
+        const phase = orb <= 0.05 ? "точный" :
+          afterOrb < beforeOrb ? "сходящийся" :
+          afterOrb > beforeOrb ? "расходящийся" : "почти неподвижный";
+
+        aspects.push({
+          transitPlanet: transit.name,
+          transitKey: transit.key,
+          natalPlanet: natalName,
+          natalKey,
+          aspect,
+          exactAngle,
+          orb: Number(orb.toFixed(3)),
+          phase,
+          transitRetrograde: transit.retrograde,
+          natalHouse: transit.house
+        });
+        break;
+      }
+    }
+  }
+
+  aspects.sort((a, b) => a.orb - b.orb ||
+    PLANETS.findIndex(([key]) => key === a.transitKey) -
+    PLANETS.findIndex(([key]) => key === b.transitKey));
+
+  return {
+    calculation: {
+      moment: date.toISOString(),
+      zodiac: "tropical",
+      coordinates: "geocentric",
+      houseSystem: "natal Whole Sign"
+    },
+    transitPlanets,
+    aspects
+  };
+}
+
 function json(data, status, headers) {
   return new Response(JSON.stringify(data), {
     status,
@@ -331,6 +450,11 @@ export default {
         }
         const places = await geocode(query);
         return json({ places }, 200, headers);
+      }
+
+      if (request.method === "POST" && url.pathname.endsWith("/transits")) {
+        const input = await request.json();
+        return json(calculateTransits(input), 200, headers);
       }
 
       if (request.method === "POST" && url.pathname.endsWith("/calculate")) {
