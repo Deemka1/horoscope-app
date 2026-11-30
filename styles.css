@@ -1598,3 +1598,7 @@ body {
 .daily-home-next p+p{margin-top:.45rem}
 .daily-home-next small{display:block;margin-top:.55rem;color:var(--text-dim);font-size:.67rem;line-height:1.4}
 @media(max-width:360px){.daily-home-sphere-grid{grid-template-columns:1fr}}
+
+
+/* Small reassurance that the daily zodiac choice stays on this device. */
+.forecast-return-note { margin: 0 0 12px; padding: 10px 13px; border: 1px solid rgba(216,194,148,.22); border-radius: 12px; color: var(--text-dim); font-size: .78rem; line-height: 1.5; }
