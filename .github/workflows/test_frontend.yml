@@ -7,6 +7,11 @@ on:
       - "styles.css"
       - "index.html"
       - "privacy.html"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "pwa-install.js"
+      - "offline.html"
+      - "icon.svg"
       - ".github/workflows/test_frontend.yml"
 
 permissions:
@@ -23,7 +28,10 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check pwa-install.js
+          node --check sw.js
       - name: Check natal wheel integration
         run: |
           grep -q "function buildNatalWheel(data)" app.js
@@ -78,3 +86,14 @@ jobs:
           grep -q 'canonical.*money.html' money.html
           grep -q 'canonical.*energy.html' energy.html
           grep -q 'Sitemap:' robots.txt
+
+          grep -q '<link rel="manifest" href="./manifest.webmanifest">' index.html
+          grep -q '<script src="pwa-install.js?v=1"></script>' index.html
+          grep -q "serviceWorker.register" pwa-install.js
+          grep -q "beforeinstallprompt" pwa-install.js
+          grep -q "CACHE_NAME" sw.js
+          grep -q "horoscope.json?v=2026.11.30.25" sw.js
+          grep -q "offline.html" sw.js
+          grep -q "ASTRO без интернета" offline.html
+          grep -q '"display": "standalone"' manifest.webmanifest
+          grep -q '"sizes": "any"' manifest.webmanifest
