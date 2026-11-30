@@ -56,11 +56,12 @@
                 <div class="screen-header">
                     <h1 class="screen-title">Натальная карта</h1>
                     <p class="screen-subtitle">Натальная карта по месту и времени рождения</p>
+                    <p class="natal-muted">Введите свои данные рождения. Мы не подставляем случайные дату и время: от них зависит точность расчёта.</p>
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">Город рождения</label>
-                    <input type="text" class="form-input" id="cityInput" placeholder="Москва" value="Москва" autocomplete="off">
+                    <input type="text" class="form-input" id="cityInput" placeholder="Например, Москва" autocomplete="off" aria-describedby="citySearchStatus">
                     <button type="button" class="city-search-btn" id="citySearchBtn" onclick="searchBirthCity()">Найти город</button>
                     <div class="city-search-status" id="citySearchStatus" aria-live="polite"></div>
                     <div class="city-suggestions" id="citySuggestions"></div>
@@ -69,15 +70,15 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label">День</label>
-                        <input type="number" class="form-input" id="dayInput" min="1" max="31" value="15">
+                        <input type="number" class="form-input" id="dayInput" min="1" max="31" placeholder="ДД" required inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Месяц</label>
-                        <input type="number" class="form-input" id="monthInput" min="1" max="12" value="5">
+                        <input type="number" class="form-input" id="monthInput" min="1" max="12" placeholder="ММ" required inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Год</label>
-                        <input type="number" class="form-input" id="yearInput" min="1900" max="2030" value="1990">
+                        <input type="number" class="form-input" id="yearInput" min="1900" max="2030" placeholder="ГГГГ" required inputmode="numeric">
                     </div>
                 </div>
                 
@@ -90,11 +91,11 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Часы</label>
-                            <input type="number" class="form-input" id="hourInput" min="0" max="23" value="14">
+                            <input type="number" class="form-input" id="hourInput" min="0" max="23" placeholder="ЧЧ" inputmode="numeric">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Минуты</label>
-                            <input type="number" class="form-input" id="minuteInput" min="0" max="59" value="30">
+                            <input type="number" class="form-input" id="minuteInput" min="0" max="59" placeholder="ММ" inputmode="numeric">
                         </div>
                         <div class="form-group"></div>
                     </div>
