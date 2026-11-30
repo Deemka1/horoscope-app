@@ -588,10 +588,15 @@ const ANALYTICS_EVENT_NAMES = new Set([
   "natal_chart_saved", "share_link_created", "shared_chart_viewed", "shared_chart_cta_clicked"
 ]);
 const ANALYTICS_PAGE_NAMES = new Set(["horoscope", "natal", "shared", "about"]);
+const ANALYTICS_SOURCE_NAMES = new Set([
+  "direct", "youtube", "tiktok", "instagram", "pinterest", "telegram", "vk", "dzen", "search", "other"
+]);
 
 export function recordAnalyticsEvent(input, env) {
+  const source = input?.source ?? "direct";
   if (!input || !ANALYTICS_EVENT_NAMES.has(input.event) ||
       !ANALYTICS_PAGE_NAMES.has(input.page) ||
+      !ANALYTICS_SOURCE_NAMES.has(source) ||
       typeof input.sessionId !== "string" ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.sessionId)) {
     throw new TypeError("Некорректное событие аналитики");
@@ -602,7 +607,7 @@ export function recordAnalyticsEvent(input, env) {
   // Store only allowlisted event/page labels and an ephemeral random session key.
   // Never accept or persist arbitrary client properties or birth/chart data.
   env.ASTRO_EVENTS.writeDataPoint({
-    blobs: [input.event, input.page],
+    blobs: [input.event, input.page, source],
     doubles: [1],
     indexes: [input.sessionId]
   });

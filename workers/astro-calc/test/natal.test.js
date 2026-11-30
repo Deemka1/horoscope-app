@@ -597,7 +597,7 @@ test("Analytics accepts only allowlisted event metadata and writes no user paylo
   };
   recordAnalyticsEvent(input, env);
   assert.deepEqual(recorded, {
-    blobs: ["natal_calculation_succeeded", "natal"],
+    blobs: ["natal_calculation_succeeded", "natal", "direct"],
     doubles: [1],
     indexes: [input.sessionId]
   });
@@ -609,6 +609,26 @@ test("Analytics rejects arbitrary event names, pages and malformed session IDs",
   assert.throws(() => recordAnalyticsEvent({ ...valid, event: "custom_payload" }, env), /событие аналитики/i);
   assert.throws(() => recordAnalyticsEvent({ ...valid, page: "birthplace=Moscow" }, env), /событие аналитики/i);
   assert.throws(() => recordAnalyticsEvent({ ...valid, sessionId: "not-a-session" }, env), /событие аналитики/i);
+  assert.throws(() => recordAnalyticsEvent({ ...valid, source: "raw-referrer.example/path" }, env), /событие аналитики/i);
+});
+
+test("POST /analytics records an allowlisted acquisition source", async () => {
+  let recorded;
+  const request = new Request("https://astro-calc.test/analytics", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://deemka1.github.io" },
+    body: JSON.stringify({
+      event: "natal_calculation_succeeded",
+      page: "natal",
+      source: "youtube",
+      sessionId: "123e4567-e89b-42d3-a456-426614174000"
+    })
+  });
+  const response = await worker.fetch(request, {
+    ASTRO_EVENTS: { writeDataPoint: (point) => { recorded = point; } }
+  });
+  assert.equal(response.status, 204);
+  assert.deepEqual(recorded.blobs, ["natal_calculation_succeeded", "natal", "youtube"]);
 });
 
 test("POST /analytics records an opted-in event and returns no content", async () => {
@@ -626,5 +646,5 @@ test("POST /analytics records an opted-in event and returns no content", async (
     ASTRO_EVENTS: { writeDataPoint: (point) => { recorded = point; } }
   });
   assert.equal(response.status, 204);
-  assert.deepEqual(recorded.blobs, ["page_view", "horoscope"]);
+  assert.deepEqual(recorded.blobs, ["page_view", "horoscope", "direct"]);
 });
