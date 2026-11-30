@@ -892,79 +892,110 @@ function renderForecast() {
 }
 
 async function shareAstroCard({ eyebrow, title, body, footer = 'ASTRO · ТВОЙ ЛИЧНЫЙ КОСМОС' }) {
+    const width = 1080;
+    const height = 1350;
     const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1350;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Не удалось подготовить изображение');
 
-    const background = ctx.createLinearGradient(0, 0, 1080, 1350);
-    background.addColorStop(0, '#10152b');
-    background.addColorStop(0.55, '#17162b');
-    background.addColorStop(1, '#090d19');
+    const background = ctx.createLinearGradient(0, 0, width, height);
+    background.addColorStop(0, '#0d1428');
+    background.addColorStop(0.52, '#1b1930');
+    background.addColorStop(1, '#080d19');
     ctx.fillStyle = background;
-    ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillRect(0, 0, width, height);
 
-    const glow = ctx.createRadialGradient(850, 210, 10, 850, 210, 620);
-    glow.addColorStop(0, 'rgba(174,150,230,0.24)');
+    const glow = ctx.createRadialGradient(850, 240, 20, 850, 240, 650);
+    glow.addColorStop(0, 'rgba(174,150,230,0.28)');
     glow.addColorStop(1, 'rgba(174,150,230,0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 1080, 900);
+    ctx.fillRect(0, 0, width, 950);
 
+    // A restrained star field gives the card a recognizable ASTRO signature.
     let seed = 37;
-    for (let i = 0; i < 105; i++) {
+    for (let i = 0; i < 125; i++) {
         seed = (seed * 9301 + 49297) % 233280;
-        const x = (seed / 233280) * 1080;
+        const x = (seed / 233280) * width;
         seed = (seed * 9301 + 49297) % 233280;
-        const y = (seed / 233280) * 1350;
-        const radius = i % 9 === 0 ? 3 : 1.4;
+        const y = (seed / 233280) * height;
         ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = i % 7 === 0 ? 'rgba(232,211,170,0.8)' : 'rgba(225,222,244,0.48)';
+        ctx.arc(x, y, i % 11 === 0 ? 3 : 1.35, 0, Math.PI * 2);
+        ctx.fillStyle = i % 8 === 0 ? 'rgba(232,211,170,0.85)' : 'rgba(225,222,244,0.42)';
         ctx.fill();
     }
 
-    ctx.strokeStyle = 'rgba(220,205,177,0.42)';
+    // Editorial frame and orbital motif.
+    ctx.strokeStyle = 'rgba(220,205,177,0.24)';
     ctx.lineWidth = 2;
+    ctx.strokeRect(38, 38, width - 76, height - 76);
+    ctx.strokeStyle = 'rgba(220,205,177,0.42)';
     ctx.beginPath();
-    ctx.arc(850, 250, 112, 0, Math.PI * 2);
+    ctx.arc(860, 250, 112, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(850, 250, 136, 0, Math.PI * 2);
+    ctx.arc(860, 250, 137, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(740, 250);
+    ctx.lineTo(980, 250);
+    ctx.moveTo(860, 130);
+    ctx.lineTo(860, 370);
+    ctx.strokeStyle = 'rgba(220,205,177,0.15)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(860, 113, 5, 0, Math.PI * 2);
     ctx.fillStyle = '#e8d3aa';
-    ctx.font = '500 30px Arial, sans-serif';
-    ctx.letterSpacing = '8px';
-    ctx.fillText('ASTRO', 84, 112);
-    ctx.font = '24px Arial, sans-serif';
-    ctx.fillStyle = 'rgba(232,211,170,0.9)';
-    ctx.fillText(String(eyebrow || '').toUpperCase().slice(0, 70), 84, 235);
+    ctx.fill();
 
-    ctx.fillStyle = '#f5f0e8';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#e8d3aa';
+    ctx.font = '600 30px Arial, sans-serif';
+    ctx.fillText('A S T R O', 84, 116);
+
+    ctx.fillStyle = 'rgba(232,211,170,0.92)';
+    ctx.font = '600 23px Arial, sans-serif';
+    const eyebrowLines = wrapCardText(ctx, String(eyebrow || 'АСТРОЛОГИЧЕСКИЙ ПРОГНОЗ').toUpperCase(), 850, 2);
+    eyebrowLines.forEach((line, index) => ctx.fillText(line, 84, 224 + index * 34));
+
+    ctx.fillStyle = '#e8d3aa';
+    ctx.fillRect(84, 278, 74, 4);
+    ctx.fillStyle = 'rgba(245,240,232,0.55)';
+    ctx.font = '600 20px Arial, sans-serif';
+    ctx.fillText('ТВОЯ ТЕМА', 84, 335);
+
+    ctx.fillStyle = '#f7f1e8';
     ctx.font = '56px Georgia, serif';
-    const titleLines = wrapCardText(ctx, String(title || 'Астрологический прогноз'), 900);
-    let y = 335;
-    titleLines.slice(0, 3).forEach(line => { ctx.fillText(line, 84, y); y += 76; });
+    const titleLines = wrapCardText(ctx, String(title || 'Твой астрологический прогноз').replace(/\s+/g, ' ').trim(), 900, 3);
+    let y = 420;
+    titleLines.forEach(line => { ctx.fillText(line, 84, y); y += 76; });
 
-    ctx.fillStyle = 'rgba(245,240,232,0.9)';
-    ctx.font = '34px Arial, sans-serif';
-    const bodyLines = wrapCardText(ctx, String(body || '').replace(/\s+/g, ' ').trim(), 900);
-    y += 32;
-    bodyLines.slice(0, 10).forEach(line => {
-        if (y < 1080) { ctx.fillText(line, 84, y); y += 54; }
+    const normalizedBody = String(body || 'Посмотри, какие темы дня выходят на первый план.').replace(/\s+/g, ' ').trim();
+    ctx.fillStyle = 'rgba(245,240,232,0.88)';
+    ctx.font = '32px Arial, sans-serif';
+    const bodyLines = wrapCardText(ctx, normalizedBody, 900, 8);
+    y += 28;
+    bodyLines.forEach(line => {
+        if (y <= 1055) {
+            ctx.fillText(line, 84, y);
+            y += 52;
+        }
     });
 
-    ctx.strokeStyle = 'rgba(220,205,177,0.35)';
+    ctx.strokeStyle = 'rgba(220,205,177,0.38)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(84, 1160);
-    ctx.lineTo(996, 1160);
+    ctx.moveTo(84, 1150);
+    ctx.lineTo(996, 1150);
     ctx.stroke();
+
     ctx.fillStyle = '#e8d3aa';
-    ctx.font = '26px Arial, sans-serif';
-    ctx.fillText(String(footer).slice(0, 90), 84, 1220);
-    ctx.fillStyle = 'rgba(245,240,232,0.65)';
+    ctx.font = '600 25px Arial, sans-serif';
+    ctx.fillText(String(footer || 'ASTRO · ТВОЙ ЛИЧНЫЙ КОСМОС').slice(0, 90), 84, 1210);
+    ctx.fillStyle = 'rgba(245,240,232,0.68)';
     ctx.font = '22px Arial, sans-serif';
-    ctx.fillText('Открой свой прогноз на сайте ASTRO', 84, 1270);
+    ctx.fillText('Открой свой прогноз на сайте ASTRO', 84, 1260);
 
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Не удалось создать изображение карточки');
@@ -984,20 +1015,48 @@ async function shareAstroCard({ eyebrow, title, body, footer = 'ASTRO · ТВО�
     return 'downloaded';
 }
 
-function wrapCardText(ctx, text, maxWidth) {
-    const words = text.split(/\s+/).filter(Boolean);
+function wrapCardText(ctx, text, maxWidth, maxLines = 10) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
     const lines = [];
     let line = '';
+    const pushLongWord = word => {
+        let part = '';
+        for (const character of word) {
+            if (part && ctx.measureText(part + character).width > maxWidth) {
+                lines.push(part);
+                part = character;
+            } else {
+                part += character;
+            }
+        }
+        return part;
+    };
+
     words.forEach(word => {
-        const candidate = line ? line + ' ' + word : word;
-        if (line && ctx.measureText(candidate).width > maxWidth) {
-            lines.push(line);
-            line = word;
+        if (lines.length >= maxLines) return;
+        let candidate = line ? line + ' ' + word : word;
+        if (ctx.measureText(candidate).width > maxWidth) {
+            if (line) {
+                lines.push(line);
+                line = '';
+            }
+            if (ctx.measureText(word).width > maxWidth) {
+                line = pushLongWord(word);
+            } else {
+                line = word;
+            }
         } else {
             line = candidate;
         }
     });
-    if (line) lines.push(line);
+    if (line && lines.length < maxLines) lines.push(line);
+
+    const allWordsFit = words.length === 0 || lines.join(' ').replace(/…$/, '').length >= words.join(' ').length;
+    if (!allWordsFit && lines.length) {
+        let last = lines[lines.length - 1];
+        while (last && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+        lines[lines.length - 1] = last.trimEnd() + '…';
+    }
     return lines;
 }
 
