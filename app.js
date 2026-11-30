@@ -322,6 +322,7 @@ function restoreSavedNatalChart(id) {
     if (!chart) return;
     activeSavedChartId = chart.id;
     currentNatalData = chart.natalData;
+    lifeSpheresData = null;
     currentNatalForTransits = {
         planets: chart.natalData.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
         ascendant: { longitude: chart.natalData.ascendant.longitude }
@@ -1062,6 +1063,7 @@ async function calculateAscendant() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать натальную карту');
         currentNatalData = data;
+        lifeSpheresData = null;
         trackEvent('natal_calculation_succeeded', 'natal');
         activeSavedChartId = null;
         currentNatalForTransits = {
@@ -1217,7 +1219,7 @@ function renderLifeSpheres() {
             '<p class="sphere-note">Используются транзиты к натальным планетам и дома вашей карты.</p></section>';
     } else {
         const events = (Array.isArray(lifeSpheresData.events) ? lifeSpheresData.events : [])
-            .filter(event => event && sphere.houses.includes(Number(event.natalHouse)));
+            .filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)));
         const narrative = lifeSpheresData.narrative || {};
         content += '<section class="sphere-summary"><span class="forecast-label">Персональная сфера · ' +
             ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]) + '</span>' +
