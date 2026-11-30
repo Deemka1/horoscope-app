@@ -2275,3 +2275,19 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .history-filter-empty h3{margin:0 0 .4rem;font-size:1rem}
 .history-filter-empty p{margin:0 0 .8rem;color:var(--text-muted);font-size:.86rem;line-height:1.5}
 @media(min-width:520px){.history-toolbar{flex-direction:row;align-items:center;justify-content:space-between}.history-today-link{white-space:nowrap}}
+
+/* Synastry v1 */
+.synastry-panel{margin:1rem 0;padding:1.1rem;border:1px solid var(--border);border-radius:18px;background:rgba(255,255,255,.025)}
+.synastry-panel h2{margin:0 0 .85rem;font-size:1.02rem}
+.synastry-panel label{display:block;margin:.55rem 0 .35rem;color:var(--text-muted);font-size:.84rem}
+.synastry-input{width:100%;min-height:46px;padding:.7rem .8rem;border:1px solid var(--border);border-radius:12px;background:rgba(8,15,29,.8);color:var(--text);font:inherit}
+.synastry-city-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+.synastry-fields{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.synastry-check{display:flex!important;gap:.55rem;align-items:flex-start;color:var(--text)!important;line-height:1.45}
+.synastry-check input{margin-top:.2rem;flex:0 0 auto}
+.synastry-result-card{margin:.85rem 0;padding:1rem;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.035)}
+.synastry-result-card h3{margin:0 0 .4rem;font-size:.96rem}
+.synastry-result-card p{margin:.35rem 0;color:var(--text-muted);font-size:.86rem;line-height:1.5}
+.synastry-aspect-meta{font-size:.75rem!important;color:#d8c294!important}
+.synastry-empty{padding:.8rem;border-radius:12px;background:rgba(255,255,255,.035);color:var(--text-muted);line-height:1.5}
+@media(max-width:380px){.synastry-fields{grid-template-columns:1fr}.synastry-city-row{grid-template-columns:1fr}}
