@@ -1433,3 +1433,78 @@ body {
     .forecast-switcher { gap: 5px; }
     .forecast-switcher .segment { font-size: .72rem; }
 }
+
+
+/* Персональные сферы жизни */
+.sphere-switcher {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0 12px;
+}
+.sphere-choice {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--bg-card);
+    color: var(--text-dim);
+    font: 500 .82rem 'Inter', sans-serif;
+}
+.sphere-choice.active {
+    border-color: rgba(212, 200, 255, .58);
+    background: rgba(155, 130, 220, .14);
+    color: var(--accent);
+}
+.sphere-periods { margin: 10px 0 16px; }
+.sphere-empty, .sphere-summary {
+    padding: 17px 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-card);
+}
+.sphere-empty h3, .sphere-summary h3 {
+    margin: 5px 0 8px;
+    color: var(--text);
+    font: 400 1.55rem 'Cormorant Garamond', serif;
+}
+.sphere-empty p, .sphere-summary p {
+    color: var(--text-dim);
+    font-size: .8rem;
+    line-height: 1.55;
+}
+.sphere-empty .primary-btn { width: 100%; margin-top: 10px; }
+.sphere-note, .sphere-method, .sphere-event-house {
+    color: var(--text-muted) !important;
+    font-size: .7rem !important;
+}
+.sphere-summary { margin-bottom: 13px; }
+.sphere-summary .sphere-overview { margin-top: 10px; color: var(--text); }
+.sphere-count { color: var(--accent); font-size: .75rem; margin: 12px 2px; }
+.sphere-event {
+    margin: 9px 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+}
+.sphere-event-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--accent);
+    font-size: .76rem;
+}
+.sphere-event-top span { color: var(--text-muted); white-space: nowrap; font-size: .68rem; }
+.sphere-event h4 { margin: 11px 0 7px; color: var(--text); font-size: .88rem; }
+.sphere-event p { margin: 7px 0; color: var(--text-dim); font-size: .78rem; line-height: 1.5; }
+.sphere-event p strong { color: var(--text); font-weight: 500; }
+.sphere-disclaimer { margin: 14px 2px 24px; color: var(--text-muted); font-size: .68rem; line-height: 1.5; }
+.tab-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tab-item { min-width: 0; }
+.tab-label { font-size: .65rem; }
+@media (max-width: 360px) {
+    .tab-label { font-size: .58rem; }
+    .tab-item { gap: 3px; }
+}
