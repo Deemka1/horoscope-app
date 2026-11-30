@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: astro-production-smoke
+  group: astro-production-smoke-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
