@@ -11,7 +11,7 @@ let resolveFirstAnalyticsEvent;
 const firstAnalyticsEvent = new Promise(resolve => { resolveFirstAnalyticsEvent = resolve; });
 // Exercise the candidate branch's responsive CSS against the live production app shell.
 const candidateStyles = await readFile(new URL('../../styles.css', import.meta.url), 'utf8');
-await page.route(/\\/styles\\.css(?:\\?.*)?$/, route => route.fulfill({
+await page.route('**/styles.css*', route => route.fulfill({
   status: 200,
   contentType: 'text/css',
   body: candidateStyles
