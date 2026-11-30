@@ -536,6 +536,11 @@ export default {
         return json({ places }, 200, headers);
       }
 
+      if (request.method === "POST" && url.pathname.endsWith("/forecast")) {
+        const input = await request.json();
+        return json(calculatePersonalForecast(input), 200, headers);
+      }
+
       if (request.method === "POST" && url.pathname.endsWith("/transits")) {
         const input = await request.json();
         return json(calculateTransits(input), 200, headers);
