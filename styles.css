@@ -1336,3 +1336,100 @@ body {
     .natal-entry-card { padding: 24px; }
     .natal-entry-card h2 { font-size: 1.75rem; }
 }
+
+
+/* Первый экран ASTRO: сначала понятная польза, затем детали */
+.screen-brand {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: .65rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+.screen-header .screen-subtitle { max-width: 560px; line-height: 1.55; }
+.forecast-empty-hint {
+    margin: 14px 0 22px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    font-size: .82rem;
+    line-height: 1.5;
+}
+.forecast-switcher {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin: 8px 0 14px;
+}
+.forecast-switcher .segment { min-width: 0; padding-inline: 5px; }
+.forecast-kind {
+    color: var(--accent);
+    font-size: .62rem;
+    letter-spacing: 1.2px;
+    white-space: nowrap;
+}
+.forecast-explainer {
+    margin: 8px 0 16px;
+    color: var(--text-muted);
+    font-size: .76rem;
+    line-height: 1.5;
+}
+.forecast-lead {
+    margin: 0 0 12px;
+    padding: 17px 15px;
+    border: 1px solid rgba(212, 200, 255, .28);
+    border-radius: 13px;
+    background: radial-gradient(ellipse at 100% 0%, rgba(155,130,220,.15), transparent 68%), var(--bg-elevated);
+}
+.forecast-lead p {
+    margin: 8px 0 0;
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    line-height: 1.25;
+}
+.forecast-practical-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 0 0 18px;
+}
+.forecast-practical {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--bg-card);
+}
+.forecast-practical p {
+    margin: 7px 0 0;
+    color: var(--text-dim);
+    font-size: .79rem;
+    line-height: 1.5;
+}
+.forecast-practical-muted { background: transparent; }
+.forecast-disclaimer {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: .7rem;
+    line-height: 1.45;
+}
+.forecast-details {
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+}
+.forecast-details summary {
+    color: var(--accent);
+    font-size: .82rem;
+    cursor: pointer;
+}
+.forecast-details[open] { padding-bottom: 4px; }
+.forecast-details .forecast-section { margin-top: 16px; }
+@media (max-width: 390px) {
+    .forecast-practical-grid { grid-template-columns: 1fr; }
+    .forecast-switcher { gap: 5px; }
+    .forecast-switcher .segment { font-size: .72rem; }
+}
