@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.9';
+const VERSION = '2026.11.30.10';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -1056,7 +1056,6 @@ function renderNatalChart(data) {
 }
 
 async function calculateAscendant() {
-    trackEvent('natal_calculation_started', 'natal');
     if (!document.getElementById('consentCheckbox').checked) {
         showAscendantError('Подтвердите согласие на обработку данных');
         return;
@@ -1067,23 +1066,40 @@ async function calculateAscendant() {
         return;
     }
 
+    const year = Number(document.getElementById('yearInput').value);
+    const month = Number(document.getElementById('monthInput').value);
+    const day = Number(document.getElementById('dayInput').value);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (!Number.isInteger(year) || year < 1900 || year > 2030 ||
+        !Number.isInteger(month) || month < 1 || month > 12 ||
+        !Number.isInteger(day) || day < 1 ||
+        date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+        showAscendantError('Укажите корректную дату рождения: день, месяц и год.');
+        return;
+    }
+
     const isApproximate = document.getElementById('approximateTime').checked;
     let hour, minute;
     if (isApproximate) {
         [hour, minute] = document.getElementById('timeOfDay').value.split(':').map(Number);
     } else {
-        hour = Number(document.getElementById('hourInput').value);
-        minute = Number(document.getElementById('minuteInput').value);
+        const hourValue = document.getElementById('hourInput').value;
+        const minuteValue = document.getElementById('minuteInput').value;
+        if (hourValue === '' || minuteValue === '') {
+            showAscendantError('Укажите время рождения или отметьте «Не помню точное время».');
+            return;
+        }
+        hour = Number(hourValue);
+        minute = Number(minuteValue);
+        if (!Number.isInteger(hour) || hour < 0 || hour > 23 ||
+            !Number.isInteger(minute) || minute < 0 || minute > 59) {
+            showAscendantError('Проверьте время рождения: часы от 0 до 23, минуты от 0 до 59.');
+            return;
+        }
     }
 
-    const birth = {
-        year: Number(document.getElementById('yearInput').value),
-        month: Number(document.getElementById('monthInput').value),
-        day: Number(document.getElementById('dayInput').value),
-        hour,
-        minute,
-        approximate: isApproximate
-    };
+    trackEvent('natal_calculation_started', 'natal');
+    const birth = { year, month, day, hour, minute, approximate: isApproximate };
 
     const btn = document.getElementById('calcBtn');
     const resultDiv = document.getElementById('ascendantResult');
