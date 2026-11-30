@@ -935,3 +935,83 @@ body {
     text-align: center;
 }
 .natal-legend-note { margin: 0; text-align: center; }
+
+
+/* Персональные транзиты */
+.personal-transits-section {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+.personal-transits-section h4,
+.transit-result h5 {
+    color: var(--accent);
+    margin: 0 0 10px;
+}
+.transit-calc-btn {
+    width: 100%;
+    margin: 10px 0 14px;
+}
+.transit-time {
+    color: var(--text-muted);
+    font-size: .78rem;
+    margin: 0 0 12px;
+}
+.transit-planet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 18px;
+}
+.transit-planet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    font-size: .78rem;
+}
+.transit-planet-row small {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-muted);
+    font-size: .7rem;
+}
+.transit-house {
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-size: .7rem;
+}
+.transit-retro { color: var(--accent); }
+.transit-aspect-card {
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+}
+.transit-aspect-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: .82rem;
+}
+.transit-aspect-title span {
+    color: var(--text-muted);
+    font-size: .7rem;
+    text-align: right;
+    white-space: nowrap;
+}
+.transit-aspect-card p {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: .78rem;
+    line-height: 1.5;
+}
+@media (max-width: 380px) {
+    .transit-planet-grid { grid-template-columns: 1fr; }
+}
