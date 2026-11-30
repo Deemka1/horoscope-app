@@ -1,10 +1,132 @@
-const VERSION = '2026.11.30.3';
+const VERSION = '2026.11.30.4';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
+let currentNatalData = null;
+let activeSavedChartId = null;
+const NATAL_STORAGE_KEY = 'astro.savedNatalCharts.v1';
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
+
+
+function readSavedNatalCharts() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(NATAL_STORAGE_KEY) || '[]');
+        return Array.isArray(saved) ? saved.filter(item => item && item.id && item.natalData) : [];
+    } catch (error) {
+        console.warn('Не удалось прочитать сохранённые карты:', error);
+        return [];
+    }
+}
+
+function writeSavedNatalCharts(charts) {
+    try {
+        localStorage.setItem(NATAL_STORAGE_KEY, JSON.stringify(charts));
+        return true;
+    } catch (error) {
+        console.error('Не удалось сохранить карты на устройстве:', error);
+        return false;
+    }
+}
+
+function renderSavedNatalLibrary() {
+    const container = document.getElementById('savedNatalLibrary');
+    if (!container) return;
+    const charts = readSavedNatalCharts();
+    if (!charts.length) {
+        container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты</h3><p class="natal-muted">Здесь появятся карты и история прогнозов, которые вы сохраните на этом устройстве.</p></section>';
+        return;
+    }
+    container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты · ' + charts.length + '</h3>' +
+        charts.map(chart => {
+            const data = chart.natalData;
+            const label = (data.place && data.place.name ? data.place.name.split(',')[0] : 'Место не указано') +
+                ' · ' + (data.calculation && data.calculation.localTime ? data.calculation.localTime : 'дата рождения');
+            const history = Array.isArray(chart.forecasts) ? chart.forecasts : [];
+            const historyHtml = history.length ? history.slice().reverse().map((item, index) => {
+                const period = ({ day: 'День', week: 'Неделя', month: 'Месяц' })[item.period] || 'Прогноз';
+                const date = new Date(item.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const narrative = item.data && item.data.narrative ? item.data.narrative : {};
+                return '<details class="saved-forecast"><summary>' + period + ' · ' + escapeHtml(date) + '</summary>' +
+                    (narrative.headline ? '<strong>' + escapeHtml(narrative.headline) + '</strong>' : '') +
+                    (narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '') +
+                    (item.data ? renderPersonalForecast(item.data) : '') + '</details>';
+            }).join('') : '<p class="natal-muted">История прогнозов пока пуста. Рассчитайте прогноз для этой карты — он появится здесь.</p>';
+            return '<article class="saved-chart-card"><div class="saved-chart-heading"><strong>' + escapeHtml(label) + '</strong>' +
+                '<span>' + history.length + ' прогнозов</span></div><div class="saved-chart-actions">' +
+                '<button type="button" class="segment" onclick="restoreSavedNatalChart(\'' + chart.id + '\')">Открыть карту</button>' +
+                '<button type="button" class="saved-delete-btn" onclick="deleteSavedNatalChart(\'' + chart.id + '\')">Удалить</button></div>' +
+                '<div class="saved-chart-history">' + historyHtml + '</div></article>';
+        }).join('') + '<p class="natal-footnote">Данные хранятся только в локальном хранилище этого браузера и не синхронизируются между устройствами.</p></section>';
+}
+
+function saveCurrentNatalChart() {
+    if (!currentNatalData) return;
+    const charts = readSavedNatalCharts();
+    let chart = charts.find(item => item.id === activeSavedChartId);
+    if (!chart) {
+        chart = {
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+            savedAt: new Date().toISOString(),
+            natalData: currentNatalData,
+            forecasts: []
+        };
+        charts.unshift(chart);
+        activeSavedChartId = chart.id;
+    } else {
+        chart.natalData = currentNatalData;
+    }
+    if (charts.length > 5) charts.length = 5;
+    if (!writeSavedNatalCharts(charts)) {
+        alert('Не удалось сохранить данные. Возможно, в браузере закончилось место.');
+        return;
+    }
+    const result = document.getElementById('ascendantResult');
+    if (result) result.innerHTML = renderNatalChart(currentNatalData);
+    renderSavedNatalLibrary();
+}
+
+function restoreSavedNatalChart(id) {
+    const chart = readSavedNatalCharts().find(item => item.id === id);
+    if (!chart) return;
+    activeSavedChartId = chart.id;
+    currentNatalData = chart.natalData;
+    currentNatalForTransits = {
+        planets: chart.natalData.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
+        ascendant: { longitude: chart.natalData.ascendant.longitude }
+    };
+    const result = document.getElementById('ascendantResult');
+    if (result) result.innerHTML = renderNatalChart(currentNatalData);
+    const screen = document.getElementById('screen-ascendant');
+    if (screen) {
+        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'ascendant'));
+        document.querySelectorAll('.screen').forEach(item => item.classList.toggle('active', item.id === 'screen-ascendant'));
+        document.querySelector('.content').scrollTop = 0;
+    }
+    renderSavedNatalLibrary();
+}
+
+function deleteSavedNatalChart(id) {
+    const charts = readSavedNatalCharts().filter(item => item.id !== id);
+    if (!writeSavedNatalCharts(charts)) {
+        alert('Не удалось удалить сохранённую карту.');
+        return;
+    }
+    if (activeSavedChartId === id) activeSavedChartId = null;
+    renderSavedNatalLibrary();
+}
+
+function saveForecastToHistory(period, data) {
+    if (!activeSavedChartId) return;
+    const charts = readSavedNatalCharts();
+    const chart = charts.find(item => item.id === activeSavedChartId);
+    if (!chart) return;
+    if (!Array.isArray(chart.forecasts)) chart.forecasts = [];
+    chart.forecasts.push({ period, savedAt: new Date().toISOString(), data });
+    if (chart.forecasts.length > 8) chart.forecasts.splice(0, chart.forecasts.length - 8);
+    if (writeSavedNatalCharts(charts)) renderSavedNatalLibrary();
+}
 
 const SIGN_NAMES = {
     'aries': 'Овен', 'taurus': 'Телец', 'gemini': 'Близнецы', 'cancer': 'Рак',
@@ -532,7 +654,8 @@ function renderNatalChart(data) {
         '<details class="natal-details"><summary>Главные аспекты · ' + data.aspects.length + '</summary>' +
         '<div class="natal-interpretation-list">' + reading.aspects + '</div></details>' +
         
-        '<section class="personal-transits-section"><h4>Персональный прогноз</h4>' +
+        '<div class="save-natal-actions"><button type="button" class="primary-btn" onclick="saveCurrentNatalChart()">' + (activeSavedChartId ? 'Обновить сохранённую карту' : 'Сохранить карту на этом устройстве') + '</button><p class="natal-muted">Сохранение включает данные рождения и рассчитанную карту. Только в этом браузере.</p></div>' +
+        '<section class="personal-transits-section"><h4>Персональный прогноз</h4>'+
         '<p class="natal-muted">Прогноз строится по транзитам к вашим натальным планетам и домам. Выберите период:</p>' +
         '<div class="forecast-period-buttons">' +
         '<button type="button" class="segment active" onclick="calculatePersonalForecast(\'day\')">День</button>' +
@@ -586,6 +709,8 @@ async function calculateAscendant() {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать натальную карту');
+        currentNatalData = data;
+        activeSavedChartId = null;
         currentNatalForTransits = {
             planets: data.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
             ascendant: { longitude: data.ascendant.longitude }
@@ -699,6 +824,7 @@ async function calculatePersonalForecast(period) {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать персональный прогноз');
         result.innerHTML = renderPersonalForecast(data);
+        saveForecastToHistory(period, data);
     } catch (error) {
         result.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуйте позже.') + '</p>';
     } finally {
@@ -734,3 +860,6 @@ async function calculatePersonalTransits() {
         button.textContent = 'Обновить персональные транзиты';
     }
 }
+
+
+document.addEventListener('DOMContentLoaded', renderSavedNatalLibrary);

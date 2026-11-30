@@ -28,4 +28,4 @@ jobs:
           grep -q "function buildNatalWheel(data)" app.js
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
-          grep -q "2026.11.30.3" index.html
+          grep -q "2026.11.30.4" index.html
