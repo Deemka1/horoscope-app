@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.30.8">
+    <link rel="stylesheet" href="styles.css?v=2026.11.30.9">
 </head>
 <body>
     <div class="app">
@@ -21,6 +21,18 @@
                     <h1 class="screen-title">Гороскоп</h1>
                     <p class="screen-subtitle">Выберите ваш знак зодиака</p>
                 </div>
+
+                <section class="natal-entry-card" aria-labelledby="natalEntryTitle">
+                    <div class="natal-entry-copy">
+                        <p class="natal-entry-kicker">ВАША ЛИЧНАЯ КАРТА</p>
+                        <h2 id="natalEntryTitle">Узнайте свою натальную карту</h2>
+                        <p>Положение планет, Асцендент, 12 домов и персональный прогноз по дате, времени и месту рождения.</p>
+                    </div>
+                    <button type="button" class="natal-entry-btn" onclick="openNatalCalculator()">
+                        Построить натальную карту <span aria-hidden="true">→</span>
+                    </button>
+                    <p class="natal-entry-note">Расчёт бесплатно, регистрация не нужна</p>
+                </section>
                 
                 <div class="signs-grid">
                     <button class="sign-card" data-sign="aries"><span class="sign-name">Овен</span></button>
@@ -42,7 +54,7 @@
             
             <div class="screen" id="screen-ascendant">
                 <div class="screen-header">
-                    <h1 class="screen-title">Асцендент</h1>
+                    <h1 class="screen-title">Натальная карта</h1>
                     <p class="screen-subtitle">Натальная карта по месту и времени рождения</p>
                 </div>
                 
@@ -164,7 +176,7 @@
             </button>
             <button class="tab-item" data-screen="ascendant">
                 <span class="tab-icon">◐</span>
-                <span class="tab-label">Асцендент</span>
+                <span class="tab-label">Натальная карта</span>
             </button>
             <button class="tab-item" data-screen="about">
                 <span class="tab-icon">◌</span>
@@ -173,6 +185,6 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.11.30.9"></script>
+    <script src="app.js?v=2026.11.30.10"></script>
 </body>
 </html>
