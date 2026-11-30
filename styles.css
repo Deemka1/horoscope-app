@@ -2093,3 +2093,51 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .natal-core-placement small { font-size: .59rem; }
     .natal-progressive summary { padding: 12px 10px; font-size: .79rem; }
 }
+
+
+/* Прогнозы: сначала человеческий смысл, затем детали расчёта */
+.personal-forecast-hero {
+    padding: 17px 15px 14px;
+    border: 1px solid rgba(212,175,55,.22);
+    border-radius: 15px;
+    background: radial-gradient(ellipse at 100% 0%, rgba(212,175,55,.10), transparent 62%), var(--bg-card);
+}
+.personal-forecast-kicker,.personal-forecast-section-label {
+    color: var(--gold); font-size: .65rem; font-weight: 700; letter-spacing: .12em;
+}
+.personal-forecast-hero h3 { margin: 7px 0 8px; color: var(--text); font: 400 1.45rem 'Cormorant Garamond',serif; line-height: 1.2; }
+.personal-forecast-hero>p { margin: 7px 0; color: var(--text-dim); font-size: .82rem; line-height: 1.55; }
+.personal-forecast-hero .personal-forecast-focus { color: var(--text); }
+.personal-forecast-hero .personal-forecast-advice { padding-top: 8px; border-top: 1px solid var(--border); }
+.personal-forecast-advice strong { color: var(--text); font-weight: 600; }
+.personal-forecast-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.personal-forecast-stats span { padding: 6px 9px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim); font-size: .68rem; }
+.personal-forecast-stats strong { color: var(--text); font-size: .78rem; }
+.personal-forecast-feature { margin-top: 17px; }
+.personal-forecast-section-label { margin: 0 2px 8px; }
+.personal-forecast-feature .transit-aspect-card { margin-top: 0; border-color: rgba(212,175,55,.2); }
+.personal-forecast-details,.sphere-more-events { margin-top: 11px; border: 1px solid var(--border); border-radius: 12px; overflow: clip; }
+.personal-forecast-details summary,.sphere-more-events summary {
+    min-height: 48px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 13px; color: var(--text); font-size: .8rem; font-weight: 600;
+    line-height: 1.35; cursor: pointer;
+}
+.personal-forecast-details summary::marker,.sphere-more-events summary::marker { color: var(--gold); }
+.personal-forecast-details[open] summary,.sphere-more-events[open] summary { border-bottom: 1px solid var(--border); background: rgba(255,255,255,.025); }
+.personal-forecast-details-content,.sphere-more-events-content { padding: 10px 11px; }
+.personal-forecast-details-content .transit-aspect-card:first-child,.sphere-more-events-content .sphere-event:first-child { margin-top: 0; }
+.personal-forecast-result .natal-footnote { margin: 0; }
+.sphere-focus { margin-top: 9px; color: var(--text) !important; }
+.sphere-advice { margin-top: 8px; }
+.sphere-advice strong { color: var(--text); font-weight: 600; }
+.sphere-results-heading { display: flex; align-items: baseline; gap: 8px; margin: 14px 2px 8px; color: var(--text-dim); font-size: .74rem; }
+.sphere-results-heading strong { color: var(--gold); font-size: 1.2rem; }
+.sphere-more-events { margin-bottom: 12px; }
+.personal-forecast-details summary:focus-visible,.sphere-more-events summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+@media (max-width: 360px) {
+    .personal-forecast-hero { padding: 14px 11px; }
+    .personal-forecast-hero h3 { font-size: 1.3rem; }
+    .personal-forecast-stats { gap: 5px; }
+    .personal-forecast-stats span { padding: 5px 7px; font-size: .63rem; }
+    .personal-forecast-details summary,.sphere-more-events summary { padding: 11px 10px; font-size: .76rem; }
+}
