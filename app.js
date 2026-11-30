@@ -265,7 +265,7 @@ function importNatalBackup(event) {
                 natalData: chart.natalData,
                 forecasts: Array.isArray(chart.forecasts) ? chart.forecasts.filter(item =>
                     item && ['day', 'week', 'month'].includes(item.period) && item.data && typeof item.data === 'object'
-                ).slice(-8) : []
+                ).slice(-20) : []
             }));
             if (!imported.length) throw new Error('В файле не найдено корректных натальных карт.');
             const current = readSavedNatalCharts();
@@ -355,9 +355,65 @@ function saveForecastToHistory(period, data) {
     const chart = charts.find(item => item.id === activeSavedChartId);
     if (!chart) return;
     if (!Array.isArray(chart.forecasts)) chart.forecasts = [];
-    chart.forecasts.push({ period, savedAt: new Date().toISOString(), data });
-    if (chart.forecasts.length > 8) chart.forecasts.splice(0, chart.forecasts.length - 8);
-    if (writeSavedNatalCharts(charts)) renderSavedNatalLibrary();
+    const now = new Date();
+    const dayKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    // Recalculation on the same day updates the snapshot instead of filling history with duplicates.
+    const existing = chart.forecasts.findIndex(item => item.period === period && item.dayKey === dayKey);
+    const snapshot = { period, dayKey, savedAt: now.toISOString(), data };
+    if (existing >= 0) chart.forecasts[existing] = snapshot;
+    else chart.forecasts.push(snapshot);
+    chart.forecasts.sort((left, right) => new Date(left.savedAt) - new Date(right.savedAt));
+    if (chart.forecasts.length > 20) chart.forecasts.splice(0, chart.forecasts.length - 20);
+    if (writeSavedNatalCharts(charts)) {
+        renderSavedNatalLibrary();
+        renderSavedHistory();
+    }
+}
+
+function renderSavedHistory() {
+    const container = document.getElementById('savedHistoryContent');
+    if (!container) return;
+    const entries = [];
+    readSavedNatalCharts().forEach(chart => {
+        const natal = chart.natalData || {};
+        const chartLabel = (natal.place && natal.place.name ? natal.place.name.split(',')[0] : 'Натальная карта') +
+            ' · ' + (natal.calculation && natal.calculation.localTime ? natal.calculation.localTime : '');
+        (Array.isArray(chart.forecasts) ? chart.forecasts : []).forEach(item => {
+            if (!item || !item.data || !['day', 'week', 'month'].includes(item.period)) return;
+            entries.push({ chartId: chart.id, chartLabel, ...item });
+        });
+    });
+    entries.sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());
+    if (!entries.length) {
+        container.innerHTML = '<section class="sphere-empty"><h3>История пока пуста</h3><p>Сохрани натальную карту, затем рассчитай персональный прогноз. ASTRO будет складывать последние прогнозы сюда — только на этом устройстве.</p><button type="button" class="primary-btn" id="historyNatalCta">Построить натальную карту</button></section>';
+        const cta = document.getElementById('historyNatalCta');
+        if (cta) cta.addEventListener('click', openNatalCalculator);
+        return;
+    }
+    container.innerHTML = '<p class="natal-muted">Последние ' + entries.length + ' персональных прогнозов. Хранятся локально в этом браузере; для переноса используй резервную копию в разделе «Натальная карта».</p>' +
+        entries.map(item => {
+            const period = ({ day: 'День', week: 'Неделя', month: 'Месяц' })[item.period];
+            const date = new Date(item.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const narrative = item.data.narrative || {};
+            return '<article class="saved-chart-card history-entry"><div class="saved-chart-heading"><strong>' +
+                period + ' · ' + escapeHtml(date) + '</strong><span>' + escapeHtml(item.chartLabel) + '</span></div>' +
+                (narrative.headline ? '<h3>' + escapeHtml(narrative.headline) + '</h3>' : '') +
+                (narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '') +
+                '<details class="saved-forecast-details"><summary>Открыть полный прогноз</summary>' + renderPersonalForecast(item.data) + '</details>' +
+                '<div class="saved-chart-actions"><button type="button" class="segment history-open-chart" data-chart-id="' + escapeHtml(item.chartId) + '">Открыть натальную карту</button>' +
+                '<button type="button" class="saved-delete-btn history-delete-entry" data-chart-id="' + escapeHtml(item.chartId) + '" data-saved-at="' + escapeHtml(item.savedAt) + '">Удалить прогноз</button></div></article>';
+        }).join('');
+    container.querySelectorAll('.history-open-chart').forEach(button => button.addEventListener('click', () => restoreSavedNatalChart(button.dataset.chartId)));
+    container.querySelectorAll('.history-delete-entry').forEach(button => button.addEventListener('click', () => {
+        const charts = readSavedNatalCharts();
+        const chart = charts.find(item => item.id === button.dataset.chartId);
+        if (!chart) return;
+        chart.forecasts = (Array.isArray(chart.forecasts) ? chart.forecasts : []).filter(item => item.savedAt !== button.dataset.savedAt);
+        if (writeSavedNatalCharts(charts)) {
+            renderSavedHistory();
+            renderSavedNatalLibrary();
+        }
+    }));
 }
 
 const SIGN_NAMES = {
@@ -387,6 +443,7 @@ document.querySelectorAll('.tab-item').forEach(tab => {
         document.getElementById('screen-' + screenId).classList.add('active');
         document.querySelector('.content').scrollTop = 0;
         if (screenId === 'spheres') renderLifeSpheres();
+        if (screenId === 'history') renderSavedHistory();
     });
 });
 
