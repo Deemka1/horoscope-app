@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as Astronomy from "astronomy-engine";
-import { calculateAscendant, calculateNatalChart, calculateRetrograde } from "../src/index.js";
+import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde } from "../src/index.js";
 
 test("Ascendant is a valid tropical longitude", () => {
   const date = new Date("2000-01-01T12:00:00.000Z");
@@ -494,4 +494,30 @@ test("Personal transit calculation rejects incomplete or malformed natal data", 
     },
     moment: "not-a-date"
   }), /дата расчёта/i);
+});
+
+
+test("POST /transits exposes the personal transit calculation through the Worker API", async () => {
+  const natal = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const request = new Request("https://astro-calc.test/transits", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "https://deemka1.github.io"
+    },
+    body: JSON.stringify({
+      natal: { planets: natal.planets, ascendant: natal.ascendant },
+      moment: "2026-11-30T09:00:00.000Z"
+    })
+  });
+  const response = await worker.fetch(request, {});
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.calculation.moment, "2026-11-30T09:00:00.000Z");
+  assert.equal(result.transitPlanets.length, 10);
+  assert.ok(Array.isArray(result.aspects));
 });
