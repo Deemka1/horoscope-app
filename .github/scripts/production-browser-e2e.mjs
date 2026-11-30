@@ -47,10 +47,11 @@ try {
   if (!response || !response.ok()) throw new Error(`Production page returned ${response?.status()}`);
   await page.waitForSelector('.tab-item[data-screen="ascendant"]');
   const pwaStatus = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration?.active) return { deployed: false };
     const manifestResponse = await fetch("./manifest.webmanifest").catch(() => null);
     const manifest = manifestResponse && manifestResponse.ok ? await manifestResponse.json() : null;
-    const registration = await navigator.serviceWorker.getRegistration();
-    if (!manifest || !registration?.active) return { deployed: false };
+    if (!manifest) return { deployed: false };
     const offlineUrl = new URL("./offline.html", location.href).href;
     return {
       deployed: true,
