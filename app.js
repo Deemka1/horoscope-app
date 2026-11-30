@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.17';
+const VERSION = '2026.11.30.18';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
