@@ -14,6 +14,9 @@ try {
   const response = await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 60000 });
   if (!response || !response.ok()) throw new Error(`Production page returned ${response?.status()}`);
   await page.waitForSelector('.tab-item[data-screen="ascendant"]');
+  // Keep the automated journey opted out unless the test explicitly covers consent.
+  const analyticsReject = page.getByRole('button', { name: 'Не разрешать', exact: true });
+  if (await analyticsReject.isVisible().catch(() => false)) await analyticsReject.click();
 
   // Main navigation and required-consent validation.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
