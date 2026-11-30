@@ -1272,3 +1272,67 @@ body {
 @media (min-width: 700px) {
     .analytics-consent-banner { bottom: 24px; }
 }
+
+
+/* Главный вход в персональную натальную карту */
+.natal-entry-card {
+    position: relative;
+    margin: 0 0 26px;
+    padding: 20px 18px 15px;
+    overflow: hidden;
+    border: 1px solid rgba(212, 200, 255, .28);
+    border-radius: 16px;
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(155, 130, 220, .18), transparent 58%),
+        linear-gradient(145deg, #1b1925 0%, #111118 78%);
+}
+.natal-entry-copy { position: relative; z-index: 1; }
+.natal-entry-kicker {
+    margin-bottom: 7px;
+    color: var(--accent);
+    font-size: .64rem;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+}
+.natal-entry-card h2 {
+    margin-bottom: 7px;
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.55rem;
+    font-weight: 400;
+    line-height: 1.12;
+}
+.natal-entry-card .natal-entry-copy > p:last-child {
+    max-width: 430px;
+    color: var(--text-dim);
+    font-size: .79rem;
+    line-height: 1.55;
+}
+.natal-entry-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 15px;
+    padding: 11px 15px;
+    border: 1px solid rgba(212, 200, 255, .55);
+    border-radius: 10px;
+    background: linear-gradient(110deg, #d9cffb, #bba9ed);
+    color: #171321;
+    font: 600 .82rem 'Inter', sans-serif;
+    cursor: pointer;
+}
+.natal-entry-btn span { font-size: 1.15rem; }
+.natal-entry-btn:active { transform: translateY(1px); }
+.natal-entry-note {
+    margin-top: 9px;
+    color: var(--text-muted);
+    font-size: .68rem;
+    text-align: center;
+}
+@media (min-width: 600px) {
+    .natal-entry-card { padding: 24px; }
+    .natal-entry-card h2 { font-size: 1.75rem; }
+}

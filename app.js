@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.8';
+const VERSION = '2026.11.30.9';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -1254,6 +1254,18 @@ async function calculatePersonalTransits() {
     }
 }
 
+
+function openNatalCalculator() {
+    document.querySelectorAll('.tab-item').forEach(tab =>
+        tab.classList.toggle('active', tab.dataset.screen === 'ascendant')
+    );
+    document.querySelectorAll('.screen').forEach(screen =>
+        screen.classList.toggle('active', screen.id === 'screen-ascendant')
+    );
+    const content = document.querySelector('.content');
+    if (content) content.scrollTop = 0;
+    trackEvent('tab_opened', 'natal');
+}
 
 function openNatalScreenFromHash() {
     if (window.location.hash !== '#start-natal') return;
