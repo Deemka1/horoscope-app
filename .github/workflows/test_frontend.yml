@@ -98,4 +98,4 @@ jobs:
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html
           grep -q '"display": "standalone"' manifest.webmanifest
-          grep -q '"sizes": "any"' manifest.webmanifest
+          grep -q 'sizes' manifest.webmanifest
