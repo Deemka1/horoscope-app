@@ -1039,3 +1039,59 @@ body {
     color: var(--text-dim);
     font-size: .72rem;
 }
+
+
+/* Локальная библиотека натальных карт */
+.save-natal-actions {
+    margin: 20px 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-elevated);
+}
+.save-natal-actions .primary-btn { width: 100%; }
+.saved-library {
+    margin: 22px 0 10px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-card);
+}
+.saved-library h3 {
+    margin-bottom: 12px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+}
+.saved-chart-card {
+    padding: 13px 0;
+    border-top: 1px solid var(--border);
+}
+.saved-chart-heading, .saved-chart-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.saved-chart-heading { font-size: .88rem; }
+.saved-chart-heading span { color: var(--text-muted); font-size: .72rem; white-space: nowrap; }
+.saved-chart-actions { margin: 10px 0; }
+.saved-chart-actions .segment { border: 1px solid var(--border); }
+.saved-delete-btn {
+    padding: 9px 12px;
+    border: 1px solid rgba(255,123,138,.35);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--danger);
+    font: inherit;
+    font-size: .78rem;
+}
+.saved-chart-history { margin-top: 8px; }
+.saved-forecast {
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: .8rem;
+}
+.saved-forecast summary { cursor: pointer; color: var(--accent); }
+.saved-forecast .transit-result { margin-top: 10px; }
