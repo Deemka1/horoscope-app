@@ -169,7 +169,9 @@ try {
   await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
   await page.locator('#personalTransitResult .personal-forecast-hero').waitFor();
   await page.locator('#personalTransitResult .personal-forecast-stats').waitFor();
-  await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Динамика по датам' }).waitFor();
+  await page.locator('#personalTransitResult .astro-events-section').waitFor();
+  await page.locator('#personalTransitResult .astro-event-timeline, #personalTransitResult .astro-events-empty').waitFor();
+  await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Динамика по контрольным датам' }).waitFor();
   await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Методика и точность прогноза' }).waitFor();
   console.log('BROWSER_PERSONAL_FORECAST_OK');
 
