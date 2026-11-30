@@ -76,6 +76,19 @@ try {
   await page.getByText('Подтвердите согласие на обработку данных').waitFor();
   console.log('BROWSER_NAVIGATION_AND_CONSENT_OK');
 
+  // A returning visitor should see their last selected solar sign immediately.
+  await page.locator('.sign-card[data-sign="taurus"]').click();
+  await page.locator('#forecastContainer .forecast-card').waitFor();
+  await page.locator('#forecastContainer .forecast-return-note').waitFor();
+  const storedSign = await page.evaluate(() => localStorage.getItem('astro.savedSunSign.v1'));
+  if (storedSign !== 'taurus') throw new Error('Selected solar sign was not saved locally');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#forecastContainer .forecast-card').waitFor();
+  const restoredSign = await page.locator('.sign-card[data-sign="taurus"]').evaluate(node => node.classList.contains('active'));
+  const restoredLabel = await page.locator('#forecastContainer .forecast-date').textContent();
+  if (!restoredSign || !restoredLabel.includes('Телец')) throw new Error('Saved solar sign did not restore the matching daily forecast');
+  console.log('BROWSER_SAVED_SIGN_RETURN_OK');
+
   // Full user journey: geocode -> select city -> calculate natal chart.
   await page.locator('#cityInput').fill('Helsinki');
   await page.locator('#citySearchBtn').click();
