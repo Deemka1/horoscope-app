@@ -51,7 +51,7 @@ function getAnalyticsSource() {
         const key = rawSource.replace(/[^a-z0-9]/g, '');
         const aliases = {
             youtube: 'youtube', youtu: 'youtube', yt: 'youtube',
-            tiktok: 'tiktok', tik tok: 'tiktok',
+            tiktok: 'tiktok',
             instagram: 'instagram', inst: 'instagram', ig: 'instagram',
             pinterest: 'pinterest', pin: 'pinterest',
             telegram: 'telegram', tme: 'telegram', tg: 'telegram',
