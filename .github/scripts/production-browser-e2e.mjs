@@ -16,6 +16,13 @@ await page.route('**/styles.css*', route => route.fulfill({
   contentType: 'text/css',
   body: candidateStyles
 }));
+// Load the candidate application logic too; production HTML remains the stable shell.
+const candidateApp = await readFile(new URL('../../app.js', import.meta.url), 'utf8');
+await page.route('**/app.js*', route => route.fulfill({
+  status: 200,
+  contentType: 'application/javascript',
+  body: candidateApp
+}));
 await page.route('https://astro-calc.fit-for.workers.dev/analytics', async route => {
   const payload = route.request().postDataJSON();
   analyticsPayloads.push(payload);
