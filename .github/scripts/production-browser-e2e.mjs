@@ -98,6 +98,12 @@ try {
   // Main navigation and required-consent validation.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
   await page.waitForSelector('#screen-ascendant.active');
+  const natalFormSteps = await page.locator('#screen-ascendant .natal-form-step').count();
+  if (natalFormSteps !== 3) throw new Error(`Natal chart form should present 3 guided steps, found ${natalFormSteps}`);
+  for (const heading of ['Где ты родился?', 'Когда ты родился?', 'Во сколько?']) {
+    await page.getByRole('heading', { name: heading, exact: true }).waitFor();
+  }
+  await page.locator('.natal-form-submit #consentCheckbox').waitFor();
   await page.locator('#calcBtn').click();
   await page.getByText('Подтвердите согласие на обработку данных').waitFor();
   console.log('BROWSER_NAVIGATION_AND_CONSENT_OK');
