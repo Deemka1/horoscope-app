@@ -265,6 +265,38 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   console.log('BROWSER_TODAY_MOBILE_LAYOUT_320_360_390_OK');
 
+  // Exercise every primary screen at phone widths, not only the Today dashboard.
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const screen of ['horoscope', 'spheres', 'history', 'ascendant', 'about']) {
+      await page.locator('.tab-item[data-screen="' + screen + '"]').click();
+      await page.locator('#screen-' + screen + '.active').waitFor();
+      const layout = await page.evaluate(() => {
+        const viewport = document.documentElement.clientWidth;
+        const active = document.querySelector('.screen.active');
+        const nav = document.querySelector('.tab-bar');
+        const items = [...document.querySelectorAll('.tab-item')].map(item => {
+          const rect = item.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+        });
+        return {
+          viewport,
+          document: document.documentElement.scrollWidth,
+          screen: active?.scrollWidth || 0,
+          nav: nav?.getBoundingClientRect().width || 0,
+          navItems: items
+        };
+      });
+      if (layout.document > width || layout.screen > width || layout.nav > width ||
+          layout.navItems.some(item => item.left < -1 || item.right > width + 1 || item.height < 44)) {
+        throw new Error('Mobile layout issue on ' + screen + ' at ' + width + 'px: ' + JSON.stringify(layout));
+      }
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  console.log('BROWSER_ALL_PRIMARY_SCREENS_MOBILE_320_360_390_OK');
+
   if (pwaStatus.deployed) {
     await page.context().setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded" });
