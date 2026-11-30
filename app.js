@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.2';
+const VERSION = '2026.11.30.3';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -646,23 +646,33 @@ function renderPersonalTransits(data) {
 
 function renderPersonalForecast(data) {
     const periodNames = { day: 'на день', week: 'на неделю', month: 'на месяц' };
+    const narrative = data.narrative || {};
     const events = data.events.slice(0, 12).map(event => {
         const first = new Date(event.firstSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         const last = new Date(event.lastSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         const closest = new Date(event.closestAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        const interpretation = event.interpretation || {};
         return '<article class="transit-aspect-card"><div class="transit-aspect-title"><strong>' +
             escapeHtml(event.transitPlanet) + ' · ' + escapeHtml(event.aspect) + ' · ' + escapeHtml(event.natalPlanet) +
-            '</strong><span>орб ' + Number(event.closestOrb).toFixed(2) + '°</span></div>' +
-            '<p>Ближайший срез: ' + escapeHtml(closest) + ' · ' + escapeHtml(event.phase) +
-            '<br>Окно активности по расчётам: ' + escapeHtml(first) + ' — ' + escapeHtml(last) +
-            '<br>Затронутая сфера натальной карты: ' + event.natalHouse + '-й дом.</p></article>';
+            '</strong><span>орб ' + Number(event.closestOrb).toFixed(2) + '° · ' + escapeHtml(event.priority || 'тема периода') + '</span></div>' +
+            '<p><strong>' + escapeHtml(interpretation.title || 'Тема аспекта') + '</strong></p>' +
+            '<p>' + escapeHtml(interpretation.meaning || 'Аспект связывает темы двух планет и подчёркивает их взаимодействие.') + '</p>' +
+            '<p>' + escapeHtml(interpretation.phase || event.phase) + '</p>' +
+            '<p><strong>Что можно сделать:</strong> ' + escapeHtml(interpretation.advice || 'Наблюдайте за ситуацией и соотносите решения с реальными обстоятельствами.') + '</p>' +
+            '<p class="natal-muted">Ближайший срез: ' + escapeHtml(closest) +
+            '<br>Окно наблюдения: ' + escapeHtml(first) + ' — ' + escapeHtml(last) +
+            '<br>Дом: ' + event.natalHouse + ' · ' + escapeHtml(({1:'личность и инициатива',2:'ресурсы и деньги',3:'общение и обучение',4:'дом и семья',5:'творчество и романтика',6:'работа и привычки',7:'партнёрства',8:'общие ресурсы и доверие',9:'обучение и путешествия',10:'карьера и цели',11:'друзья и планы',12:'отдых и внутренние процессы'})[event.natalHouse] || 'сфера жизни') + '.</p></article>';
     }).join('');
     const activeDays = data.snapshots.map((sample, index) => sample.activeAspects > 0
         ? '<span class="forecast-sample-chip">' + escapeHtml(new Date(sample.moment).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })) +
           ': ' + sample.activeAspects + '</span>' : '').filter(Boolean).join('');
     return '<div class="transit-result"><p class="transit-time">Персональный прогноз ' +
         (periodNames[data.calculation.period] || '') + ' · ' + data.calculation.sampleCount +
-        ' астрономических срезов</p><h5>Главные транзитные темы</h5>' +
+        ' астрономических срезов</p>' +
+        (narrative.headline ? '<section class="forecast-narrative"><h5>' + escapeHtml(narrative.headline) +
+            '</h5><p>' + escapeHtml(narrative.overview || '') + '</p><p>' + escapeHtml(narrative.focus || '') +
+            '</p><p><strong>Рекомендация:</strong> ' + escapeHtml(narrative.advice || '') + '</p></section>' : '') +
+        '<h5>Главные транзитные темы</h5>' +
         (events || '<p class="natal-muted">В выбранном периоде не обнаружено аспектов в заданных орбисах. Это не означает отсутствия важных событий.</p>') +
         '<h5>Динамика по датам</h5><div class="forecast-sample-list">' +
         (activeDays || '<span class="natal-muted">В контрольных точках активных аспектов нет.</span>') +

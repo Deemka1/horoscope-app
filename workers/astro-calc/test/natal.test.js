@@ -523,6 +523,8 @@ test("POST /transits exposes the personal transit calculation through the Worker
 });
 
 
+// Regression coverage for generated personalized interpretation fields.
+// Keep API response summary wording covered by the same forecast contract test.
 test("Personal forecast samples the selected period and groups active transit aspects", () => {
   const natal = calculateNatalChart({
     place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
@@ -540,6 +542,16 @@ test("Personal forecast samples the selected period and groups active transit as
     event.sampleCount >= 1 && event.closestOrb >= 0 &&
     ["соединение", "секстиль", "квадрат", "трин", "оппозиция"].includes(event.aspect)
   ));
+  assert.ok(result.events.every((event) =>
+    event.interpretation &&
+    typeof event.interpretation.meaning === "string" &&
+    event.interpretation.meaning.length > 40 &&
+    typeof event.interpretation.advice === "string" &&
+    Number.isFinite(event.priorityScore) &&
+    ["главная тема", "заметная тема", "дополнительный фон"].includes(event.priority)
+  ));
+  assert.ok(result.narrative && result.narrative.headline && result.narrative.overview &&
+    result.narrative.focus && result.narrative.advice);
   assert.ok(result.snapshots[0].moment < result.snapshots.at(-1).moment);
 });
 
