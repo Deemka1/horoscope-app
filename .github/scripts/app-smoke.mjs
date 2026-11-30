@@ -146,4 +146,19 @@ if (analyticsProbe.headers.get("access-control-allow-origin") !== origin) {
 }
 console.log("PRODUCTION_ANALYTICS_SOURCE_WRITE_OK", JSON.stringify({ status: analyticsProbe.status, source: "youtube" }));
 
+const invalidAnalyticsSourceProbe = await fetch(`${api}/analytics`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    event: "page_view",
+    page: "about",
+    source: "must_be_rejected",
+    sessionId: "a8d7e3c2-91b4-4f66-9a20-123456789abc"
+  })
+});
+if (invalidAnalyticsSourceProbe.status !== 400) {
+  throw new Error(`Production analytics source validation failed: expected HTTP 400, got ${invalidAnalyticsSourceProbe.status}`);
+}
+console.log("PRODUCTION_ANALYTICS_SOURCE_VALIDATION_OK", JSON.stringify({ status: invalidAnalyticsSourceProbe.status }));
+
 console.log("ASTRO_END_TO_END_SMOKE_OK");
