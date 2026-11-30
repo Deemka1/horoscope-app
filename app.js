@@ -1083,4 +1083,6 @@ async function calculatePersonalTransits() {
 }
 
 
-document.addEventListener('DOMContentLoaded', () => {\n    if (!renderSharedNatalChartFromHash()) renderSavedNatalLibrary();\n});
+document.addEventListener('DOMContentLoaded', () => {
+    if (!renderSharedNatalChartFromHash()) renderSavedNatalLibrary();
+});
