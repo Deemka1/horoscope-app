@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.18';
+const VERSION = '2026.11.30.19';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -370,6 +370,58 @@ function saveForecastToHistory(period, data) {
     }
 }
 
+
+function buildDailyReturnBrief(charts) {
+    const daily = [];
+    const allForecasts = [];
+    charts.forEach(chart => {
+        (Array.isArray(chart.forecasts) ? chart.forecasts : []).forEach(item => {
+            if (!item || !item.data || !['day', 'week', 'month'].includes(item.period)) return;
+            allForecasts.push({ chart, ...item });
+            if (item.period === 'day' && item.dayKey) daily.push({ chart, ...item });
+        });
+    });
+    daily.sort((a, b) => String(b.dayKey).localeCompare(String(a.dayKey)) ||
+        new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());
+    const latest = daily[0];
+    const previous = latest ? daily.find(item => item.chart.id === latest.chart.id && item.dayKey !== latest.dayKey) : null;
+    let changeHtml = '<p class="daily-return-muted">Сравнение появится после сохранения прогнозов за разные дни. Загляни сюда завтра и обнови прогноз на день.</p>';
+    if (latest && previous) {
+        const keyOf = event => [event.transitPlanet, event.aspect, event.natalPlanet, event.natalHouse].map(value => String(value || '').toLowerCase()).join('|');
+        const currentEvents = Array.isArray(latest.data.events) ? latest.data.events : [];
+        const oldEvents = Array.isArray(previous.data.events) ? previous.data.events : [];
+        const oldKeys = new Set(oldEvents.map(keyOf));
+        const currentKeys = new Set(currentEvents.map(keyOf));
+        const added = currentEvents.filter(event => !oldKeys.has(keyOf(event)));
+        const eased = oldEvents.filter(event => !currentKeys.has(keyOf(event)));
+        const oldDate = new Date(previous.savedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        const newDate = new Date(latest.savedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        changeHtml = '<p class="daily-return-muted">Сравнение прогнозов: ' + escapeHtml(oldDate) + ' → ' + escapeHtml(newDate) + '.</p>' +
+            '<div class="daily-return-stats"><div><strong>' + added.length + '</strong><span>новых тем</span></div><div><strong>' + eased.length + '</strong><span>тем больше нет в списке</span></div><div><strong>' + currentEvents.length + '</strong><span>активных тем сейчас</span></div></div>' +
+            (added.length ? '<ul class="daily-return-list">' + added.slice(0, 3).map(event => '<li><strong>' + escapeHtml(event.transitPlanet || 'Транзит') + ' · ' + escapeHtml(event.aspect || '') + ' · ' + escapeHtml(event.natalPlanet || '') + '</strong><span>' + escapeHtml((event.interpretation && event.interpretation.title) || 'Новая транзитная тема') + '</span></li>').join('') + '</ul>' :
+            '<p class="daily-return-muted">Состав значимых тем не изменился — можно сравнить детали прогноза ниже.</p>');
+    }
+    const now = Date.now();
+    const upcoming = allForecasts.flatMap(item => (Array.isArray(item.data.events) ? item.data.events : [])
+        .map(event => ({ event, timestamp: Date.parse(event.closestAt) })))
+        .filter(item => Number.isFinite(item.timestamp) && item.timestamp > now)
+        .sort((a, b) => a.timestamp - b.timestamp)[0];
+    let nextHtml = '<p class="daily-return-muted">Ближайшее событие пока не найдено. Обнови прогноз на неделю или месяц — здесь появится ближайшее окно транзита, если оно есть в расчёте.</p>';
+    if (upcoming) {
+        const event = upcoming.event;
+        const meaning = event.interpretation || {};
+        const date = new Date(upcoming.timestamp).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        nextHtml = '<div class="daily-return-next-date">' + escapeHtml(date) + '</div><h3>' +
+            escapeHtml(meaning.title || [event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ')) +
+            '</h3><p>' + escapeHtml(meaning.meaning || 'Аспект связывает темы транзитной и натальной планет.') + '</p>' +
+            (meaning.advice ? '<p><strong>На что обратить внимание:</strong> ' + escapeHtml(meaning.advice) + '</p>' : '') +
+            '<p class="daily-return-muted">Это астрологическое окно, а не обещание события.</p>';
+    }
+    return '<section class="daily-return-brief"><div class="daily-return-heading"><span>ТВОЙ ЕЖЕДНЕВНЫЙ ОРИЕНТИР</span><h2>Что изменилось и что впереди</h2></div>' +
+        '<div class="daily-return-grid"><article><h3>Со вчерашнего прогноза</h3>' + changeHtml + '</article>' +
+        '<article><h3>Ближайшее астрологическое окно</h3>' + nextHtml + '</article></div></section>';
+}
+
 function renderSavedHistory() {
     const container = document.getElementById('savedHistoryContent');
     if (!container) return;
@@ -390,7 +442,7 @@ function renderSavedHistory() {
         if (cta) cta.addEventListener('click', openNatalCalculator);
         return;
     }
-    container.innerHTML = '<p class="natal-muted">Последние ' + entries.length + ' персональных прогнозов. Хранятся локально в этом браузере; для переноса используй резервную копию в разделе «Натальная карта».</p>' +
+    container.innerHTML = buildDailyReturnBrief(readSavedNatalCharts()) + '<p class="natal-muted">Последние ' + entries.length + ' персональных прогнозов. Хранятся локально в этом браузере; для переноса используй резервную копию в разделе «Натальная карта».</p>' +
         entries.map(item => {
             const period = ({ day: 'День', week: 'Неделя', month: 'Месяц' })[item.period];
             const date = new Date(item.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
