@@ -41,6 +41,9 @@ jobs:
           grep -q "Укажите корректную дату рождения" app.js
           grep -q "Укажите время рождения или отметьте" app.js
           grep -q "Небесный рисунок твоего рождения" app.js
+          grep -q "const SAVED_SIGN_KEY" app.js
+          grep -q "astro.savedSunSign.v1" app.js
+          grep -q "forecast-return-note" styles.css
           grep -q "shared-chart-cta" app.js
           grep -q "start-natal" app.js
           grep -q "function downloadNatalBackup()" app.js
