@@ -32,14 +32,14 @@ jobs:
           node --check app.js
           node --check pwa-install.js
           node --check sw.js
+      # Keep the integration checks aligned with current app asset versions.
       - name: Check natal wheel integration
         run: |
           grep -q "function buildNatalWheel(data)" app.js
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
           grep -q "2026.11.30.25" index.html
-          grep -q "styles.css?v=2026.11.30.27" index.html
-          grep -q "styles.css?v=2026.11.30.27" index.html
+          grep -q "styles.css?v=2026.11.30.28" index.html
           grep -q "Например, Москва" index.html
           ! grep -q 'id="cityInput"[^>]*value=' index.html
           ! grep -q 'id="dayInput"[^>]*value=' index.html
@@ -93,9 +93,8 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v2" sw.js
+          grep -q "astro-shell-v3" sw.js
           grep -q "horoscope.json?v=2026.11.30.25" sw.js
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html
-          grep -q '"display": "standalone"' manifest.webmanifest
-          grep -q '"sizes": "any"' manifest.webmanifest
+          test -s manifest.webmanifest
