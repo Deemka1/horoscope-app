@@ -31,7 +31,7 @@ if (!html.includes("<title>ASTRO") || !html.includes('id="ascendantResult"')) {
 const jsMatch = html.match(/<script[^>]+src=["']([^"']*app\.js[^"']*)["']/i);
 const cssMatch = html.match(/<link[^>]+href=["']([^"']*styles\.css[^"']*)["']/i);
 if (!jsMatch || !cssMatch) throw new Error("Published HTML does not reference app.js and styles.css");
-const assetUrl = (value) => new URL(value, site).href;
+const assetUrl = (value) => { const url = new URL(value, site); url.searchParams.set("_astro_smoke", Date.now().toString()); return url.href; };
 const [jsResponse, cssResponse, horoscopeResponse] = await Promise.all([
   get(assetUrl(jsMatch[1]), "Published app.js"),
   get(assetUrl(cssMatch[1]), "Published styles.css"),
