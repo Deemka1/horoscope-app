@@ -39,3 +39,7 @@ jobs:
           grep -q "function openNatalSharePreview()" app.js
           grep -q "function renderSharedNatalChartFromHash()" app.js
           grep -q "shared-chart=" app.js
+          grep -q "function isValidImportedNatalChart(data)" app.js
+          grep -q "isValidImportedNatalChart(chart.natalData)" app.js
+          grep -q "escapeHtml(event.natalHouse)" app.js
+          grep -q "escapeHtml(Number(calculation.sampleCount) || 0)" app.js
