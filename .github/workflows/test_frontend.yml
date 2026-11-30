@@ -39,7 +39,6 @@ jobs:
           grep -q "natal-wheel" styles.css
           grep -q "2026.11.30.25" index.html
           grep -q "styles.css?v=2026.11.30.28" index.html
-          grep -q "styles.css?v=2026.11.30.27" index.html
           grep -q "Например, Москва" index.html
           ! grep -q 'id="cityInput"[^>]*value=' index.html
           ! grep -q 'id="dayInput"[^>]*value=' index.html
