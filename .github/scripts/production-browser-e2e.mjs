@@ -37,7 +37,8 @@ try {
   // Forecast controls must call the live API and render a result.
   await page.getByRole('button', { name: 'День', exact: true }).last().click();
   await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
-  await page.locator('#personalTransitResult .transit-planet-grid').waitFor();
+  await page.locator('#personalTransitResult .transit-time').waitFor();
+  await page.locator('#personalTransitResult .forecast-sample-list').waitFor();
   console.log('BROWSER_PERSONAL_FORECAST_OK');
 
   // Save locally, then verify the saved library appears.
