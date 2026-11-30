@@ -1034,7 +1034,7 @@ function renderPersonalForecast(data) {
     const narrative = data && data.narrative && typeof data.narrative === 'object' ? data.narrative : {};
     const eventList = data && Array.isArray(data.events) ? data.events : [];
     const snapshots = data && Array.isArray(data.snapshots) ? data.snapshots : [];
-    const events = eventList.slice(0, 12).map(event => {
+    const events = eventList.filter(event => event && typeof event === 'object').slice(0, 12).map(event => {
         const first = new Date(event.firstSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         const last = new Date(event.lastSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         const closest = new Date(event.closestAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -1048,7 +1048,7 @@ function renderPersonalForecast(data) {
             '<p><strong>Что можно сделать:</strong> ' + escapeHtml(interpretation.advice || 'Наблюдайте за ситуацией и соотносите решения с реальными обстоятельствами.') + '</p>' +
             '<p class="natal-muted">Ближайший срез: ' + escapeHtml(closest) +
             '<br>Окно наблюдения: ' + escapeHtml(first) + ' — ' + escapeHtml(last) +
-            '<br>Дом: ' + event.natalHouse + ' · ' + escapeHtml(({1:'личность и инициатива',2:'ресурсы и деньги',3:'общение и обучение',4:'дом и семья',5:'творчество и романтика',6:'работа и привычки',7:'партнёрства',8:'общие ресурсы и доверие',9:'обучение и путешествия',10:'карьера и цели',11:'друзья и планы',12:'отдых и внутренние процессы'})[event.natalHouse] || 'сфера жизни') + '.</p></article>';
+            '<br>Дом: ' + escapeHtml(event.natalHouse) + ' · ' + escapeHtml(({1:'личность и инициатива',2:'ресурсы и деньги',3:'общение и обучение',4:'дом и семья',5:'творчество и романтика',6:'работа и привычки',7:'партнёрства',8:'общие ресурсы и доверие',9:'обучение и путешествия',10:'карьера и цели',11:'друзья и планы',12:'отдых и внутренние процессы'})[event.natalHouse] || 'сфера жизни') + '.</p></article>';
     }).join('');
     const activeDays = snapshots.map((sample, index) => sample && Number(sample.activeAspects) > 0
         ? '<span class="forecast-sample-chip">' + escapeHtml(new Date(sample.moment).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })) +
@@ -1063,7 +1063,7 @@ function renderPersonalForecast(data) {
         (events || '<p class="natal-muted">В выбранном периоде не обнаружено аспектов в заданных орбисах. Это не означает отсутствия важных событий.</p>') +
         '<h5>Динамика по датам</h5><div class="forecast-sample-list">' +
         (activeDays || '<span class="natal-muted">В контрольных точках активных аспектов нет.</span>') +
-        '</div><p class="natal-footnote">' + escapeHtml(data.calculation.method) +
+        '</div><p class="natal-footnote">' + escapeHtml(calculation.method || '') +
         ' Интерпретация астрологических символов не является научным прогнозом событий.</p></div>';
 }
 
