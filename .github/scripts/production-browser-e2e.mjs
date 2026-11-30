@@ -243,6 +243,27 @@ try {
   if (sphereCount !== 4) throw new Error(`Today screen rendered ${sphereCount} life spheres instead of 4`);
   await page.locator('#dailyHomeShareBtn').waitFor();
   if (!(await page.locator('#dailyHomeShareBtn').isVisible())) throw new Error('Personal Today forecast must expose its share-card action');
+  // A shared forecast must carry a direct route back to ASTRO as well as the image.
+  await page.evaluate(() => {
+    window.__astroSharePayload = null;
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async payload => { window.__astroSharePayload = payload; } });
+  });
+  await page.locator('#dailyHomeShareBtn').tap();
+  await page.waitForFunction(() => Boolean(window.__astroSharePayload));
+  const sharedForecast = await page.evaluate(() => ({
+    title: window.__astroSharePayload.title,
+    text: window.__astroSharePayload.text,
+    url: window.__astroSharePayload.url,
+    fileName: window.__astroSharePayload.files?.[0]?.name,
+    fileType: window.__astroSharePayload.files?.[0]?.type
+  }));
+  if (!sharedForecast.text?.includes('https://deemka1.github.io/horoscope-app/') ||
+      sharedForecast.url !== 'https://deemka1.github.io/horoscope-app/' ||
+      sharedForecast.fileType !== 'image/png' || sharedForecast.fileName !== 'astro-prognoz.png') {
+    throw new Error('Shared personal forecast must include its PNG and a direct ASTRO return link: ' + JSON.stringify(sharedForecast));
+  }
+  console.log('BROWSER_SHARE_CARD_RETURN_LINK_OK');
   await page.locator('#dailyHomeBrief .daily-home-next').waitFor();
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });

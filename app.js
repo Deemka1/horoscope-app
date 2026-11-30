@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.29';
+const VERSION = '2026.11.30.30';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -995,13 +995,14 @@ async function shareAstroCard({ eyebrow, title, body, footer = 'ASTRO · ТВО�
     ctx.fillText(String(footer || 'ASTRO · ТВОЙ ЛИЧНЫЙ КОСМОС').slice(0, 90), 84, 1210);
     ctx.fillStyle = 'rgba(245,240,232,0.68)';
     ctx.font = '22px Arial, sans-serif';
-    ctx.fillText('Открой свой прогноз на сайте ASTRO', 84, 1260);
+    ctx.fillText('deemka1.github.io/horoscope-app', 84, 1260);
 
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Не удалось создать изображение карточки');
     const file = new File([blob], 'astro-prognoz.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-        await navigator.share({ title: 'Мой прогноз · ASTRO', text: 'Мой астрологический прогноз в ASTRO', files: [file] });
+        const shareUrl = window.location.href.split('#')[0];
+        await navigator.share({ title: 'Мой прогноз · ASTRO', text: 'Открой свой прогноз в ASTRO: ' + shareUrl, url: shareUrl, files: [file] });
         return 'shared';
     }
     const objectUrl = URL.createObjectURL(blob);
