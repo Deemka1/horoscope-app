@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.27';
+const VERSION = '2026.11.30.28';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -1578,39 +1578,50 @@ function renderPersonalForecast(data) {
     const narrative = data && data.narrative && typeof data.narrative === 'object' ? data.narrative : {};
     const eventList = data && Array.isArray(data.events) ? data.events : [];
     const snapshots = data && Array.isArray(data.snapshots) ? data.snapshots : [];
-    const events = eventList.filter(event => event && typeof event === 'object').slice(0, 12).map(event => {
-        const first = new Date(event.firstSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        const last = new Date(event.lastSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        const closest = new Date(event.closestAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const formatDate = value => {
+        const date = new Date(value);
+        return Number.isFinite(date.getTime()) ? date.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Дата не указана';
+    };
+    const eventCard = event => {
+        const first = formatDate(event.firstSeen);
+        const last = formatDate(event.lastSeen);
+        const closest = formatDate(event.closestAt);
         const interpretation = event.interpretation || {};
         return '<article class="transit-aspect-card"><div class="transit-aspect-title"><strong>' +
             escapeHtml(event.transitPlanet) + ' · ' + escapeHtml(event.aspect) + ' · ' + escapeHtml(event.natalPlanet) +
             '</strong><span>орб ' + Number(event.closestOrb).toFixed(2) + '° · ' + escapeHtml(event.priority || 'тема периода') + '</span></div>' +
             '<p><strong>' + escapeHtml(interpretation.title || 'Тема аспекта') + '</strong></p>' +
             '<p>' + escapeHtml(interpretation.meaning || 'Аспект связывает темы двух планет и подчёркивает их взаимодействие.') + '</p>' +
-            '<p>' + escapeHtml(interpretation.phase || event.phase) + '</p>' +
+            '<p>' + escapeHtml(interpretation.phase || event.phase || '') + '</p>' +
             '<p><strong>Что можно сделать:</strong> ' + escapeHtml(interpretation.advice || 'Наблюдайте за ситуацией и соотносите решения с реальными обстоятельствами.') + '</p>' +
             '<p class="natal-muted">Ближайший срез: ' + escapeHtml(closest) +
             '<br>Окно наблюдения: ' + escapeHtml(first) + ' — ' + escapeHtml(last) +
             '<br>Дом: ' + escapeHtml(event.natalHouse) + ' · ' + escapeHtml(({1:'личность и инициатива',2:'ресурсы и деньги',3:'общение и обучение',4:'дом и семья',5:'творчество и романтика',6:'работа и привычки',7:'партнёрства',8:'общие ресурсы и доверие',9:'обучение и путешествия',10:'карьера и цели',11:'друзья и планы',12:'отдых и внутренние процессы'})[event.natalHouse] || 'сфера жизни') + '.</p></article>';
-    }).join('');
-    const activeDays = snapshots.map((sample, index) => sample && Number(sample.activeAspects) > 0
-        ? '<span class="forecast-sample-chip">' + escapeHtml(new Date(sample.moment).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })) +
+    };
+    const events = eventList.filter(event => event && typeof event === 'object').slice(0, 12);
+    const featured = events.length ? eventCard(events[0]) : '<p class="natal-muted">В выбранном периоде не обнаружено аспектов в заданных орбисах. Это не означает отсутствия важных событий.</p>';
+    const otherEvents = events.slice(1).map(eventCard).join('');
+    const activeDays = snapshots.map(sample => sample && Number(sample.activeAspects) > 0
+        ? '<span class="forecast-sample-chip">' + escapeHtml(formatDate(sample.moment)) +
           ': ' + escapeHtml(Number(sample.activeAspects)) + '</span>' : '').filter(Boolean).join('');
-    return '<div class="transit-result"><p class="transit-time">Персональный прогноз ' +
-        (periodNames[calculation.period] || '') + ' · ' + escapeHtml(Number(calculation.sampleCount) || 0) +
-        ' астрономических срезов</p>' +
-        (narrative.headline ? '<section class="forecast-narrative"><h5>' + escapeHtml(narrative.headline) +
-            '</h5><p>' + escapeHtml(narrative.overview || '') + '</p><p>' + escapeHtml(narrative.focus || '') +
-            '</p><p><strong>Рекомендация:</strong> ' + escapeHtml(narrative.advice || '') + '</p></section>' : '') +
-        '<h5>Главные транзитные темы</h5>' +
-        (events || '<p class="natal-muted">В выбранном периоде не обнаружено аспектов в заданных орбисах. Это не означает отсутствия важных событий.</p>') +
-        '<h5>Динамика по датам</h5><div class="forecast-sample-list">' +
+    const overview = narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '';
+    const focus = narrative.focus ? '<p class="personal-forecast-focus">' + escapeHtml(narrative.focus) + '</p>' : '';
+    const advice = narrative.advice ? '<p class="personal-forecast-advice"><strong>Практический ориентир:</strong> ' + escapeHtml(narrative.advice) + '</p>' : '';
+    return '<div class="transit-result personal-forecast-result">' +
+        '<section class="personal-forecast-hero"><div class="personal-forecast-kicker">ВАШ ЛИЧНЫЙ ПРОГНОЗ ' + escapeHtml(periodNames[calculation.period] || '') + '</div>' +
+        '<h3>' + escapeHtml(narrative.headline || 'Главные темы периода') + '</h3>' + overview + focus + advice +
+        '<div class="personal-forecast-stats"><span><strong>' + events.length + '</strong> транзитных тем</span><span><strong>' +
+        escapeHtml(Number(calculation.sampleCount) || 0) + '</strong> контрольных срезов</span></div></section>' +
+        '<section class="personal-forecast-feature"><div class="personal-forecast-section-label">ГЛАВНЫЙ АСТРОЛОГИЧЕСКИЙ АКЦЕНТ</div>' + featured + '</section>' +
+        (otherEvents ? '<details class="personal-forecast-details"><summary>Остальные транзитные темы · ' + (events.length - 1) + '</summary><div class="personal-forecast-details-content">' + otherEvents + '</div></details>' : '') +
+        '<details class="personal-forecast-details"><summary>Динамика по датам</summary><div class="personal-forecast-details-content">' +
+        '<p class="natal-muted">Количество активных аспектов в контрольных точках выбранного периода.</p><div class="forecast-sample-list">' +
         (activeDays || '<span class="natal-muted">В контрольных точках активных аспектов нет.</span>') +
-        '</div><p class="natal-footnote">' + escapeHtml(calculation.method || '') +
-        ' Интерпретация астрологических символов не является научным прогнозом событий.</p></div>';
+        '</div></div></details>' +
+        '<details class="personal-forecast-details"><summary>Методика и точность прогноза</summary><div class="personal-forecast-details-content">' +
+        '<p class="natal-footnote">' + escapeHtml(calculation.method || '') +
+        ' Прогноз сопоставляет транзиты с вашей натальной картой. Интерпретация астрологических символов не является научным прогнозом событий и не означает неизбежность описанных ситуаций.</p></div></details></div>';
 }
-
 const LIFE_SPHERES = {
     relationships: {
         title: 'Отношения',
@@ -1647,51 +1658,61 @@ function renderLifeSpheres() {
     const sphere = LIFE_SPHERES[currentLifeSphere];
     const buttons = Object.entries(LIFE_SPHERES).map(([key, item]) =>
         '<button type="button" class="sphere-choice ' + (key === currentLifeSphere ? 'active' : '') +
-        '" data-sphere="' + key + '">' + item.title + '</button>'
+        '" data-sphere="' + key + '" aria-pressed="' + (key === currentLifeSphere) + '">' + item.title + '</button>'
     ).join('');
     const periods = [['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц']].map(([key, label]) =>
         '<button type="button" class="segment ' + (key === currentLifePeriod ? 'active' : '') +
-        '" data-sphere-period="' + key + '">' + label + '</button>'
+        '" data-sphere-period="' + key + '" aria-pressed="' + (key === currentLifePeriod) + '">' + label + '</button>'
     ).join('');
-    let content = '<div class="sphere-switcher" aria-label="Сфера жизни">' + buttons + '</div>' +
-        '<div class="forecast-period-buttons sphere-periods">' + periods + '</div>';
+    let content = '<div class="sphere-switcher" role="group" aria-label="Выберите сферу жизни">' + buttons + '</div>' +
+        '<div class="forecast-period-buttons sphere-periods" role="group" aria-label="Период персонального прогноза">' + periods + '</div>';
     if (!currentNatalForTransits) {
         content += '<section class="sphere-empty"><h3>Сначала нужна натальная карта</h3>' +
             '<p>Сферы рассчитываются по домам и планетам именно вашей карты. Общий прогноз не выдаётся за персональный.</p>' +
             '<button type="button" class="primary-btn" id="sphereNatalCta">Построить натальную карту</button></section>';
     } else if (!lifeSpheresData) {
         content += '<section class="sphere-empty"><h3>' + sphere.title + '</h3><p>' + sphere.subtitle +
-            '</p><p>Выбранный период: ' + ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]) +
+            '</p><p>Период прогноза: ' + ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]) +
             '.</p><button type="button" class="primary-btn" id="sphereLoadBtn">Рассчитать мой прогноз</button>' +
-            '<p class="sphere-note">Используются транзиты к натальным планетам и дома вашей карты.</p></section>';
+            '<p class="sphere-note">Расчёт учитывает транзиты к натальным планетам и дома вашей карты.</p></section>';
     } else {
         const events = (Array.isArray(lifeSpheresData.events) ? lifeSpheresData.events : [])
             .filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)));
         const narrative = lifeSpheresData.narrative || {};
-        content += '<section class="sphere-summary"><span class="forecast-label">Персональная сфера · ' +
-            ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]) + '</span>' +
+        content += '<section class="sphere-summary"><span class="forecast-label">ВАШ ПЕРСОНАЛЬНЫЙ ПРОГНОЗ · ' +
+            ({day:'ДЕНЬ',week:'НЕДЕЛЯ',month:'МЕСЯЦ'}[currentLifePeriod]) + '</span>' +
             '<h3>' + sphere.title + '</h3><p>' + sphere.subtitle + '</p>' +
             (narrative.overview ? '<p class="sphere-overview">' + escapeHtml(narrative.overview) + '</p>' : '') +
-            '<p class="sphere-method">Связанные дома натальной карты: ' + sphere.houseNames + '</p></section>';
+            (narrative.focus ? '<p class="sphere-focus">' + escapeHtml(narrative.focus) + '</p>' : '') +
+            (narrative.advice ? '<p class="sphere-advice"><strong>Практический ориентир:</strong> ' + escapeHtml(narrative.advice) + '</p>' : '') +
+            '<p class="sphere-method">Учитываются дома натальной карты: ' + sphere.houseNames + '</p></section>';
         if (events.length) {
-            content += '<p class="sphere-count">Найдено значимых транзитных тем: ' + events.length + '</p>' +
-                events.map(event => {
-                    const interpretation = event.interpretation || {};
-                    const closest = event.closestAt ? new Date(event.closestAt).toLocaleDateString('ru-RU', {day:'numeric',month:'long'}) : '';
-                    return '<article class="sphere-event"><div class="sphere-event-top"><strong>' +
-                        escapeHtml(event.transitPlanet || 'Транзит') + ' · ' + escapeHtml(event.aspect || '') +
-                        ' · ' + escapeHtml(event.natalPlanet || 'натальная планета') + '</strong><span>' +
-                        escapeHtml(closest) + '</span></div><h4>' + escapeHtml(interpretation.title || 'Тема периода') +
-                        '</h4><p>' + escapeHtml(interpretation.meaning || 'Аспект подчёркивает взаимодействие планетных тем.') +
-                        '</p><p><strong>Возможный конструктивный шаг:</strong> ' +
-                        escapeHtml(interpretation.advice || 'Наблюдайте за обстоятельствами и выбирайте действия осознанно.') +
-                        '</p><p class="sphere-event-house">Натальный дом ' + escapeHtml(event.natalHouse) +
-                        ' · ' + escapeHtml(event.phase || interpretation.phase || '') + '</p></article>';
-                }).join('');
+            const renderEvent = event => {
+                const interpretation = event.interpretation || {};
+                const closestDate = event.closestAt ? new Date(event.closestAt) : null;
+                const closest = closestDate && Number.isFinite(closestDate.getTime())
+                    ? closestDate.toLocaleDateString('ru-RU', {day:'numeric',month:'long'}) : 'Период уточняется';
+                return '<article class="sphere-event"><div class="sphere-event-top"><strong>' +
+                    escapeHtml(event.transitPlanet || 'Транзит') + ' · ' + escapeHtml(event.aspect || '') +
+                    ' · ' + escapeHtml(event.natalPlanet || 'натальная планета') + '</strong><span>' +
+                    escapeHtml(closest) + '</span></div><h4>' + escapeHtml(interpretation.title || 'Тема периода') +
+                    '</h4><p>' + escapeHtml(interpretation.meaning || 'Аспект подчёркивает взаимодействие планетных тем.') +
+                    '</p><p><strong>Возможный конструктивный шаг:</strong> ' +
+                    escapeHtml(interpretation.advice || 'Наблюдайте за обстоятельствами и выбирайте действия осознанно.') +
+                    '</p><p class="sphere-event-house">Натальный дом ' + escapeHtml(event.natalHouse) +
+                    ' · ' + escapeHtml(event.phase || interpretation.phase || '') + '</p></article>';
+            };
+            content += '<div class="sphere-results-heading"><strong>' + events.length + '</strong><span>' +
+                (events.length === 1 ? 'выделенная транзитная тема' : 'выделенных транзитных тем') +
+                ' в этой сфере</span></div>' + renderEvent(events[0]);
+            if (events.length > 1) {
+                content += '<details class="sphere-more-events"><summary>Другие темы этой сферы · ' + (events.length - 1) +
+                    '</summary><div class="sphere-more-events-content">' + events.slice(1).map(renderEvent).join('') + '</div></details>';
+            }
         } else {
             content += '<section class="sphere-empty"><h3>Ярко выраженных аспектов пока нет</h3>' +
                 '<p>В выбранном периоде расчёт не обнаружил транзитных аспектов к натальным планетам в домах этой сферы. Это не означает, что в жизни ничего не происходит.</p>' +
-                '<p class="sphere-note">Для контекста можно открыть общий персональный прогноз во вкладке «Натальная карта».</p></section>';
+                '<p class="sphere-note">Для более широкой картины откройте общий персональный прогноз во вкладке «Натальная карта».</p></section>';
         }
         content += '<button type="button" class="share-card-btn" data-share-sphere>Поделиться карточкой</button>';
         content += '<p class="sphere-disclaimer">Это астрологическая интерпретация транзитов, а не обещание событий и не рекомендация принимать финансовые, медицинские или иные важные решения.</p>';
@@ -1699,6 +1720,7 @@ function renderLifeSpheres() {
     container.innerHTML = content;
     container.querySelectorAll('[data-sphere]').forEach(button => button.addEventListener('click', () => {
         currentLifeSphere = button.dataset.sphere;
+        lifeSpheresData = null;
         renderLifeSpheres();
     }));
     container.querySelectorAll('[data-sphere-period]').forEach(button => button.addEventListener('click', () => {
@@ -1737,7 +1759,6 @@ function renderLifeSpheres() {
         }
     });
 }
-
 async function calculateLifeSpheres() {
     const container = document.getElementById('lifeSpheresContent');
     if (!currentNatalForTransits || !container) {
