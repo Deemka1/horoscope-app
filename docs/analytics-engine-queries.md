@@ -107,6 +107,21 @@ ORDER BY timestamp DESC
 LIMIT 50
 ```
 
+
+## Готовые ссылки для публикаций
+
+Используйте отдельную ссылку для каждой площадки. Это позволяет отличить переходы даже если приложение соцсети не передаёт referrer:
+
+| Площадка | Ссылка |
+|---|---|
+| YouTube Shorts | https://deemka1.github.io/horoscope-app/?utm_source=youtube |
+| TikTok | https://deemka1.github.io/horoscope-app/?utm_source=tiktok |
+| Instagram | https://deemka1.github.io/horoscope-app/?utm_source=instagram |
+| Pinterest | https://deemka1.github.io/horoscope-app/?utm_source=pinterest |
+| Telegram | https://deemka1.github.io/horoscope-app/?utm_source=telegram |
+
+Ссылки ведут на главную страницу ASTRO; параметр источника читается приложением и сохраняется в пределах вкладочной сессии. Не удаляйте часть после знака `?` при копировании. Для разных роликов одной площадки позже можно добавить отдельный параметр кампании, но текущая версия аналитики намеренно сохраняет только категорию источника.
+
 ## Как читать результаты
 
 - `page_view` — визит только после явного согласия на аналитику.
