@@ -76,7 +76,24 @@ try {
   await page.getByText('Подтвердите согласие на обработку данных').waitFor();
   console.log('BROWSER_NAVIGATION_AND_CONSENT_OK');
 
+  // A returning visitor should see their last selected solar sign immediately.
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#screen-horoscope.active').waitFor();
+  await page.locator('.sign-card[data-sign="taurus"]').click();
+  await page.locator('#forecastContainer .forecast-card').waitFor();
+  await page.locator('#forecastContainer .forecast-return-note').waitFor();
+  const storedSign = await page.evaluate(() => localStorage.getItem('astro.savedSunSign.v1'));
+  if (storedSign !== 'taurus') throw new Error('Selected solar sign was not saved locally');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#forecastContainer .forecast-card').waitFor();
+  const restoredSign = await page.locator('.sign-card[data-sign="taurus"]').evaluate(node => node.classList.contains('active'));
+  const restoredLabel = await page.locator('#forecastContainer .forecast-date').textContent();
+  if (!restoredSign || !restoredLabel.includes('Телец')) throw new Error('Saved solar sign did not restore the matching daily forecast');
+  console.log('BROWSER_SAVED_SIGN_RETURN_OK');
+
   // Full user journey: geocode -> select city -> calculate natal chart.
+  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('#screen-ascendant.active').waitFor();
   await page.locator('#cityInput').fill('Helsinki');
   await page.locator('#citySearchBtn').click();
   await page.locator('.city-option').first().waitFor({ timeout: 30000 });
@@ -90,7 +107,7 @@ try {
   await page.locator('#consentCheckbox').check();
   await page.locator('#calcBtn').click();
   await page.locator('.natal-result').waitFor({ timeout: 45000 });
-  await page.getByText('Положения планет').waitFor();
+  await page.getByRole('heading', { name: 'Положения планет', exact: true }).waitFor();
   await page.locator('.natal-wheel').waitFor();
   console.log('BROWSER_NATAL_CALCULATION_OK');
 
