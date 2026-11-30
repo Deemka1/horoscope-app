@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as Astronomy from "astronomy-engine";
-import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde, calculateAspects, calculatePersonalForecast, recordAnalyticsEvent } from "../src/index.js";
+import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde, calculateAspects, calculatePersonalForecast, calculateSynastry, recordAnalyticsEvent } from "../src/index.js";
 
 test("Ascendant is a valid tropical longitude", () => {
   const date = new Date("2000-01-01T12:00:00.000Z");
@@ -759,4 +759,79 @@ test("Nearby locations on opposite sides of timezone borders resolve independent
     assert.equal(chart.calculation.utcOffset, fixture.offset, fixture.name + ": historical offset");
     assert.equal(chart.calculation.utc, fixture.utc, fixture.name + ": local-to-UTC conversion");
   }
+});
+
+
+test("Synastry compares two natal charts and reports major aspects without birth details", () => {
+  const first = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const second = calculateNatalChart({
+    place: { name: "New York, USA", lat: 40.7128, lon: -74.0060 },
+    birth: { year: 1988, month: 8, day: 22, hour: 9, minute: 15 }
+  });
+  const result = calculateSynastry({
+    first: { planets: first.planets, ascendant: first.ascendant, calculation: first.calculation },
+    second: { planets: second.planets, ascendant: second.ascendant, calculation: second.calculation }
+  });
+  assert.equal(result.calculation.houseSystem, "Whole Sign");
+  assert.ok(result.aspects.length > 0);
+  assert.equal(result.summary.aspectCount, result.aspects.length);
+  assert.ok(result.aspects.every((item) => item.orb >= 0 && item.orb <= 10));
+  assert.ok(result.aspects.every((item) => item.meaning && item.themes.length === 2));
+  assert.equal(result.houseOverlays.length, 20);
+  assert.equal("birth" in result, false);
+  assert.equal("place" in result, false);
+});
+
+test("Synastry omits house overlays when either birth time is approximate", () => {
+  const first = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30, approximate: true }
+  });
+  const second = calculateNatalChart({
+    place: { name: "New York, USA", lat: 40.7128, lon: -74.0060 },
+    birth: { year: 1988, month: 8, day: 22, hour: 9, minute: 15 }
+  });
+  const result = calculateSynastry({
+    first: { planets: first.planets, ascendant: first.ascendant, calculation: first.calculation },
+    second: { planets: second.planets, ascendant: second.ascendant, calculation: second.calculation }
+  });
+  assert.equal(result.calculation.houseOverlaysAvailable, false);
+  assert.equal(result.houseOverlays.length, 0);
+  assert.ok(result.aspects.length > 0);
+});
+
+test("Synastry rejects incomplete or invalid natal charts", () => {
+  assert.throws(() => calculateSynastry({ first: {}, second: {} }), /натальные карты/i);
+  const chart = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const valid = { planets: chart.planets, ascendant: chart.ascendant };
+  assert.throws(() => calculateSynastry({ first: valid, second: { ...valid, planets: valid.planets.slice(1) } }), /10 планет/i);
+});
+
+test("POST /compatibility exposes synastry through the Worker API", async () => {
+  const first = calculateNatalChart({
+    place: { name: "Helsinki, Finland", lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 }
+  });
+  const second = calculateNatalChart({
+    place: { name: "New York, USA", lat: 40.7128, lon: -74.0060 },
+    birth: { year: 1988, month: 8, day: 22, hour: 9, minute: 15 }
+  });
+  const request = new Request("https://astro-calc.test/compatibility", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://deemka1.github.io" },
+    body: JSON.stringify({
+      first: { planets: first.planets, ascendant: first.ascendant, calculation: first.calculation },
+      second: { planets: second.planets, ascendant: second.ascendant, calculation: second.calculation }
+    })
+  });
+  const response = await worker.fetch(request, {});
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(result.summary.aspectCount, result.aspects.length);
 });
