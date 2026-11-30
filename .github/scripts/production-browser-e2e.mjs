@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 const BASE_URL = process.env.ASTRO_BASE_URL || 'https://deemka1.github.io/horoscope-app/';
 const API_URL = 'https://astro-calc.fit-for.workers.dev';
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
+const page = await context.newPage();
 const failures = [];
 const analyticsPayloads = [];
 let resolveFirstAnalyticsEvent;
@@ -149,7 +150,17 @@ try {
   await page.locator('#consentCheckbox').check();
   await page.locator('#calcBtn').click();
   await page.locator('.natal-result').waitFor({ timeout: 45000 });
-  await page.getByRole('heading', { name: 'Положения планет', exact: true }).waitFor();
+  await page.getByText('Три ключевые точки вашей карты', { exact: true }).waitFor();
+  for (const section of ['Положения всех планет', 'Как читать положения планет', 'Круг натальной карты', 'Все 12 домов и их темы', 'Главные аспекты', 'Данные расчёта и точность времени']) {
+    const disclosure = page.locator('.natal-progressive').filter({ hasText: section });
+    await disclosure.waitFor();
+    if (await disclosure.locator('summary').count() !== 1) throw new Error('Natal detail section is missing its disclosure control: ' + section);
+  }
+  const natalCoreCount = await page.locator('.natal-core-placement').count();
+  if (natalCoreCount !== 3) throw new Error('Natal chart summary should show Sun, Moon and Ascendant; found ' + natalCoreCount);
+  await page.locator('.natal-wheel').waitFor({ state: 'attached' });
+  await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).locator('summary').click();
+  await page.locator('.natal-wheel').waitFor({ state: 'visible' });
   await page.locator('.natal-wheel').waitFor();
   console.log('BROWSER_NATAL_CALCULATION_OK');
 
@@ -192,7 +203,7 @@ try {
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
   await page.locator('.saved-open-btn').first().click();
   await page.locator('#ascendantResult .natal-result').waitFor();
-  await page.locator('.natal-wheel').waitFor();
+  await page.locator('.natal-wheel').waitFor({ state: 'attached' });
   console.log('BROWSER_BACKUP_DELETE_IMPORT_RESTORE_OK');
 
   // Share preview requires explicit consent and must generate a share URL.

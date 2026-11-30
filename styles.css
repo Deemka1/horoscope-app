@@ -2055,3 +2055,41 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .natal-form-step-heading p { font-size: .72rem; }
     .natal-form-submit { padding: 13px; }
 }
+
+
+/* Натальная карта: ясная иерархия и постепенное раскрытие */
+.natal-result-hero {
+    padding: 18px 16px 16px;
+    border: 1px solid rgba(217,189,120,.24);
+    border-radius: 17px;
+    background: radial-gradient(ellipse at 100% 0%, rgba(217,189,120,.12), transparent 62%), rgba(255,255,255,.025);
+}
+.natal-eyebrow { color: var(--accent); font-size: .66rem; font-weight: 700; letter-spacing: .14em; }
+.natal-result-hero .result-title { margin: 8px 0 5px; }
+.natal-result-hero .natal-reading-intro { margin-bottom: 14px; }
+.natal-core-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.natal-core-placement {
+    min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 11px 8px;
+    border: 1px solid var(--border); border-radius: 12px; background: rgba(8,12,22,.42);
+}
+.natal-core-placement span { color: var(--text-muted); font-size: .7rem; }
+.natal-core-placement strong { color: var(--text); font-family: 'Cormorant Garamond',serif; font-size: 1.05rem; line-height: 1.15; overflow-wrap: anywhere; }
+.natal-core-placement small { color: var(--text-dim); font-size: .65rem; line-height: 1.3; }
+.natal-first-reading { padding: 2px 2px 4px; }
+.natal-progressive { margin-top: 12px; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: clip; }
+.natal-progressive summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 14px 13px; color: var(--text); font-family: inherit; font-size: .84rem; font-weight: 600; line-height: 1.35; list-style-position: inside; }
+.natal-progressive summary::marker { color: var(--accent); }
+.natal-progressive[open] summary { border-bottom: 1px solid var(--border); background: rgba(255,255,255,.025); }
+.natal-details-content { padding: 12px; }
+.natal-details-content .natal-wheel-section { margin-top: 0; }
+.natal-details-content .natal-wheel-section h4 { margin-top: 0; }
+.natal-details-content .natal-details { margin-top: 12px; }
+@media (max-width: 360px) {
+    .natal-result-hero { padding: 14px 11px; }
+    .natal-core-grid { gap: 5px; }
+    .natal-core-placement { padding: 9px 6px; }
+    .natal-core-placement span { font-size: .64rem; }
+    .natal-core-placement strong { font-size: .91rem; }
+    .natal-core-placement small { font-size: .59rem; }
+    .natal-progressive summary { padding: 12px 10px; font-size: .79rem; }
+}
