@@ -1,6 +1,10 @@
 name: ASTRO Production Smoke
 
 on:
+  pull_request:
+    paths:
+      - ".github/scripts/app-smoke.mjs"
+      - ".github/workflows/production-smoke.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 */6 * * *"
