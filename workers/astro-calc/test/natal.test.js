@@ -540,6 +540,16 @@ test("Personal forecast samples the selected period and groups active transit as
     event.sampleCount >= 1 && event.closestOrb >= 0 &&
     ["соединение", "секстиль", "квадрат", "трин", "оппозиция"].includes(event.aspect)
   ));
+  assert.ok(result.events.every((event) =>
+    event.interpretation &&
+    typeof event.interpretation.meaning === "string" &&
+    event.interpretation.meaning.length > 40 &&
+    typeof event.interpretation.advice === "string" &&
+    Number.isFinite(event.priorityScore) &&
+    ["главная тема", "заметная тема", "дополнительный фон"].includes(event.priority)
+  ));
+  assert.ok(result.narrative && result.narrative.headline && result.narrative.overview &&
+    result.narrative.focus && result.narrative.advice);
   assert.ok(result.snapshots[0].moment < result.snapshots.at(-1).moment);
 });
 
