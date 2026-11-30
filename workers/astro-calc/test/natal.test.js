@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as Astronomy from "astronomy-engine";
-import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde, calculatePersonalForecast, recordAnalyticsEvent } from "../src/index.js";
+import worker, { calculateAscendant, calculateNatalChart, calculateRetrograde, calculateAspects, calculatePersonalForecast, recordAnalyticsEvent } from "../src/index.js";
 
 test("Ascendant is a valid tropical longitude", () => {
   const date = new Date("2000-01-01T12:00:00.000Z");
@@ -647,4 +647,51 @@ test("POST /analytics records an opted-in event and returns no content", async (
   });
   assert.equal(response.status, 204);
   assert.deepEqual(recorded.blobs, ["page_view", "horoscope", "direct"]);
+});
+
+
+test("Aspect classification respects exact angles, configured orbs and wraparound", () => {
+  const cases = [
+    ["соединение", 0, 8],
+    ["секстиль", 60, 4],
+    ["квадрат", 90, 6],
+    ["трин", 120, 6],
+    ["оппозиция", 180, 8]
+  ];
+  const makePair = (angle, orb, firstKey = "mercury") => [
+    { key: firstKey, name: firstKey, longitude: 10 },
+    { key: "mars", name: "Mars", longitude: 10 + angle + orb }
+  ];
+  for (const [name, exact, baseOrb] of cases) {
+    const inside = calculateAspects(makePair(exact, baseOrb));
+    assert.equal(inside.length, 1, name + ": exact configured orb is included");
+    assert.equal(inside[0].aspect, name);
+    const outside = calculateAspects(makePair(exact, baseOrb + 0.02));
+    assert.equal(outside.length, 0, name + ": values outside configured orb are excluded");
+  }
+
+  // Luminaries intentionally receive a two-degree wider orb.
+  assert.equal(calculateAspects(makePair(90, 8, "sun")).length, 1);
+  assert.equal(calculateAspects(makePair(90, 8.02, "sun")).length, 0);
+
+  // Angular separation is circular: 359° and 1° form a 2° conjunction.
+  const wrapped = calculateAspects([
+    { key: "mercury", name: "Mercury", longitude: 359 },
+    { key: "mars", name: "Mars", longitude: 1 }
+  ]);
+  assert.equal(wrapped.length, 1);
+  assert.equal(wrapped[0].aspect, "соединение");
+  assert.equal(wrapped[0].orb, 2);
+});
+
+test("Aspect calculation emits at most one major aspect per planet pair", () => {
+  const planets = [
+    { key: "sun", name: "Sun", longitude: 0 },
+    { key: "moon", name: "Moon", longitude: 180 },
+    { key: "mercury", name: "Mercury", longitude: 60 }
+  ];
+  const result = calculateAspects(planets);
+  const pairs = result.map((item) => [item.planet1, item.planet2].sort().join(":"));
+  assert.equal(new Set(pairs).size, pairs.length);
+  assert.ok(result.every((item) => item.orb >= 0 && Number.isFinite(item.orb)));
 });
