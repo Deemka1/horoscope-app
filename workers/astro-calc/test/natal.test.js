@@ -603,6 +603,27 @@ test("Analytics accepts only allowlisted event metadata and writes no user paylo
   });
 });
 
+test("Analytics accepts the privacy-safe natal funnel events", () => {
+  const events = [
+    "natal_entry_cta_clicked",
+    "natal_city_search_started",
+    "natal_city_search_succeeded",
+    "natal_city_search_failed",
+    "natal_city_selected"
+  ];
+  for (const event of events) {
+    let recorded;
+    recordAnalyticsEvent({
+      event,
+      page: event === "natal_entry_cta_clicked" ? "horoscope" : "natal",
+      source: "direct",
+      sessionId: "123e4567-e89b-42d3-a456-426614174000"
+    }, { ASTRO_EVENTS: { writeDataPoint: (point) => { recorded = point; } } });
+    assert.deepEqual(recorded.blobs, [event, event === "natal_entry_cta_clicked" ? "horoscope" : "natal", "direct"]);
+    assert.deepEqual(Object.keys(recorded).sort(), ["blobs", "doubles", "indexes"]);
+  }
+});
+
 test("Analytics rejects arbitrary event names, pages and malformed session IDs", () => {
   const env = { ASTRO_EVENTS: { writeDataPoint: () => assert.fail("must not write") } };
   const valid = { event: "page_view", page: "horoscope", sessionId: "123e4567-e89b-42d3-a456-426614174000" };
