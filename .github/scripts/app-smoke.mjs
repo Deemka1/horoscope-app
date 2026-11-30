@@ -90,6 +90,29 @@ console.log("NATAL_CALCULATION_OK", JSON.stringify({
   planets: chart.planets.length, houses: chart.houses.length, aspects: chart.aspects.length
 }));
 
+// Bounded concurrency probe: synthetic charts only, no user data.
+// This is a small production smoke check, not an unrestricted load test.
+const concurrency = 8;
+const concurrencyStartedAt = Date.now();
+const concurrentCharts = await Promise.all(Array.from({ length: concurrency }, (_, index) =>
+  post("calculate", {
+    place: { name: `ASTRO synthetic concurrency probe ${index + 1}`, lat: 60.1699, lon: 24.9384 },
+    birth: { year: 1990, month: 5, day: 15, hour: 14, minute: 30, approximate: false }
+  }, `Concurrent natal calculation ${index + 1}`)
+));
+for (const [index, result] of concurrentCharts.entries()) {
+  if (result.calculation?.utc !== "1990-05-15T11:30:00.000Z" ||
+      result.planets?.length !== 10 || result.houses?.length !== 12 ||
+      !result.ascendant?.sign) {
+    throw new Error(`Concurrent natal calculation ${index + 1}: incomplete response`);
+  }
+}
+console.log("BOUNDED_API_CONCURRENCY_OK", JSON.stringify({
+  concurrentRequests: concurrency,
+  durationMs: Date.now() - concurrencyStartedAt,
+  successfulResponses: concurrentCharts.length
+}));
+
 const natalForTransits = {
   planets: chart.planets.map(({ key, longitude }) => ({ key, longitude })),
   ascendant: { longitude: chart.ascendant.longitude }
