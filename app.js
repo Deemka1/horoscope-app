@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.7';
+const VERSION = '2026.11.30.8';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -8,6 +8,81 @@ const NATAL_STORAGE_KEY = 'astro.savedNatalCharts.v1';
 let horoscopeData = null;
 let currentSign = null;
 let currentPeriod = 'today';
+
+const ANALYTICS_API = ASTRO_API + '/analytics';
+const ANALYTICS_CONSENT_KEY = 'astro.analyticsConsent.v1';
+const ANALYTICS_SESSION_KEY = 'astro.analyticsSession.v1';
+let analyticsConsentMemory = null;
+const ANALYTICS_EVENTS = new Set([
+    'page_view', 'tab_opened', 'horoscope_sign_selected', 'horoscope_period_selected',
+    'natal_calculation_started', 'natal_calculation_succeeded', 'natal_calculation_failed',
+    'personal_forecast_succeeded', 'personal_forecast_failed',
+    'personal_transits_succeeded', 'personal_transits_failed',
+    'natal_chart_saved', 'share_link_created', 'shared_chart_viewed', 'shared_chart_cta_clicked'
+]);
+
+function analyticsIsEnabled() {
+    try { return localStorage.getItem(ANALYTICS_CONSENT_KEY) === 'yes'; }
+    catch (error) { return analyticsConsentMemory === 'yes'; }
+}
+
+function getAnalyticsSessionId() {
+    try {
+        let id = sessionStorage.getItem(ANALYTICS_SESSION_KEY);
+        if (!id) {
+            id = crypto.randomUUID();
+            sessionStorage.setItem(ANALYTICS_SESSION_KEY, id);
+        }
+        return id;
+    } catch (error) {
+        return '';
+    }
+}
+
+function trackEvent(eventName, page) {
+    if (!analyticsIsEnabled() || !ANALYTICS_EVENTS.has(eventName)) return;
+    const sessionId = getAnalyticsSessionId();
+    if (!sessionId) return;
+    fetch(ANALYTICS_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: eventName, page, sessionId }),
+        keepalive: true
+    }).catch(() => {});
+}
+
+function renderAnalyticsConsent() {
+    const banner = document.getElementById('analyticsConsentBanner');
+    if (!banner) return;
+    let choice = analyticsConsentMemory;
+    try { choice = localStorage.getItem(ANALYTICS_CONSENT_KEY) || choice; } catch (error) {}
+    banner.hidden = choice === 'yes' || choice === 'no';
+}
+
+function chooseAnalyticsConsent(allowed) {
+    analyticsConsentMemory = allowed ? 'yes' : 'no';
+    try { localStorage.setItem(ANALYTICS_CONSENT_KEY, allowed ? 'yes' : 'no'); } catch (error) {}
+    renderAnalyticsConsent();
+    if (allowed) {
+        trackEvent('page_view', getCurrentAnalyticsPage());
+    }
+}
+
+function openAnalyticsPreferences() {
+    analyticsConsentMemory = null;
+    const banner = document.getElementById('analyticsConsentBanner');
+    if (!banner) return;
+    try { localStorage.removeItem(ANALYTICS_CONSENT_KEY); } catch (error) {}
+    banner.hidden = false;
+}
+
+function getCurrentAnalyticsPage() {
+    if (window.location.hash.startsWith('#shared-chart=')) return 'shared';
+    const active = document.querySelector('.screen.active');
+    return active && active.id === 'screen-ascendant' ? 'natal' :
+        active && active.id === 'screen-about' ? 'about' : 'horoscope';
+}
+
 
 
 function readSavedNatalCharts() {
@@ -195,6 +270,7 @@ function saveCurrentNatalChart() {
     const result = document.getElementById('ascendantResult');
     if (result) result.innerHTML = renderNatalChart(currentNatalData);
     renderSavedNatalLibrary();
+    trackEvent('natal_chart_saved', 'natal');
 }
 
 function restoreSavedNatalChart(id) {
@@ -272,6 +348,7 @@ document.querySelectorAll('.sign-card').forEach(card => {
         document.querySelectorAll('.sign-card').forEach(c => c.classList.remove('active'));
         card.classList.add('active');
         currentSign = card.dataset.sign;
+        trackEvent('horoscope_sign_selected', 'horoscope');
         renderForecast();
     });
 });
@@ -456,6 +533,7 @@ function renderForecast() {
     container.querySelectorAll('.segment').forEach(btn => {
         btn.addEventListener('click', () => {
             currentPeriod = btn.dataset.period;
+            trackEvent('horoscope_period_selected', 'horoscope');
             renderForecast();
         });
     });
@@ -844,6 +922,7 @@ function openNatalSharePreview() {
     confirmButton.addEventListener('click', async () => {
         if (!checkbox.checked) return;
         const token = encodeSharedNatalData(shareData);
+        trackEvent('share_link_created', 'natal');
         const url = window.location.href.split('#')[0] + '#shared-chart=' + token;
         dialog.close(); dialog.remove();
         if (navigator.share) {
@@ -929,6 +1008,7 @@ function renderNatalChart(data) {
 }
 
 async function calculateAscendant() {
+    trackEvent('natal_calculation_started', 'natal');
     if (!document.getElementById('consentCheckbox').checked) {
         showAscendantError('Подтвердите согласие на обработку данных');
         return;
@@ -972,6 +1052,7 @@ async function calculateAscendant() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать натальную карту');
         currentNatalData = data;
+        trackEvent('natal_calculation_succeeded', 'natal');
         activeSavedChartId = null;
         currentNatalForTransits = {
             planets: data.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
@@ -979,6 +1060,7 @@ async function calculateAscendant() {
         };
         resultDiv.innerHTML = renderNatalChart(data);
     } catch (error) {
+        trackEvent('natal_calculation_failed', 'natal');
         showAscendantError(error.message || 'Ошибка соединения. Попробуйте позже.');
     } finally {
         btn.disabled = false;
@@ -1089,8 +1171,10 @@ async function calculatePersonalForecast(period) {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать персональный прогноз');
         result.innerHTML = renderPersonalForecast(data);
+        trackEvent('personal_forecast_succeeded', 'natal');
         saveForecastToHistory(period, data);
     } catch (error) {
+        trackEvent('personal_forecast_failed', 'natal');
         result.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуйте позже.') + '</p>';
     } finally {
         buttons.forEach(button => { button.disabled = false; });
@@ -1114,7 +1198,9 @@ async function calculatePersonalTransits() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать персональные транзиты');
         result.innerHTML = renderPersonalTransits(data);
+        trackEvent('personal_transits_succeeded', 'natal');
     } catch (error) {
+        trackEvent('personal_transits_failed', 'natal');
         result.innerHTML = '';
         const message = document.createElement('p');
         message.className = 'error-msg';
@@ -1140,8 +1226,15 @@ function openNatalScreenFromHash() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    renderAnalyticsConsent();
     if (!renderSharedNatalChartFromHash()) {
         renderSavedNatalLibrary();
         openNatalScreenFromHash();
     }
+    trackEvent('page_view', getCurrentAnalyticsPage());
+    document.querySelectorAll('.tab-item').forEach(tab => tab.addEventListener('click', () => trackEvent('tab_opened', tab.dataset.screen === 'ascendant' ? 'natal' : tab.dataset.screen)));
+    document.addEventListener('click', event => {
+        if (event.target.closest('.shared-chart-cta')) trackEvent('shared_chart_cta_clicked', 'shared');
+    });
+    if (window.location.hash.startsWith('#shared-chart=')) trackEvent('shared_chart_viewed', 'shared');
 });

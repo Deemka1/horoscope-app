@@ -579,6 +579,35 @@ export function calculatePersonalForecast(input) {
   };
 }
 
+
+const ANALYTICS_EVENT_NAMES = new Set([
+  "page_view", "tab_opened", "horoscope_sign_selected", "horoscope_period_selected",
+  "natal_calculation_started", "natal_calculation_succeeded", "natal_calculation_failed",
+  "personal_forecast_succeeded", "personal_forecast_failed",
+  "personal_transits_succeeded", "personal_transits_failed",
+  "natal_chart_saved", "share_link_created", "shared_chart_viewed", "shared_chart_cta_clicked"
+]);
+const ANALYTICS_PAGE_NAMES = new Set(["horoscope", "natal", "shared", "about"]);
+
+export function recordAnalyticsEvent(input, env) {
+  if (!input || !ANALYTICS_EVENT_NAMES.has(input.event) ||
+      !ANALYTICS_PAGE_NAMES.has(input.page) ||
+      typeof input.sessionId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.sessionId)) {
+    throw new TypeError("Некорректное событие аналитики");
+  }
+  if (!env.ASTRO_EVENTS || typeof env.ASTRO_EVENTS.writeDataPoint !== "function") {
+    throw new Error("Аналитика не настроена");
+  }
+  // Store only allowlisted event/page labels and an ephemeral random session key.
+  // Never accept or persist arbitrary client properties or birth/chart data.
+  env.ASTRO_EVENTS.writeDataPoint({
+    blobs: [input.event, input.page],
+    doubles: [1],
+    indexes: [input.sessionId]
+  });
+}
+
 function json(data, status, headers) {
   return new Response(JSON.stringify(data), {
     status,
@@ -631,6 +660,14 @@ export default {
 
     const url = new URL(request.url);
     try {
+      if (request.method === "POST" && url.pathname.endsWith("/analytics")) {
+        const contentLength = Number(request.headers.get("Content-Length") || 0);
+        if (contentLength > 1024) return json({ error: "Событие слишком большое" }, 413, headers);
+        const input = await request.json();
+        recordAnalyticsEvent(input, env);
+        return new Response(null, { status: 204, headers });
+      }
+
       if (request.method === "GET" && url.pathname.endsWith("/geocode")) {
         const query = (url.searchParams.get("q") ?? "").trim();
         if (query.length < 2 || query.length > 120) {
