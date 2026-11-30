@@ -597,7 +597,7 @@ test("Analytics accepts only allowlisted event metadata and writes no user paylo
   };
   recordAnalyticsEvent(input, env);
   assert.deepEqual(recorded, {
-    blobs: ["natal_calculation_succeeded", "natal"],
+    blobs: ["natal_calculation_succeeded", "natal", "direct"],
     doubles: [1],
     indexes: [input.sessionId]
   });
