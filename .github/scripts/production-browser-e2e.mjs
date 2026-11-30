@@ -118,7 +118,7 @@ try {
   const pickerState = await page.locator('#signPickerPanel').evaluate(node => ({
     open: node.open,
     label: node.querySelector('#signPickerSummaryLabel')?.textContent?.trim(),
-    gridHidden: !node.querySelector('.signs-grid')?.getClientRects().length
+    gridHidden: !node.querySelector('.signs-grid')?.checkVisibility()
   }));
   if (pickerState.open || pickerState.label !== 'Солнечный знак: Телец' || !pickerState.gridHidden) {
     throw new Error('Returning visitor sign picker should be compact and show the saved sign: ' + JSON.stringify(pickerState));
