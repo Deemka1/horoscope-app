@@ -2261,3 +2261,17 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .astro-event-top { align-items: flex-start; }
     .astro-event-card h4 { font-size: .9rem; }
 }
+
+
+/* Forecast history filters and return-to-today action */
+.history-toolbar{display:flex;flex-direction:column;gap:.55rem;margin:.8rem 0 .5rem}
+.history-filter-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.history-filter{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:42px;padding:.5rem .35rem;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.025);color:var(--text);font:500 .78rem 'Inter',sans-serif;cursor:pointer}
+.history-filter span{font-size:.68rem;color:var(--text-muted)}
+.history-filter.active{border-color:rgba(201,173,120,.65);background:rgba(201,173,120,.12);color:#e8d3aa}
+.history-filter.active span{color:#e8d3aa}
+.history-today-link{align-self:flex-end;min-height:40px;padding:.45rem .15rem;border:0;background:transparent;color:#d8c294;font:500 .84rem 'Inter',sans-serif;cursor:pointer}
+.history-filter-empty{padding:1.1rem;margin:1rem 0;border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.025)}
+.history-filter-empty h3{margin:0 0 .4rem;font-size:1rem}
+.history-filter-empty p{margin:0 0 .8rem;color:var(--text-muted);font-size:.86rem;line-height:1.5}
+@media(min-width:520px){.history-toolbar{flex-direction:row;align-items:center;justify-content:space-between}.history-today-link{white-space:nowrap}}
