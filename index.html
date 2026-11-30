@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.30.7">
+    <link rel="stylesheet" href="styles.css?v=2026.11.30.8">
 </head>
 <body>
     <div class="app">
@@ -149,7 +149,14 @@
             
         </div>
         
-        <nav class="tab-bar">
+        <aside class="analytics-consent-banner" id="analyticsConsentBanner" hidden aria-label="Настройки аналитики">
+        <p><strong>Помочь улучшить ASTRO?</strong> Можно разрешить обезличенную статистику этапов использования. Данные рождения и содержимое карты не собираются. Выбор можно изменить в разделе «О сервисе». <a href="./privacy.html" target="_blank" rel="noopener">Подробнее</a></p>
+        <div class="analytics-consent-actions">
+            <button type="button" class="segment" onclick="chooseAnalyticsConsent(false)">Не разрешать</button>
+            <button type="button" class="primary-btn" onclick="chooseAnalyticsConsent(true)">Разрешить</button>
+        </div>
+    </aside>
+    <nav class="tab-bar">
             <button class="tab-item active" data-screen="horoscope">
                 <span class="tab-icon">✦</span>
                 <span class="tab-label">Гороскоп</span>
@@ -165,6 +172,6 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.11.30.7"></script>
+    <script src="app.js?v=2026.11.30.8"></script>
 </body>
 </html>
