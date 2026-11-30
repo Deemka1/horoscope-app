@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.30.29">
+    <link rel="stylesheet" href="styles.css?v=2026.11.30.30">
 </head>
 <body>
     <div class="app">
@@ -78,68 +78,74 @@
                     <p class="natal-muted">Введите свои данные рождения. Мы не подставляем случайные дату и время: от них зависит точность расчёта.</p>
                 </div>
                 
-                <div class="form-group">
-                    <label class="form-label">Город рождения</label>
-                    <input type="text" class="form-input" id="cityInput" placeholder="Например, Москва" autocomplete="off" aria-describedby="citySearchStatus">
-                    <button type="button" class="city-search-btn" id="citySearchBtn" onclick="searchBirthCity()">Найти город</button>
-                    <div class="city-search-status" id="citySearchStatus" aria-live="polite"></div>
-                    <div class="city-suggestions" id="citySuggestions"></div>
-                </div>
-                
-                <div class="form-row">
+                <section class="natal-form-step" aria-labelledby="natalPlaceHeading">
+                    <div class="natal-form-step-heading"><span>01</span><div><h2 id="natalPlaceHeading">Где ты родился?</h2><p>Город нужен, чтобы определить координаты и исторический часовой пояс.</p></div></div>
                     <div class="form-group">
-                        <label class="form-label">День</label>
-                        <input type="number" class="form-input" id="dayInput" min="1" max="31" placeholder="ДД" required inputmode="numeric">
+                        <label class="form-label" for="cityInput">Город рождения</label>
+                        <input type="text" class="form-input" id="cityInput" placeholder="Например, Москва" autocomplete="off" aria-describedby="citySearchStatus">
+                        <button type="button" class="city-search-btn" id="citySearchBtn" onclick="searchBirthCity()">Найти город</button>
+                        <div class="city-search-status" id="citySearchStatus" aria-live="polite"></div>
+                        <div class="city-suggestions" id="citySuggestions"></div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label">Месяц</label>
-                        <input type="number" class="form-input" id="monthInput" min="1" max="12" placeholder="ММ" required inputmode="numeric">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Год</label>
-                        <input type="number" class="form-input" id="yearInput" min="1900" max="2030" placeholder="ГГГГ" required inputmode="numeric">
-                    </div>
-                </div>
-                
-                <div class="time-toggle">
-                    <input type="checkbox" id="approximateTime" onchange="toggleTimeInput()">
-                    <label for="approximateTime">Не помню точное время</label>
-                </div>
-                
-                <div id="exactTimeBlock">
+                </section>
+                <section class="natal-form-step" aria-labelledby="natalDateHeading">
+                    <div class="natal-form-step-heading"><span>02</span><div><h2 id="natalDateHeading">Когда ты родился?</h2><p>Укажи дату из свидетельства о рождении или другого надёжного источника.</p></div></div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label class="form-label">Часы</label>
-                            <input type="number" class="form-input" id="hourInput" min="0" max="23" placeholder="ЧЧ" inputmode="numeric">
+                            <label class="form-label" for="dayInput">День</label>
+                            <input type="number" class="form-input" id="dayInput" min="1" max="31" placeholder="ДД" required inputmode="numeric">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Минуты</label>
-                            <input type="number" class="form-input" id="minuteInput" min="0" max="59" placeholder="ММ" inputmode="numeric">
+                            <label class="form-label" for="monthInput">Месяц</label>
+                            <input type="number" class="form-input" id="monthInput" min="1" max="12" placeholder="ММ" required inputmode="numeric">
                         </div>
-                        <div class="form-group"></div>
+                        <div class="form-group">
+                            <label class="form-label" for="yearInput">Год</label>
+                            <input type="number" class="form-input" id="yearInput" min="1900" max="2030" placeholder="ГГГГ" required inputmode="numeric">
+                        </div>
                     </div>
-                </div>
-                
-                <div id="approximateTimeBlock" class="hidden">
-                    <div class="form-group">
-                        <label class="form-label">Примерное время</label>
-                        <select class="form-select" id="timeOfDay">
-                            <option value="09:00">Утро (06-12)</option>
-                            <option value="15:00" selected>День (12-18)</option>
-                            <option value="21:00">Вечер (18-00)</option>
-                            <option value="03:00">Ночь (00-06)</option>
-                        </select>
+                </section>
+                <section class="natal-form-step" aria-labelledby="natalTimeHeading">
+                    <div class="natal-form-step-heading"><span>03</span><div><h2 id="natalTimeHeading">Во сколько?</h2><p>Точное время влияет на Асцендент и дома. Если не знаешь его, выбери примерный период.</p></div></div>
+                    <div class="time-toggle">
+                        <input type="checkbox" id="approximateTime" onchange="toggleTimeInput()">
+                        <label for="approximateTime">Не помню точное время</label>
                     </div>
-                </div>
-                
-                <div class="consent-block">
-                    <input type="checkbox" id="consentCheckbox">
-                    <label for="consentCheckbox">
-                        Согласен на передачу данных для расчёта. Сохранение на устройстве — только по отдельному нажатию. <a href="./privacy.html" target="_blank">Политика</a>
-                    </label>
-                </div>
-                
-                <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать натальную карту</button>
+                    <div id="exactTimeBlock">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="hourInput">Часы</label>
+                                <input type="number" class="form-input" id="hourInput" min="0" max="23" placeholder="ЧЧ" inputmode="numeric">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="minuteInput">Минуты</label>
+                                <input type="number" class="form-input" id="minuteInput" min="0" max="59" placeholder="ММ" inputmode="numeric">
+                            </div>
+                            <div class="form-group"></div>
+                        </div>
+                    </div>
+                    <div id="approximateTimeBlock" class="hidden">
+                        <div class="form-group">
+                            <label class="form-label" for="timeOfDay">Примерное время</label>
+                            <select class="form-select" id="timeOfDay">
+                                <option value="09:00">Утро (06-12)</option>
+                                <option value="15:00" selected>День (12-18)</option>
+                                <option value="21:00">Вечер (18-00)</option>
+                                <option value="03:00">Ночь (00-06)</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+                <section class="natal-form-submit">
+                    <div class="consent-block">
+                        <input type="checkbox" id="consentCheckbox">
+                        <label for="consentCheckbox">
+                            Согласен на передачу данных для расчёта. Сохранение на устройстве — только по отдельному нажатию. <a href="./privacy.html" target="_blank" rel="noopener">Политика</a>
+                        </label>
+                    </div>
+                    <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать натальную карту</button>
+                    <p class="natal-form-privacy-note">Данные рождения передаются только для расчёта. Сохранить карту в этом браузере можно отдельно после построения.</p>
+                </section>
                 <div id="ascendantResult"></div>
                 <div id="savedNatalLibrary"></div>
             </div>
