@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "23 */12 * * *"
+  pull_request:
+    paths:
+      - ".github/scripts/production-browser-e2e.mjs"
+      - ".github/workflows/production-browser-e2e.yml"
   push:
     branches: [main]
     paths:
