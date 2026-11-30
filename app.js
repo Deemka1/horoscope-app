@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.11';
+const VERSION = '2026.11.30.12';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -322,6 +322,7 @@ function restoreSavedNatalChart(id) {
     if (!chart) return;
     activeSavedChartId = chart.id;
     currentNatalData = chart.natalData;
+    lifeSpheresData = null;
     currentNatalForTransits = {
         planets: chart.natalData.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
         ascendant: { longitude: chart.natalData.ascendant.longitude }
@@ -384,6 +385,7 @@ document.querySelectorAll('.tab-item').forEach(tab => {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById('screen-' + screenId).classList.add('active');
         document.querySelector('.content').scrollTop = 0;
+        if (screenId === 'spheres') renderLifeSpheres();
     });
 });
 
@@ -1061,6 +1063,7 @@ async function calculateAscendant() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать натальную карту');
         currentNatalData = data;
+        lifeSpheresData = null;
         trackEvent('natal_calculation_succeeded', 'natal');
         activeSavedChartId = null;
         currentNatalForTransits = {
@@ -1159,6 +1162,135 @@ function renderPersonalForecast(data) {
         (activeDays || '<span class="natal-muted">В контрольных точках активных аспектов нет.</span>') +
         '</div><p class="natal-footnote">' + escapeHtml(calculation.method || '') +
         ' Интерпретация астрологических символов не является научным прогнозом событий.</p></div>';
+}
+
+const LIFE_SPHERES = {
+    relationships: {
+        title: 'Отношения',
+        subtitle: 'Романтика, партнёрство, близость и доверие',
+        houses: [5, 7, 8],
+        houseNames: '5-й, 7-й и 8-й дома'
+    },
+    career: {
+        title: 'Карьера',
+        subtitle: 'Работа, профессиональные цели и сотрудничество',
+        houses: [6, 10, 11],
+        houseNames: '6-й, 10-й и 11-й дома'
+    },
+    money: {
+        title: 'Деньги',
+        subtitle: 'Личные ресурсы, общие финансы и долгосрочные цели',
+        houses: [2, 8, 10],
+        houseNames: '2-й, 8-й и 10-й дома'
+    },
+    energy: {
+        title: 'Энергия',
+        subtitle: 'Личная инициатива, повседневный ритм и восстановление',
+        houses: [1, 6, 12],
+        houseNames: '1-й, 6-й и 12-й дома'
+    }
+};
+let currentLifeSphere = 'relationships';
+let currentLifePeriod = 'week';
+let lifeSpheresData = null;
+
+function renderLifeSpheres() {
+    const container = document.getElementById('lifeSpheresContent');
+    if (!container) return;
+    const sphere = LIFE_SPHERES[currentLifeSphere];
+    const buttons = Object.entries(LIFE_SPHERES).map(([key, item]) =>
+        '<button type="button" class="sphere-choice ' + (key === currentLifeSphere ? 'active' : '') +
+        '" data-sphere="' + key + '">' + item.title + '</button>'
+    ).join('');
+    const periods = [['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц']].map(([key, label]) =>
+        '<button type="button" class="segment ' + (key === currentLifePeriod ? 'active' : '') +
+        '" data-sphere-period="' + key + '">' + label + '</button>'
+    ).join('');
+    let content = '<div class="sphere-switcher" aria-label="Сфера жизни">' + buttons + '</div>' +
+        '<div class="forecast-period-buttons sphere-periods">' + periods + '</div>';
+    if (!currentNatalForTransits) {
+        content += '<section class="sphere-empty"><h3>Сначала нужна натальная карта</h3>' +
+            '<p>Сферы рассчитываются по домам и планетам именно вашей карты. Общий прогноз не выдаётся за персональный.</p>' +
+            '<button type="button" class="primary-btn" id="sphereNatalCta">Построить натальную карту</button></section>';
+    } else if (!lifeSpheresData) {
+        content += '<section class="sphere-empty"><h3>' + sphere.title + '</h3><p>' + sphere.subtitle +
+            '</p><p>Выбранный период: ' + ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]) +
+            '.</p><button type="button" class="primary-btn" id="sphereLoadBtn">Рассчитать мой прогноз</button>' +
+            '<p class="sphere-note">Используются транзиты к натальным планетам и дома вашей карты.</p></section>';
+    } else {
+        const events = (Array.isArray(lifeSpheresData.events) ? lifeSpheresData.events : [])
+            .filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)));
+        const narrative = lifeSpheresData.narrative || {};
+        content += '<section class="sphere-summary"><span class="forecast-label">Персональная сфера · ' +
+            ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]) + '</span>' +
+            '<h3>' + sphere.title + '</h3><p>' + sphere.subtitle + '</p>' +
+            (narrative.overview ? '<p class="sphere-overview">' + escapeHtml(narrative.overview) + '</p>' : '') +
+            '<p class="sphere-method">Связанные дома натальной карты: ' + sphere.houseNames + '</p></section>';
+        if (events.length) {
+            content += '<p class="sphere-count">Найдено значимых транзитных тем: ' + events.length + '</p>' +
+                events.map(event => {
+                    const interpretation = event.interpretation || {};
+                    const closest = event.closestAt ? new Date(event.closestAt).toLocaleDateString('ru-RU', {day:'numeric',month:'long'}) : '';
+                    return '<article class="sphere-event"><div class="sphere-event-top"><strong>' +
+                        escapeHtml(event.transitPlanet || 'Транзит') + ' · ' + escapeHtml(event.aspect || '') +
+                        ' · ' + escapeHtml(event.natalPlanet || 'натальная планета') + '</strong><span>' +
+                        escapeHtml(closest) + '</span></div><h4>' + escapeHtml(interpretation.title || 'Тема периода') +
+                        '</h4><p>' + escapeHtml(interpretation.meaning || 'Аспект подчёркивает взаимодействие планетных тем.') +
+                        '</p><p><strong>Возможный конструктивный шаг:</strong> ' +
+                        escapeHtml(interpretation.advice || 'Наблюдайте за обстоятельствами и выбирайте действия осознанно.') +
+                        '</p><p class="sphere-event-house">Натальный дом ' + escapeHtml(event.natalHouse) +
+                        ' · ' + escapeHtml(event.phase || interpretation.phase || '') + '</p></article>';
+                }).join('');
+        } else {
+            content += '<section class="sphere-empty"><h3>Ярко выраженных аспектов пока нет</h3>' +
+                '<p>В выбранном периоде расчёт не обнаружил транзитных аспектов к натальным планетам в домах этой сферы. Это не означает, что в жизни ничего не происходит.</p>' +
+                '<p class="sphere-note">Для контекста можно открыть общий персональный прогноз во вкладке «Натальная карта».</p></section>';
+        }
+        content += '<p class="sphere-disclaimer">Это астрологическая интерпретация транзитов, а не обещание событий и не рекомендация принимать финансовые, медицинские или иные важные решения.</p>';
+    }
+    container.innerHTML = content;
+    container.querySelectorAll('[data-sphere]').forEach(button => button.addEventListener('click', () => {
+        currentLifeSphere = button.dataset.sphere;
+        renderLifeSpheres();
+    }));
+    container.querySelectorAll('[data-sphere-period]').forEach(button => button.addEventListener('click', () => {
+        currentLifePeriod = button.dataset.spherePeriod;
+        lifeSpheresData = null;
+        renderLifeSpheres();
+    }));
+    const natalCta = document.getElementById('sphereNatalCta');
+    if (natalCta) natalCta.addEventListener('click', openNatalCalculator);
+    const loadButton = document.getElementById('sphereLoadBtn');
+    if (loadButton) loadButton.addEventListener('click', calculateLifeSpheres);
+}
+
+async function calculateLifeSpheres() {
+    const container = document.getElementById('lifeSpheresContent');
+    if (!currentNatalForTransits || !container) {
+        renderLifeSpheres();
+        return;
+    }
+    const button = document.getElementById('sphereLoadBtn');
+    if (button) { button.disabled = true; button.textContent = 'Рассчитываем…'; }
+    try {
+        const response = await fetch(`${ASTRO_API}/forecast`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ natal: currentNatalForTransits, period: currentLifePeriod })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать сферы жизни');
+        lifeSpheresData = data;
+        trackEvent('personal_forecast_succeeded', 'spheres');
+    } catch (error) {
+        lifeSpheresData = null;
+        container.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуйте ещё раз.') + '</p>' +
+            '<button type="button" class="segment" id="sphereRetryBtn">Повторить расчёт</button>';
+        const retry = document.getElementById('sphereRetryBtn');
+        if (retry) retry.addEventListener('click', calculateLifeSpheres);
+        return;
+    }
+    renderLifeSpheres();
 }
 
 async function calculatePersonalForecast(period) {

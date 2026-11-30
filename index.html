@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.30.10">
+    <link rel="stylesheet" href="styles.css?v=2026.11.30.11">
 </head>
 <body>
     <div class="app">
@@ -128,6 +128,15 @@
                 <div id="savedNatalLibrary"></div>
             </div>
             
+            <div class="screen" id="screen-spheres">
+                <div class="screen-header">
+                    <p class="screen-brand">ASTRO · ПЕРСОНАЛЬНЫЙ РАЗБОР</p>
+                    <h1 class="screen-title">Сферы жизни</h1>
+                    <p class="screen-subtitle">Посмотри, какие транзитные темы затрагивают отношения, карьеру, деньги и энергию в твоей натальной карте.</p>
+                </div>
+                <div id="lifeSpheresContent" aria-live="polite"></div>
+            </div>
+
             <div class="screen" id="screen-about">
                 <div class="screen-header">
                     <h1 class="screen-title">О сервисе</h1>
@@ -178,6 +187,10 @@
                 <span class="tab-icon">✦</span>
                 <span class="tab-label">Гороскоп</span>
             </button>
+            <button class="tab-item" data-screen="spheres">
+                <span class="tab-icon">✧</span>
+                <span class="tab-label">Сферы</span>
+            </button>
             <button class="tab-item" data-screen="ascendant">
                 <span class="tab-icon">◐</span>
                 <span class="tab-label">Натальная карта</span>
@@ -189,6 +202,6 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.11.30.13"></script>
+    <script src="app.js?v=2026.11.30.14"></script>
 </body>
 </html>
