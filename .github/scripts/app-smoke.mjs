@@ -125,4 +125,24 @@ const badOrigin = await fetch(`${api}/transits`, {
 });
 if (badOrigin.status !== 403) throw new Error(`Unexpected disallowed-origin response: HTTP ${badOrigin.status}`);
 console.log("CORS_REJECTION_OK", JSON.stringify({ status: badOrigin.status }));
+
+// One fixed synthetic UUID makes the deployment probe identifiable and filterable.
+const analyticsProbe = await fetch(`${api}/analytics`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    event: "page_view",
+    page: "about",
+    sessionId: "a8d7e3c2-91b4-4f66-9a20-123456789abc"
+  })
+});
+if (analyticsProbe.status !== 204) {
+  const body = await analyticsProbe.text();
+  throw new Error(`Production analytics probe failed: HTTP ${analyticsProbe.status}: ${body.slice(0, 300)}`);
+}
+if (analyticsProbe.headers.get("access-control-allow-origin") !== origin) {
+  throw new Error("Production analytics probe: CORS header mismatch");
+}
+console.log("PRODUCTION_ANALYTICS_WRITE_OK", JSON.stringify({ status: analyticsProbe.status }));
+
 console.log("ASTRO_END_TO_END_SMOKE_OK");
