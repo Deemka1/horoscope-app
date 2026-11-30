@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const BASE_URL = process.env.ASTRO_BASE_URL || 'https://deemka1.github.io/horoscope-app/';
 const API_URL = 'https://astro-calc.fit-for.workers.dev';
@@ -31,7 +32,10 @@ try {
     await page.waitForFunction(() => document.querySelector('#analyticsConsentBanner')?.hidden === true);
     const firstEvent = await Promise.race([firstAnalyticsEvent, new Promise((_, reject) => setTimeout(() => reject(new Error('Analytics event timeout')), 5000))]);
     if (!firstEvent || firstEvent.event !== 'page_view') throw new Error('Analytics opt-in did not send the page_view event');
-    if (Object.keys(firstEvent).sort().join(',') !== 'event,page,sessionId') throw new Error('Analytics payload contains unexpected fields');
+    if (Object.keys(firstEvent).sort().join(',') !== 'event,page,sessionId,source') throw new Error('Analytics payload contains unexpected fields');
+    if (!['direct', 'youtube', 'tiktok', 'instagram', 'pinterest', 'telegram', 'vk', 'dzen', 'search', 'other'].includes(firstEvent.source)) {
+      throw new Error('Analytics payload contains an unsupported acquisition source');
+    }
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(firstEvent.sessionId)) throw new Error('Analytics session ID is not an ephemeral UUID');
     console.log('BROWSER_ANALYTICS_OPT_IN_PRIVACY_OK');
   }
@@ -66,6 +70,34 @@ try {
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('.saved-chart-card').waitFor();
   console.log('BROWSER_LOCAL_SAVE_OK');
+
+  // Backup round trip: export -> delete local copy -> import -> restore chart.
+  await page.locator('#savedNatalLibrary .natal-backup-actions').waitFor();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Скачать резервную копию' }).click();
+  const backupDownload = await downloadPromise;
+  if (!/^astro-natal-backup-\d{4}-\d{2}-\d{2}\.json$/.test(backupDownload.suggestedFilename())) {
+    throw new Error('Backup download has an unexpected filename');
+  }
+  const backupText = await readFile(await backupDownload.path(), 'utf8');
+  const backup = JSON.parse(backupText);
+  if (backup.format !== 'astro-natal-backup' || backup.version !== 1 || !Array.isArray(backup.charts) || backup.charts.length !== 1) {
+    throw new Error('Exported backup does not contain the saved natal chart');
+  }
+  await page.locator('.saved-delete-chart-btn').first().click();
+  await page.locator('.saved-chart-card').waitFor({ state: 'detached' });
+  await page.getByText('Здесь появятся карты и история прогнозов').waitFor();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#natalBackupFile').setInputFiles({
+    name: backupDownload.suggestedFilename(),
+    mimeType: 'application/json',
+    buffer: Buffer.from(backupText)
+  });
+  await page.locator('.saved-chart-card').waitFor();
+  await page.locator('.saved-open-btn').first().click();
+  await page.locator('#ascendantResult .natal-result').waitFor();
+  await page.locator('.natal-wheel').waitFor();
+  console.log('BROWSER_BACKUP_DELETE_IMPORT_RESTORE_OK');
 
   // Share preview requires explicit consent and must generate a share URL.
   await page.getByRole('button', { name: 'Поделиться натальной картой' }).click();
