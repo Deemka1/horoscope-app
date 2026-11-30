@@ -133,6 +133,7 @@ const analyticsProbe = await fetch(`${api}/analytics`, {
   body: JSON.stringify({
     event: "page_view",
     page: "about",
+    source: "youtube",
     sessionId: "a8d7e3c2-91b4-4f66-9a20-123456789abc"
   })
 });
@@ -143,6 +144,6 @@ if (analyticsProbe.status !== 204) {
 if (analyticsProbe.headers.get("access-control-allow-origin") !== origin) {
   throw new Error("Production analytics probe: CORS header mismatch");
 }
-console.log("PRODUCTION_ANALYTICS_WRITE_OK", JSON.stringify({ status: analyticsProbe.status }));
+console.log("PRODUCTION_ANALYTICS_SOURCE_WRITE_OK", JSON.stringify({ status: analyticsProbe.status, source: "youtube" }));
 
 console.log("ASTRO_END_TO_END_SMOKE_OK");
