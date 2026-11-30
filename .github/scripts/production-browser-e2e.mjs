@@ -103,7 +103,7 @@ try {
 
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
-  await page.locator('.saved-chart-card').waitFor();
+  await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
   console.log('BROWSER_LOCAL_SAVE_OK');
 
 
@@ -122,7 +122,7 @@ try {
     throw new Error('Exported backup does not contain the saved natal chart');
   }
   await page.locator('.saved-delete-chart-btn').first().click();
-  await page.locator('.saved-chart-card').waitFor({ state: 'detached' });
+  await page.locator('#savedNatalLibrary .saved-chart-card').waitFor({ state: 'detached' });
   await page.getByText('Здесь появятся карты и история прогнозов').waitFor();
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#natalBackupFile').setInputFiles({
@@ -130,7 +130,7 @@ try {
     mimeType: 'application/json',
     buffer: Buffer.from(backupText)
   });
-  await page.locator('.saved-chart-card').waitFor();
+  await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
   await page.locator('.saved-open-btn').first().click();
   await page.locator('#ascendantResult .natal-result').waitFor();
   await page.locator('.natal-wheel').waitFor();
