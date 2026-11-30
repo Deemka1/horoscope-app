@@ -1,0 +1,40 @@
+name: ASTRO Production Smoke
+
+on:
+  pull_request:
+    paths:
+      - ".github/scripts/app-smoke.mjs"
+      - ".github/workflows/production-smoke.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "app.js"
+      - "styles.css"
+      - "horoscope.json"
+      - ".github/scripts/app-smoke.mjs"
+      - ".github/workflows/production-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-production-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run end-to-end production smoke tests
+        run: node .github/scripts/app-smoke.mjs
