@@ -232,6 +232,21 @@ try {
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
+  // Recalculate a daily forecast after saving so it is captured in this chart's local history.
+  await page.locator('.forecast-period-buttons .segment').filter({ hasText: /^День$/ }).last().click();
+  await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
+  await page.locator('.tab-item[data-screen="history"]').tap();
+  await page.locator('#savedHistoryContent [data-history-filter="all"]').waitFor();
+  if (await page.locator('#savedHistoryContent .history-entry').count() < 1) {
+    throw new Error('A saved daily personal forecast must appear in local history');
+  }
+  await page.locator('#savedHistoryContent [data-history-filter="week"]').click();
+  await page.locator('#savedHistoryContent .history-filter-empty').waitFor();
+  await page.locator('#savedHistoryContent .history-filter-empty [data-history-filter="all"]').click();
+  await page.locator('#savedHistoryContent .history-entry').first().waitFor();
+  await page.locator('#savedHistoryContent #historyTodayBtn').click();
+  await page.locator('#screen-horoscope.active').waitFor();
+  console.log('BROWSER_HISTORY_FILTERS_AND_TODAY_RETURN_OK');
   console.log('BROWSER_LOCAL_SAVE_OK');
 
 
