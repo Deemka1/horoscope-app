@@ -391,6 +391,90 @@ export function calculateTransits(input) {
   };
 }
 
+
+const FORECAST_PERIODS = {
+  day: { days: 1, stepHours: 6, label: "день" },
+  week: { days: 7, stepHours: 12, label: "неделю" },
+  month: { days: 30, stepHours: 24, label: "месяц" }
+};
+
+/**
+ * Samples personal transits across a bounded forecast window.
+ * Events are observational windows between samples, not claimed exact aspect times.
+ */
+export function calculatePersonalForecast(input) {
+  const period = FORECAST_PERIODS[input?.period];
+  if (!period) throw new RangeError("Выберите период: day, week или month");
+  if (!input?.natal) throw new TypeError("Не передана натальная карта");
+
+  const start = input.moment === undefined ? new Date() : new Date(input.moment);
+  if (Number.isNaN(start.getTime())) throw new RangeError("Некорректная дата прогноза");
+
+  const stepMs = period.stepHours * 60 * 60 * 1000;
+  const sampleCount = Math.ceil(period.days * 24 / period.stepHours);
+  const eventMap = new Map();
+  const snapshots = [];
+
+  for (let index = 0; index < sampleCount; index += 1) {
+    const moment = new Date(start.getTime() + index * stepMs);
+    const transit = calculateTransits({ natal: input.natal, moment });
+    snapshots.push({
+      moment: moment.toISOString(),
+      activeAspects: transit.aspects.length,
+      moonSign: transit.transitPlanets.find((planet) => planet.key === "moon")?.sign ?? null
+    });
+
+    for (const aspect of transit.aspects) {
+      const key = [aspect.transitKey, aspect.natalKey, aspect.aspect].join(":");
+      const existing = eventMap.get(key);
+      if (!existing) {
+        eventMap.set(key, {
+          transitPlanet: aspect.transitPlanet,
+          transitKey: aspect.transitKey,
+          natalPlanet: aspect.natalPlanet,
+          natalKey: aspect.natalKey,
+          aspect: aspect.aspect,
+          natalHouse: aspect.natalHouse,
+          firstSeen: moment.toISOString(),
+          lastSeen: moment.toISOString(),
+          closestAt: moment.toISOString(),
+          closestOrb: aspect.orb,
+          sampleCount: 1,
+          phase: aspect.phase,
+          transitRetrograde: aspect.transitRetrograde
+        });
+      } else {
+        existing.lastSeen = moment.toISOString();
+        existing.sampleCount += 1;
+        if (aspect.orb < existing.closestOrb) {
+          existing.closestOrb = aspect.orb;
+          existing.closestAt = moment.toISOString();
+          existing.phase = aspect.phase;
+        }
+        existing.transitRetrograde = aspect.transitRetrograde;
+      }
+    }
+  }
+
+  const events = [...eventMap.values()].sort((a, b) =>
+    b.sampleCount - a.sampleCount || a.closestOrb - b.closestOrb
+  );
+
+  return {
+    calculation: {
+      start: start.toISOString(),
+      end: new Date(start.getTime() + (period.days * 24 - period.stepHours) * 60 * 60 * 1000).toISOString(),
+      period: input.period,
+      label: period.label,
+      sampleStepHours: period.stepHours,
+      sampleCount,
+      method: "Транзиты рассчитаны в равномерных временных срезах; даты событий показывают окно наблюдения, а не точное время аспекта."
+    },
+    snapshots,
+    events
+  };
+}
+
 function json(data, status, headers) {
   return new Response(JSON.stringify(data), {
     status,
@@ -450,6 +534,11 @@ export default {
         }
         const places = await geocode(query);
         return json({ places }, 200, headers);
+      }
+
+      if (request.method === "POST" && url.pathname.endsWith("/forecast")) {
+        const input = await request.json();
+        return json(calculatePersonalForecast(input), 200, headers);
       }
 
       if (request.method === "POST" && url.pathname.endsWith("/transits")) {

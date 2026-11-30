@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.1';
+const VERSION = '2026.11.30.2';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -532,9 +532,12 @@ function renderNatalChart(data) {
         '<details class="natal-details"><summary>Главные аспекты · ' + data.aspects.length + '</summary>' +
         '<div class="natal-interpretation-list">' + reading.aspects + '</div></details>' +
         
-        '<section class="personal-transits-section"><h4>Персональные транзиты</h4>' +
-        '<p class="natal-muted">Посмотрим, как сегодняшнее положение планет соотносится именно с вашей натальной картой.</p>' +
-        '<button type="button" class="primary-btn transit-calc-btn" id="transitCalcBtn" onclick="calculatePersonalTransits()">Рассчитать транзиты на сейчас</button>' +
+        '<section class="personal-transits-section"><h4>Персональный прогноз</h4>' +
+        '<p class="natal-muted">Прогноз строится по транзитам к вашим натальным планетам и домам. Выберите период:</p>' +
+        '<div class="forecast-period-buttons">' +
+        '<button type="button" class="segment active" onclick="calculatePersonalForecast(\'day\')">День</button>' +
+        '<button type="button" class="segment" onclick="calculatePersonalForecast(\'week\')">Неделя</button>' +
+        '<button type="button" class="segment" onclick="calculatePersonalForecast(\'month\')">Месяц</button></div>' +
         '<div id="personalTransitResult" aria-live="polite"></div></section>' +
 '<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Трактовки описывают символические астрологические значения, а не научную диагностику или неизбежные события. Время UTC: ' +
         escapeHtml(data.calculation.utc) + '.</p></div>';
@@ -638,6 +641,59 @@ function renderPersonalTransits(data) {
         '</div><h5>Ваши активные аспекты · ' + data.aspects.length + '</h5>' +
         (aspects || '<p class="natal-muted">На выбранный момент нет точных мажорных аспектов в заданных орбисах.</p>') +
         '<p class="natal-footnote">Астрологическая интерпретация символическая и не предсказывает неизбежные события.</p></div>';
+}
+
+
+function renderPersonalForecast(data) {
+    const periodNames = { day: 'на день', week: 'на неделю', month: 'на месяц' };
+    const events = data.events.slice(0, 12).map(event => {
+        const first = new Date(event.firstSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const last = new Date(event.lastSeen).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const closest = new Date(event.closestAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        return '<article class="transit-aspect-card"><div class="transit-aspect-title"><strong>' +
+            escapeHtml(event.transitPlanet) + ' · ' + escapeHtml(event.aspect) + ' · ' + escapeHtml(event.natalPlanet) +
+            '</strong><span>орб ' + Number(event.closestOrb).toFixed(2) + '°</span></div>' +
+            '<p>Ближайший срез: ' + escapeHtml(closest) + ' · ' + escapeHtml(event.phase) +
+            '<br>Окно активности по расчётам: ' + escapeHtml(first) + ' — ' + escapeHtml(last) +
+            '<br>Затронутая сфера натальной карты: ' + event.natalHouse + '-й дом.</p></article>';
+    }).join('');
+    const activeDays = data.snapshots.map((sample, index) => sample.activeAspects > 0
+        ? '<span class="forecast-sample-chip">' + escapeHtml(new Date(sample.moment).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })) +
+          ': ' + sample.activeAspects + '</span>' : '').filter(Boolean).join('');
+    return '<div class="transit-result"><p class="transit-time">Персональный прогноз ' +
+        (periodNames[data.calculation.period] || '') + ' · ' + data.calculation.sampleCount +
+        ' астрономических срезов</p><h5>Главные транзитные темы</h5>' +
+        (events || '<p class="natal-muted">В выбранном периоде не обнаружено аспектов в заданных орбисах. Это не означает отсутствия важных событий.</p>') +
+        '<h5>Динамика по датам</h5><div class="forecast-sample-list">' +
+        (activeDays || '<span class="natal-muted">В контрольных точках активных аспектов нет.</span>') +
+        '</div><p class="natal-footnote">' + escapeHtml(data.calculation.method) +
+        ' Интерпретация астрологических символов не является научным прогнозом событий.</p></div>';
+}
+
+async function calculatePersonalForecast(period) {
+    const result = document.getElementById('personalTransitResult');
+    const buttons = document.querySelectorAll('.forecast-period-buttons .segment');
+    if (!currentNatalForTransits || !result) return;
+    buttons.forEach(button => {
+        button.classList.toggle('active', button.textContent.trim().toLowerCase() ===
+            ({ day: 'день', week: 'неделя', month: 'месяц' }[period]));
+        button.disabled = true;
+    });
+    result.innerHTML = '<p class="natal-muted">Рассчитываем транзиты на выбранный период…</p>';
+    try {
+        const response = await fetch(`${ASTRO_API}/forecast`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ natal: currentNatalForTransits, period })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать персональный прогноз');
+        result.innerHTML = renderPersonalForecast(data);
+    } catch (error) {
+        result.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуйте позже.') + '</p>';
+    } finally {
+        buttons.forEach(button => { button.disabled = false; });
+    }
 }
 
 async function calculatePersonalTransits() {
