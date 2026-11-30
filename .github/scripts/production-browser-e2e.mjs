@@ -171,6 +171,29 @@ try {
   await page.locator('#personalTransitResult .personal-forecast-stats').waitFor();
   await page.locator('#personalTransitResult .astro-events-section').waitFor();
   await page.locator('#personalTransitResult .astro-event-timeline, #personalTransitResult .astro-events-empty').waitFor();
+  const eventShareButtons = page.locator('#personalTransitResult [data-share-event]');
+  if (await eventShareButtons.count()) {
+    await page.evaluate(() => {
+      window.__astroEventSharePayload = null;
+      Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+      Object.defineProperty(navigator, 'share', { configurable: true, value: async payload => { window.__astroEventSharePayload = payload; } });
+    });
+    await eventShareButtons.first().tap();
+    await page.waitForFunction(() => Boolean(window.__astroEventSharePayload));
+    const eventPayload = await page.evaluate(() => ({
+      text: window.__astroEventSharePayload.text,
+      url: window.__astroEventSharePayload.url,
+      fileType: window.__astroEventSharePayload.files?.[0]?.type,
+      fileName: window.__astroEventSharePayload.files?.[0]?.name
+    }));
+    if (!eventPayload.url?.includes('/horoscope-app/') || eventPayload.fileType !== 'image/png' ||
+        eventPayload.fileName !== 'astro-prognoz.png' || !eventPayload.text?.includes('https://deemka1.github.io/horoscope-app/')) {
+      throw new Error('Transit event share must include an image and direct ASTRO link: ' + JSON.stringify(eventPayload));
+    }
+    console.log('BROWSER_TRANSIT_EVENT_SHARE_OK');
+  } else {
+    console.log('BROWSER_TRANSIT_EVENT_SHARE_SKIPPED_NO_EVENTS_IN_FIXTURE');
+  }
   await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Динамика по контрольным датам' }).waitFor();
   await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Методика и точность прогноза' }).waitFor();
   console.log('BROWSER_PERSONAL_FORECAST_OK');
