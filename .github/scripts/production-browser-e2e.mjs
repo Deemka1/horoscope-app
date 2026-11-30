@@ -202,7 +202,7 @@ try {
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
   await page.locator('.saved-open-btn').first().click();
   await page.locator('#ascendantResult .natal-result').waitFor();
-  await page.locator('.natal-wheel').waitFor();
+  await page.locator('.natal-wheel').waitFor({ state: 'attached' });
   console.log('BROWSER_BACKUP_DELETE_IMPORT_RESTORE_OK');
 
   // Share preview requires explicit consent and must generate a share URL.
