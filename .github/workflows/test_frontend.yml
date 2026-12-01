@@ -32,6 +32,42 @@ jobs:
           node --check app.js
           node --check pwa-install.js
           node --check sw.js
+      - name: Ensure secondary screens stay inside the scrollable content
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class ScreenLayoutParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.stack = []
+                  self.compatibility_found = False
+                  self.compatibility_inside_content = False
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id") == "screen-compatibility":
+                      self.compatibility_found = True
+                      self.compatibility_inside_content = any(
+                          parent_tag == "div" and "content" in parent_attrs.get("class", "").split()
+                          for parent_tag, parent_attrs in self.stack
+                      )
+                  if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
+                      self.stack.append((tag, attrs))
+
+              def handle_endtag(self, tag):
+                  for index in range(len(self.stack) - 1, -1, -1):
+                      if self.stack[index][0] == tag:
+                          del self.stack[index:]
+                          break
+
+          parser = ScreenLayoutParser()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          assert parser.compatibility_found, "Compatibility screen is missing"
+          assert parser.compatibility_inside_content, "Compatibility screen must be inside the scrollable .content container"
+          print("COMPATIBILITY_SCREEN_SCROLL_CONTAINER_OK")
+          PY
       # Keep the integration checks aligned with current app asset versions.
       - name: Check natal wheel integration
         run: |
