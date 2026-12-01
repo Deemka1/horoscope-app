@@ -41,7 +41,6 @@ console.log("PRODUCTION_SMOKE_OK", JSON.stringify({
   aspects: chart.aspects.length
 }));
 
-const natal = { planets: chart.planets.map(({ key, longitude }) => ({ key, longitude })), ascendant: { longitude: chart.ascendant.longitude } };
 const compatibilityChartResponse = await fetch(`${base}/calculate`, { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ place: { name: "New York compatibility smoke test", lat: 40.7128, lon: -74.0060 }, birth: { year: 1988, month: 8, day: 22, hour: 9, minute: 15, approximate: false } }) });
 if (!compatibilityChartResponse.ok) throw new Error(`Production second chart HTTP ${compatibilityChartResponse.status}: ${await compatibilityChartResponse.text()}`);
 const secondChart = await compatibilityChartResponse.json();
