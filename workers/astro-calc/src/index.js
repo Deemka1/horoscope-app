@@ -3,6 +3,7 @@ import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
 
 // Compatibility endpoint is included in this Worker build and covered by production smoke tests.
+// Deployment trigger: ensure Cloudflare builds the current branch head, not an older manual deployment.
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
