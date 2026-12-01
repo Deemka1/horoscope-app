@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.30.35">
+    <link rel="stylesheet" href="styles.css?v=2026.12.01.1">
 </head>
 <body>
     <div class="app">
@@ -169,6 +169,7 @@
             </div>
 
             <div class="screen" id="screen-about">
+<section class="about-section synastry-entry"><h2 class="about-title">Совместимость</h2><p class="about-text">Сравни две натальные карты: увидь темы притяжения, общения, эмоциональной близости и возможных различий.</p><button type="button" class="primary-btn" onclick="openCompatibilityScreen()">Рассчитать совместимость</button></section>
                 <div class="screen-header">
                     <h1 class="screen-title">О сервисе</h1>
                     <p class="screen-subtitle">Как это работает</p>
@@ -211,6 +212,12 @@
                 </div>
             </div>
             
+            
+            <div class="screen" id="screen-compatibility">
+            <div class="screen-header"><p class="screen-brand">ASTRO · ДВЕ НАТАЛЬНЫЕ КАРТЫ</p><h1 class="screen-title">Совместимость</h1><p class="screen-subtitle">Астрологические взаимодействия — не оценка отношений и не прогноз их судьбы. Это способ увидеть разные ритмы, сильные стороны и темы для диалога.</p></div>
+            <section class="synastry-panel"><h2>1. Твоя карта</h2><label for="synastryOwnChart">Выбери сохранённую натальную карту</label><select id="synastryOwnChart" class="synastry-input"></select><p id="synastryOwnHint" class="natal-muted"></p><button type="button" class="text-btn" onclick="openNatalCalculator()">Создать или сохранить свою карту</button></section>
+            <section class="synastry-panel"><h2>2. Данные второго человека</h2><label for="synastryCity">Город рождения</label><div class="synastry-city-row"><input id="synastryCity" class="synastry-input" type="text" autocomplete="off" placeholder="Например, Рига, Латвия"><button type="button" class="secondary-btn" id="synastryCitySearch" onclick="searchSynastryCity()">Найти</button></div><div id="synastryCityOptions" class="city-suggestions"></div><p id="synastryCityStatus" class="natal-muted" aria-live="polite">Выбери город из списка, чтобы учесть часовой пояс.</p><div class="synastry-fields"><div><label for="synastryBirthDate">Дата рождения</label><input class="synastry-input" id="synastryBirthDate" type="date" min="1900-01-01" max="2030-12-31"></div><div><label for="synastryBirthTime">Время рождения</label><input class="synastry-input" id="synastryBirthTime" type="time"></div></div><label class="synastry-check"><input type="checkbox" id="synastryApproximate"> Точное время неизвестно (дома и Асцендент второго человека не будем трактовать)</label></section>
+            <section class="synastry-panel"><label class="synastry-check"><input type="checkbox" id="synastryConsent"> Я согласен(на) передать данные второго человека для расчёта совместимости.</label><p class="natal-muted">Данные рождения нужны только для расчёта и не отправляются в аналитику. Вторая карта не сохраняется автоматически.</p><button type="button" class="primary-btn" id="synastryCalculate" onclick="calculateCompatibility()">Рассчитать взаимодействия</button><div id="synastryResult" aria-live="polite"></div></section></div>
         </div>
         
         <aside class="analytics-consent-banner" id="analyticsConsentBanner" hidden aria-label="Настройки аналитики">
@@ -220,7 +227,7 @@
             <button type="button" class="primary-btn" onclick="chooseAnalyticsConsent(true)">Разрешить</button>
         </div>
     </aside>
-    <nav class="tab-bar" aria-label="Основная навигация">
+<nav class="tab-bar" aria-label="Основная навигация">
             <button class="tab-item active" data-screen="horoscope" aria-label="Сегодня">
                 <span class="tab-icon" aria-hidden="true">✦</span>
                 <span class="tab-label">Сегодня</span>
@@ -244,7 +251,7 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.11.30.35"></script>
+    <script src="app.js?v=2026.12.01.1"></script>
     <script src="pwa-install.js?v=1"></script>
 </body>
 </html>

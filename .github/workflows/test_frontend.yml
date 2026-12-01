@@ -32,14 +32,88 @@ jobs:
           node --check app.js
           node --check pwa-install.js
           node --check sw.js
+      - name: Ensure secondary screens stay inside the scrollable content
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class ScreenLayoutParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.stack = []
+                  self.compatibility_found = False
+                  self.compatibility_inside_content = False
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id") == "screen-compatibility":
+                      self.compatibility_found = True
+                      self.compatibility_inside_content = any(
+                          parent_tag == "div" and "content" in parent_attrs.get("class", "").split()
+                          for parent_tag, parent_attrs in self.stack
+                      )
+                  if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
+                      self.stack.append((tag, attrs))
+
+              def handle_endtag(self, tag):
+                  for index in range(len(self.stack) - 1, -1, -1):
+                      if self.stack[index][0] == tag:
+                          del self.stack[index:]
+                          break
+
+          parser = ScreenLayoutParser()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          assert parser.compatibility_found, "Compatibility screen is missing"
+          assert parser.compatibility_inside_content, "Compatibility screen must be inside the scrollable .content container"
+          print("COMPATIBILITY_SCREEN_SCROLL_CONTAINER_OK")
+          PY
+      - name: Check compatibility UI request and result wiring
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          js = Path("app.js").read_text(encoding="utf-8")
+
+          required_html = [
+              'id="screen-compatibility"',
+              'id="synastryOwnChart"',
+              'id="synastryCity"',
+              'id="synastryBirthDate"',
+              'id="synastryBirthTime"',
+              'id="synastryApproximate"',
+              'id="synastryConsent"',
+              'id="synastryCalculate"',
+              'id="synastryResult"',
+              'onclick="openCompatibilityScreen()"',
+          ]
+          required_js = [
+              "function openCompatibilityScreen()",
+              "function renderSynastryChartOptions()",
+              "async function searchSynastryCity()",
+              "async function calculateCompatibility()",
+              "${ASTRO_API}/calculate",
+              "${ASTRO_API}/compatibility",
+              "data.calculation.houseOverlaysAvailable",
+              "data.houseOverlays",
+              "Планеты второго человека в твоих домах",
+              "Твои планеты в домах второго человека",
+              "Из-за приблизительного времени рождения",
+          ]
+          missing = [item for item in required_html if item not in html]
+          missing += [item for item in required_js if item not in js]
+          assert not missing, "Compatibility UI contract is incomplete: " + ", ".join(missing)
+          print("COMPATIBILITY_UI_REQUEST_AND_RESULT_WIRING_OK")
+          PY
       # Keep the integration checks aligned with current app asset versions.
       - name: Check natal wheel integration
         run: |
           grep -q "function buildNatalWheel(data)" app.js
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
-          grep -q "app.js?v=2026.11.30.35" index.html
-          grep -q "styles.css?v=2026.11.30.35" index.html
+          grep -q "app.js?v=2026.12.01.1" index.html
+          grep -q "styles.css?v=2026.12.01.1" index.html
           grep -q "Например, Москва" index.html
           ! grep -q 'id="cityInput"[^>]*value=' index.html
           ! grep -q 'id="dayInput"[^>]*value=' index.html
@@ -97,7 +171,7 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v14" sw.js
+          grep -q "astro-shell-v15" sw.js
           grep -q "horoscope.json?v=2026.11.30.26" sw.js
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html

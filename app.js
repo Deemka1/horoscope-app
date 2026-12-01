@@ -1,4 +1,4 @@
-const VERSION = '2026.11.30.30';
+const VERSION = '2026.12.01.1';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -2043,6 +2043,51 @@ async function calculatePersonalTransits() {
     }
 }
 
+
+
+let selectedSynastryPlace = null;
+function openCompatibilityScreen() {
+ document.querySelectorAll('.tab-item').forEach(tab=>tab.classList.toggle('active',tab.dataset.screen==='about'));
+ document.querySelectorAll('.screen').forEach(screen=>screen.classList.toggle('active',screen.id==='screen-compatibility'));
+ const content=document.querySelector('.content'); if(content) content.scrollTop=0;
+ renderSynastryChartOptions();
+}
+function renderSynastryChartOptions() {
+ const select=document.getElementById('synastryOwnChart'),hint=document.getElementById('synastryOwnHint'); if(!select)return;
+ const charts=readSavedNatalCharts();
+ select.innerHTML='<option value="">Выбери карту</option>'+charts.map(chart=>{const label=(chart.natalData.place?.name||'Моя карта')+' · '+(chart.natalData.calculation?.localTime||'дата рождения');return '<option value="'+escapeHtml(chart.id)+'">'+escapeHtml(label)+'</option>';}).join('');
+ if(activeSavedChartId&&charts.some(chart=>chart.id===activeSavedChartId))select.value=activeSavedChartId;
+ hint.textContent=charts.length?'Карта хранится только в этом браузере.':'Сначала построй и сохрани свою натальную карту на экране «Моя карта».';
+}
+document.getElementById('synastryCity')?.addEventListener('input',()=>{selectedSynastryPlace=null;document.getElementById('synastryCityStatus').textContent='';document.getElementById('synastryCityOptions').innerHTML='';});
+async function searchSynastryCity(){
+ const input=document.getElementById('synastryCity'),status=document.getElementById('synastryCityStatus'),options=document.getElementById('synastryCityOptions'),button=document.getElementById('synastryCitySearch'),query=input.value.trim();
+ if(query.length<2){status.textContent='Введите название города';return;}
+ button.disabled=true;button.textContent='Ищем…';options.innerHTML='';status.textContent='Определяем координаты и часовой пояс…';
+ try{const response=await fetch(`${ASTRO_API}/geocode?q=${encodeURIComponent(query)}`),data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось найти город');
+ (data.places||[]).forEach(place=>{const option=document.createElement('button');option.type='button';option.className='city-option';option.textContent=place.name;option.addEventListener('click',()=>{selectedSynastryPlace=place;input.value=place.name;options.innerHTML='';status.textContent='Место рождения выбрано';});options.appendChild(option);});
+ if(!data.places?.length)throw new Error('Город не найден. Уточните страну.');status.textContent='Выбери правильный вариант из списка.';
+ }catch(error){status.textContent=error.message||'Ошибка поиска города';}finally{button.disabled=false;button.textContent='Найти';}
+}
+async function calculateCompatibility(){
+ const result=document.getElementById('synastryResult'),button=document.getElementById('synastryCalculate'),charts=readSavedNatalCharts(),own=charts.find(chart=>chart.id===document.getElementById('synastryOwnChart').value);
+ if(!own){result.innerHTML='<p class="error-msg">Сначала выбери свою сохранённую натальную карту.</p>';return;}
+ if(!selectedSynastryPlace){result.innerHTML='<p class="error-msg">Найди город второго человека и выбери вариант из списка.</p>';return;}
+ if(!document.getElementById('synastryConsent').checked){result.innerHTML='<p class="error-msg">Подтверди согласие на передачу данных для расчёта.</p>';return;}
+ const dateValue=document.getElementById('synastryBirthDate').value,timeValue=document.getElementById('synastryBirthTime').value,approximate=document.getElementById('synastryApproximate').checked;
+ if(!dateValue||(!timeValue&&!approximate)){result.innerHTML='<p class="error-msg">Укажи дату и время рождения или отметь, что точное время неизвестно.</p>';return;}
+ const [year,month,day]=dateValue.split('-').map(Number),[hour,minute]=(timeValue||'12:00').split(':').map(Number);
+ button.disabled=true;button.textContent='Считаем карты…';result.innerHTML='<p class="natal-muted">Рассчитываем две карты и сравниваем положения планет…</p>';
+ try{
+ const chartResponse=await fetch(`${ASTRO_API}/calculate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:selectedSynastryPlace,birth:{year,month,day,hour,minute,approximate}})});
+ const second=await chartResponse.json();if(!chartResponse.ok)throw new Error(second.error||'Не удалось рассчитать вторую карту');
+ const response=await fetch(`${ASTRO_API}/compatibility`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({first:{planets:own.natalData.planets,ascendant:own.natalData.ascendant,calculation:own.natalData.calculation},second:{planets:second.planets,ascendant:second.ascendant,calculation:second.calculation}})});
+ const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось рассчитать совместимость');
+ const aspects=data.aspects.slice(0,12).map(item=>'<article class="synastry-result-card"><h3>'+escapeHtml(item.firstPlanet+' — '+item.aspect+' — '+item.secondPlanet)+'</h3><p class="synastry-aspect-meta">'+escapeHtml(item.category+' · орбис '+item.orb+'°')+'</p><p>'+escapeHtml(item.meaning)+'</p><p>'+escapeHtml(item.themes.join(' · '))+'</p></article>').join('');
+ result.innerHTML='<section class="synastry-result-card"><h3>Ваши астрологические взаимодействия</h3><p>Найдено аспектов: '+data.summary.aspectCount+' · поддерживающих: '+data.summary.supportive+' · напряжённых: '+data.summary.challenging+' · соединений: '+data.summary.closeConnections+'</p><p>Это символическая астрологическая интерпретация, а не измерение качества отношений.</p></section>'+(aspects||'<p class="synastry-empty">В выбранных орбисах основных межкартных аспектов не найдено. Это не означает отсутствие совместимости.</p>')+(data.calculation.houseOverlaysAvailable?(()=>{const overlays=Array.isArray(data.houseOverlays)?data.houseOverlays:[];const secondInFirst=overlays.filter(item=>item.direction!=="first-in-second");const firstInSecond=overlays.filter(item=>item.direction==="first-in-second");const renderGroup=(title,items)=>'<section class="synastry-result-card"><h3>'+title+'</h3><ul class="synastry-house-list">'+items.map(item=>'<li><strong>'+escapeHtml(item.planet)+'</strong> — '+item.inFirstHouse+' дом</li>').join('')+'</ul></section>';return renderGroup('Планеты второго человека в твоих домах',secondInFirst)+renderGroup('Твои планеты в домах второго человека',firstInSecond);})():'<p class="natal-muted">Из-за приблизительного времени рождения хотя бы одного человека наложение по домам не показываем.</p>');
+ result.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(error){result.innerHTML='<p class="error-msg">'+escapeHtml(error.message||'Ошибка расчёта. Попробуйте ещё раз.')+'</p>';}finally{button.disabled=false;button.textContent='Рассчитать взаимодействия';}
+}
 
 function openNatalCalculator() {
     trackEvent('natal_entry_cta_clicked', 'horoscope');
