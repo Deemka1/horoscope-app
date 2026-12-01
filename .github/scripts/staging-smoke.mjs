@@ -90,7 +90,6 @@ if (compatibility.summary?.aspectCount !== compatibility.aspects?.length ||
 if (compatibilityResponse.headers.get("access-control-allow-origin") !== origin) throw new Error("STAGING compatibility CORS mismatch");
 console.log("STAGING_COMPATIBILITY_OK", JSON.stringify({ aspects: compatibility.aspects.length, houseOverlays: compatibility.houseOverlays.length }));
 
-const natal = { planets: chart.planets.map(({ key, longitude }) => ({ key, longitude })), ascendant: { longitude: chart.ascendant.longitude } };
 const compatibilityChartResponse = await fetch(`${base}/calculate`, { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ place: { name: "New York compatibility smoke test", lat: 40.7128, lon: -74.0060 }, birth: { year: 1988, month: 8, day: 22, hour: 9, minute: 15, approximate: false } }) });
 if (!compatibilityChartResponse.ok) throw new Error(`Staging second chart HTTP ${compatibilityChartResponse.status}: ${await compatibilityChartResponse.text()}`);
 const secondChart = await compatibilityChartResponse.json();
