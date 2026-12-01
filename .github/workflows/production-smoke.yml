@@ -3,8 +3,10 @@ name: ASTRO Production Smoke
 on:
   pull_request:
     paths:
-      - ".github/scripts/app-smoke.mjs"
+      - ".github/scripts/production-smoke.mjs"
       - ".github/workflows/production-smoke.yml"
+      - "workers/astro-calc/src/index.js"
+      - "workers/astro-calc/wrangler.toml"
   workflow_dispatch:
   schedule:
     - cron: "17 */6 * * *"
@@ -16,8 +18,10 @@ on:
       - "app.js"
       - "styles.css"
       - "horoscope.json"
-      - ".github/scripts/app-smoke.mjs"
+      - ".github/scripts/production-smoke.mjs"
       - ".github/workflows/production-smoke.yml"
+      - "workers/astro-calc/src/index.js"
+      - "workers/astro-calc/wrangler.toml"
 
 permissions:
   contents: read
@@ -37,4 +41,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run end-to-end production smoke tests
-        run: node .github/scripts/app-smoke.mjs
+        run: node .github/scripts/production-smoke.mjs
