@@ -33,3 +33,59 @@ const mercuryAfter = afterStation.planets.find(planet => planet.key === "mercury
 if (mercuryBefore?.retrograde !== true) throw new Error("Mercury should be retrograde immediately before station");
 if (mercuryAfter?.retrograde !== false) throw new Error("Mercury should be direct immediately after station");
 console.log("STAGING_STATION_OK", JSON.stringify({ before: mercuryBefore, after: mercuryAfter }));
+
+const natal = {
+  planets: chart.planets.map(({ key, longitude }) => ({ key, longitude })),
+  ascendant: { longitude: chart.ascendant.longitude }
+};
+const transitsResponse = await fetch(`${base}/transits`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ natal, moment: "2026-12-01T12:00:00.000Z" })
+});
+if (!transitsResponse.ok) throw new Error(`STAGING transits HTTP ${transitsResponse.status}: ${await transitsResponse.text()}`);
+const transits = await transitsResponse.json();
+if (transits.transitPlanets?.length !== 10 || !Array.isArray(transits.aspects)) throw new Error("STAGING returned an incomplete transit result");
+if (transitsResponse.headers.get("access-control-allow-origin") !== origin) throw new Error("STAGING transits CORS mismatch");
+console.log("STAGING_TRANSITS_OK", JSON.stringify({ planets: transits.transitPlanets.length, aspects: transits.aspects.length }));
+
+const forecastResponse = await fetch(`${base}/forecast`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ natal, period: "month", moment: "2026-12-01T12:00:00.000Z" })
+});
+if (!forecastResponse.ok) throw new Error(`STAGING forecast HTTP ${forecastResponse.status}: ${await forecastResponse.text()}`);
+const forecast = await forecastResponse.json();
+if (forecast.calculation?.period !== "month" || forecast.calculation?.sampleCount !== 30 ||
+    forecast.snapshots?.length !== 30 || !Array.isArray(forecast.events)) {
+  throw new Error("STAGING returned an incomplete monthly forecast");
+}
+if (forecastResponse.headers.get("access-control-allow-origin") !== origin) throw new Error("STAGING forecast CORS mismatch");
+console.log("STAGING_FORECAST_OK", JSON.stringify({ samples: forecast.snapshots.length, events: forecast.events.length }));
+
+const secondChartResponse = await fetch(`${base}/calculate`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    place: { name: "New York compatibility smoke test", lat: 40.7128, lon: -74.0060 },
+    birth: { year: 1988, month: 8, day: 22, hour: 9, minute: 15, approximate: false }
+  })
+});
+if (!secondChartResponse.ok) throw new Error(`STAGING second chart HTTP ${secondChartResponse.status}: ${await secondChartResponse.text()}`);
+const secondChart = await secondChartResponse.json();
+const compatibilityResponse = await fetch(`${base}/compatibility`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    first: { planets: chart.planets, ascendant: chart.ascendant, calculation: chart.calculation },
+    second: { planets: secondChart.planets, ascendant: secondChart.ascendant, calculation: secondChart.calculation }
+  })
+});
+if (!compatibilityResponse.ok) throw new Error(`STAGING compatibility HTTP ${compatibilityResponse.status}: ${await compatibilityResponse.text()}`);
+const compatibility = await compatibilityResponse.json();
+if (compatibility.summary?.aspectCount !== compatibility.aspects?.length ||
+    !Array.isArray(compatibility.houseOverlays) || compatibility.calculation?.houseOverlaysAvailable !== true) {
+  throw new Error("STAGING returned an incomplete compatibility result");
+}
+if (compatibilityResponse.headers.get("access-control-allow-origin") !== origin) throw new Error("STAGING compatibility CORS mismatch");
+console.log("STAGING_COMPATIBILITY_OK", JSON.stringify({ aspects: compatibility.aspects.length, houseOverlays: compatibility.houseOverlays.length }));
