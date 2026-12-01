@@ -40,3 +40,44 @@ console.log("PRODUCTION_SMOKE_OK", JSON.stringify({
   houses: chart.houses.length,
   aspects: chart.aspects.length
 }));
+
+// Verify the compatibility route using two real natal charts produced by
+// the same production Worker. This catches stale Worker deployments that
+// still serve /calculate but do not yet expose /compatibility.
+const secondChartResponse = await fetch(`${base}/calculate`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    place: { name: "Stockholm compatibility smoke test", lat: 59.3293, lon: 18.0686 },
+    birth: { year: 1992, month: 8, day: 21, hour: 9, minute: 15, approximate: false }
+  })
+});
+if (!secondChartResponse.ok) {
+  throw new Error(`Production second calculate HTTP ${secondChartResponse.status}: ${await secondChartResponse.text()}`);
+}
+const secondChart = await secondChartResponse.json();
+
+const compatibilityResponse = await fetch(`${base}/compatibility`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ first: chart, second: secondChart })
+});
+if (!compatibilityResponse.ok) {
+  throw new Error(`Production compatibility HTTP ${compatibilityResponse.status}: ${await compatibilityResponse.text()}`);
+}
+const compatibility = await compatibilityResponse.json();
+if (!Number.isInteger(compatibility.summary?.aspectCount) ||
+    !Array.isArray(compatibility.aspects) ||
+    compatibility.summary.aspectCount !== compatibility.aspects.length ||
+    !compatibility.calculation?.houseOverlaysAvailable) {
+  throw new Error("Production compatibility returned an incomplete or inconsistent result");
+}
+if (compatibilityResponse.headers.get("access-control-allow-origin") !== origin) {
+  throw new Error("Production compatibility CORS mismatch");
+}
+console.log("PRODUCTION_COMPATIBILITY_OK", JSON.stringify({
+  aspectCount: compatibility.summary.aspectCount,
+  supportive: compatibility.summary.supportive,
+  challenging: compatibility.summary.challenging,
+  houseOverlaysAvailable: compatibility.calculation.houseOverlaysAvailable
+}));
