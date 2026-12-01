@@ -41,6 +41,11 @@ jobs:
       - name: Bundle Cloudflare Worker without deploying
         run: npx --yes wrangler@latest deploy --dry-run --outdir=dist
 
+      - name: Validate smoke-test script syntax
+        run: |
+          node --check ../../.github/scripts/staging-smoke.mjs
+          node --check ../../.github/scripts/production-smoke.mjs
+
       - name: Smoke-test deployed Cloudflare staging Worker
         run: |
           for attempt in $(seq 1 24); do
