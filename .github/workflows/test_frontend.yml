@@ -68,6 +68,44 @@ jobs:
           assert parser.compatibility_inside_content, "Compatibility screen must be inside the scrollable .content container"
           print("COMPATIBILITY_SCREEN_SCROLL_CONTAINER_OK")
           PY
+      - name: Check compatibility UI request and result wiring
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          js = Path("app.js").read_text(encoding="utf-8")
+
+          required_html = [
+              'id="screen-compatibility"',
+              'id="synastryOwnChart"',
+              'id="synastryCity"',
+              'id="synastryBirthDate"',
+              'id="synastryBirthTime"',
+              'id="synastryApproximate"',
+              'id="synastryConsent"',
+              'id="synastryCalculate"',
+              'id="synastryResult"',
+              'onclick="openCompatibilityScreen()"',
+          ]
+          required_js = [
+              "function openCompatibilityScreen()",
+              "function renderSynastryChartOptions()",
+              "async function searchSynastryCity()",
+              "async function calculateCompatibility()",
+              "${ASTRO_API}/calculate",
+              "${ASTRO_API}/compatibility",
+              "data.calculation.houseOverlaysAvailable",
+              "data.houseOverlays",
+              "Планеты второго человека в твоих домах",
+              "Твои планеты в домах второго человека",
+              "Из-за приблизительного времени рождения",
+          ]
+          missing = [item for item in required_html if item not in html]
+          missing += [item for item in required_js if item not in js]
+          assert not missing, "Compatibility UI contract is incomplete: " + ", ".join(missing)
+          print("COMPATIBILITY_UI_REQUEST_AND_RESULT_WIRING_OK")
+          PY
       # Keep the integration checks aligned with current app asset versions.
       - name: Check natal wheel integration
         run: |
