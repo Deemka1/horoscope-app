@@ -4,16 +4,17 @@ on:
   pull_request:
     paths:
       - "workers/astro-calc/**"
+      - "workers/astro-calc/**"
       - ".github/scripts/staging-smoke.mjs"
       - ".github/scripts/production-smoke.mjs"
       - ".github/workflows/test_natal_worker.yml"
-      - ".github/scripts/staging-smoke.mjs"
-      - ".github/scripts/production-smoke.mjs"
   push:
     branches:
       - "feat/independent-natal-engine"
     paths:
       - "workers/astro-calc/**"
+      - ".github/scripts/staging-smoke.mjs"
+      - ".github/scripts/production-smoke.mjs"
       - ".github/workflows/test_natal_worker.yml"
 
 permissions:
