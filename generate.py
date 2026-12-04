@@ -965,14 +965,14 @@ def format_period_range(start_date, end_date):
 
 def compact_forecast_copy(value, limit):
     """Keep generated forecast copy concise and remove obsolete upsell fragments."""
-    text = re.sub(r"\\s+", " ", str(value or "")).strip()
+    text = re.sub(r"\s+", " ", str(value or "")).strip()
     text = text.replace("sooner than you think", "в непредвиденной ситуации")
-    text = re.sub(r"\\s*(?:В полном разборе|Полный разбор).*?$", "", text, flags=re.IGNORECASE).strip()
+    text = re.sub(r"\s*(?:В полном разборе|Полный разбор).*?$", "", text, flags=re.IGNORECASE).strip()
     if len(text) <= limit:
         return text
 
     kept = ""
-    for sentence in re.split(r"(?<=[.!?])\\s+", text):
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
         candidate = (kept + " " + sentence).strip()
         if len(candidate) <= limit:
             kept = candidate
@@ -1088,7 +1088,7 @@ for sign in SIGNS:
             "major_aspects": contextual_aspects,
             "transit_interpretations": transit_interpretations,
             "period_timeline": period_timeline,
-                "focus": texts['focus'],
+            "focus": texts['focus'],
             "do": texts['do'],
             "avoid": avoid_text
         }
