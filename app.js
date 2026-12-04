@@ -856,33 +856,34 @@ function renderForecast() {
                 </section>
             </div>
 
-            <section class="forecast-section">
-                <div class="forecast-label">Астрологический фон</div>
-                ${transitInterpretations}
-            </section>
-
-            <section class="forecast-section">
-                <div class="forecast-label">Отдельные темы</div>
-                <div class="forecast-text">${houseRows || 'Сферы солнечного гороскопа не указаны для этого периода.'}</div>
-                <p class="forecast-disclaimer">Дома здесь отсчитываются от солнечного знака. Это общий, а не персональный прогноз.</p>
-            </section>
-
             <details class="forecast-details">
-                <summary>Почему прогноз выглядит именно так</summary>
-                <div class="forecast-section">
+                <summary>Астрологические детали и расчёт</summary>
+                <section class="forecast-section">
+                    <div class="forecast-label">Астрологический фон</div>
+                    ${transitInterpretations}
+                </section>
+                <section class="forecast-section">
+                    <div class="forecast-label">Темы солнечных домов</div>
+                    <div class="forecast-text">${houseRows || 'Сферы солнечного гороскопа не указаны для этого периода.'}</div>
+                    <p class="forecast-disclaimer">Дома отсчитываются от солнечного знака. Это общий, не персональный прогноз.</p>
+                </section>
+                <section class="forecast-section">
                     <div class="forecast-label">Положения планет</div>
                     <div class="forecast-text">${planetRows}</div>
-                </div>
-                <div class="forecast-section">
+                </section>
+                <section class="forecast-section">
                     <div class="forecast-label">Главные аспекты</div>
                     <div class="forecast-text">${aspectRows}</div>
-                </div>
-                ${timeline ? `<div class="forecast-section">
+                </section>
+                ${timeline ? `<section class="forecast-section">
                     <div class="forecast-label">Движение в течение периода</div>
                     <p class="timeline-note">Дневные срезы: ${timeline.sample_count} · ${timeline.sample_start} — ${timeline.sample_end}</p>
                     ${timelineEvents}${timelineChanges}
                     <p class="timeline-note">${timeline.sampling_note || ''}</p>
-                </div>` : ''}
+                </section>` : ''}
+            </details>
+            <details class="forecast-details">
+                <summary>Почему прогноз выглядит именно так</summary>
             </details>
         </article>`;
 
@@ -1741,9 +1742,15 @@ function renderPersonalForecast(data) {
     const overview = narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '';
     const focus = narrative.focus ? '<p class="personal-forecast-focus">' + escapeHtml(narrative.focus) + '</p>' : '';
     const advice = narrative.advice ? '<p class="personal-forecast-advice"><strong>Практический ориентир:</strong> ' + escapeHtml(narrative.advice) + '</p>' : '';
+    const primaryEvents = events.slice(0, 3);
+    const additionalEvents = events.slice(3);
     const timeline = events.length
-        ? '<ol class="astro-event-timeline" aria-label="Астрологические события по времени">' + events.map(eventCard).join('') + '</ol>'
-        : '<section class="astro-events-empty"><h4>Выраженных транзитных аспектов пока нет</h4><p>В выбранном периоде расчёт не обнаружил аспектов к натальным планетам в заданных орбисах. Это не означает, что в жизни ничего не происходит или что период будет пустым.</p></section>';
+        ? '<ol class="astro-event-timeline" aria-label="Астрологические события по времени">' + primaryEvents.map(eventCard).join('') + '</ol>' +
+          (additionalEvents.length
+              ? '<details class="astro-events-more"><summary>Ещё события · ' + additionalEvents.length + '</summary><ol class="astro-event-timeline">' +
+                additionalEvents.map((item, index) => eventCard(item, index + 3)).join('') + '</ol></details>'
+              : '')
+        : '<section class="astro-events-empty"><h4>Выраженных аспектов пока нет</h4><p>На выбранный период расчёт не выявил значимых аспектов к планетам твоей карты.</p></section>';
     return '<div class="transit-result personal-forecast-result">' +
         '<section class="personal-forecast-hero"><div class="personal-forecast-kicker">ВАШ ЛИЧНЫЙ ПРОГНОЗ ' + escapeHtml(periodNames[calculation.period] || '') + '</div>' +
         '<h3>' + escapeHtml(narrative.headline || 'Главные темы периода') + '</h3>' + overview + focus + advice +
