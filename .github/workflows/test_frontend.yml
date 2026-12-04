@@ -204,8 +204,8 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v17" sw.js
-          grep -q "horoscope.json?v=2026.12.01.1" sw.js
+          grep -q "astro-shell-v18" sw.js
+          grep -q "horoscope.json?v=2026.12.04.2" sw.js
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html
           test -s manifest.webmanifest
