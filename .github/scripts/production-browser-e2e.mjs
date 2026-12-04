@@ -170,7 +170,7 @@ try {
   await page.locator('#personalTransitResult .personal-forecast-hero').waitFor();
   await page.locator('#personalTransitResult .personal-forecast-stats').waitFor();
   await page.locator('#personalTransitResult .astro-events-section').waitFor();
-  await page.locator('#personalTransitResult .astro-event-timeline, #personalTransitResult .astro-events-empty').waitFor();
+  await page.locator('#personalTransitResult .astro-event-timeline, #personalTransitResult .astro-events-empty').first().waitFor();
   const eventShareButtons = page.locator('#personalTransitResult [data-share-event]');
   if (await eventShareButtons.count()) {
     await page.evaluate(() => {
