@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "app.js"
+      - "generate.py"
+      - "horoscope.json"
       - "styles.css"
       - "index.html"
       - "privacy.html"
@@ -32,6 +34,35 @@ jobs:
           node --check app.js
           node --check pwa-install.js
           node --check sw.js
+      - name: Check horoscope generator syntax
+        run: python -m py_compile generate.py
+      - name: Check forecast copy length and language
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          data = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
+          for sign, periods in data.items():
+              if sign == "meta":
+                  continue
+              for period, forecast in periods.items():
+                  assert len(forecast.get("focus", "")) <= 175, f"{sign}.{period}: focus is too long"
+                  assert len(forecast.get("do", "")) <= 175, f"{sign}.{period}: action is too long"
+                  assert len(forecast.get("avoid", "")) <= 145, f"{sign}.{period}: caution is too long"
+                  for item in forecast.get("transit_interpretations", []):
+                      assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: transit copy is too long"
+                  timeline = forecast.get("period_timeline") or {}
+                  assert len(timeline.get("sampling_note", "")) <= 180, f"{sign}.{period}: sampling note is too long"
+                  for item in timeline.get("aspect_events", []):
+                      assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
+          all_copy = json.dumps(data, ensure_ascii=False).lower()
+          for fragment in ("sooner than you think", "здоровье твой", "тело твой"):
+              assert fragment not in all_copy, f"Unreviewed phrase found: {fragment}"
+          assert not re.search(r"\b(?:вы|ваш|ваша|ваши|вашей|вашего|вашему|вашим)\b", all_copy), "Formal pronoun found in informal ASTRO copy"
+          print("FORECAST_COPY_QUALITY_OK")
+          PY
       - name: Ensure secondary screens stay inside the scrollable content
         run: |
           python - <<'PY'
@@ -112,8 +143,8 @@ jobs:
           grep -q "function buildNatalWheel(data)" app.js
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
-          grep -q "app.js?v=2026.12.01.1" index.html
-          grep -q "styles.css?v=2026.12.01.1" index.html
+          grep -q "app.js?v=2026.12.04.1" index.html
+          grep -q "styles.css?v=2026.12.04.1" index.html
           grep -q "Например, Москва" index.html
           grep -q "https://t.me/astro_facts_bot" index.html
           ! grep -q 'id="cityInput"[^>]*value=' index.html
@@ -172,7 +203,7 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v16" sw.js
+          grep -q "astro-shell-v17" sw.js
           grep -q "horoscope.json?v=2026.12.01.1" sw.js
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html

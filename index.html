@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.12.01.1">
+    <link rel="stylesheet" href="styles.css?v=2026.12.04.1">
 </head>
 <body>
     <div class="app">
@@ -62,7 +62,7 @@
                 <section class="natal-entry-card" aria-labelledby="natalEntryTitle">
                     <div class="natal-entry-copy">
                         <p class="natal-entry-kicker">ВАША ЛИЧНАЯ КАРТА</p>
-                        <h2 id="natalEntryTitle">Узнайте свою натальную карту</h2>
+                        <h2 id="natalEntryTitle">Узнай свою натальную карту</h2>
                         <p>Положение планет, Асцендент, 12 домов и персональный прогноз по дате, времени и месту рождения.</p>
                     </div>
                     <button type="button" class="natal-entry-btn" onclick="openNatalCalculator()">
@@ -76,7 +76,7 @@
                 <div class="screen-header">
                     <h1 class="screen-title">Натальная карта</h1>
                     <p class="screen-subtitle">Натальная карта по месту и времени рождения</p>
-                    <p class="natal-muted">Введите свои данные рождения. Мы не подставляем случайные дату и время: от них зависит точность расчёта.</p>
+                    <p class="natal-muted">Введи данные о рождении. Мы не подставляем случайные дату и время: от них зависит точность расчёта.</p>
                 </div>
                 
                 <section class="natal-form-step" aria-labelledby="natalPlaceHeading">
@@ -141,7 +141,7 @@
                     <div class="consent-block">
                         <input type="checkbox" id="consentCheckbox">
                         <label for="consentCheckbox">
-                            Согласен на передачу данных для расчёта. Сохранение на устройстве — только по отдельному нажатию. <a href="./privacy.html" target="_blank" rel="noopener">Политика</a>
+                            Я разрешаю передать данные для расчёта. Сохранение на устройстве — только по отдельному нажатию. <a href="./privacy.html" target="_blank" rel="noopener">Политика</a>
                         </label>
                     </div>
                     <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать натальную карту</button>
@@ -193,7 +193,7 @@
                 <div class="about-section">
                     <h2 class="about-title">Конфиденциальность</h2>
                     <p class="about-text">
-                        Сервис не хранит данные рождения на сервере. По желанию вы можете отдельно сохранить натальную карту и историю прогнозов в локальном хранилище этого браузера.
+                        Сервис не хранит данные рождения на сервере. При желании ты можешь сохранить натальную карту и историю прогнозов в этом браузере.
                     </p>
                     <p class="about-text">
                         <a href="./privacy.html" target="_blank" class="about-link">Полная политика конфиденциальности</a>
@@ -218,7 +218,7 @@
             <div class="screen-header"><p class="screen-brand">ASTRO · ДВЕ НАТАЛЬНЫЕ КАРТЫ</p><h1 class="screen-title">Совместимость</h1><p class="screen-subtitle">Астрологические взаимодействия — не оценка отношений и не прогноз их судьбы. Это способ увидеть разные ритмы, сильные стороны и темы для диалога.</p></div>
             <section class="synastry-panel"><h2>1. Твоя карта</h2><label for="synastryOwnChart">Выбери сохранённую натальную карту</label><select id="synastryOwnChart" class="synastry-input"></select><p id="synastryOwnHint" class="natal-muted"></p><button type="button" class="text-btn" onclick="openNatalCalculator()">Создать или сохранить свою карту</button></section>
             <section class="synastry-panel"><h2>2. Данные второго человека</h2><label for="synastryCity">Город рождения</label><div class="synastry-city-row"><input id="synastryCity" class="synastry-input" type="text" autocomplete="off" placeholder="Например, Рига, Латвия"><button type="button" class="secondary-btn" id="synastryCitySearch" onclick="searchSynastryCity()">Найти</button></div><div id="synastryCityOptions" class="city-suggestions"></div><p id="synastryCityStatus" class="natal-muted" aria-live="polite">Выбери город из списка, чтобы учесть часовой пояс.</p><div class="synastry-fields"><div><label for="synastryBirthDate">Дата рождения</label><input class="synastry-input" id="synastryBirthDate" type="date" min="1900-01-01" max="2030-12-31"></div><div><label for="synastryBirthTime">Время рождения</label><input class="synastry-input" id="synastryBirthTime" type="time"></div></div><label class="synastry-check"><input type="checkbox" id="synastryApproximate"> Точное время неизвестно (дома и Асцендент второго человека не будем трактовать)</label></section>
-            <section class="synastry-panel"><label class="synastry-check"><input type="checkbox" id="synastryConsent"> Я согласен(на) передать данные второго человека для расчёта совместимости.</label><p class="natal-muted">Данные рождения нужны только для расчёта и не отправляются в аналитику. Вторая карта не сохраняется автоматически.</p><button type="button" class="primary-btn" id="synastryCalculate" onclick="calculateCompatibility()">Рассчитать взаимодействия</button><div id="synastryResult" aria-live="polite"></div></section></div>
+            <section class="synastry-panel"><label class="synastry-check"><input type="checkbox" id="synastryConsent"> Я разрешаю передать данные второго человека для расчёта совместимости.</label><p class="natal-muted">Данные рождения нужны только для расчёта и не отправляются в аналитику. Вторая карта не сохраняется автоматически.</p><button type="button" class="primary-btn" id="synastryCalculate" onclick="calculateCompatibility()">Рассчитать взаимодействия</button><div id="synastryResult" aria-live="polite"></div></section></div>
         </div>
         
         <aside class="analytics-consent-banner" id="analyticsConsentBanner" hidden aria-label="Настройки аналитики">
@@ -252,7 +252,7 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.12.01.1"></script>
+    <script src="app.js?v=2026.12.04.1"></script>
     <script src="pwa-install.js?v=1"></script>
 </body>
 </html>

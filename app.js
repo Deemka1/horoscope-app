@@ -848,41 +848,39 @@ function renderForecast() {
             <div class="forecast-practical-grid">
                 <section class="forecast-practical">
                     <span class="forecast-label">На что направить внимание</span>
-                    <p>${data.do || 'Действуйте последовательно и оставляйте время на обдуманные решения.'}</p>
+                    <p>${data.do || 'Действуй последовательно и оставляй время на обдуманные решения.'}</p>
                 </section>
                 <section class="forecast-practical forecast-practical-muted">
-                    <span class="forecast-label">Что лучше не торопить</span>
-                    <p>${data.avoid || 'Не принимайте решения под давлением момента.'}</p>
+                    <span class="forecast-label">Чего лучше избегать</span>
+                    <p>${data.avoid || 'Не принимай решения под давлением момента.'}</p>
                 </section>
             </div>
 
-            <section class="forecast-section">
-                <div class="forecast-label">Астрологический фон</div>
-                ${transitInterpretations}
-            </section>
-
-            <section class="forecast-section">
-                <div class="forecast-label">Отдельные темы</div>
-                <div class="forecast-text">${houseRows || 'Сферы солнечного гороскопа не указаны для этого периода.'}</div>
-                <p class="forecast-disclaimer">Дома здесь отсчитываются от солнечного знака. Это общий, а не персональный прогноз.</p>
-            </section>
-
             <details class="forecast-details">
-                <summary>Почему прогноз выглядит именно так</summary>
-                <div class="forecast-section">
+                <summary>Астрологические детали и расчёт</summary>
+                <section class="forecast-section">
+                    <div class="forecast-label">Астрологический фон</div>
+                    ${transitInterpretations}
+                </section>
+                <section class="forecast-section">
+                    <div class="forecast-label">Темы солнечных домов</div>
+                    <div class="forecast-text">${houseRows || 'Сферы солнечного гороскопа не указаны для этого периода.'}</div>
+                    <p class="forecast-disclaimer">Дома отсчитываются от солнечного знака. Это общий, не персональный прогноз.</p>
+                </section>
+                <section class="forecast-section">
                     <div class="forecast-label">Положения планет</div>
                     <div class="forecast-text">${planetRows}</div>
-                </div>
-                <div class="forecast-section">
+                </section>
+                <section class="forecast-section">
                     <div class="forecast-label">Главные аспекты</div>
                     <div class="forecast-text">${aspectRows}</div>
-                </div>
-                ${timeline ? `<div class="forecast-section">
+                </section>
+                ${timeline ? `<section class="forecast-section">
                     <div class="forecast-label">Движение в течение периода</div>
                     <p class="timeline-note">Дневные срезы: ${timeline.sample_count} · ${timeline.sample_start} — ${timeline.sample_end}</p>
                     ${timelineEvents}${timelineChanges}
                     <p class="timeline-note">${timeline.sampling_note || ''}</p>
-                </div>` : ''}
+                </section>` : ''}
             </details>
         </article>`;
 
@@ -902,7 +900,7 @@ function renderForecast() {
             const result = await shareAstroCard({
                 eyebrow: SIGN_NAMES[currentSign] + ' · ' + data.date_ref,
                 title: data.focus || data.astro_fact || 'Главная тема периода',
-                body: [data.do ? 'На что направить внимание: ' + data.do : '', data.avoid ? 'Не торопить: ' + data.avoid : ''].filter(Boolean).join('  '),
+                body: [data.do ? 'На что направить внимание: ' + data.do : '', data.avoid ? 'Чего избегать: ' + data.avoid : ''].filter(Boolean).join('  '),
                 footer: 'ОБЩИЙ ПРОГНОЗ · ' + SIGN_NAMES[currentSign].toUpperCase()
             });
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
@@ -1164,7 +1162,7 @@ const NATAL_PLANET_GUIDES = {
     'Сатурн': { theme: 'ответственность, дисциплина, ограничения и мастерство', focus: 'где важны терпение и устойчивые навыки' },
     'Уран': { theme: 'свобода, независимость и обновление', focus: 'где вам важно искать собственный путь' },
     'Нептун': { theme: 'воображение, вдохновение, идеалы и чувствительность', focus: 'где особенно важны ясность и личные границы' },
-    'Плутон': { theme: 'глубокие перемены, интенсивность и восстановление', focus: 'где опыт может менять ваши взгляды и приоритеты' }
+    'Плутон': { theme: 'глубокие перемены, интенсивность и восстановление', focus: 'где опыт может менять твои взгляды и приоритеты' }
 };
 
 const NATAL_SIGN_GUIDES = {
@@ -1530,15 +1528,15 @@ function renderNatalChart(data) {
     ).join('');
 
     return '<div class="result-card natal-result">' +
-        '<header class="natal-result-hero"><span class="natal-eyebrow">ВАША НАТАЛЬНАЯ КАРТА</span>' +
-        '<h3 class="result-title">Три ключевые точки вашей карты</h3>' +
-        '<p class="natal-reading-intro">Солнце связано с самоощущением, Луна — с эмоциональными потребностями, Асцендент — с тем, как вы входите в новые ситуации. Это отправная точка для чтения всей карты.</p>' +
+        '<header class="natal-result-hero"><span class="natal-eyebrow">ТВОЯ НАТАЛЬНАЯ КАРТА</span>' +
+        '<h3 class="result-title">Три главные точки твоей карты</h3>' +
+        '<p class="natal-reading-intro">Солнце отражает самоощущение, Луна — эмоциональные потребности, Асцендент — то, как ты проявляешь себя в новых ситуациях. Это основа для чтения карты.</p>' +
         '<div class="natal-core-grid">' + corePlacements + '</div></header>' +
-        '<section class="natal-section natal-first-reading"><h4>Ваш Асцендент</h4>' +
+        '<section class="natal-section natal-first-reading"><h4>Твой Асцендент</h4>' +
         '<p class="natal-reading-intro">' + escapeHtml(reading.ascendant) + '</p>' +
         '<p class="natal-muted">Точный градус: ' + Number(data.ascendant.degree).toFixed(2) + '°</p></section>' +
         (approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : '') +
-        '<section class="natal-share-actions"><button type="button" class="segment" onclick="openNatalSharePreview()">Поделиться натальной картой</button><p class="natal-muted">Перед отправкой ссылки вы сможете проверить, какие данные станут публичными.</p></section>' +
+        '<section class="natal-share-actions"><button type="button" class="segment" onclick="openNatalSharePreview()">Поделиться натальной картой</button><p class="natal-muted">Перед отправкой ссылки ты сможешь проверить, какие данные станут публичными.</p></section>' +
         '<details class="natal-details natal-progressive"><summary>Положения всех планет · ' + data.planets.length + '</summary><div class="natal-details-content">' + planets + '</div></details>' +
         '<details class="natal-details natal-progressive"><summary>Как читать положения планет</summary><div class="natal-details-content"><p class="natal-muted">Планета описывает тему, знак — стиль её проявления, а дом — жизненную сферу, где тема заметнее всего.</p>' +
         '<div class="natal-interpretation-list">' + reading.planets + '</div></div></details>' +
@@ -1552,7 +1550,7 @@ function renderNatalChart(data) {
         '<div class="result-row"><span class="result-label">Часовой пояс</span><span class="result-value">' + escapeHtml(data.calculation.timezone) + ' · UTC' + escapeHtml(data.calculation.utcOffset) + '</span></div>' +
         '<p class="natal-footnote">Тропический зодиак · геоцентрические положения · система домов Whole Sign. Трактовки описывают символические астрологические значения, а не научную диагностику или неизбежные события. Время UTC: ' + escapeHtml(data.calculation.utc) + '.</p></div></details>' +
         '<div class="save-natal-actions"><button type="button" class="primary-btn" onclick="saveCurrentNatalChart()">' + (activeSavedChartId ? 'Обновить сохранённую карту' : 'Сохранить карту на этом устройстве') + '</button><p class="natal-muted">Сохранение включает данные рождения и рассчитанную карту. Только в этом браузере.</p></div>' +
-        '<section class="personal-transits-section"><h4>Персональный прогноз</h4><p class="natal-muted">Прогноз строится по транзитам к вашим натальным планетам и домам. Выберите период:</p>' +
+        '<section class="personal-transits-section"><h4>Персональный прогноз</h4><p class="natal-muted">Прогноз строится по транзитам к планетам и домам твоей карты. Выбери период:</p>' +
         '<div class="forecast-period-buttons"><button type="button" class="segment active" onclick="calculatePersonalForecast(\'day\')">День</button><button type="button" class="segment" onclick="calculatePersonalForecast(\'week\')">Неделя</button><button type="button" class="segment" onclick="calculatePersonalForecast(\'month\')">Месяц</button></div>' +
         '<div id="personalTransitResult" aria-live="polite"></div></section></div>';
 }
@@ -1673,7 +1671,7 @@ function renderPersonalTransits(data) {
     ).join('');
     return '<div class="transit-result"><p class="transit-time">Срез на ' + escapeHtml(dateLabel) +
         '</p><h5>Планеты сейчас</h5><div class="transit-planet-grid">' + planets +
-        '</div><h5>Ваши активные аспекты · ' + data.aspects.length + '</h5>' +
+        '</div><h5>Твои активные аспекты · ' + data.aspects.length + '</h5>' +
         (aspects || '<p class="natal-muted">На выбранный момент нет точных мажорных аспектов в заданных орбисах.</p>') +
         '<p class="natal-footnote">Астрологическая интерпретация символическая и не предсказывает неизбежные события.</p></div>';
 }
@@ -1741,11 +1739,17 @@ function renderPersonalForecast(data) {
     const overview = narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '';
     const focus = narrative.focus ? '<p class="personal-forecast-focus">' + escapeHtml(narrative.focus) + '</p>' : '';
     const advice = narrative.advice ? '<p class="personal-forecast-advice"><strong>Практический ориентир:</strong> ' + escapeHtml(narrative.advice) + '</p>' : '';
+    const primaryEvents = events.slice(0, 3);
+    const additionalEvents = events.slice(3);
     const timeline = events.length
-        ? '<ol class="astro-event-timeline" aria-label="Астрологические события по времени">' + events.map(eventCard).join('') + '</ol>'
-        : '<section class="astro-events-empty"><h4>Выраженных транзитных аспектов пока нет</h4><p>В выбранном периоде расчёт не обнаружил аспектов к натальным планетам в заданных орбисах. Это не означает, что в жизни ничего не происходит или что период будет пустым.</p></section>';
+        ? '<ol class="astro-event-timeline" aria-label="Астрологические события по времени">' + primaryEvents.map(eventCard).join('') + '</ol>' +
+          (additionalEvents.length
+              ? '<details class="astro-events-more"><summary>Ещё события · ' + additionalEvents.length + '</summary><ol class="astro-event-timeline">' +
+                additionalEvents.map((item, index) => eventCard(item, index + 3)).join('') + '</ol></details>'
+              : '')
+        : '<section class="astro-events-empty"><h4>Выраженных аспектов пока нет</h4><p>На выбранный период расчёт не выявил значимых аспектов к планетам твоей карты.</p></section>';
     return '<div class="transit-result personal-forecast-result">' +
-        '<section class="personal-forecast-hero"><div class="personal-forecast-kicker">ВАШ ЛИЧНЫЙ ПРОГНОЗ ' + escapeHtml(periodNames[calculation.period] || '') + '</div>' +
+        '<section class="personal-forecast-hero"><div class="personal-forecast-kicker">ТВОЙ ЛИЧНЫЙ ПРОГНОЗ ' + escapeHtml(periodNames[calculation.period] || '') + '</div>' +
         '<h3>' + escapeHtml(narrative.headline || 'Главные темы периода') + '</h3>' + overview + focus + advice +
         '<div class="personal-forecast-stats"><span><strong>' + events.length + '</strong> астрологических тем</span><span><strong>' +
         escapeHtml(Number(calculation.sampleCount) || 0) + '</strong> контрольных срезов</span></div></section>' +
@@ -1758,7 +1762,7 @@ function renderPersonalForecast(data) {
         '</div></div></details>' +
         '<details class="personal-forecast-details"><summary>Методика и точность прогноза</summary><div class="personal-forecast-details-content">' +
         '<p class="natal-footnote">' + escapeHtml(calculation.method || '') +
-        ' Прогноз сопоставляет транзиты с вашей натальной картой. Интерпретация астрологических символов не является научным прогнозом событий и не означает неизбежность описанных ситуаций.</p></div></details></div>';
+        ' Прогноз сопоставляет транзиты с твоей натальной картой. Интерпретация астрологических символов не является научным прогнозом событий и не означает неизбежность описанных ситуаций.</p></div></details></div>';
 }
 const LIFE_SPHERES = {
     relationships: {
@@ -1806,18 +1810,18 @@ function renderLifeSpheres() {
         '<div class="forecast-period-buttons sphere-periods" role="group" aria-label="Период персонального прогноза">' + periods + '</div>';
     if (!currentNatalForTransits) {
         content += '<section class="sphere-empty"><h3>Сначала нужна натальная карта</h3>' +
-            '<p>Сферы рассчитываются по домам и планетам именно вашей карты. Общий прогноз не выдаётся за персональный.</p>' +
+            '<p>Сферы рассчитываются по домам и планетам именно твоей карты. Общий прогноз не выдаётся за персональный.</p>' +
             '<button type="button" class="primary-btn" id="sphereNatalCta">Построить натальную карту</button></section>';
     } else if (!lifeSpheresData) {
         content += '<section class="sphere-empty"><h3>' + sphere.title + '</h3><p>' + sphere.subtitle +
             '</p><p>Период прогноза: ' + ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]) +
             '.</p><button type="button" class="primary-btn" id="sphereLoadBtn">Рассчитать мой прогноз</button>' +
-            '<p class="sphere-note">Расчёт учитывает транзиты к натальным планетам и дома вашей карты.</p></section>';
+            '<p class="sphere-note">Расчёт учитывает транзиты к натальным планетам и дома твоей карты.</p></section>';
     } else {
         const events = (Array.isArray(lifeSpheresData.events) ? lifeSpheresData.events : [])
             .filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)));
         const narrative = lifeSpheresData.narrative || {};
-        content += '<section class="sphere-summary"><span class="forecast-label">ВАШ ПЕРСОНАЛЬНЫЙ ПРОГНОЗ · ' +
+        content += '<section class="sphere-summary"><span class="forecast-label">ТВОЙ ПЕРСОНАЛЬНЫЙ ПРОГНОЗ · ' +
             ({day:'ДЕНЬ',week:'НЕДЕЛЯ',month:'МЕСЯЦ'}[currentLifePeriod]) + '</span>' +
             '<h3>' + sphere.title + '</h3><p>' + sphere.subtitle + '</p>' +
             (narrative.overview ? '<p class="sphere-overview">' + escapeHtml(narrative.overview) + '</p>' : '') +
@@ -2019,7 +2023,7 @@ async function calculatePersonalTransits() {
 
     button.disabled = true;
     button.textContent = 'Рассчитываем транзиты...';
-    result.innerHTML = '<p class="natal-muted">Сопоставляем сегодняшнее небо с вашей натальной картой.</p>';
+    result.innerHTML = '<p class="natal-muted">Сопоставляем сегодняшнее небо с твоей натальной картой.</p>';
     try {
         const response = await fetch(`${ASTRO_API}/transits`, {
             method: 'POST',
@@ -2083,8 +2087,13 @@ async function calculateCompatibility(){
  const second=await chartResponse.json();if(!chartResponse.ok)throw new Error(second.error||'Не удалось рассчитать вторую карту');
  const response=await fetch(`${ASTRO_API}/compatibility`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({first:{planets:own.natalData.planets,ascendant:own.natalData.ascendant,calculation:own.natalData.calculation},second:{planets:second.planets,ascendant:second.ascendant,calculation:second.calculation}})});
  const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось рассчитать совместимость');
- const aspects=data.aspects.slice(0,12).map(item=>'<article class="synastry-result-card"><h3>'+escapeHtml(item.firstPlanet+' — '+item.aspect+' — '+item.secondPlanet)+'</h3><p class="synastry-aspect-meta">'+escapeHtml(item.category+' · орбис '+item.orb+'°')+'</p><p>'+escapeHtml(item.meaning)+'</p><p>'+escapeHtml(item.themes.join(' · '))+'</p></article>').join('');
- result.innerHTML='<section class="synastry-result-card"><h3>Ваши астрологические взаимодействия</h3><p>Найдено аспектов: '+data.summary.aspectCount+' · поддерживающих: '+data.summary.supportive+' · напряжённых: '+data.summary.challenging+' · соединений: '+data.summary.closeConnections+'</p><p>Это символическая астрологическая интерпретация, а не измерение качества отношений.</p></section>'+(aspects||'<p class="synastry-empty">В выбранных орбисах основных межкартных аспектов не найдено. Это не означает отсутствие совместимости.</p>')+(data.calculation.houseOverlaysAvailable?(()=>{const overlays=Array.isArray(data.houseOverlays)?data.houseOverlays:[];const secondInFirst=overlays.filter(item=>item.direction!=="first-in-second");const firstInSecond=overlays.filter(item=>item.direction==="first-in-second");const renderGroup=(title,items)=>'<section class="synastry-result-card"><h3>'+title+'</h3><ul class="synastry-house-list">'+items.map(item=>'<li><strong>'+escapeHtml(item.planet)+'</strong> — '+item.inFirstHouse+' дом</li>').join('')+'</ul></section>';return renderGroup('Планеты второго человека в твоих домах',secondInFirst)+renderGroup('Твои планеты в домах второго человека',firstInSecond);})():'<p class="natal-muted">Из-за приблизительного времени рождения хотя бы одного человека наложение по домам не показываем.</p>');
+ const allAspects=Array.isArray(data.aspects)?data.aspects:[];
+ const renderAspect=item=>'<article class="synastry-result-card"><h3>'+escapeHtml(item.firstPlanet+' — '+item.aspect+' — '+item.secondPlanet)+'</h3><p class="synastry-aspect-meta">'+escapeHtml(item.category+' · орбис '+item.orb+'°')+'</p><p>'+escapeHtml(item.meaning)+'</p><p>'+escapeHtml((item.themes||[]).join(' · '))+'</p></article>';
+ const aspects=allAspects.slice(0,4).map(renderAspect).join('');
+ const additionalAspects=allAspects.slice(4);
+ const moreAspects=additionalAspects.length?'<details class="synastry-more-details"><summary>Остальные аспекты · '+additionalAspects.length+'</summary><div>'+additionalAspects.map(renderAspect).join('')+'</div></details>':'';
+ const houseOverlays=data.calculation.houseOverlaysAvailable?(()=>{const overlays=Array.isArray(data.houseOverlays)?data.houseOverlays:[];const secondInFirst=overlays.filter(item=>item.direction!=="first-in-second");const firstInSecond=overlays.filter(item=>item.direction==="first-in-second");const renderGroup=(title,items)=>'<section class="synastry-result-card"><h3>'+title+'</h3><ul class="synastry-house-list">'+items.map(item=>'<li><strong>'+escapeHtml(item.planet)+'</strong> — '+item.inFirstHouse+' дом</li>').join('')+'</ul></section>';return '<details class="synastry-more-details"><summary>Планеты в домах друг друга</summary><div>'+renderGroup('Планеты второго человека в твоих домах',secondInFirst)+renderGroup('Твои планеты в домах второго человека',firstInSecond)+'</div></details>';})():'<p class="natal-muted">Из-за приблизительного времени рождения хотя бы одного человека наложение по домам не показываем.</p>';
+ result.innerHTML='<section class="synastry-result-card"><h3>Что показывают две натальные карты</h3><p>Найдено аспектов: '+data.summary.aspectCount+' · поддерживающих: '+data.summary.supportive+' · напряжённых: '+data.summary.challenging+' · соединений: '+data.summary.closeConnections+'</p><p>Это символическая астрологическая интерпретация, а не оценка качества отношений.</p></section>'+(aspects||'<p class="synastry-empty">В выбранных орбисах основных межкартных аспектов не найдено. Это не означает отсутствие совместимости.</p>')+moreAspects+houseOverlays;
  result.scrollIntoView({behavior:'smooth',block:'start'});
  }catch(error){result.innerHTML='<p class="error-msg">'+escapeHtml(error.message||'Ошибка расчёта. Попробуйте ещё раз.')+'</p>';}finally{button.disabled=false;button.textContent='Рассчитать взаимодействия';}
 }
