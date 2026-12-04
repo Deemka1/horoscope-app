@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from kerykeion import AstrologicalSubjectFactory
@@ -686,24 +687,24 @@ def get_solar_house_context(horoscope_sign, planet_positions, major_aspects):
 
 
 PLANET_THEMES = {
-    "sun": "личность, жизненная энергия и самовыражение",
-    "moon": "эмоциональные потребности, привычки и чувство безопасности",
-    "mercury": "мышление, обучение, общение и обмен информацией",
-    "venus": "отношения, ценности, симпатии и материальные ресурсы",
-    "mars": "инициатива, действия, желания и способы отстаивать своё",
-    "jupiter": "рост, обучение, мировоззрение и расширение возможностей",
-    "saturn": "ответственность, границы, дисциплина и долгосрочные задачи",
-    "uranus": "свобода, обновление, независимость и неожиданные повороты",
-    "neptune": "воображение, идеалы, вдохновение и склонность к идеализации",
-    "pluto": "глубинные перемены, контроль, интенсивность и перерождение",
+    "sun": "самовыражение и жизненная энергия",
+    "moon": "эмоции и чувство безопасности",
+    "mercury": "мышление и общение",
+    "venus": "отношения и ценности",
+    "mars": "инициатива и действия",
+    "jupiter": "рост и новые возможности",
+    "saturn": "ответственность и личные границы",
+    "uranus": "свобода и перемены",
+    "neptune": "воображение и идеалы",
+    "pluto": "глубокие перемены",
 }
 
 ASPECT_INTERPRETATIONS = {
-    "соединение": "Темы этих планет действуют вместе и усиливают друг друга; важно осознанно направлять общий импульс.",
-    "секстиль": "Аспект символизирует возможность для сотрудничества и развития: результат вероятнее там, где человек сам делает первый шаг.",
-    "квадрат": "Возникает напряжение между двумя темами. Оно может требовать пересмотра привычного подхода и конкретных действий, а не избегания вопроса.",
-    "трин": "Аспект символизирует более естественное взаимодействие тем; важно не принимать благоприятные условия как гарантию результата.",
-    "оппозиция": "На первый план выходит необходимость учитывать две разные потребности и искать между ними рабочий баланс.",
+    "соединение": "Темы усиливают друг друга.",
+    "секстиль": "Появляется пространство для сотрудничества — многое зависит от твоих действий.",
+    "квадрат": "Может возникнуть противоречие: ищи рабочий баланс вместо резкой реакции.",
+    "трин": "Взаимодействие может даваться легче, но это не гарантирует результат.",
+    "оппозиция": "Важно учесть две разные потребности и найти компромисс.",
 }
 
 
@@ -745,11 +746,9 @@ def build_transit_interpretations(planet_positions, contextual_aspects, limit=3)
             "strength": strength,
             "houses": [aspect["house1"], aspect["house2"]],
             "interpretation": (
-                f'В символической астрологии этот аспект связывает темы: '
-                f'{PLANET_THEMES[first_key]}; {PLANET_THEMES[second_key]}. '
+                f'{PLANET_THEMES[first_key].capitalize()} и {PLANET_THEMES[second_key]}. '
                 f'{ASPECT_INTERPRETATIONS[aspect["aspect"]]} '
-                f'В солнечном гороскопе он акцентирует две сферы: '
-                f'{first_topic}; {second_topic}.'
+                f'В общем прогнозе акцент на сферах: {first_topic}; {second_topic}.'
             ),
         })
 
@@ -912,10 +911,7 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
         "sample_start": sample_dates[0].strftime("%d.%m.%Y"),
         "sample_end": sample_dates[-1].strftime("%d.%m.%Y"),
         "sampling_note": (
-            "Тренды орбисов основаны на ежедневных срезах в 12:00 по Москве. Точные контакты и переходы уточняются отдельным поиском с шагом 6 часов и доводятся до минуты. "
-            "Старые даты смены знака показывают первый дневной срез с новым знаком; точное время приведено отдельно. "
-            "Краткие аспекты, возникшие и завершившиеся между дневными срезами могут отсутствовать в сводке трендов орбисов; отдельный поиск точных событий предназначен для их обнаружения. "
-            ""
+            "Период рассчитан по ежедневным срезам. Точные аспекты и переходы уточняются отдельно; короткие события между срезами могут не попасть в сводку."
         ),
         "aspect_events": aspect_events[:12],
         "planet_sign_changes": planet_changes[:12],
@@ -967,6 +963,39 @@ def format_period_range(start_date, end_date):
     return f"{start_date.strftime('%d.%m.%Y')}–{end_date.strftime('%d.%m.%Y')}"
 
 
+def compact_forecast_copy(value, limit):
+    """Keep generated forecast copy concise and remove obsolete upsell fragments."""
+    text = re.sub(r"\\s+", " ", str(value or "")).strip()
+    text = text.replace("sooner than you think", "в непредвиденной ситуации")
+    text = re.sub(r"\\s*(?:В полном разборе|Полный разбор).*?$", "", text, flags=re.IGNORECASE).strip()
+    if len(text) <= limit:
+        return text
+
+    kept = ""
+    for sentence in re.split(r"(?<=[.!?])\\s+", text):
+        candidate = (kept + " " + sentence).strip()
+        if len(candidate) <= limit:
+            kept = candidate
+        elif kept:
+            break
+        else:
+            break
+
+    if kept:
+        return kept
+    shortened = text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return (shortened or text[:limit - 1]) + "…"
+
+
+def split_period_copy(value):
+    """Use the first sentence as a short headline and the rest as supporting advice."""
+    compact = compact_forecast_copy(value, 260)
+    first, separator, rest = compact.partition(".")
+    headline = (first.strip() + ".") if separator else compact
+    supporting = compact_forecast_copy(rest.strip(), 170) if separator else ""
+    return compact_forecast_copy(headline, 90), supporting
+
+
 def get_text_for_period(sign, period, reference_date):
     sign_lower = sign.lower()
     day_of_year = reference_date.timetuple().tm_yday
@@ -975,17 +1004,29 @@ def get_text_for_period(sign, period, reference_date):
 
     if period in ("today", "tomorrow"):
         idx = day_of_year % 5
-        return {"focus": DAILY_TEXTS[sign_lower]['focus'][idx], "do": DAILY_TEXTS[sign_lower]['do'][idx], "avoid": DAILY_TEXTS[sign_lower]['avoid'][idx]}
+        raw = {
+            "focus": DAILY_TEXTS[sign_lower]["focus"][idx],
+            "do": DAILY_TEXTS[sign_lower]["do"][idx],
+            "avoid": DAILY_TEXTS[sign_lower]["avoid"][idx],
+        }
+        return {
+            "focus": compact_forecast_copy(raw["focus"], 175),
+            "do": compact_forecast_copy(raw["do"], 175),
+            "avoid": compact_forecast_copy(raw["avoid"], 125),
+        }
     elif period in ("this_week", "next_week"):
         idx = (week_num - 1) % 4
         avoid = "Распыления на второстепенное" if period == "this_week" else "Спешки и суеты"
-        return {"focus": "Недельный фокус", "do": WEEKLY_TEXTS[sign_lower][idx], "avoid": avoid}
+        focus, action = split_period_copy(WEEKLY_TEXTS[sign_lower][idx])
+        return {"focus": focus, "do": action or focus, "avoid": avoid}
     elif period in ("this_month", "next_month"):
         idx = (month_num - 1) % 4
         avoid = "Отклонения от курса" if period == "this_month" else "Игнорирования деталей"
-        return {"focus": "Месячная тема", "do": MONTHLY_TEXTS[sign_lower][idx], "avoid": avoid}
+        focus, action = split_period_copy(MONTHLY_TEXTS[sign_lower][idx])
+        return {"focus": focus, "do": action or focus, "avoid": avoid}
     elif period == "this_year":
-        return {"focus": "Годовая тема", "do": YEARLY_TEXTS[sign_lower], "avoid": "Отклонения от пути"}
+        focus, action = split_period_copy(YEARLY_TEXTS[sign_lower])
+        return {"focus": focus, "do": action or focus, "avoid": "Отклонения от пути"}
     return {"focus": "", "do": "", "avoid": ""}
 
 
@@ -1026,9 +1067,6 @@ for sign in SIGNS:
             f"Марс: {mars_ru}"
         )
         
-        venus_text = VENUS_INTERPRETATIONS[astro['venus_sign']]
-        mars_text = MARS_INTERPRETATIONS[astro['mars_sign']]
-        
         avoid_text = texts['avoid']
         if astro["mercury_retrograde"] and period_name in ["today", "tomorrow"]:
             avoid_text += ". Меркурий ретроградный: перепроверяй документы."
@@ -1040,6 +1078,8 @@ for sign in SIGNS:
             astro["planet_positions"], contextual_aspects
         )
 
+        avoid_text = compact_forecast_copy(avoid_text, 145)
+
         sign_data[period_name] = {
             "date_ref": format_period_range(period_start, period_end),
             "astro_fact": astro_fact,
@@ -1048,9 +1088,7 @@ for sign in SIGNS:
             "major_aspects": contextual_aspects,
             "transit_interpretations": transit_interpretations,
             "period_timeline": period_timeline,
-            "venus": venus_text,
-            "mars": mars_text,
-            "focus": texts['focus'],
+                "focus": texts['focus'],
             "do": texts['do'],
             "avoid": avoid_text
         }
