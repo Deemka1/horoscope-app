@@ -715,10 +715,11 @@ def build_transit_interpretations(planet_positions, contextual_aspects, limit=3)
             "orb": orb,
             "strength": strength,
             "houses": [aspect["house1"], aspect["house2"]],
-            "interpretation": (
+            "interpretation": compact_forecast_copy(
                 f'{PLANET_THEMES[first_key].capitalize()} и {PLANET_THEMES[second_key]}. '
                 f'{ASPECT_INTERPRETATIONS[aspect["aspect"]]} '
-                f'В общем прогнозе акцент на сферах: {first_topic}; {second_topic}.'
+                f'В общем прогнозе акцент на сферах: {first_topic}; {second_topic}.',
+                260,
             ),
         })
 
@@ -825,12 +826,12 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
             "house2": closest["house2"],
             "house1_topic": first_topic,
             "house2_topic": second_topic,
-            "interpretation": (
+            "interpretation": compact_forecast_copy(
                 f'Аспект {aspect_name} связывает темы '
                 f'{PLANET_THEMES[planet1_key]} и {PLANET_THEMES[planet2_key]}. '
                 f'{ASPECT_INTERPRETATIONS[aspect_name]} '
-                f'В солнечном гороскопе он затрагивает сферы '
-                f'{first_topic} и {second_topic}.'
+                f'В общем прогнозе акцент на сферах: {first_topic}; {second_topic}.',
+                260,
             ),
         })
 
