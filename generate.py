@@ -965,7 +965,7 @@ def normalize_forecast_voice(text):
                 replacement = replacement[:1].upper() + replacement[1:]
             return replacement
         text = re.sub(r"\b" + re.escape(source) + r"\b", preserve_case, text, flags=re.IGNORECASE)
-    text = re.sub(r"\\bвы\\b", "ты", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bвы\b", "ты", text, flags=re.IGNORECASE)
     return text
 
 
