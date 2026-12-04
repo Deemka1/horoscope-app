@@ -995,7 +995,7 @@ def normalize_forecast_voice(text):
     ]
     for source, target in future_forms:
         text = re.sub(r"\b" + re.escape(source) + r"\b", target, text, flags=re.IGNORECASE)
-    text = re.sub(r"\\bвы\\b", "ты", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bвы\b", "ты", text, flags=re.IGNORECASE)
     return text
 
 def compact_forecast_copy(value, limit):
