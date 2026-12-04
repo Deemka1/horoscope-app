@@ -933,9 +933,46 @@ def format_period_range(start_date, end_date):
     return f"{start_date.strftime('%d.%m.%Y')}–{end_date.strftime('%d.%m.%Y')}"
 
 
+def normalize_forecast_voice(text):
+    """Use the informal second-person voice already established by the interface."""
+    replacements = [
+        ("вы будете", "ты будешь"), ("вы начнёте", "ты начнёшь"),
+        ("вы сделаете", "ты сделаешь"), ("вы заложите", "ты заложишь"),
+        ("вы узнаете", "ты узнаешь"), ("вы структурируете", "ты структурируешь"),
+        ("вы скажете", "ты скажешь"), ("вы возьмёте", "ты возьмёшь"),
+        ("вашей", "твоей"), ("вашего", "твоего"), ("вашему", "твоему"),
+        ("вашим", "твоим"), ("ваша", "твоя"), ("ваше", "твоё"),
+        ("ваши", "твои"), ("ваш", "твой"), ("вас", "тебя"), ("вам", "тебе"),
+        ("не бойтесь", "не бойся"), ("не откладывайте", "не откладывай"),
+        ("не торопитесь", "не торопись"), ("не начинайте", "не начинай"),
+        ("не забывайте", "не забывай"), ("не делайте", "не делай"),
+        ("не скромничайте", "не скромничай"), ("создайте", "создай"),
+        ("создавайте", "создавай"), ("действуйте", "действуй"),
+        ("доверяйте", "доверяй"), ("помните", "помни"), ("используйте", "используй"),
+        ("уделите", "удели"), ("составьте", "составь"), ("заявите", "заяви"),
+        ("берегите", "береги"), ("ищите", "ищи"), ("будьте", "будь"),
+        ("работайте", "работай"), ("планируйте", "планируй"),
+        ("предлагайте", "предлагай"), ("пересмотрите", "пересмотри"),
+        ("заботьтесь", "заботься"), ("проверяйте", "проверяй"),
+        ("расширяйте", "расширяй"), ("делитесь", "делись"),
+        ("слушайте", "слушай"), ("вдохновляйте", "вдохновляй"),
+        ("откладывайте", "откладывай"), ("обращайте", "обращай"),
+    ]
+    for source, target in replacements:
+        def preserve_case(match):
+            replacement = target
+            if match.group(0)[:1].isupper():
+                replacement = replacement[:1].upper() + replacement[1:]
+            return replacement
+        text = re.sub(r"\\b" + re.escape(source) + r"\\b", preserve_case, text, flags=re.IGNORECASE)
+    text = re.sub(r"\\bвы\\b", "ты", text, flags=re.IGNORECASE)
+    return text
+
+
 def compact_forecast_copy(value, limit):
-    """Keep generated forecast copy concise and remove obsolete upsell fragments."""
+    """Keep generated forecast copy concise, consistent, and free of obsolete upsell fragments."""
     text = re.sub(r"\s+", " ", str(value or "")).strip()
+    text = normalize_forecast_voice(text)
     text = text.replace("sooner than you think", "в непредвиденной ситуации")
     text = re.sub(r"\s*(?:В полном разборе|Полный разбор).*?$", "", text, flags=re.IGNORECASE).strip()
     if len(text) <= limit:
