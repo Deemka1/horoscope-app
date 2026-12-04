@@ -40,3 +40,42 @@ console.log("PRODUCTION_SMOKE_OK", JSON.stringify({
   houses: chart.houses.length,
   aspects: chart.aspects.length
 }));
+
+
+// Verify the production synastry endpoint using two independently calculated charts.
+const secondChartResponse = await fetch(`${base}/calculate`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    place: { name: "New York compatibility smoke test", lat: 40.7128, lon: -74.0060 },
+    birth: { year: 1988, month: 8, day: 22, hour: 9, minute: 15, approximate: false }
+  })
+});
+if (!secondChartResponse.ok) {
+  throw new Error(`Production second chart HTTP ${secondChartResponse.status}: ${await secondChartResponse.text()}`);
+}
+const secondChart = await secondChartResponse.json();
+
+const compatibilityResponse = await fetch(`${base}/compatibility`, {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    first: { planets: chart.planets, ascendant: chart.ascendant, calculation: chart.calculation },
+    second: { planets: secondChart.planets, ascendant: secondChart.ascendant, calculation: secondChart.calculation }
+  })
+});
+if (!compatibilityResponse.ok) {
+  throw new Error(`Production compatibility HTTP ${compatibilityResponse.status}: ${await compatibilityResponse.text()}`);
+}
+const compatibility = await compatibilityResponse.json();
+if (compatibility.summary?.aspectCount !== compatibility.aspects?.length ||
+    !Array.isArray(compatibility.houseOverlays)) {
+  throw new Error("Production compatibility returned an incomplete result");
+}
+if (compatibilityResponse.headers.get("access-control-allow-origin") !== origin) {
+  throw new Error("Production compatibility CORS mismatch");
+}
+console.log("PRODUCTION_COMPATIBILITY_OK", JSON.stringify({
+  aspects: compatibility.aspects.length,
+  houseOverlays: compatibility.houseOverlays.length
+}));
