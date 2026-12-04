@@ -253,6 +253,28 @@ try {
   console.log('BROWSER_HISTORY_FILTERS_AND_TODAY_RETURN_OK');
   console.log('BROWSER_LOCAL_SAVE_OK');
 
+  // Exercise the complete compatibility flow against the live production calculation API.
+  await page.locator('.tab-item[data-screen="about"]').click();
+  await page.locator('#screen-about.active').waitFor();
+  await page.getByRole('button', { name: 'Рассчитать совместимость', exact: true }).click();
+  await page.locator('#screen-compatibility.active').waitFor();
+  const ownChartValue = await page.locator('#synastryOwnChart option').evaluateAll(options => options.find(option => option.value)?.value || '');
+  if (!ownChartValue) throw new Error('Compatibility screen has no saved natal chart to compare');
+  await page.locator('#synastryOwnChart').selectOption(ownChartValue);
+  await page.locator('#synastryCity').fill('Helsinki');
+  await page.locator('#synastryCitySearch').click();
+  await page.locator('#synastryCityOptions .city-option').first().waitFor({ timeout: 30000 });
+  await page.locator('#synastryCityOptions .city-option').first().click();
+  await page.locator('#synastryBirthDate').fill('1990-01-01');
+  await page.locator('#synastryBirthTime').fill('12:00');
+  await page.locator('#synastryConsent').check();
+  await page.locator('#synastryCalculate').click();
+  await page.locator('#synastryResult .synastry-result-card').first().waitFor({ timeout: 60000 });
+  await page.getByText(/Найдено аспектов:/).waitFor();
+  console.log('BROWSER_COMPATIBILITY_FLOW_OK');
+  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('#screen-ascendant.active').waitFor();
+
 
 
   // Backup controls live on the natal-chart screen, not on Today.
