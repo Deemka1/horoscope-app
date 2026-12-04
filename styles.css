@@ -2316,6 +2316,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .synastry-empty{padding:.8rem;border-radius:12px;background:rgba(255,255,255,.035);color:var(--text-muted);line-height:1.5}
 @media(max-width:380px){.synastry-fields{grid-template-columns:1fr}.synastry-city-row{grid-template-columns:1fr}}
 
+.synastry-more-details{margin:.75rem 0;border:1px solid var(--border);border-radius:12px;overflow:clip}
+.synastry-more-details summary{min-height:46px;display:flex;align-items:center;padding:.7rem .85rem;color:var(--accent);font-size:.8rem;font-weight:600;cursor:pointer}
+.synastry-more-details[open] summary{border-bottom:1px solid var(--border);background:rgba(255,255,255,.025)}
+.synastry-more-details>div{padding:.25rem .65rem}
 .synastry-house-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem 1rem;margin:.65rem 0 0;padding-left:1.1rem;color:var(--text-muted);font-size:.8rem;line-height:1.45}
 .synastry-house-list strong{color:var(--text)}
 @media(max-width:380px){.synastry-house-list{grid-template-columns:1fr}}
