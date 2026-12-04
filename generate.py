@@ -936,6 +936,16 @@ def format_period_range(start_date, end_date):
 
 def normalize_forecast_voice(text):
     """Use the informal second-person voice already established by the interface."""
+    future_forms = [
+        ("вы отпустите", "ты отпустишь"), ("вы построите", "ты построишь"),
+        ("вы запустите", "ты запустишь"), ("вы проявите", "ты проявишь"),
+        ("вы организуете", "ты организуешь"), ("вы определите", "ты определишь"),
+        ("вы покажете", "ты покажешь"), ("вы найдёте", "ты найдёшь"),
+        ("ты себя проявите", "ты себя проявишь"),
+    ]
+    for source, target in future_forms:
+        text = re.sub(r"\\b" + re.escape(source) + r"\\b", target, text, flags=re.IGNORECASE)
+
     replacements = [
         ("вы будете", "ты будешь"), ("вы начнёте", "ты начнёшь"),
         ("вы сделаете", "ты сделаешь"), ("вы заложите", "ты заложишь"),
