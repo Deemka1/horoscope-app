@@ -59,7 +59,7 @@ jobs:
                       assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
           all_copy = json.dumps(data, ensure_ascii=False).lower()
           assert "sooner than you think" not in all_copy, "English fragment found in Russian forecast"
-          assert not re.search(r"\\b(?:вы|ваш|ваша|ваши|вашей|вашего|вашему|вашим)\\b", all_copy), "Formal pronoun found in informal ASTRO copy"
+          assert not re.search(r"\b(?:вы|ваш|ваша|ваши|вашей|вашего|вашему|вашим)\b", all_copy), "Formal pronoun found in informal ASTRO copy"
           print("FORECAST_COPY_QUALITY_OK")
           PY
       - name: Ensure secondary screens stay inside the scrollable content
