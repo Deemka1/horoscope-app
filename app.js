@@ -882,9 +882,6 @@ function renderForecast() {
                     <p class="timeline-note">${timeline.sampling_note || ''}</p>
                 </section>` : ''}
             </details>
-            <details class="forecast-details">
-                <summary>Почему прогноз выглядит именно так</summary>
-            </details>
         </article>`;
 
     container.innerHTML = html;
