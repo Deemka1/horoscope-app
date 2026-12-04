@@ -61,6 +61,7 @@ jobs:
           for fragment in ("sooner than you think", "здоровье твой", "тело твой"):
               assert fragment not in all_copy, f"Unreviewed phrase found: {fragment}"
           assert not re.search(r"\b(?:вы|ваш|ваша|ваши|вашей|вашего|вашему|вашим)\b", all_copy), "Formal pronoun found in informal ASTRO copy"
+          assert not re.search(r"\b(?:ты|твой|твоя|твои|твоей|твоего|тебе|тебя)\s+[а-яё]+(?:йте|итесь|ите)\b", all_copy), "Mixed informal pronoun and formal verb found"
           print("FORECAST_COPY_QUALITY_OK")
           PY
       - name: Ensure secondary screens stay inside the scrollable content
