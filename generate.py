@@ -944,7 +944,7 @@ def normalize_forecast_voice(text):
         ("ты себя проявите", "ты себя проявишь"),
     ]
     for source, target in future_forms:
-        text = re.sub(r"\\b" + re.escape(source) + r"\\b", target, text, flags=re.IGNORECASE)
+        text = re.sub(r"\b" + re.escape(source) + r"\b", target, text, flags=re.IGNORECASE)
 
     replacements = [
         ("вы будете", "ты будешь"), ("вы начнёте", "ты начнёшь"),
