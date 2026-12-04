@@ -5,6 +5,7 @@ on:
     paths:
       - "app.js"
       - "generate.py"
+      - "horoscope.json"
       - "styles.css"
       - "index.html"
       - "privacy.html"
@@ -35,6 +36,32 @@ jobs:
           node --check sw.js
       - name: Check horoscope generator syntax
         run: python -m py_compile generate.py
+      - name: Check forecast copy length and language
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          data = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
+          for sign, periods in data.items():
+              if sign == "meta":
+                  continue
+              for period, forecast in periods.items():
+                  assert len(forecast.get("focus", "")) <= 175, f"{sign}.{period}: focus is too long"
+                  assert len(forecast.get("do", "")) <= 175, f"{sign}.{period}: action is too long"
+                  assert len(forecast.get("avoid", "")) <= 145, f"{sign}.{period}: caution is too long"
+                  for item in forecast.get("transit_interpretations", []):
+                      assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: transit copy is too long"
+                  timeline = forecast.get("period_timeline") or {}
+                  assert len(timeline.get("sampling_note", "")) <= 180, f"{sign}.{period}: sampling note is too long"
+                  for item in timeline.get("aspect_events", []):
+                      assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
+          all_copy = json.dumps(data, ensure_ascii=False).lower()
+          assert "sooner than you think" not in all_copy, "English fragment found in Russian forecast"
+          assert not re.search(r"\\b(?:вы|ваш|ваша|ваши|вашей|вашего|вашему|вашим)\\b", all_copy), "Formal pronoun found in informal ASTRO copy"
+          print("FORECAST_COPY_QUALITY_OK")
+          PY
       - name: Ensure secondary screens stay inside the scrollable content
         run: |
           python - <<'PY'
