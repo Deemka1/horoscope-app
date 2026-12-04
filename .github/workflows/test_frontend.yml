@@ -58,7 +58,8 @@ jobs:
                   for item in timeline.get("aspect_events", []):
                       assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
           all_copy = json.dumps(data, ensure_ascii=False).lower()
-          assert "sooner than you think" not in all_copy, "English fragment found in Russian forecast"
+          for fragment in ("sooner than you think", "здоровье твой", "тело твой"):
+              assert fragment not in all_copy, f"Unreviewed phrase found: {fragment}"
           assert not re.search(r"\b(?:вы|ваш|ваша|ваши|вашей|вашего|вашему|вашим)\b", all_copy), "Formal pronoun found in informal ASTRO copy"
           print("FORECAST_COPY_QUALITY_OK")
           PY
