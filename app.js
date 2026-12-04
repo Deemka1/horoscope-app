@@ -851,7 +851,7 @@ function renderForecast() {
                     <p>${data.do || 'Действуйте последовательно и оставляйте время на обдуманные решения.'}</p>
                 </section>
                 <section class="forecast-practical forecast-practical-muted">
-                    <span class="forecast-label">Что лучше не торопить</span>
+                    <span class="forecast-label">Чего лучше избегать</span>
                     <p>${data.avoid || 'Не принимайте решения под давлением момента.'}</p>
                 </section>
             </div>
@@ -900,7 +900,7 @@ function renderForecast() {
             const result = await shareAstroCard({
                 eyebrow: SIGN_NAMES[currentSign] + ' · ' + data.date_ref,
                 title: data.focus || data.astro_fact || 'Главная тема периода',
-                body: [data.do ? 'На что направить внимание: ' + data.do : '', data.avoid ? 'Не торопить: ' + data.avoid : ''].filter(Boolean).join('  '),
+                body: [data.do ? 'На что направить внимание: ' + data.do : '', data.avoid ? 'Чего избегать: ' + data.avoid : ''].filter(Boolean).join('  '),
                 footer: 'ОБЩИЙ ПРОГНОЗ · ' + SIGN_NAMES[currentSign].toUpperCase()
             });
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
@@ -1528,15 +1528,15 @@ function renderNatalChart(data) {
     ).join('');
 
     return '<div class="result-card natal-result">' +
-        '<header class="natal-result-hero"><span class="natal-eyebrow">ВАША НАТАЛЬНАЯ КАРТА</span>' +
-        '<h3 class="result-title">Три ключевые точки вашей карты</h3>' +
-        '<p class="natal-reading-intro">Солнце связано с самоощущением, Луна — с эмоциональными потребностями, Асцендент — с тем, как вы входите в новые ситуации. Это отправная точка для чтения всей карты.</p>' +
+        '<header class="natal-result-hero"><span class="natal-eyebrow">ТВОЯ НАТАЛЬНАЯ КАРТА</span>' +
+        '<h3 class="result-title">Три главные точки твоей карты</h3>' +
+        '<p class="natal-reading-intro">Солнце отражает самоощущение, Луна — эмоциональные потребности, Асцендент — то, как ты проявляешь себя в новых ситуациях. Это основа для чтения карты.</p>' +
         '<div class="natal-core-grid">' + corePlacements + '</div></header>' +
-        '<section class="natal-section natal-first-reading"><h4>Ваш Асцендент</h4>' +
+        '<section class="natal-section natal-first-reading"><h4>Твой Асцендент</h4>' +
         '<p class="natal-reading-intro">' + escapeHtml(reading.ascendant) + '</p>' +
         '<p class="natal-muted">Точный градус: ' + Number(data.ascendant.degree).toFixed(2) + '°</p></section>' +
         (approximate ? '<div class="natal-warning">Время рождения указано приблизительно. Асцендент и распределение планет по домам могут отличаться.</div>' : '') +
-        '<section class="natal-share-actions"><button type="button" class="segment" onclick="openNatalSharePreview()">Поделиться натальной картой</button><p class="natal-muted">Перед отправкой ссылки вы сможете проверить, какие данные станут публичными.</p></section>' +
+        '<section class="natal-share-actions"><button type="button" class="segment" onclick="openNatalSharePreview()">Поделиться натальной картой</button><p class="natal-muted">Перед отправкой ссылки ты сможешь проверить, какие данные станут публичными.</p></section>' +
         '<details class="natal-details natal-progressive"><summary>Положения всех планет · ' + data.planets.length + '</summary><div class="natal-details-content">' + planets + '</div></details>' +
         '<details class="natal-details natal-progressive"><summary>Как читать положения планет</summary><div class="natal-details-content"><p class="natal-muted">Планета описывает тему, знак — стиль её проявления, а дом — жизненную сферу, где тема заметнее всего.</p>' +
         '<div class="natal-interpretation-list">' + reading.planets + '</div></div></details>' +
@@ -1762,7 +1762,7 @@ function renderPersonalForecast(data) {
         '</div></div></details>' +
         '<details class="personal-forecast-details"><summary>Методика и точность прогноза</summary><div class="personal-forecast-details-content">' +
         '<p class="natal-footnote">' + escapeHtml(calculation.method || '') +
-        ' Прогноз сопоставляет транзиты с вашей натальной картой. Интерпретация астрологических символов не является научным прогнозом событий и не означает неизбежность описанных ситуаций.</p></div></details></div>';
+        ' Прогноз сопоставляет транзиты с твоей натальной картой. Интерпретация астрологических символов не является научным прогнозом событий и не означает неизбежность описанных ситуаций.</p></div></details></div>';
 }
 const LIFE_SPHERES = {
     relationships: {
