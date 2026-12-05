@@ -261,6 +261,7 @@ try {
   const ownChartValue = await page.locator('#synastryOwnChart option').evaluateAll(options => options.find(option => option.value)?.value || '');
   if (!ownChartValue) throw new Error('Compatibility screen has no saved natal chart to compare');
   await page.locator('#synastryOwnChart').selectOption(ownChartValue);
+  await page.locator('#synastryConsent').check();
   await page.locator('#synastryCity').fill('Helsinki');
   await page.locator('#synastryCitySearch').click();
   await page.locator('#synastryCityOptions .city-option').first().waitFor({ timeout: 30000 });
