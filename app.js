@@ -156,7 +156,7 @@ function renderSavedNatalLibrary() {
     if (!container) return;
     const charts = readSavedNatalCharts();
     if (!charts.length) {
-        container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты</h3>' + renderNatalBackupControls() + '<p class="natal-muted">Здесь появятся карты и история прогнозов, которые вы сохраните на этом устройстве.</p></section>';
+        container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты</h3>' + renderNatalBackupControls() + '<p class="natal-muted">Здесь появятся карты и история прогнозов, которые сохранишь на этом устройстве.</p></section>';
         return;
     }
     container.innerHTML = '<section class="saved-library"><h3>Мои сохранённые карты · ' + charts.length + '</h3>' + renderNatalBackupControls() +
@@ -199,7 +199,7 @@ function renderNatalBackupControls() {
 function downloadNatalBackup() {
     const charts = readSavedNatalCharts();
     if (!charts.length) {
-        alert('Пока нечего сохранять: сначала сохраните натальную карту.');
+        alert('Пока нечего сохранять: сначала сохрани натальную карту.');
         return;
     }
     const backup = {
@@ -767,7 +767,7 @@ function renderForecast() {
     const container = document.getElementById('forecastContainer');
     if (!container) return;
     if (!currentSign) {
-        container.innerHTML = '<p class="forecast-empty-hint">Выберите знак выше — и откройте общий прогноз на выбранный период.</p>';
+        container.innerHTML = '<p class="forecast-empty-hint">Выбери знак выше, чтобы открыть общий прогноз на выбранный период.</p>';
         return;
     }
     if (!horoscopeData) {
@@ -841,7 +841,7 @@ function renderForecast() {
 
             <section class="forecast-lead">
                 <span class="forecast-label">Главная тема периода</span>
-                <p>${data.focus || data.astro_fact || 'Наблюдайте за тем, какие темы выходят на первый план.'}</p>
+                <p>${data.focus || data.astro_fact || 'Наблюдай за тем, какие темы выходят на первый план.'}</p>
             </section>
             <button type="button" class="share-card-btn" data-share-forecast>Поделиться карточкой</button>
 
@@ -1142,7 +1142,7 @@ async function searchBirthCity() {
             });
             suggestions.appendChild(option);
         });
-        status.textContent = 'Нашли варианты. Выберите правильный город из списка.';
+        status.textContent = 'Нашли варианты. Выбери правильный город из списка.';
     } catch (error) {
         trackEvent('natal_city_search_failed', 'natal');
         status.textContent = error.message || 'Ошибка поиска города';
@@ -1155,12 +1155,12 @@ async function searchBirthCity() {
 const NATAL_PLANET_GUIDES = {
     'Солнце': { theme: 'самооценка, воля и чувство собственного направления', focus: 'то, что помогает ощущать себя собой' },
     'Луна': { theme: 'эмоциональные потребности, привычки и чувство безопасности', focus: 'то, что даёт внутреннюю опору' },
-    'Меркурий': { theme: 'мышление, обучение и общение', focus: 'как вы воспринимаете информацию и выражаете мысли' },
-    'Венера': { theme: 'симпатии, близость, ценности и чувство прекрасного', focus: 'что вам нравится и что вы цените в отношениях' },
-    'Марс': { theme: 'инициатива, энергия, желания и способ действовать', focus: 'как вы добиваетесь желаемого и отстаиваете границы' },
-    'Юпитер': { theme: 'рост, мировоззрение, смысл и расширение горизонтов', focus: 'где вы ищете возможности и развиваетесь' },
+    'Меркурий': { theme: 'мышление, обучение и общение', focus: 'как ты воспринимаешь информацию и выражаешь мысли' },
+    'Венера': { theme: 'симпатии, близость, ценности и чувство прекрасного', focus: 'что тебе нравится и что ты ценишь в отношениях' },
+    'Марс': { theme: 'инициатива, энергия, желания и способ действовать', focus: 'как ты добиваешься желаемого и отстаиваешь границы' },
+    'Юпитер': { theme: 'рост, мировоззрение, смысл и расширение горизонтов', focus: 'где ты ищешь возможности и развиваешься' },
     'Сатурн': { theme: 'ответственность, дисциплина, ограничения и мастерство', focus: 'где важны терпение и устойчивые навыки' },
-    'Уран': { theme: 'свобода, независимость и обновление', focus: 'где вам важно искать собственный путь' },
+    'Уран': { theme: 'свобода, независимость и обновление', focus: 'где тебе важно искать собственный путь' },
     'Нептун': { theme: 'воображение, вдохновение, идеалы и чувствительность', focus: 'где особенно важны ясность и личные границы' },
     'Плутон': { theme: 'глубокие перемены, интенсивность и восстановление', focus: 'где опыт может менять твои взгляды и приоритеты' }
 };
@@ -1561,7 +1561,7 @@ async function calculateAscendant() {
     }
 
     if (!selectedBirthPlace) {
-        showAscendantError('Сначала найдите город и выберите правильный вариант из списка.');
+        showAscendantError('Сначала найди город и выбери правильный вариант из списка.');
         return;
     }
 
@@ -1592,7 +1592,7 @@ async function calculateAscendant() {
         minute = Number(minuteValue);
         if (!Number.isInteger(hour) || hour < 0 || hour > 23 ||
             !Number.isInteger(minute) || minute < 0 || minute > 59) {
-            showAscendantError('Проверьте время рождения: часы от 0 до 23, минуты от 0 до 59.');
+            showAscendantError('Проверь время рождения: часы от 0 до 23, минуты от 0 до 59.');
             return;
         }
     }
@@ -1646,7 +1646,7 @@ const TRANSIT_ASPECT_MEANINGS = {
     'секстиль': 'Появляется возможность для конструктивного шага. Результат легче получить, если проявить инициативу.',
     'квадрат': 'Может ощущаться напряжение или необходимость выбрать способ действия. Полезно не торопиться с реакцией и найти практичный выход.',
     'трин': 'Обстоятельства могут складываться естественнее обычного. Хорошее время, чтобы использовать поддержку осознанно.',
-    'оппозиция': 'На первый план выходит баланс между разными потребностями или людьми. Постарайтесь учесть обе стороны ситуации.'
+    'оппозиция': 'На первый план выходит баланс между разными потребностями или людьми. Постарайся учесть обе стороны ситуации.'
 };
 
 function renderPersonalTransits(data) {
@@ -1806,7 +1806,7 @@ function renderLifeSpheres() {
         '<button type="button" class="segment ' + (key === currentLifePeriod ? 'active' : '') +
         '" data-sphere-period="' + key + '" aria-pressed="' + (key === currentLifePeriod) + '">' + label + '</button>'
     ).join('');
-    let content = '<div class="sphere-switcher" role="group" aria-label="Выберите сферу жизни">' + buttons + '</div>' +
+    let content = '<div class="sphere-switcher" role="group" aria-label="Выбери сферу жизни">' + buttons + '</div>' +
         '<div class="forecast-period-buttons sphere-periods" role="group" aria-label="Период персонального прогноза">' + periods + '</div>';
     if (!currentNatalForTransits) {
         content += '<section class="sphere-empty"><h3>Сначала нужна натальная карта</h3>' +
@@ -1840,7 +1840,7 @@ function renderLifeSpheres() {
                     escapeHtml(closest) + '</span></div><h4>' + escapeHtml(interpretation.title || 'Тема периода') +
                     '</h4><p>' + escapeHtml(interpretation.meaning || 'Аспект подчёркивает взаимодействие планетных тем.') +
                     '</p><p><strong>Возможный конструктивный шаг:</strong> ' +
-                    escapeHtml(interpretation.advice || 'Наблюдайте за обстоятельствами и выбирайте действия осознанно.') +
+                    escapeHtml(interpretation.advice || 'Наблюдай за обстоятельствами и выбирай действия осознанно.') +
                     '</p><p class="sphere-event-house">Натальный дом ' + escapeHtml(event.natalHouse) +
                     ' · ' + escapeHtml(event.phase || interpretation.phase || '') + '</p></article>';
             };
@@ -1854,7 +1854,7 @@ function renderLifeSpheres() {
         } else {
             content += '<section class="sphere-empty"><h3>Ярко выраженных аспектов пока нет</h3>' +
                 '<p>В выбранном периоде расчёт не обнаружил транзитных аспектов к натальным планетам в домах этой сферы. Это не означает, что в жизни ничего не происходит.</p>' +
-                '<p class="sphere-note">Для более широкой картины откройте общий персональный прогноз во вкладке «Натальная карта».</p></section>';
+                '<p class="sphere-note">Для более широкой картины открой общий персональный прогноз во вкладке «Натальная карта».</p></section>';
         }
         content += '<button type="button" class="share-card-btn" data-share-sphere>Поделиться карточкой</button>';
         content += '<p class="sphere-disclaimer">Это астрологическая интерпретация транзитов, а не обещание событий и не рекомендация принимать финансовые, медицинские или иные важные решения.</p>';
@@ -1990,7 +1990,7 @@ async function calculatePersonalForecast(period) {
                         eyebrow: 'ЛИЧНЫЙ АСТРОЛОГИЧЕСКИЙ АКЦЕНТ · ' + eventDate,
                         title: eventTitle,
                         body: [interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.',
-                            interpretation.advice ? 'Практический ориентир: ' + interpretation.advice : 'Наблюдайте за темой без ожидания неизбежных событий.'].join('  '),
+                            interpretation.advice ? 'Практический ориентир: ' + interpretation.advice : 'Наблюдай за темой без ожидания неизбежных событий.'].join('  '),
                         footer: 'ТРАНЗИТЫ · ASTRO'
                     });
                     if (shareResult === 'downloaded') alert('Карточка события сохранена. Её можно опубликовать в соцсетях.');
@@ -2009,7 +2009,7 @@ async function calculatePersonalForecast(period) {
         const isNotDeployed = error && (error.status === 404 || /not found|404/i.test(error.message || ''));
         const message = isNotDeployed
             ? 'Персональный прогноз временно недоступен: сервер расчётов ещё обновляется. Натальная карта сохранена — попробуйте снова немного позже.'
-            : (error.message || 'Ошибка соединения. Проверьте интернет и попробуйте ещё раз.');
+            : (error.message || 'Ошибка соединения. Проверь интернет и попробуй ещё раз.');
         result.innerHTML = '<p class="error-msg">' + escapeHtml(message) + '</p>';
     } finally {
         buttons.forEach(button => { button.disabled = false; });
@@ -2070,7 +2070,7 @@ async function searchSynastryCity(){
  button.disabled=true;button.textContent='Ищем…';options.innerHTML='';status.textContent='Определяем координаты и часовой пояс…';
  try{const response=await fetch(`${ASTRO_API}/geocode?q=${encodeURIComponent(query)}`),data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось найти город');
  (data.places||[]).forEach(place=>{const option=document.createElement('button');option.type='button';option.className='city-option';option.textContent=place.name;option.addEventListener('click',()=>{selectedSynastryPlace=place;input.value=place.name;options.innerHTML='';status.textContent='Место рождения выбрано';});options.appendChild(option);});
- if(!data.places?.length)throw new Error('Город не найден. Уточните страну.');status.textContent='Выбери правильный вариант из списка.';
+ if(!data.places?.length)throw new Error('Город не найден. Уточни страну.');status.textContent='Выбери правильный вариант из списка.';
  }catch(error){status.textContent=error.message||'Ошибка поиска города';}finally{button.disabled=false;button.textContent='Найти';}
 }
 async function calculateCompatibility(){
