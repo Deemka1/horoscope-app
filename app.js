@@ -168,7 +168,7 @@ function renderSavedNatalLibrary() {
             return '<article class="saved-chart-card"><div class="saved-chart-heading"><strong>' + escapeHtml(label) + '</strong>' +
                 '<span>' + history.length + ' прогнозов</span></div><div class="saved-chart-actions">' +
                 '<button type="button" class="segment saved-open-btn" data-chart-id="' + escapeHtml(chart.id) + '">Открыть карту</button>' +
-                '<button type="button" class="segment saved-chart-history-btn" data-chart-id="' + escapeHtml(chart.id) + '">История прогнозов</button>' +
+                (history.length ? '<button type="button" class="segment saved-chart-history-btn" data-chart-id="' + escapeHtml(chart.id) + '">Открыть общую историю</button>' : '') +
                 '<button type="button" class="saved-delete-btn saved-delete-chart-btn" data-chart-id="' + escapeHtml(chart.id) + '">Удалить</button></div></article>';
         }).join('') + '<p class="natal-footnote">Данные хранятся только в локальном хранилище этого браузера и не синхронизируются между устройствами.</p></section>';
     container.querySelectorAll('.saved-open-btn').forEach(button => {
