@@ -165,26 +165,20 @@ function renderSavedNatalLibrary() {
             const label = (data.place && data.place.name ? data.place.name.split(',')[0] : 'Место не указано') +
                 ' · ' + (data.calculation && data.calculation.localTime ? data.calculation.localTime : 'дата рождения');
             const history = Array.isArray(chart.forecasts) ? chart.forecasts : [];
-            const historyHtml = history.length ? history.slice().reverse().map((item, index) => {
-                const period = ({ day: 'День', week: 'Неделя', month: 'Месяц' })[item.period] || 'Прогноз';
-                const date = new Date(item.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                const narrative = item.data && item.data.narrative ? item.data.narrative : {};
-                return '<details class="saved-forecast"><summary>' + period + ' · ' + escapeHtml(date) + '</summary>' +
-                    (narrative.headline ? '<strong>' + escapeHtml(narrative.headline) + '</strong>' : '') +
-                    (narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '') +
-                    (item.data ? renderPersonalForecast(item.data) : '') + '</details>';
-            }).join('') : '<p class="natal-muted">История прогнозов пока пуста. Рассчитай прогноз для этой карты — он появится здесь.</p>';
             return '<article class="saved-chart-card"><div class="saved-chart-heading"><strong>' + escapeHtml(label) + '</strong>' +
                 '<span>' + history.length + ' прогнозов</span></div><div class="saved-chart-actions">' +
                 '<button type="button" class="segment saved-open-btn" data-chart-id="' + escapeHtml(chart.id) + '">Открыть карту</button>' +
-                '<button type="button" class="saved-delete-btn saved-delete-chart-btn" data-chart-id="' + escapeHtml(chart.id) + '">Удалить</button></div>' +
-                '<div class="saved-chart-history">' + historyHtml + '</div></article>';
+                '<button type="button" class="segment saved-chart-history-btn" data-chart-id="' + escapeHtml(chart.id) + '">История прогнозов</button>' +
+                '<button type="button" class="saved-delete-btn saved-delete-chart-btn" data-chart-id="' + escapeHtml(chart.id) + '">Удалить</button></div></article>';
         }).join('') + '<p class="natal-footnote">Данные хранятся только в локальном хранилище этого браузера и не синхронизируются между устройствами.</p></section>';
     container.querySelectorAll('.saved-open-btn').forEach(button => {
         button.addEventListener('click', () => restoreSavedNatalChart(button.dataset.chartId));
     });
     container.querySelectorAll('.saved-delete-chart-btn').forEach(button => {
         button.addEventListener('click', () => deleteSavedNatalChart(button.dataset.chartId));
+    });
+    container.querySelectorAll('.saved-chart-history-btn').forEach(button => {
+        button.addEventListener('click', openSavedForecastHistory);
     });
 }
 
@@ -423,9 +417,10 @@ function buildDailyReturnBrief(charts) {
             (meaning.advice ? '<p><strong>На что обратить внимание:</strong> ' + escapeHtml(meaning.advice) + '</p>' : '') +
             '<p class="daily-return-muted">Это астрологическое окно, а не обещание события.</p>';
     }
-    return '<section class="daily-return-brief"><div class="daily-return-heading"><span>ТВОЙ ЕЖЕДНЕВНЫЙ ОРИЕНТИР</span><h2>Что изменилось и что впереди</h2></div>' +
+    return '<details class="daily-return-progressive"><summary>Что изменилось и что впереди</summary>' +
+        '<section class="daily-return-brief"><div class="daily-return-heading"><span>ТВОЙ ЕЖЕДНЕВНЫЙ ОРИЕНТИР</span><h2>Что изменилось и что впереди</h2></div>' +
         '<div class="daily-return-grid"><article><h3>Со вчерашнего прогноза</h3>' + changeHtml + '</article>' +
-        '<article><h3>Ближайшее астрологическое окно</h3>' + nextHtml + '</article></div></section>';
+        '<article><h3>Ближайшее астрологическое окно</h3>' + nextHtml + '</article></div></section></details>';
 }
 
 let dailyHomeRequestChartId = null;
@@ -611,13 +606,15 @@ function bindDailyHomeActions(data) {
         if (content) content.scrollTop = 0;
     });
     const historyButton = document.getElementById('dailyHomeHistoryBtn');
-    if (historyButton) historyButton.addEventListener('click', () => {
-        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'history'));
-        document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-history'));
-        renderSavedHistory();
-        const content = document.querySelector('.content');
-        if (content) content.scrollTop = 0;
-    });
+    if (historyButton) historyButton.addEventListener('click', openSavedForecastHistory);
+}
+
+function openSavedForecastHistory() {
+    document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'history'));
+    document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-history'));
+    renderSavedHistory();
+    const content = document.querySelector('.content');
+    if (content) content.scrollTop = 0;
 }
 
 let currentHistoryFilter = 'all';
