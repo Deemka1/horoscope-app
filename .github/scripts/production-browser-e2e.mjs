@@ -106,7 +106,7 @@ try {
   }
   await page.locator('.natal-form-submit #consentCheckbox').waitFor();
   await page.locator('#calcBtn').click();
-  await page.getByText('Подтвердите согласие на обработку данных').waitFor();
+  await page.getByText('Подтверди согласие на обработку данных', { exact: true }).waitFor();
   console.log('BROWSER_NAVIGATION_AND_CONSENT_OK');
 
   // A returning visitor should see their last selected solar sign immediately.
