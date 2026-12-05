@@ -1128,6 +1128,8 @@ async function searchBirthCity() {
     try {
         const response = await fetch(`${ASTRO_API}/geocode?q=${encodeURIComponent(query)}`);
         const data = await response.json();
+        // Ignore stale results if the user changed the query while the request was in flight.
+        if (input.value.trim() !== query) return;
         if (!response.ok) throw new Error(data.error || 'Не удалось найти город');
         if (!Array.isArray(data.places) || data.places.length === 0) {
             throw new Error('Город не найден. Попробуй указать страну.');
