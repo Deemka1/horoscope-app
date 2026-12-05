@@ -225,6 +225,11 @@ jobs:
           grep -q "astro-natal-backup" app.js
           grep -q "function openNatalSharePreview()" app.js
           grep -q "function renderSharedNatalChartFromHash()" app.js
+          grep -q "const seenPlanets = new Set()" app.js
+          grep -q "seenPlanets.has(planet.name)" app.js
+          grep -q "planet.house !== expectedHouse" app.js
+          grep -q "data.aspects.length > 45" app.js
+          grep -q "allowedSigns[(allowedSigns.indexOf(data.ascendant.sign) + index) % 12]" app.js
           grep -q "shared-chart=" app.js
           grep -q "function isValidImportedNatalChart(data)" app.js
           grep -Fq "planetKeys[planet.key] !== planet.name" app.js
