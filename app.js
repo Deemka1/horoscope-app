@@ -1793,6 +1793,7 @@ const LIFE_SPHERES = {
 let currentLifeSphere = 'relationships';
 let currentLifePeriod = 'week';
 let lifeSpheresData = null;
+let lifeSpheresRequestId = 0;
 
 function renderLifeSpheres() {
     const container = document.getElementById('lifeSpheresContent');
@@ -1862,13 +1863,14 @@ function renderLifeSpheres() {
     container.innerHTML = content;
     container.querySelectorAll('[data-sphere]').forEach(button => button.addEventListener('click', () => {
         currentLifeSphere = button.dataset.sphere;
-        lifeSpheresData = null;
+        // The forecast response contains events for every sphere; only the view needs to change.
         renderLifeSpheres();
     }));
     container.querySelectorAll('[data-sphere-period]').forEach(button => button.addEventListener('click', () => {
         currentLifePeriod = button.dataset.spherePeriod;
         lifeSpheresData = null;
         renderLifeSpheres();
+        calculateLifeSpheres();
     }));
     const natalCta = document.getElementById('sphereNatalCta');
     if (natalCta) natalCta.addEventListener('click', openNatalCalculator);
@@ -1920,19 +1922,24 @@ async function calculateLifeSpheres() {
         renderLifeSpheres();
         return;
     }
+    const requestId = ++lifeSpheresRequestId;
+    const natal = currentNatalForTransits;
+    const period = currentLifePeriod;
     const button = document.getElementById('sphereLoadBtn');
     if (button) { button.disabled = true; button.textContent = 'Рассчитываем…'; }
     try {
         const response = await fetch(`${ASTRO_API}/forecast`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ natal: currentNatalForTransits, period: currentLifePeriod })
+            body: JSON.stringify({ natal, period })
         });
         const data = await response.json();
+        if (requestId !== lifeSpheresRequestId) return;
         if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать сферы жизни');
         lifeSpheresData = data;
         trackEvent('personal_forecast_succeeded', 'spheres');
     } catch (error) {
+        if (requestId !== lifeSpheresRequestId) return;
         lifeSpheresData = null;
         container.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуйте ещё раз.') + '</p>' +
             '<button type="button" class="segment" id="sphereRetryBtn">Повторить расчёт</button>';
@@ -1940,7 +1947,7 @@ async function calculateLifeSpheres() {
         if (retry) retry.addEventListener('click', calculateLifeSpheres);
         return;
     }
-    renderLifeSpheres();
+    if (requestId === lifeSpheresRequestId) renderLifeSpheres();
 }
 
 async function calculatePersonalForecast(period) {
