@@ -62,7 +62,7 @@ jobs:
           assert "calc(22px + env(safe-area-inset-bottom))" not in css, "Small-screen content adds a redundant safe-area inset"
           assert 'daily-home-progressive' in js, "Daily life-area preview must stay behind progressive disclosure"
           html = Path("index.html").read_text(encoding="utf-8")
-          home = html.split('<div class="screen" id="screen-horoscope">', 1)[1].split('<div class="screen" id="screen-ascendant">', 1)[0]
+          home = html.split('id="screen-horoscope">', 1)[1].split('id="screen-ascendant">', 1)[0]
           assert 'telegram-entry-link' in home, "Telegram entry must remain available on the home screen"
           assert '<a class="primary-btn" href="https://t.me/astro_facts_bot"' not in home, "Telegram must not compete with the primary horoscope action"
           assert '<summary>Ближайшее событие и четыре сферы</summary>' in js, "Daily details must stay progressively disclosed"
