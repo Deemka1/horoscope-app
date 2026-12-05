@@ -2106,7 +2106,7 @@ async function calculateCompatibility(){
  if(!dateValue||(!timeValue&&!approximate)){result.innerHTML='<p class="error-msg">Укажи дату и время рождения или отметь, что точное время неизвестно.</p>';return;}
  const [year,month,day]=dateValue.split('-').map(Number),date=new Date(Date.UTC(year,month-1,day));
  if(!Number.isInteger(year)||year<1900||year>2030||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(day)||date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day){result.innerHTML='<p class="error-msg">Укажи корректную дату рождения в диапазоне с 1900 по 2030 год.</p>';return;}
- if(timeValue&&!/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(timeValue)){result.innerHTML='<p class="error-msg">Проверь время рождения: часы от 0 до 23, минуты от 0 до 59.</p>';return;}
+ if(timeValue&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(timeValue)){result.innerHTML='<p class="error-msg">Проверь время рождения: часы от 0 до 23, минуты от 0 до 59.</p>';return;}
  const [hour,minute]=(timeValue||'12:00').split(':').map(Number);
  button.disabled=true;button.textContent='Считаем карты…';result.innerHTML='<p class="natal-muted">Рассчитываем две карты и сравниваем положения планет…</p>';
  try{
