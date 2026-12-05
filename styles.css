@@ -1850,24 +1850,23 @@ body {
     content: ''; display: block; font-size: 1.35rem; line-height: 1.1;
     color: var(--gold); font-family: 'Cormorant Garamond', serif;
 }
-.sign-card:nth-child(1)::before { content: '♈'; }
-.sign-card:nth-child(2)::before { content: '♉'; }
-.sign-card:nth-child(3)::before { content: '♊'; }
-.sign-card:nth-child(4)::before { content: '♋'; }
-.sign-card:nth-child(5)::before { content: '♌'; }
-.sign-card:nth-child(6)::before { content: '♍'; }
-.sign-card:nth-child(7)::before { content: '♎'; }
-.sign-card:nth-child(8)::before { content: '♏'; }
-.sign-card:nth-child(9)::before { content: '♐'; }
-.sign-card:nth-child(10)::before { content: '♑'; }
-.sign-card:nth-child(11)::before { content: '♒'; }
-.sign-card:nth-child(12)::before { content: '♓'; }
+
+
+
+
+
+
+
+
+
+
+
+
 .sign-card.active {
     background: linear-gradient(145deg, rgba(216,201,255,.17), rgba(216,201,255,.06));
     border-color: rgba(216,201,255,.65);
     box-shadow: 0 8px 24px rgba(117,96,171,.13), inset 0 0 0 1px rgba(216,201,255,.08);
 }
-.sign-name { font-size: .82rem; }
 .forecast-card, .result-card, .saved-library, .sphere-summary, .sphere-empty,
 .daily-home-loading, .daily-home-empty, .natal-entry-card, .about-section,
 .history-entry, .daily-return-brief {
