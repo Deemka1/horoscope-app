@@ -1490,7 +1490,6 @@ body {
 .tab-item { min-width: 0; }
 .tab-label { font-size: .65rem; }
 @media (max-width: 360px) {
-    .tab-label { font-size: .58rem; }
     .tab-item { gap: 3px; }
 }
 
@@ -1582,7 +1581,6 @@ body {
 .daily-home-next p{font-size:.8rem;line-height:1.5;color:var(--text-dim)}
 .daily-home-next p+p{margin-top:.45rem}
 .daily-home-next small{display:block;margin-top:.55rem;color:var(--text-dim);font-size:.67rem;line-height:1.4}
-@media(max-width:360px){.daily-home-sphere-grid{grid-template-columns:1fr}}
 
 
 /* Mobile polish: clear hierarchy, comfortable touch targets, and safe text wrapping. */
@@ -1598,8 +1596,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (max-width: 360px) {
     .content { padding: 18px 14px 16px; }
-    .screen-header { margin-bottom: 20px; }
-    .screen-title { font-size: 2rem; }
     .daily-home-personal { border-radius: 16px; }
     .daily-home-topline { align-items: flex-start; font-size: .7rem; }
     .daily-home-chart { line-height: 1.45; }
@@ -1788,12 +1784,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (max-width: 380px) {
     .content { padding: 18px 13px 22px; }
-    .screen-title { font-size: 2rem; }
-    .signs-grid { gap: 7px; }
     .sign-card { min-height: 70px; border-radius: 12px; }
-    .sign-name { font-size: .78rem; }
     .tab-bar { padding-inline: 3px; }
-    .tab-label { font-size: .57rem; }
 }
 @media (prefers-reduced-motion: reduce) {
     .sign-card, .segment, .tab-item, .primary-btn { transition: none; }
