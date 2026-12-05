@@ -671,6 +671,10 @@ function renderSavedHistory() {
     container.innerHTML = buildDailyReturnBrief(readSavedNatalCharts()) + filterHtml +
         '<p class="natal-muted">Показано ' + visibleEntries.length + ' из ' + entries.length +
         ' прогнозов. История хранится локально в этом браузере; для переноса используй резервную копию в разделе «Натальная карта».</p>' + listHtml;
+    container.querySelectorAll('.history-entry').forEach((entry, index) => {
+        const savedForecast = visibleEntries[index];
+        if (savedForecast) bindForecastShareButtons(entry, savedForecast.data);
+    });
     container.querySelectorAll('[data-history-filter]').forEach(button => button.addEventListener('click', () => {
         currentHistoryFilter = button.dataset.historyFilter;
         renderSavedHistory();
@@ -1952,6 +1956,46 @@ async function calculateLifeSpheres() {
     if (requestId === lifeSpheresRequestId) renderLifeSpheres();
 }
 
+function bindForecastShareButtons(container, data) {
+    if (!container) return;
+    const shareableEvents = (Array.isArray(data.events) ? data.events : [])
+        .filter(event => event && typeof event === 'object')
+        .map(event => ({ event, timestamp: Date.parse(event.closestAt) }))
+        .sort((a, b) => (Number.isFinite(a.timestamp) ? a.timestamp : Number.MAX_SAFE_INTEGER) -
+            (Number.isFinite(b.timestamp) ? b.timestamp : Number.MAX_SAFE_INTEGER))
+        .slice(0, 12);
+    container.querySelectorAll('[data-share-event]').forEach(shareButton => {
+        shareButton.addEventListener('click', async () => {
+            const index = Number.parseInt(shareButton.dataset.shareEvent, 10);
+            const item = shareableEvents[index];
+            if (!item) return;
+            const event = item.event;
+            const interpretation = event.interpretation || {};
+            const eventDate = Number.isFinite(item.timestamp)
+                ? new Date(item.timestamp).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+                : 'Дата уточняется';
+            const eventTitle = interpretation.title || [event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'Астрологическая тема';
+            shareButton.disabled = true;
+            shareButton.textContent = 'Готовим карточку…';
+            try {
+                const shareResult = await shareAstroCard({
+                    eyebrow: 'ЛИЧНЫЙ АСТРОЛОГИЧЕСКИЙ АКЦЕНТ · ' + eventDate,
+                    title: eventTitle,
+                    body: [interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.',
+                        interpretation.advice ? 'Практический ориентир: ' + interpretation.advice : 'Наблюдай за темой без ожидания неизбежных событий.'].join('  '),
+                    footer: 'ТРАНЗИТЫ · ASTRO'
+                });
+                if (shareResult === 'downloaded') alert('Карточка события сохранена. Её можно опубликовать в соцсетях.');
+            } catch (error) {
+                if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку события. Попробуй ещё раз.');
+            } finally {
+                shareButton.disabled = false;
+                shareButton.textContent = 'Поделиться событием';
+            }
+        });
+    });
+}
+
 async function calculatePersonalForecast(period) {
     const result = document.getElementById('personalTransitResult');
     const buttons = document.querySelectorAll('.forecast-period-buttons .segment');
@@ -1975,42 +2019,7 @@ async function calculatePersonalForecast(period) {
             throw requestError;
         }
         result.innerHTML = renderPersonalForecast(data);
-        const shareableEvents = (Array.isArray(data.events) ? data.events : [])
-            .filter(event => event && typeof event === 'object')
-            .map(event => ({ event, timestamp: Date.parse(event.closestAt) }))
-            .sort((a, b) => (Number.isFinite(a.timestamp) ? a.timestamp : Number.MAX_SAFE_INTEGER) -
-                (Number.isFinite(b.timestamp) ? b.timestamp : Number.MAX_SAFE_INTEGER))
-            .slice(0, 12);
-        result.querySelectorAll('[data-share-event]').forEach(shareButton => {
-            shareButton.addEventListener('click', async () => {
-                const index = Number.parseInt(shareButton.dataset.shareEvent, 10);
-                const item = shareableEvents[index];
-                if (!item) return;
-                const event = item.event;
-                const interpretation = event.interpretation || {};
-                const eventDate = Number.isFinite(item.timestamp)
-                    ? new Date(item.timestamp).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
-                    : 'Дата уточняется';
-                const eventTitle = interpretation.title || [event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'Астрологическая тема';
-                shareButton.disabled = true;
-                shareButton.textContent = 'Готовим карточку…';
-                try {
-                    const shareResult = await shareAstroCard({
-                        eyebrow: 'ЛИЧНЫЙ АСТРОЛОГИЧЕСКИЙ АКЦЕНТ · ' + eventDate,
-                        title: eventTitle,
-                        body: [interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.',
-                            interpretation.advice ? 'Практический ориентир: ' + interpretation.advice : 'Наблюдай за темой без ожидания неизбежных событий.'].join('  '),
-                        footer: 'ТРАНЗИТЫ · ASTRO'
-                    });
-                    if (shareResult === 'downloaded') alert('Карточка события сохранена. Её можно опубликовать в соцсетях.');
-                } catch (error) {
-                    if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку события. Попробуй ещё раз.');
-                } finally {
-                    shareButton.disabled = false;
-                    shareButton.textContent = 'Поделиться событием';
-                }
-            });
-        });
+        bindForecastShareButtons(result, data);
         trackEvent('personal_forecast_succeeded', 'natal');
         saveForecastToHistory(period, data);
     } catch (error) {
