@@ -1013,7 +1013,7 @@ def normalize_forecast_voice(text):
         text = re.sub(r"\b" + re.escape(source) + r"\b", preserve_case, text, flags=re.IGNORECASE)
 
     # Convert the pronoun before correcting future-tense verb agreement.
-    text = re.sub(r"\\bвы\\b", "ты", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bвы\b", "ты", text, flags=re.IGNORECASE)
     future_forms = [
         ("ты отпустите", "ты отпустишь"), ("ты создадите", "ты создашь"), ("ты построите", "ты построишь"),
         ("ты запустите", "ты запустишь"), ("ты проявите", "ты проявишь"),
@@ -1021,7 +1021,7 @@ def normalize_forecast_voice(text):
         ("ты покажете", "ты покажешь"), ("ты найдёте", "ты найдёшь"),
     ]
     for source, target in future_forms:
-        text = re.sub(r"\\b" + re.escape(source) + r"\\b", target, text, flags=re.IGNORECASE)
+        text = re.sub(r"\b" + re.escape(source) + r"\b", target, text, flags=re.IGNORECASE)
     return text
 
 def compact_forecast_copy(value, limit):
