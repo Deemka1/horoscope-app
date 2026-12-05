@@ -52,7 +52,7 @@ jobs:
           assert not matches, "Formal/plural address found in app.js: " + ", ".join(matches)
 
           css = Path("styles.css").read_text(encoding="utf-8")
-          app = re.search(r"\.app\\s*\\{([^}]*)\\}", css)
+          app = re.search(r"\.app\s*\{([^}]*)\}", css)
           assert app, "Main .app layout rule is missing"
           assert "padding-bottom: env(safe-area-inset-bottom)" not in app.group(1), (
               "Safe-area inset must not be added to both .app and .tab-bar"
