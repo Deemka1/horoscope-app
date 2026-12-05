@@ -2084,6 +2084,7 @@ function renderSynastryChartOptions() {
 document.getElementById('synastryCity')?.addEventListener('input',()=>{selectedSynastryPlace=null;document.getElementById('synastryCityStatus').textContent='';document.getElementById('synastryCityOptions').innerHTML='';});
 async function searchSynastryCity(){
  const input=document.getElementById('synastryCity'),status=document.getElementById('synastryCityStatus'),options=document.getElementById('synastryCityOptions'),button=document.getElementById('synastryCitySearch'),query=input.value.trim();
+ if(!document.getElementById('synastryConsent').checked){status.textContent='Сначала подтверди согласие на передачу данных для поиска города и расчёта.';return;}
  if(query.length<2){status.textContent='Введи название города';return;}
  button.disabled=true;button.textContent='Ищем…';options.innerHTML='';status.textContent='Определяем координаты и часовой пояс…';
  try{const response=await fetch(`${ASTRO_API}/geocode?q=${encodeURIComponent(query)}`),data=await response.json();
