@@ -2323,3 +2323,36 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .synastry-house-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem 1rem;margin:.65rem 0 0;padding-left:1.1rem;color:var(--text-muted);font-size:.8rem;line-height:1.45}
 .synastry-house-list strong{color:var(--text)}
 @media(max-width:380px){.synastry-house-list{grid-template-columns:1fr}}
+
+
+/* About screen: keep technical detail available without dominating the first view. */
+.about-details {
+    margin: 0 0 24px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-card);
+    overflow: hidden;
+}
+.about-details-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 16px;
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+    font-size: .9rem;
+    font-weight: 600;
+}
+.about-details-summary::-webkit-details-marker { display: none; }
+.about-details-summary::after {
+    content: '+';
+    color: var(--accent);
+    font-size: 1.15rem;
+    line-height: 1;
+}
+.about-details[open] .about-details-summary::after { content: '−'; }
+.about-details-content { padding: 0 16px 2px; }
+.about-details-content .about-section { margin-bottom: 16px; }
+.about-details-content .about-title { font-size: 1.15rem; margin-bottom: 6px; }
