@@ -216,13 +216,14 @@ function downloadNatalBackup() {
 function isValidImportedNatalChart(data) {
     const signs = Object.keys(NATAL_SIGN_GUIDES);
     const planetNames = Object.keys(NATAL_PLANET_GUIDES);
+    const planetKeys = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
     const aspectNames = Object.keys(NATAL_ASPECT_GUIDES);
     const finiteRange = (value, min, max) => Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max;
 
     if (!data || !data.ascendant || !signs.includes(data.ascendant.sign) ||
         !finiteRange(data.ascendant.degree, 0, 30) || !finiteRange(data.ascendant.longitude, 0, 360)) return false;
     if (!Array.isArray(data.planets) || data.planets.length !== 10 || !data.planets.every(planet =>
-        planet && planetNames.includes(planet.name) && signs.includes(planet.sign) &&
+        planet && planetNames.includes(planet.name) && planetKeys.includes(planet.key) && signs.includes(planet.sign) &&
         Number.isInteger(Number(planet.house)) && Number(planet.house) >= 1 && Number(planet.house) <= 12 &&
         finiteRange(planet.degree, 0, 30) && finiteRange(planet.longitude, 0, 360)
     )) return false;
@@ -318,6 +319,10 @@ function saveCurrentNatalChart() {
 function restoreSavedNatalChart(id) {
     const chart = readSavedNatalCharts().find(item => item.id === id);
     if (!chart) return;
+    if (!isValidImportedNatalChart(chart.natalData)) {
+        alert('Эта сохранённая карта повреждена или имеет неподдерживаемый формат. Если у тебя есть резервная копия, импортируй её заново.');
+        return;
+    }
     activeSavedChartId = chart.id;
     currentNatalData = chart.natalData;
     lifeSpheresData = null;
