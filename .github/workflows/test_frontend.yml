@@ -227,6 +227,12 @@ jobs:
           grep -q "function renderSharedNatalChartFromHash()" app.js
           grep -q "shared-chart=" app.js
           grep -q "function isValidImportedNatalChart(data)" app.js
+          grep -Fq "planetKeys[planet.key] !== planet.name" app.js
+          grep -q "seenPlanetNames.has(planet.name)" app.js
+          grep -q "seenPlanetKeys.has(planet.key)" app.js
+          grep -q "longitudeMatches(planet.longitude, planet.sign, planet.degree)" app.js
+          grep -q "const expectedHouse =" app.js
+          grep -Fq "signs[(signs.indexOf(data.ascendant.sign) + index) % 12]" app.js
           grep -q "isValidImportedNatalChart(chart.natalData)" app.js
           grep -q "escapeHtml(event.natalHouse)" app.js
           grep -q "escapeHtml(Number(calculation.sampleCount) || 0)" app.js

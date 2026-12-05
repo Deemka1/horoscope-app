@@ -216,26 +216,54 @@ function downloadNatalBackup() {
 function isValidImportedNatalChart(data) {
     const signs = Object.keys(NATAL_SIGN_GUIDES);
     const planetNames = Object.keys(NATAL_PLANET_GUIDES);
-    const planetKeys = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
+    const planetKeys = {
+        sun: 'Солнце', moon: 'Луна', mercury: 'Меркурий', venus: 'Венера',
+        mars: 'Марс', jupiter: 'Юпитер', saturn: 'Сатурн', uranus: 'Уран',
+        neptune: 'Нептун', pluto: 'Плутон'
+    };
     const aspectNames = Object.keys(NATAL_ASPECT_GUIDES);
-    const finiteRange = (value, min, max) => Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max;
+    const finiteRange = (value, min, max) => Number.isFinite(Number(value)) && Number(value) >= min && Number(value) < max;
+    const longitudeMatches = (longitude, sign, degree) => {
+        const signIndex = signs.indexOf(sign);
+        const normalizedLongitude = Number(longitude);
+        const normalizedDegree = Number(degree);
+        return signIndex >= 0 &&
+            Math.floor(normalizedLongitude / 30) === signIndex &&
+            Math.abs((normalizedLongitude % 30) - normalizedDegree) <= 0.02;
+    };
 
     if (!data || !data.ascendant || !signs.includes(data.ascendant.sign) ||
-        !finiteRange(data.ascendant.degree, 0, 30) || !finiteRange(data.ascendant.longitude, 0, 360)) return false;
-    if (!Array.isArray(data.planets) || data.planets.length !== 10 || !data.planets.every(planet =>
-        planet && planetNames.includes(planet.name) && planetKeys.includes(planet.key) && signs.includes(planet.sign) &&
-        Number.isInteger(Number(planet.house)) && Number(planet.house) >= 1 && Number(planet.house) <= 12 &&
-        finiteRange(planet.degree, 0, 30) && finiteRange(planet.longitude, 0, 360)
-    )) return false;
+        !finiteRange(data.ascendant.degree, 0, 30) || !finiteRange(data.ascendant.longitude, 0, 360) ||
+        !longitudeMatches(data.ascendant.longitude, data.ascendant.sign, data.ascendant.degree)) return false;
+
+    if (!Array.isArray(data.planets) || data.planets.length !== 10) return false;
+    const seenPlanetNames = new Set();
+    const seenPlanetKeys = new Set();
+    if (!data.planets.every(planet => {
+        if (!planet || planetKeys[planet.key] !== planet.name || !signs.includes(planet.sign) ||
+            !Number.isInteger(Number(planet.house)) || Number(planet.house) < 1 || Number(planet.house) > 12 ||
+            !finiteRange(planet.degree, 0, 30) || !finiteRange(planet.longitude, 0, 360) ||
+            typeof planet.retrograde !== 'boolean' ||
+            !longitudeMatches(planet.longitude, planet.sign, planet.degree)) return false;
+        const expectedHouse = (signs.indexOf(planet.sign) - signs.indexOf(data.ascendant.sign) + 12) % 12 + 1;
+        if (Number(planet.house) !== expectedHouse || seenPlanetNames.has(planet.name) || seenPlanetKeys.has(planet.key)) return false;
+        seenPlanetNames.add(planet.name);
+        seenPlanetKeys.add(planet.key);
+        return true;
+    }) || seenPlanetNames.size !== planetNames.length || seenPlanetKeys.size !== 10) return false;
+
     if (!Array.isArray(data.houses) || data.houses.length !== 12 || !data.houses.every((house, index) =>
-        house && Number(house.number) === index + 1 && signs.includes(house.sign)
+        house && Number(house.number) === index + 1 &&
+        house.sign === signs[(signs.indexOf(data.ascendant.sign) + index) % 12]
     )) return false;
+
     if (!Array.isArray(data.aspects) || data.aspects.length > 45 || !data.aspects.every(aspect =>
         aspect && planetNames.includes(aspect.planet1) && planetNames.includes(aspect.planet2) &&
         aspectNames.includes(aspect.aspect) && finiteRange(aspect.orb, 0, 180)
     )) return false;
+
     return Boolean(
-        data.place && typeof data.place.name === 'string' &&
+        data.place && typeof data.place.name === 'string' && data.place.name.length > 0 &&
         data.calculation && typeof data.calculation.localTime === 'string' &&
         typeof data.calculation.timezone === 'string' && typeof data.calculation.utc === 'string' &&
         ['exact', 'approximate'].includes(data.calculation.timeAccuracy)
