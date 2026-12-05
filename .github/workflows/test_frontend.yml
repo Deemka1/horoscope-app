@@ -180,8 +180,8 @@ jobs:
           ! grep -q 'id="yearInput"[^>]*value=' index.html
           ! grep -q 'id="hourInput"[^>]*value=' index.html
           ! grep -q 'id="minuteInput"[^>]*value=' index.html
-          grep -q "Укажите корректную дату рождения" app.js
-          grep -q "Укажите время рождения или отметьте" app.js
+          grep -q "Укажи корректную дату рождения" app.js
+          grep -q "Укажи время рождения или отметь" app.js
           grep -q "Небесный рисунок твоего рождения" app.js
           grep -q "const SAVED_SIGN_KEY" app.js
           grep -q "astro.savedSunSign.v1" app.js
