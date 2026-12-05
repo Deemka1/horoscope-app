@@ -1843,7 +1843,7 @@ body {
         radial-gradient(ellipse at 50% -18%, rgba(108, 91, 157, .19), transparent 48%),
         var(--bg);
 }
-.content { padding: 22px 18px calc(28px + env(safe-area-inset-bottom)); }
+.content { padding: 22px 18px 28px; }
 .screen { max-width: 760px; margin: 0 auto; }
 .screen-header { margin-bottom: 24px; padding-top: 5px; }
 .screen-brand, .natal-entry-kicker, .daily-home-kicker {
@@ -1964,7 +1964,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .natal-entry-btn { max-width: 330px; }
 }
 @media (max-width: 380px) {
-    .content { padding: 17px 13px calc(22px + env(safe-area-inset-bottom)); }
+    .content { padding: 17px 13px 22px; }
     .screen-header { margin-bottom: 20px; }
     .screen-title { font-size: 2.05rem; }
     .signs-grid { gap: 7px; }
@@ -2323,3 +2323,21 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .synastry-house-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem 1rem;margin:.65rem 0 0;padding-left:1.1rem;color:var(--text-muted);font-size:.8rem;line-height:1.45}
 .synastry-house-list strong{color:var(--text)}
 @media(max-width:380px){.synastry-house-list{grid-template-columns:1fr}}
+
+.daily-home-progressive {
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,.09);
+}
+.daily-home-progressive > summary {
+    padding: .8rem 0;
+    color: var(--text-dim);
+    font-size: .82rem;
+    cursor: pointer;
+    list-style-position: inside;
+}
+.daily-home-progressive[open] > summary {
+    color: var(--text);
+}
+.daily-home-progressive .daily-home-spheres {
+    margin-top: .2rem;
+}
