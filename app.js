@@ -432,8 +432,10 @@ function buildDailyReturnBrief(charts) {
     let changeHtml = '<p class="daily-return-muted">Сравнение появится после сохранения прогнозов за разные дни. Загляни сюда завтра и обнови прогноз на день.</p>';
     if (latest && previous) {
         const keyOf = event => [event.transitPlanet, event.aspect, event.natalPlanet, event.natalHouse].map(value => String(value || '').toLowerCase()).join('|');
-        const currentEvents = Array.isArray(latest.data.events) ? latest.data.events : [];
-        const oldEvents = Array.isArray(previous.data.events) ? previous.data.events : [];
+        const currentEvents = Array.isArray(latest.data.events)
+            ? latest.data.events.filter(event => event && typeof event === 'object') : [];
+        const oldEvents = Array.isArray(previous.data.events)
+            ? previous.data.events.filter(event => event && typeof event === 'object') : [];
         const oldKeys = new Set(oldEvents.map(keyOf));
         const currentKeys = new Set(currentEvents.map(keyOf));
         const added = currentEvents.filter(event => !oldKeys.has(keyOf(event)));
@@ -447,6 +449,7 @@ function buildDailyReturnBrief(charts) {
     }
     const now = Date.now();
     const upcoming = allForecasts.flatMap(item => (Array.isArray(item.data.events) ? item.data.events : [])
+        .filter(event => event && typeof event === 'object')
         .map(event => ({ event, timestamp: Date.parse(event.closestAt) })))
         .filter(item => Number.isFinite(item.timestamp) && item.timestamp > now)
         .sort((a, b) => a.timestamp - b.timestamp)[0];

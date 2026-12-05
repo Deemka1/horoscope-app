@@ -200,6 +200,9 @@ jobs:
       - name: Check natal wheel integration
         run: |
           grep -q "function buildNatalWheel(data)" app.js
+          grep -Fq "latest.data.events.filter(event => event && typeof event === 'object')" app.js
+          grep -Fq "previous.data.events.filter(event => event && typeof event === 'object')" app.js
+          grep -Fq ".filter(event => event && typeof event === 'object')" app.js
           grep -Fq "file.size > 5 * 1024 * 1024" app.js
           grep -Fq "backup.charts.length > 5" app.js
           grep -Fq "Number.isFinite(Date.parse(item.savedAt))" app.js
