@@ -680,7 +680,7 @@ ASPECT_INTERPRETATIONS = {
 
 def describe_planet_theme(planet_name, planet_key):
     """Pair a planet name with its theme without flattening two compound themes together."""
-    return f"{planet_name} ({PLANET_THEMES[planet_key]} )".replace("  )", ")").replace(" )", ")")
+    return f"{planet_name} ({PLANET_THEMES[planet_key]})"
 
 
 def build_transit_interpretations(planet_positions, contextual_aspects, limit=3):
