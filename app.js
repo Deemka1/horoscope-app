@@ -173,7 +173,7 @@ function renderSavedNatalLibrary() {
                     (narrative.headline ? '<strong>' + escapeHtml(narrative.headline) + '</strong>' : '') +
                     (narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '') +
                     (item.data ? renderPersonalForecast(item.data) : '') + '</details>';
-            }).join('') : '<p class="natal-muted">История прогнозов пока пуста. Рассчитайте прогноз для этой карты — он появится здесь.</p>';
+            }).join('') : '<p class="natal-muted">История прогнозов пока пуста. Рассчитай прогноз для этой карты — он появится здесь.</p>';
             return '<article class="saved-chart-card"><div class="saved-chart-heading"><strong>' + escapeHtml(label) + '</strong>' +
                 '<span>' + history.length + ' прогнозов</span></div><div class="saved-chart-actions">' +
                 '<button type="button" class="segment saved-open-btn" data-chart-id="' + escapeHtml(chart.id) + '">Открыть карту</button>' +
@@ -193,7 +193,7 @@ function renderNatalBackupControls() {
         '<button type="button" class="segment" onclick="downloadNatalBackup()">Скачать резервную копию</button>' +
         '<button type="button" class="segment" onclick="document.getElementById(\'natalBackupFile\').click()">Импортировать файл</button>' +
         '<input type="file" id="natalBackupFile" accept=".json,application/json" hidden onchange="importNatalBackup(event)">' +
-        '</div><p class="natal-muted">Перенесите JSON-файл на другое устройство или восстановите карты после очистки браузера.</p>';
+        '</div><p class="natal-muted">Перенеси JSON-файл на другое устройство или восстанови карты после очистки браузера.</p>';
 }
 
 function downloadNatalBackup() {
@@ -594,7 +594,7 @@ function bindDailyHomeActions(data) {
             });
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
         } catch (error) {
-            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуйте ещё раз.');
+            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуй ещё раз.');
         } finally {
             shareButton.disabled = false;
             shareButton.textContent = 'Поделиться личным прогнозом';
@@ -905,7 +905,7 @@ function renderForecast() {
             });
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
         } catch (error) {
-            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуйте ещё раз.');
+            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуй ещё раз.');
         } finally {
             shareButton.disabled = false;
             shareButton.textContent = 'Поделиться карточкой';
@@ -1109,7 +1109,7 @@ async function searchBirthCity() {
     const query = input.value.trim();
 
     if (query.length < 2) {
-        status.textContent = 'Введите название города';
+        status.textContent = 'Введи название города';
         return;
     }
 
@@ -1124,7 +1124,7 @@ async function searchBirthCity() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не удалось найти город');
         if (!Array.isArray(data.places) || data.places.length === 0) {
-            throw new Error('Город не найден. Попробуйте указать страну.');
+            throw new Error('Город не найден. Попробуй указать страну.');
         }
 
         trackEvent('natal_city_search_succeeded', 'natal');
@@ -1483,9 +1483,9 @@ function openNatalSharePreview() {
         }
         try {
             await navigator.clipboard.writeText(url);
-            alert('Ссылка скопирована. Отправьте её тому, с кем хотите поделиться картой.');
+            alert('Ссылка скопирована. Отправь её тому, с кем хочешь поделиться картой.');
         } catch (error) {
-            window.prompt('Скопируйте публичную ссылку на натальную карту:', url);
+            window.prompt('Скопируй публичную ссылку на натальную карту:', url);
         }
     });
     dialog.addEventListener('click', event => {
@@ -1505,7 +1505,7 @@ function renderSharedNatalChartFromHash() {
     document.body.classList.add('shared-chart-mode');
     content.innerHTML = sharedData
         ? renderSharedNatalChart(sharedData)
-        : '<main class="shared-chart-page"><a class="shared-chart-back" href="./index.html">← Открыть ASTRO</a><h1>Ссылка недействительна</h1><p>Не удалось прочитать данные натальной карты. Попросите отправителя создать новую ссылку.</p></main>';
+        : '<main class="shared-chart-page"><a class="shared-chart-back" href="./index.html">← Открыть ASTRO</a><h1>Ссылка недействительна</h1><p>Не удалось прочитать данные натальной карты. Попроси отправителя создать новую ссылку.</p></main>';
     return true;
 }
 
@@ -1556,7 +1556,7 @@ function renderNatalChart(data) {
 }
 async function calculateAscendant() {
     if (!document.getElementById('consentCheckbox').checked) {
-        showAscendantError('Подтвердите согласие на обработку данных');
+        showAscendantError('Подтверди согласие на обработку данных');
         return;
     }
 
@@ -1573,7 +1573,7 @@ async function calculateAscendant() {
         !Number.isInteger(month) || month < 1 || month > 12 ||
         !Number.isInteger(day) || day < 1 ||
         date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-        showAscendantError('Укажите корректную дату рождения: день, месяц и год.');
+        showAscendantError('Укажи корректную дату рождения: день, месяц и год.');
         return;
     }
 
@@ -1585,7 +1585,7 @@ async function calculateAscendant() {
         const hourValue = document.getElementById('hourInput').value;
         const minuteValue = document.getElementById('minuteInput').value;
         if (hourValue === '' || minuteValue === '') {
-            showAscendantError('Укажите время рождения или отметьте «Не помню точное время».');
+            showAscendantError('Укажи время рождения или отметь «Не помню точное время».');
             return;
         }
         hour = Number(hourValue);
@@ -1625,7 +1625,7 @@ async function calculateAscendant() {
         resultDiv.innerHTML = renderNatalChart(data);
     } catch (error) {
         trackEvent('natal_calculation_failed', 'natal');
-        showAscendantError(error.message || 'Ошибка соединения. Попробуйте позже.');
+        showAscendantError(error.message || 'Ошибка соединения. Попробуй позже.');
     } finally {
         btn.disabled = false;
         btn.textContent = 'Рассчитать натальную карту';
@@ -1907,7 +1907,7 @@ function renderLifeSpheres() {
             });
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
         } catch (error) {
-            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуйте ещё раз.');
+            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуй ещё раз.');
         } finally {
             shareSphereButton.disabled = false;
             shareSphereButton.textContent = 'Поделиться карточкой';
@@ -1934,7 +1934,7 @@ async function calculateLifeSpheres() {
         trackEvent('personal_forecast_succeeded', 'spheres');
     } catch (error) {
         lifeSpheresData = null;
-        container.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуйте ещё раз.') + '</p>' +
+        container.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуй ещё раз.') + '</p>' +
             '<button type="button" class="segment" id="sphereRetryBtn">Повторить расчёт</button>';
         const retry = document.getElementById('sphereRetryBtn');
         if (retry) retry.addEventListener('click', calculateLifeSpheres);
@@ -1995,7 +1995,7 @@ async function calculatePersonalForecast(period) {
                     });
                     if (shareResult === 'downloaded') alert('Карточка события сохранена. Её можно опубликовать в соцсетях.');
                 } catch (error) {
-                    if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку события. Попробуйте ещё раз.');
+                    if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку события. Попробуй ещё раз.');
                 } finally {
                     shareButton.disabled = false;
                     shareButton.textContent = 'Поделиться событием';
@@ -2008,7 +2008,7 @@ async function calculatePersonalForecast(period) {
         trackEvent('personal_forecast_failed', 'natal');
         const isNotDeployed = error && (error.status === 404 || /not found|404/i.test(error.message || ''));
         const message = isNotDeployed
-            ? 'Персональный прогноз временно недоступен: сервер расчётов ещё обновляется. Натальная карта сохранена — попробуйте снова немного позже.'
+            ? 'Персональный прогноз временно недоступен: сервер расчётов ещё обновляется. Натальная карта сохранена — попробуй снова немного позже.'
             : (error.message || 'Ошибка соединения. Проверь интернет и попробуй ещё раз.');
         result.innerHTML = '<p class="error-msg">' + escapeHtml(message) + '</p>';
     } finally {
@@ -2039,7 +2039,7 @@ async function calculatePersonalTransits() {
         result.innerHTML = '';
         const message = document.createElement('p');
         message.className = 'error-msg';
-        message.textContent = error.message || 'Ошибка соединения. Попробуйте позже.';
+        message.textContent = error.message || 'Ошибка соединения. Попробуй позже.';
         result.appendChild(message);
     } finally {
         button.disabled = false;
@@ -2066,7 +2066,7 @@ function renderSynastryChartOptions() {
 document.getElementById('synastryCity')?.addEventListener('input',()=>{selectedSynastryPlace=null;document.getElementById('synastryCityStatus').textContent='';document.getElementById('synastryCityOptions').innerHTML='';});
 async function searchSynastryCity(){
  const input=document.getElementById('synastryCity'),status=document.getElementById('synastryCityStatus'),options=document.getElementById('synastryCityOptions'),button=document.getElementById('synastryCitySearch'),query=input.value.trim();
- if(query.length<2){status.textContent='Введите название города';return;}
+ if(query.length<2){status.textContent='Введи название города';return;}
  button.disabled=true;button.textContent='Ищем…';options.innerHTML='';status.textContent='Определяем координаты и часовой пояс…';
  try{const response=await fetch(`${ASTRO_API}/geocode?q=${encodeURIComponent(query)}`),data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось найти город');
  (data.places||[]).forEach(place=>{const option=document.createElement('button');option.type='button';option.className='city-option';option.textContent=place.name;option.addEventListener('click',()=>{selectedSynastryPlace=place;input.value=place.name;options.innerHTML='';status.textContent='Место рождения выбрано';});options.appendChild(option);});
@@ -2095,7 +2095,7 @@ async function calculateCompatibility(){
  const houseOverlays=data.calculation.houseOverlaysAvailable?(()=>{const overlays=Array.isArray(data.houseOverlays)?data.houseOverlays:[];const secondInFirst=overlays.filter(item=>item.direction!=="first-in-second");const firstInSecond=overlays.filter(item=>item.direction==="first-in-second");const renderGroup=(title,items)=>'<section class="synastry-result-card"><h3>'+title+'</h3><ul class="synastry-house-list">'+items.map(item=>'<li><strong>'+escapeHtml(item.planet)+'</strong> — '+item.inFirstHouse+' дом</li>').join('')+'</ul></section>';return '<details class="synastry-more-details"><summary>Планеты в домах друг друга</summary><div>'+renderGroup('Планеты второго человека в твоих домах',secondInFirst)+renderGroup('Твои планеты в домах второго человека',firstInSecond)+'</div></details>';})():'<p class="natal-muted">Из-за приблизительного времени рождения хотя бы одного человека наложение по домам не показываем.</p>';
  result.innerHTML='<section class="synastry-result-card"><h3>Что показывают две натальные карты</h3><p>Найдено аспектов: '+data.summary.aspectCount+' · поддерживающих: '+data.summary.supportive+' · напряжённых: '+data.summary.challenging+' · соединений: '+data.summary.closeConnections+'</p><p>Это символическая астрологическая интерпретация, а не оценка качества отношений.</p></section>'+(aspects||'<p class="synastry-empty">В выбранных орбисах основных межкартных аспектов не найдено. Это не означает отсутствие совместимости.</p>')+moreAspects+houseOverlays;
  result.scrollIntoView({behavior:'smooth',block:'start'});
- }catch(error){result.innerHTML='<p class="error-msg">'+escapeHtml(error.message||'Ошибка расчёта. Попробуйте ещё раз.')+'</p>';}finally{button.disabled=false;button.textContent='Рассчитать взаимодействия';}
+ }catch(error){result.innerHTML='<p class="error-msg">'+escapeHtml(error.message||'Ошибка расчёта. Попробуй ещё раз.')+'</p>';}finally{button.disabled=false;button.textContent='Рассчитать взаимодействия';}
 }
 
 function openNatalCalculator() {
