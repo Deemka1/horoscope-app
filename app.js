@@ -1,4 +1,4 @@
-const VERSION = '2026.12.01.1';
+const HOROSCOPE_DATA_VERSION = '2026.12.04.2';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
@@ -725,7 +725,7 @@ function updateSignPickerSummary() {
 }
 updateSignPickerSummary();
 
-fetch('horoscope.json?v=' + VERSION)
+fetch('horoscope.json?v=' + HOROSCOPE_DATA_VERSION)
     .then(r => r.json())
     .then(data => {
         horoscopeData = data;
