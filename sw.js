@@ -37,16 +37,22 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE_URL.pathname)) return;
 
   if (request.mode === 'navigate') {
+    const indexUrl = new URL('./index.html', BASE_URL).toString();
+    const indexPath = new URL(indexUrl).pathname;
+    const isHomeNavigation = url.pathname === BASE_URL.pathname || url.pathname === indexPath;
+
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        if (response && response.ok) {
+        // Only the actual app entry point may update the cached index document.
+        // Topic landing pages must never replace the offline home screen.
+        if (response && response.ok && isHomeNavigation) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put(new URL('./index.html', BASE_URL).toString(), response.clone());
+          await cache.put(indexUrl, response.clone());
         }
         return response;
       } catch (error) {
-        return (await caches.match(new URL('./index.html', BASE_URL).toString())) ||
+        return (await caches.match(indexUrl)) ||
           (await caches.match(new URL('./offline.html', BASE_URL).toString())) ||
           new Response('Нет подключения к интернету.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
