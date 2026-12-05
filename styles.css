@@ -2337,3 +2337,27 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     outline-offset: 3px;
     border-radius: 6px;
 }
+
+
+/* Keep the history comparison available without crowding the timeline. */
+.daily-return-progressive {
+    margin: 0 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: hidden;
+}
+.daily-return-progressive > summary {
+    padding: 14px 16px;
+    color: var(--text);
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.daily-return-progressive[open] > summary {
+    border-bottom: 1px solid var(--border);
+}
+.daily-return-progressive .daily-return-brief {
+    margin: 0;
+    border: 0;
+}
