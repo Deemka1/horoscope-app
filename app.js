@@ -2086,7 +2086,9 @@ async function searchSynastryCity(){
  const input=document.getElementById('synastryCity'),status=document.getElementById('synastryCityStatus'),options=document.getElementById('synastryCityOptions'),button=document.getElementById('synastryCitySearch'),query=input.value.trim();
  if(query.length<2){status.textContent='Введи название города';return;}
  button.disabled=true;button.textContent='Ищем…';options.innerHTML='';status.textContent='Определяем координаты и часовой пояс…';
- try{const response=await fetch(`${ASTRO_API}/geocode?q=${encodeURIComponent(query)}`),data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось найти город');
+ try{const response=await fetch(`${ASTRO_API}/geocode?q=${encodeURIComponent(query)}`),data=await response.json();
+ if(input.value.trim()!==query)return;
+ if(!response.ok)throw new Error(data.error||'Не удалось найти город');
  (data.places||[]).forEach(place=>{const option=document.createElement('button');option.type='button';option.className='city-option';option.textContent=place.name;option.addEventListener('click',()=>{selectedSynastryPlace=place;input.value=place.name;options.innerHTML='';status.textContent='Место рождения выбрано';});options.appendChild(option);});
  if(!data.places?.length)throw new Error('Город не найден. Уточни страну.');status.textContent='Выбери правильный вариант из списка.';
  }catch(error){status.textContent=error.message||'Ошибка поиска города';}finally{button.disabled=false;button.textContent='Найти';}
