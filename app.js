@@ -570,7 +570,7 @@ function renderDailyHomeForecast(data, place) {
         '</article>' : '<p class="daily-home-muted">На сегодня нет выделенных аспектов в заданных орбисах. Это не означает, что день будет пустым или лишённым возможностей.</p>';
     return '<section class="daily-home-personal"><div class="daily-home-topline"><span class="daily-home-kicker">ТВОЙ ЛИЧНЫЙ ПРОГНОЗ</span><span>' +
         escapeHtml(date) + '</span></div><p class="daily-home-chart">По натальной карте · ' + escapeHtml(place) + '</p><h2>' +
-        escapeHtml(headline) + '</h2><p class="daily-home-overview">' + escapeHtml(overview) + '</p>' + focus + advice + eventHtml + renderDailyHomeSpherePreview(data) + renderDailyHomeNextEvent(data) +
+        escapeHtml(headline) + '</h2><p class="daily-home-overview">' + escapeHtml(overview) + '</p>' + focus + advice + eventHtml + '<details class="daily-home-progressive"><summary>Обзор четырёх сфер жизни</summary>' + renderDailyHomeSpherePreview(data) + '</details>' + renderDailyHomeNextEvent(data) +
         '<div class="daily-home-actions"><button type="button" class="primary-btn" id="dailyHomeSpheresBtn">Подробно по сферам</button>' +
         '<button type="button" class="daily-home-secondary" id="dailyHomeHistoryBtn">История прогнозов</button>' +
         '<button type="button" class="share-card-btn" id="dailyHomeShareBtn">Поделиться личным прогнозом</button></div>' +
@@ -1739,13 +1739,13 @@ function renderPersonalForecast(data) {
     const overview = narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '';
     const focus = narrative.focus ? '<p class="personal-forecast-focus">' + escapeHtml(narrative.focus) + '</p>' : '';
     const advice = narrative.advice ? '<p class="personal-forecast-advice"><strong>Практический ориентир:</strong> ' + escapeHtml(narrative.advice) + '</p>' : '';
-    const primaryEvents = events.slice(0, 3);
-    const additionalEvents = events.slice(3);
+    const primaryEvents = events.slice(0, 2);
+    const additionalEvents = events.slice(2);
     const timeline = events.length
         ? '<ol class="astro-event-timeline" aria-label="Астрологические события по времени">' + primaryEvents.map(eventCard).join('') + '</ol>' +
           (additionalEvents.length
               ? '<details class="astro-events-more"><summary>Ещё события · ' + additionalEvents.length + '</summary><ol class="astro-event-timeline">' +
-                additionalEvents.map((item, index) => eventCard(item, index + 3)).join('') + '</ol></details>'
+                additionalEvents.map((item, index) => eventCard(item, index + 2)).join('') + '</ol></details>'
               : '')
         : '<section class="astro-events-empty"><h4>Выраженных аспектов пока нет</h4><p>На выбранный период расчёт не выявил значимых аспектов к планетам твоей карты.</p></section>';
     return '<div class="transit-result personal-forecast-result">' +
