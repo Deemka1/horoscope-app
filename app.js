@@ -1424,7 +1424,6 @@ function decodeSharedNatalData(token) {
         const binary = atob(base64);
         const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
         const data = JSON.parse(new TextDecoder().decode(bytes));
-        const validText = value => typeof value === 'string' && value.length > 0 && value.length <= 40;
         const allowedSigns = Object.keys(NATAL_SIGN_GUIDES);
         const allowedPlanets = Object.keys(NATAL_PLANET_GUIDES);
         const allowedAspects = Object.keys(NATAL_ASPECT_GUIDES);
@@ -1432,16 +1431,26 @@ function decodeSharedNatalData(token) {
             !Number.isFinite(data.ascendant.degree) || data.ascendant.degree < 0 || data.ascendant.degree >= 30 ||
             !Array.isArray(data.planets) || data.planets.length !== 10 ||
             !Array.isArray(data.houses) || data.houses.length !== 12 ||
-            !Array.isArray(data.aspects) || data.aspects.length > 100) return null;
-        const planetsValid = data.planets.every(planet => planet && allowedPlanets.includes(planet.name) &&
-            allowedSigns.includes(planet.sign) && Number.isFinite(planet.degree) && planet.degree >= 0 &&
-            planet.degree < 30 && Number.isInteger(planet.house) && planet.house >= 1 &&
-            planet.house <= 12 && typeof planet.retrograde === 'boolean');
+            !Array.isArray(data.aspects) || data.aspects.length > 45) return null;
+
+        const seenPlanets = new Set();
+        const planetsValid = data.planets.every(planet => {
+            if (!planet || !allowedPlanets.includes(planet.name) || seenPlanets.has(planet.name) ||
+                !allowedSigns.includes(planet.sign) || !Number.isFinite(planet.degree) ||
+                planet.degree < 0 || planet.degree >= 30 || !Number.isInteger(planet.house) ||
+                planet.house < 1 || planet.house > 12 || typeof planet.retrograde !== 'boolean') return false;
+            const expectedHouse = (allowedSigns.indexOf(planet.sign) - allowedSigns.indexOf(data.ascendant.sign) + 12) % 12 + 1;
+            if (planet.house !== expectedHouse) return false;
+            seenPlanets.add(planet.name);
+            return true;
+        }) && seenPlanets.size === allowedPlanets.length;
+
         const housesValid = data.houses.every((house, index) => house &&
-            house.number === index + 1 && allowedSigns.includes(house.sign));
+            house.number === index + 1 &&
+            house.sign === allowedSigns[(allowedSigns.indexOf(data.ascendant.sign) + index) % 12]);
         const aspectsValid = data.aspects.every(aspect => aspect && allowedPlanets.includes(aspect.planet1) &&
-            allowedPlanets.includes(aspect.planet2) && allowedAspects.includes(aspect.aspect) && Number.isFinite(aspect.orb) &&
-            aspect.orb >= 0 && aspect.orb <= 30);
+            allowedPlanets.includes(aspect.planet2) && allowedAspects.includes(aspect.aspect) &&
+            Number.isFinite(aspect.orb) && aspect.orb >= 0 && aspect.orb <= 30);
         return planetsValid && housesValid && aspectsValid ? data : null;
     } catch (error) {
         return null;
