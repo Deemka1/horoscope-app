@@ -326,7 +326,9 @@ try {
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#screen-horoscope.active').waitFor();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
-  await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor();
+  const sphereDetails = page.locator('#dailyHomeBrief details.daily-home-progressive');
+  await sphereDetails.locator('summary').click();
+  await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor({ state: 'visible' });
   const sphereCount = await page.locator('#dailyHomeBrief .daily-home-sphere').count();
   if (sphereCount !== 4) throw new Error(`Today screen rendered ${sphereCount} life spheres instead of 4`);
   await page.locator('#dailyHomeShareBtn').waitFor();
