@@ -200,6 +200,11 @@ jobs:
       - name: Check natal wheel integration
         run: |
           grep -q "function buildNatalWheel(data)" app.js
+          grep -Fq "file.size > 5 * 1024 * 1024" app.js
+          grep -Fq "backup.charts.length > 5" app.js
+          grep -Fq "Number.isFinite(Date.parse(item.savedAt))" app.js
+          grep -Fq "!Array.isArray(item.data)" app.js
+          grep -Fq "/^\\d{4}-\\d{2}-\\d{2}$/.test(item.dayKey)" app.js
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
           grep -q "app.js?v=2026.12.05.1" index.html
