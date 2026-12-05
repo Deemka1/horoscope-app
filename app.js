@@ -299,7 +299,7 @@ function importNatalBackup(event) {
                     item && ['day', 'week', 'month'].includes(item.period) &&
                     item.data && typeof item.data === 'object' && !Array.isArray(item.data) &&
                     typeof item.savedAt === 'string' && Number.isFinite(Date.parse(item.savedAt)) &&
-                    typeof item.dayKey === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.dayKey)
+                    typeof item.dayKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.dayKey)
                 ).slice(-20) : []
             }));
             if (!imported.length) throw new Error('В файле не найдено корректных натальных карт.');
