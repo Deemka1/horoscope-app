@@ -34,6 +34,32 @@ jobs:
           node --check app.js
           node --check pwa-install.js
           node --check sw.js
+      - name: Check app copy tone and mobile safe area
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          js = Path("app.js").read_text(encoding="utf-8")
+          formal = re.compile(
+              r"(?<![а-яё])(?:вы|ваш|ваша|ваше|ваши|вашего|вашей|вашему|вашим|ваших|вам|вас|"
+              r"выберите|откройте|наблюдайте|постарайтесь|уточните|проверьте|попробуйте|"
+              r"введите|укажите|подтвердите|перенесите|восстановите|отправьте|скопируйте|"
+              r"попросите|рассчитайте|отметьте)(?![а-яё])",
+              re.IGNORECASE,
+          )
+          matches = formal.findall(js)
+          assert not matches, "Formal/plural address found in app.js: " + ", ".join(matches)
+
+          css = Path("styles.css").read_text(encoding="utf-8")
+          app = re.search(r"\.app\\s*\\{([^}]*)\\}", css)
+          assert app, "Main .app layout rule is missing"
+          assert "padding-bottom: env(safe-area-inset-bottom)" not in app.group(1), (
+              "Safe-area inset must not be added to both .app and .tab-bar"
+          )
+          assert "safe-area-inset-bottom" in css, "Tab bar safe-area spacing is missing"
+          print("APP_COPY_TONE_AND_SAFE_AREA_OK")
+          PY
       - name: Check horoscope generator syntax
         run: python -m py_compile generate.py
       - name: Check forecast copy length and language
