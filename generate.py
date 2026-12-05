@@ -678,6 +678,18 @@ ASPECT_INTERPRETATIONS = {
 }
 
 
+def describe_planet_theme(planet_name, planet_key):
+    """Pair a planet name with its theme without flattening two compound themes together."""
+    return f"{planet_name} ({PLANET_THEMES[planet_key]})"
+
+
+def format_house_topics(first_topic, second_topic):
+    """Avoid repeating a house topic when both planets activate the same house."""
+    if first_topic == second_topic:
+        return first_topic
+    return f"{first_topic}; {second_topic}"
+
+
 def build_transit_interpretations(planet_positions, contextual_aspects, limit=3):
     """Prioritize personally relevant transit aspects and explain their solar-house context."""
     planet_priority = {
@@ -716,9 +728,10 @@ def build_transit_interpretations(planet_positions, contextual_aspects, limit=3)
             "strength": strength,
             "houses": [aspect["house1"], aspect["house2"]],
             "interpretation": compact_forecast_copy(
-                f'{PLANET_THEMES[first_key].capitalize()} и {PLANET_THEMES[second_key]}. '
+                f'Взаимодействие {describe_planet_theme(aspect["planet1"], first_key)} и '
+                f'{describe_planet_theme(aspect["planet2"], second_key)}. '
                 f'{ASPECT_INTERPRETATIONS[aspect["aspect"]]} '
-                f'В общем прогнозе акцент на сферах: {first_topic}; {second_topic}.',
+                f'В общем прогнозе акцент на сферах: {format_house_topics(first_topic, second_topic)}.',
                 260,
             ),
         })
@@ -827,10 +840,11 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
             "house1_topic": first_topic,
             "house2_topic": second_topic,
             "interpretation": compact_forecast_copy(
-                f'Аспект {aspect_name} связывает темы '
-                f'{PLANET_THEMES[planet1_key]} и {PLANET_THEMES[planet2_key]}. '
+                f'Аспект {aspect_name} связывает '
+                f'{describe_planet_theme(first_planet["name"], planet1_key)} и '
+                f'{describe_planet_theme(second_planet["name"], planet2_key)}. '
                 f'{ASPECT_INTERPRETATIONS[aspect_name]} '
-                f'В общем прогнозе акцент на сферах: {first_topic}; {second_topic}.',
+                f'В общем прогнозе акцент на сферах: {format_house_topics(first_topic, second_topic)}.',
                 260,
             ),
         })
