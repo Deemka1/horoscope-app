@@ -274,12 +274,20 @@ function importNatalBackup(event) {
     const file = event && event.target && event.target.files && event.target.files[0];
     if (!file) return;
     const input = event.target;
+    if (file.size > 5 * 1024 * 1024) {
+        alert('Файл слишком большой. Размер резервной копии не должен превышать 5 МБ.');
+        input.value = '';
+        return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
         try {
             const backup = JSON.parse(String(reader.result || ''));
             if (!backup || backup.format !== 'astro-natal-backup' || backup.version !== 1 || !Array.isArray(backup.charts)) {
                 throw new Error('Файл не похож на резервную копию ASTRO.');
+            }
+            if (backup.charts.length > 5) {
+                throw new Error('В резервной копии может быть не больше пяти натальных карт.');
             }
             const imported = backup.charts.filter(chart =>
                 chart && typeof chart.id === 'string' && isValidImportedNatalChart(chart.natalData)
@@ -288,7 +296,10 @@ function importNatalBackup(event) {
                 savedAt: typeof chart.savedAt === 'string' ? chart.savedAt : new Date().toISOString(),
                 natalData: chart.natalData,
                 forecasts: Array.isArray(chart.forecasts) ? chart.forecasts.filter(item =>
-                    item && ['day', 'week', 'month'].includes(item.period) && item.data && typeof item.data === 'object'
+                    item && ['day', 'week', 'month'].includes(item.period) &&
+                    item.data && typeof item.data === 'object' && !Array.isArray(item.data) &&
+                    typeof item.savedAt === 'string' && Number.isFinite(Date.parse(item.savedAt)) &&
+                    typeof item.dayKey === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.dayKey)
                 ).slice(-20) : []
             }));
             if (!imported.length) throw new Error('В файле не найдено корректных натальных карт.');
