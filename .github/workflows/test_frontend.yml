@@ -67,6 +67,9 @@ jobs:
           assert '<a class="primary-btn" href="https://t.me/astro_facts_bot"' not in home, "Telegram must not compete with the primary horoscope action"
           assert '<summary>Ближайшее событие и четыре сферы</summary>' in js, "Daily details must stay progressively disclosed"
           assert 'renderDailyHomeNextEvent(data) + renderDailyHomeSpherePreview(data)' in js, "Nearest event and life areas must be grouped in one disclosure"
+          assert 'saved-chart-history-btn' in js, "Saved charts must link to the single forecast history screen"
+          assert '<div class="saved-chart-history">' not in js, "Saved chart library must not duplicate the full history timeline"
+          assert 'daily-return-progressive' in js, "History comparison must be progressively disclosed"
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
