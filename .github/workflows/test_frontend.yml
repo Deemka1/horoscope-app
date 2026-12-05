@@ -88,6 +88,8 @@ jobs:
                       assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
           generator = Path("generate.py").read_text(encoding="utf-8")
           assert "def describe_planet_theme(" in generator, "Transit theme labels must keep planet names attached to their themes"
+          assert "def format_house_topics(" in generator, "Repeated house topics must be collapsed"
+          assert generator.count("format_house_topics(first_topic, second_topic)") == 2, "Both transit copy builders must avoid duplicate house topics"
           assert "Взаимодействие {describe_planet_theme(" in generator, "Transit interpretation must separate compound planet themes"
           assert "связывает '" in generator and "describe_planet_theme(first_planet" in generator, "Timeline interpretation must separate compound planet themes"
           assert "PLANET_THEMES[first_key].capitalize()} и {PLANET_THEMES[second_key]" not in generator, "Old flattened transit wording must not return"
