@@ -72,6 +72,8 @@ jobs:
           assert 'saved-chart-history-btn' in js, "Saved charts must link to the single forecast history screen"
           sphere_deeplink = js.split("function openNatalScreenFromHash()", 1)[1].split("document.addEventListener('DOMContentLoaded'", 1)[0]
           assert "if (currentNatalForTransits) calculateLifeSpheres();" in sphere_deeplink, "Thematic deep links must auto-load the personal forecast when a saved chart exists"
+          city_search = js.split("async function searchBirthCity()", 1)[1].split("const NATAL_PLANET_GUIDES", 1)[0]
+          assert "if (input.value.trim() !== query) return;" in city_search, "Birth-city search must ignore stale responses after the query changes"
           assert '<div class="saved-chart-history">' not in js, "Saved chart library must not duplicate the full history timeline"
           assert 'daily-return-progressive' in js, "History comparison must be progressively disclosed"
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
