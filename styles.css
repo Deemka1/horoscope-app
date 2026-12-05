@@ -1,21 +1,6 @@
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-:root {
-    --bg: #0a0a0f;
-    --bg-card: #13131a;
-    --bg-elevated: #1a1a23;
-    --border: #2a2a35;
-    --text: #f0ece6;
-    --text-dim: #9a96a0;
-    --text-muted: #6a6770;
-    --accent: #d4c8ff;
-    --accent-dim: rgba(212, 200, 255, 0.12);
-    --success: #7dd3a0;
-    --danger: #ff7b8a;
-    --venus: #e891a8;
-    --mars: #ff9b7a;
-    --gold: #d4af37;
-}
+
 
 html, body {
     height: 100%;
@@ -1645,17 +1630,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* ASTRO visual system refresh — clearer hierarchy and a calmer mobile rhythm. */
-:root {
-    --bg: #090b12;
-    --bg-card: #121622;
-    --bg-elevated: #1a2030;
-    --border: rgba(201, 190, 222, .14);
-    --text: #f4f0e9;
-    --text-dim: #b8b3c0;
-    --text-muted: #85808e;
-    --accent: #d7c9ff;
-    --gold: #d8bd83;
-}
+
 body {
     background:
         radial-gradient(ellipse at 50% -18%, rgba(125, 105, 170, .15), transparent 42%),
@@ -1836,6 +1811,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     --text-muted: #858293;
     --accent: #d8c9ff;
     --accent-dim: rgba(216, 201, 255, .11);
+    --success: #7dd3a0;
+    --danger: #ff7b8a;
+    --venus: #e891a8;
+    --mars: #ff9b7a;
     --gold: #d9bd78;
 }
 body {
