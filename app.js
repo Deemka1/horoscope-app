@@ -544,7 +544,8 @@ function renderDailyHomeNextEvent(data) {
     return '<section class="daily-home-next"><span>БЛИЖАЙШЕЕ АСТРОЛОГИЧЕСКОЕ ОКНО</span><div class="daily-home-next-date">' +
         escapeHtml(date) + '</div><h3>' + escapeHtml(title) + '</h3><p>' +
         escapeHtml(reading.meaning || 'Транзит связывает темы планет и соответствующих домов натальной карты.') + '</p>' +
-        (reading.advice ? '<p><strong>Практический ориентир:</strong> ' + escapeHtml(reading.advice) + '</p>' : '') + '</section>';
+        (reading.advice ? '<p><strong>Практический ориентир:</strong> ' + escapeHtml(reading.advice) + '</p>' : '') +
+        '<small class="daily-home-next-note">Астрологическая интерпретация, а не обещание события.</small></section>';
 }
 
 function renderDailyHomeForecast(data, place) {
