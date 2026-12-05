@@ -2147,6 +2147,8 @@ function openNatalScreenFromHash() {
         const content = document.querySelector('.content');
         if (content) content.scrollTop = 0;
         renderLifeSpheres();
+        // A thematic landing-page link should open the requested personal forecast directly.
+        if (currentNatalForTransits) calculateLifeSpheres();
         return;
     }
     if (window.location.hash !== '#start-natal') return;
