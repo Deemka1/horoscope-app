@@ -58,6 +58,9 @@ jobs:
               "Safe-area inset must not be added to both .app and .tab-bar"
           )
           assert "safe-area-inset-bottom" in css, "Tab bar safe-area spacing is missing"
+          assert "calc(28px + env(safe-area-inset-bottom))" not in css, "Content adds a redundant safe-area inset"
+          assert "calc(22px + env(safe-area-inset-bottom))" not in css, "Small-screen content adds a redundant safe-area inset"
+          assert 'daily-home-progressive' in js, "Daily life-area preview must stay behind progressive disclosure"
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
