@@ -1,0 +1,105 @@
+"""Tests for adapting real astro_engine timeline records to composer events."""
+import unittest
+from datetime import date
+
+from forecast_event_adapter import adapt_period_timeline
+
+
+class ForecastEventAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.start = date(2027, 1, 1)
+        self.end = date(2027, 1, 31)
+
+    def test_exact_aspect_keeps_source_identity_and_house_interpretation(self):
+        timeline = {
+            "exact_aspect_events": [{
+                "planet1_key": "venus", "planet2_key": "mars",
+                "planet1": "Венера", "planet2": "Марс", "aspect": "секстиль",
+                "exact_at": "12.01.2027 14:30", "house1": 2, "house2": 7,
+            }]
+        }
+        result = adapt_period_timeline("Телец", self.start, self.end, timeline)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["event_type"], "exact_aspect")
+        self.assertEqual(result[0]["date"], "2027-01-12T14:30+03:00")
+        self.assertIn("деньги и личные ресурсы", result[0]["interpretation"])
+        self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
+
+    def test_exact_ingress_maps_house_topic(self):
+        timeline = {
+            "exact_planet_ingresses": [{
+                "planet_key": "jupiter", "planet": "Юпитер",
+                "from_sign": "Близнецы", "to_sign": "Рак",
+                "exact_at": "08.01.2027 09:00", "house": 3,
+                "house_topic": "общение и обучение",
+            }]
+        }
+        result = adapt_period_timeline("Телец", self.start, self.end, timeline)
+        self.assertEqual(result[0]["event_type"], "exact_ingress")
+        self.assertIn("общение и обучение", result[0]["interpretation"])
+
+    def test_sampled_aspect_uses_closest_sample_date(self):
+        timeline = {
+            "aspect_events": [{
+                "planet1_key": "sun", "planet2_key": "saturn",
+                "planet1": "Солнце", "planet2": "Сатурн", "aspect": "квадрат",
+                "closest_date": "18.01",
+                "interpretation": "Аспект заметен в дневных срезах.",
+            }]
+        }
+        result = adapt_period_timeline("Телец", self.start, self.end, timeline)
+        self.assertEqual(result[0]["event_type"], "sampled_aspect_window")
+        self.assertEqual(result[0]["date"], "2027-01-18")
+
+    def test_sampled_date_resolves_across_new_year(self):
+        timeline = {
+            "aspect_events": [{
+                "planet1_key": "sun", "planet2_key": "saturn",
+                "planet1": "Солнце", "planet2": "Сатурн", "aspect": "трин",
+                "closest_date": "02.01",
+                "interpretation": "Постепенное сближение.",
+            }]
+        }
+        result = adapt_period_timeline(
+            "Козерог", date(2026, 12, 28), date(2027, 1, 3), timeline
+        )
+        self.assertEqual(result[0]["date"], "2027-01-02")
+
+    def test_station_event_schema_is_supported_without_inventing_missing_events(self):
+        empty = adapt_period_timeline("Телец", self.start, self.end, {})
+        self.assertEqual(empty, [])
+        timeline = {
+            "exact_station_events": [{
+                "planet_key": "mercury", "planet": "Меркурий",
+                "station": "direct", "exact_at": "20.01.2027 12:00",
+                "house_topic": "общение и обучение",
+            }]
+        }
+        result = adapt_period_timeline("Телец", self.start, self.end, timeline)
+        self.assertEqual(result[0]["event_type"], "exact_station")
+        self.assertIn("прямому движению", result[0]["title"])
+
+    def test_invalid_station_direction_is_rejected(self):
+        timeline = {
+            "exact_station_events": [{
+                "planet_key": "mercury", "planet": "Меркурий",
+                "station": "maybe", "exact_at": "20.01.2027 12:00",
+            }]
+        }
+        with self.assertRaisesRegex(ValueError, "Unsupported station direction"):
+            adapt_period_timeline("Телец", self.start, self.end, timeline)
+
+    def test_duplicate_source_events_are_rejected(self):
+        event = {
+            "planet1_key": "venus", "planet2_key": "mars",
+            "planet1": "Венера", "planet2": "Марс", "aspect": "секстиль",
+            "exact_at": "12.01.2027 14:30", "house1": 2, "house2": 7,
+        }
+        with self.assertRaisesRegex(ValueError, "duplicate normalized"):
+            adapt_period_timeline("Телец", self.start, self.end, {
+                "exact_aspect_events": [event, event]
+            })
+
+
+if __name__ == "__main__":
+    unittest.main()
