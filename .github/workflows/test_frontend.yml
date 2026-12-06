@@ -99,13 +99,6 @@ jobs:
               "workflow_dispatch:",
               "forecast_preview.py",
               "forecast_review.py",
-              "approval-template",
-              "status"] if False else [
-              "schedule:",
-              'cron: "0 2 * * *"',
-              "workflow_dispatch:",
-              "forecast_preview.py",
-              "forecast_review.py",
               "forecast-approval.json",
               "approval[\"status\"] == \"pending\"",
               "all(item[\"approved\"] is False",
