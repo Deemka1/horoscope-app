@@ -73,31 +73,23 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
     title = event["title"]
     interpretation = event["interpretation"]
     event_date = event["date"]
-    # Preserve the event date and source identity, but give a shared transit a
-    # distinct editorial role in each horizon: immediate signal, weekly
-    # planning context, or one stage in the month's wider pattern.
+    # Keep exact dates and source IDs intact, while giving the same transit a
+    # distinct temporal role in the weekly and monthly narrative.
     event_day = date.fromisoformat(event_date[:10])
     display_date = event_day.strftime("%d.%m")
     position = _period_position(event_day, period_start, period_end, period)
     temporal_prefix = f"{position}, " if position else ""
-    if period == "week":
-        period_frame = "При планировании недели учитывай этот фактор: "
-    elif period == "month":
-        period_frame = "В общей динамике месяца это один из этапов: "
-    else:
-        period_frame = ""
     if event_type == "exact_aspect":
-        return f'{temporal_prefix}{display_date}: {period_frame}{interpretation}'
+        return f'{temporal_prefix}{display_date}: {interpretation}'
     if event_type == "exact_ingress":
-        return f'{temporal_prefix}{display_date}: {period_frame}{title}. {interpretation}'
+        return f'{temporal_prefix}{display_date}: {title}. {interpretation}'
     if event_type == "exact_station":
         # Preserve the full date for a rare cycle-direction change.
-        return f'{temporal_prefix}{title} {event_day.strftime("%d.%m.%Y")}. {period_frame}{interpretation}'
+        return f'{temporal_prefix}{title} {event_day.strftime("%d.%m.%Y")}. {interpretation}'
     # A sampled window gives an approximate closest date, not an exact event time.
     if position:
-        return f'Около {display_date}, {position.lower()}: {period_frame}{interpretation}'
-    return f'Около {display_date}: {period_frame}{interpretation}'
-
+        return f'Около {display_date}, {position.lower()}: {interpretation}'
+    return f'Около {display_date}: {interpretation}'
 
 def compose_forecast(
     sign: str,
