@@ -29,6 +29,28 @@ This change adds only a storage primitive and tests. It does not:
 Before enabling it, the preview pipeline must pass editorial review and the archive needs a migration/cutover plan, retention strategy, and rollback test. The first production write should be a deliberate one-time seed of approved forecasts, not an automatic overwrite of existing content.
 
 
+## Editorial review and approval gate
+
+Before a forecast batch can be written, create a review pack from the exact preview bytes:
+
+```bash
+python forecast_review.py \
+  --input /tmp/forecast-preview.json \
+  --report /tmp/forecast-review.md \
+  --approval-template /tmp/forecast-approval.json
+```
+
+The Markdown report contains all 36 forecasts, their period boundaries, composition type,
+and source-event references. The JSON template starts with `status: pending` and every
+forecast marked `approved: false`. Review each forecast, record any notes, and only after
+the full editorial review set the manifest status to `approved`, fill in `reviewer` and
+a timezone-aware `reviewed_at`, and mark all 36 exact forecast keys approved.
+
+The manifest is bound to the SHA-256 digest of the original preview file bytes. Any edit,
+reformatting, regeneration, or substitution of the preview invalidates the approval and
+requires a new review. The writer also rejects missing approvals, partial coverage,
+unknown/extra forecast keys, missing reviewer identity, and timestamps without a timezone.
+
 ## Staging pipeline (dry-run by default)
 
 ```bash
@@ -45,11 +67,12 @@ source-event types and dates, duplicate identities, provenance metadata, and
 existing archive schema. Without `--write`, it reports the append plan and
 does not create or modify any file.
 
-A write requires an explicit `--write` flag. The pipeline refuses archive paths
+A write requires both an explicit `--write` flag and an approval manifest passed with `--approval /path/to/approval.json`. The manifest must approve every forecast and match the exact preview SHA-256. The pipeline refuses archive paths
 named `horoscope.json` or `monthly_forecasts.json`. Re-running a batch whose
 identities already exist is an error; the existing archive remains unchanged.
 The staging command is not called by `daily_update.yml` or any other scheduled
-workflow.
+workflow. CI also uploads a review pack and a pending (not approved) manifest for
+human inspection; CI-generated approval fixtures are used only in isolated temporary tests.
 
 Example explicit staging write (use a temporary/staging path until separately
 approved):
