@@ -13,12 +13,50 @@ PLANET_THEMES = {
     "pluto": "глубокие перемены",
 }
 
+PLANET_GENITIVE = {
+    "sun": "Солнца",
+    "moon": "Луны",
+    "mercury": "Меркурия",
+    "venus": "Венеры",
+    "mars": "Марса",
+    "jupiter": "Юпитера",
+    "saturn": "Сатурна",
+    "uranus": "Урана",
+    "neptune": "Нептуна",
+    "pluto": "Плутона",
+}
+
 ASPECT_INTERPRETATIONS = {
     "соединение": "Темы усиливают друг друга.",
     "секстиль": "Появляется пространство для сотрудничества — многое зависит от твоих действий.",
     "квадрат": "Может возникнуть противоречие: ищи рабочий баланс вместо резкой реакции.",
     "трин": "Взаимодействие может даваться легче, но это не гарантирует результат.",
     "оппозиция": "Важно учесть две разные потребности и найти компромисс.",
+}
+
+# These templates explain what each aspect changes in the forecast rather than
+# attaching the same generic sentence to every event of a given aspect.
+ASPECT_FORECAST_TEMPLATES = {
+    "соединение": (
+        "Соединение {planets} усиливает взаимное влияние в вопросах {topics}; не торопись с выводами.",
+        "При соединении {planets} вопросы {topics} выходят на первый план; не действуй только на импульсе.",
+    ),
+    "секстиль": (
+        "Секстиль {planets} помогает продвинуться в вопросах {topics}, если проявить инициативу.",
+        "Секстиль {planets} облегчает диалог в вопросах {topics}; сделай первый шаг.",
+    ),
+    "квадрат": (
+        "Квадрат {planets} обостряет противоречия в вопросах {topics}; проверь ожидания и возможности.",
+        "При квадрате {planets} спешка в вопросах {topics} может добавить трения — выбери реалистичный темп.",
+    ),
+    "трин": (
+        "Трин {planets} облегчает продвижение в вопросах {topics}; используй момент, но не полагайся на случай.",
+        "Трин {planets} поддерживает решения в вопросах {topics}; результат зависит и от твоего участия.",
+    ),
+    "оппозиция": (
+        "Оппозиция {planets} подчёркивает разные интересы в вопросах {topics}; учти обе стороны.",
+        "При оппозиции {planets} найди баланс в вопросах {topics}, не тяни ситуацию в одну сторону.",
+    ),
 }
 
 
@@ -32,3 +70,29 @@ def format_house_topics(first_topic, second_topic):
     if first_topic == second_topic:
         return first_topic
     return f"{first_topic}; {second_topic}"
+
+
+def build_aspect_forecast_interpretation(
+    planet1_key, planet2_key, aspect, house1_topic, house2_topic
+):
+    """Build concise, aspect-specific Russian copy with deterministic variation."""
+    try:
+        templates = ASPECT_FORECAST_TEMPLATES[aspect]
+        planets = (
+            f'{PLANET_GENITIVE[planet1_key]} и {PLANET_GENITIVE[planet2_key]}'
+        )
+    except KeyError as exc:
+        raise ValueError(f"Unsupported aspect interpretation input: {exc}") from exc
+
+    if house1_topic == house2_topic:
+        topics = f'«{house1_topic}»'
+    else:
+        topics = f'«{house1_topic}» и «{house2_topic}»'
+
+    # Stable variation: identical input always produces identical copy, while
+    # different planetary pairs/houses do not all receive the same sentence.
+    variant_key = planet1_key + planet2_key + aspect + house1_topic
+    if house2_topic != house1_topic:
+        variant_key += house2_topic
+    variant = sum(ord(char) for char in variant_key) % len(templates)
+    return templates[variant].format(planets=planets, topics=topics)

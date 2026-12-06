@@ -7,6 +7,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
+from astro_interpretations import build_aspect_forecast_interpretation
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
 PLANET_PRIORITY = {
@@ -54,22 +55,12 @@ def _priority(planet_keys, event_type):
 def _aspect_interpretation(event):
     first_topic = SIGN_HOUSE_TOPICS[event["house1"] - 1]
     second_topic = SIGN_HOUSE_TOPICS[event["house2"] - 1]
-    planet_pair = f'{event["planet1"]} и {event["planet2"]}'
-    aspect_copy = {
-        "соединение": "Темы усиливают друг друга.",
-        "секстиль": "Есть шанс договориться и действовать сообща.",
-        "квадрат": "Напряжение лучше снять гибким решением.",
-        "трин": "Действовать будет легче, но результат требует участия.",
-        "оппозиция": "Ищи баланс между двумя разными потребностями.",
-    }[event["aspect"]]
-    if first_topic == second_topic:
-        house_phrase = f'затрагивает тему «{first_topic}»'
-    else:
-        house_phrase = f'связывает темы «{first_topic}» и «{second_topic}»'
-    # A single sign-specific sentence keeps the solar-house context while
-    # avoiding the generic, repeated planet-theme paragraphs in every forecast.
-    interpretation = (
-        f'{planet_pair}: {event["aspect"]} {house_phrase}. {aspect_copy}'
+    interpretation = build_aspect_forecast_interpretation(
+        event["planet1_key"],
+        event["planet2_key"],
+        event["aspect"],
+        first_topic,
+        second_topic,
     )
     return compact_forecast_copy(interpretation, 190)
 
