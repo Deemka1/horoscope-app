@@ -210,7 +210,10 @@ def _find_station_events(moments, samples, positions_at):
                 else:
                     high = middle
 
-            exact_at = (low + (high - low) / 2).replace(second=0, microsecond=0)
+            midpoint = low + (high - low) / 2
+            exact_at = midpoint.replace(second=0, microsecond=0)
+            if midpoint.second >= 30:
+                exact_at += timedelta(minutes=1)
             events.append({
                 "planet_key": planet_key,
                 "planet": current["name"],
