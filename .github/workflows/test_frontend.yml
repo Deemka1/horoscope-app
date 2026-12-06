@@ -118,6 +118,8 @@ jobs:
           PY
       - name: Check horoscope generator syntax
         run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py
+      - name: Test immutable forecast archive
+        run: python -m unittest discover -s tests -p 'test_forecast_archive.py'
       - name: Test forecast calendar and monthly index boundaries
         run: python tests/test_forecast_period_indexing.py
       - name: Validate monthly editorial pilot schema
@@ -149,6 +151,12 @@ jobs:
           assert all(len({event["source_id"] for event in item["source_events"]}) == len(item["source_events"]) for item in forecasts)
           print("NON_PUBLISHING_PREVIEW_36_FORECASTS_OK")
           PY
+      - name: Upload non-publishing forecast preview for editorial review
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-preview-2027-01-15
+          path: /tmp/forecast-preview.json
+          retention-days: 7
       - name: Verify editorial transit events against pinned ephemeris
         run: python tests/test_monthly_forecast_ephemeris.py
       - name: Test forecast voice normalization
