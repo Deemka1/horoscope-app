@@ -3154,3 +3154,15 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     #screen-ascendant .natal-form-step { padding: 13px 0 11px; }
     #screen-ascendant .natal-form-step-heading { margin-bottom: 9px; }
 }
+
+
+/* First-time visitors should land directly on the zodiac choice, not two nested headings. */
+#generalForecastPanel.first-visit > .general-forecast-summary {
+    display: none;
+}
+#generalForecastPanel.first-visit > #forecastContainer .forecast-empty-hint {
+    display: none;
+}
+#generalForecastPanel.first-visit > .sign-picker-panel {
+    margin-top: 2px;
+}
