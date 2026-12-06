@@ -157,6 +157,25 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "priority": _priority((planet_key,), "exact_station"),
         })
 
+    # A sampled aspect window and a refined exact aspect can describe the same
+    # conjunction on the same local date. Keep the exact event as the canonical
+    # source; do not narrate the same sky event twice.
+    exact_aspects = {
+        (
+            item["title"],
+            item["date"][:10],
+        )
+        for item in events
+        if item["event_type"] == "exact_aspect"
+    }
+    events = [
+        item for item in events
+        if not (
+            item["event_type"] == "sampled_aspect_window"
+            and (item["title"], item["date"][:10]) in exact_aspects
+        )
+    ]
+
     source_ids = [item["source_id"] for item in events]
     if len(source_ids) != len(set(source_ids)):
         raise ValueError("Timeline contains duplicate normalized source event IDs")
