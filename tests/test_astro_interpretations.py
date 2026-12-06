@@ -1,0 +1,32 @@
+"""Tests for the editorial vocabulary used by transit interpretation."""
+import unittest
+
+from astro_interpretations import (
+    ASPECT_INTERPRETATIONS,
+    PLANET_THEMES,
+    describe_planet_theme,
+    format_house_topics,
+)
+
+
+class AstroInterpretationsTests(unittest.TestCase):
+    def test_all_supported_planets_have_editorial_themes(self):
+        expected = {"sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"}
+        self.assertEqual(set(PLANET_THEMES), expected)
+        self.assertTrue(all(value.strip() for value in PLANET_THEMES.values()))
+
+    def test_all_major_aspects_have_interpretations(self):
+        expected = {"соединение", "секстиль", "квадрат", "трин", "оппозиция"}
+        self.assertEqual(set(ASPECT_INTERPRETATIONS), expected)
+        self.assertTrue(all(value.strip() for value in ASPECT_INTERPRETATIONS.values()))
+
+    def test_planet_name_stays_attached_to_its_theme(self):
+        self.assertEqual(describe_planet_theme("Венера", "venus"), "Венера (отношения и ценности)")
+
+    def test_duplicate_house_topics_are_not_repeated(self):
+        self.assertEqual(format_house_topics("работа", "работа"), "работа")
+        self.assertEqual(format_house_topics("работа", "отношения"), "работа; отношения")
+
+
+if __name__ == "__main__":
+    unittest.main()

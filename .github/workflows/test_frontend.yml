@@ -6,6 +6,7 @@ on:
       - "app.js"
       - "generate.py"
       - "astro_engine.py"
+      - "astro_interpretations.py"
       - "horoscope.json"
       - "styles.css"
       - "index.html"
@@ -20,6 +21,7 @@ on:
       - "tests/test_forecast_period_indexing.py"
       - "tests/test_forecast_templates.py"
       - "tests/test_astro_engine.py"
+      - "tests/test_astro_interpretations.py"
       - "tests/test_forecast_voice.py"
       - "monthly_forecasts.json"
       - "tests/test_monthly_forecasts.py"
@@ -144,7 +146,8 @@ jobs:
                       assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
           generator = Path("generate.py").read_text(encoding="utf-8")
           engine = Path("astro_engine.py").read_text(encoding="utf-8")
-          generator_and_engine = generator + "\n" + engine
+          interpretations = Path("astro_interpretations.py").read_text(encoding="utf-8")
+          generator_and_engine = generator + "\n" + engine + "\n" + interpretations
           import ast
           generator_ast = ast.parse(generator)
           period_avoids_node = next(
