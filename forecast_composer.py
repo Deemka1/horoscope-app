@@ -69,7 +69,7 @@ def _event_copy(event: dict) -> str:
     if event_type == "exact_station":
         # Preserve the full date for a rare cycle-direction change.
         return f'{title} {event_day.strftime("%d.%m.%Y")}. {interpretation}'
-    return f'{display_date}: {title} заметен в расчётных срезах. {interpretation}'
+    return f'{display_date}: В расчётных срезах отмечен аспект «{title}». {interpretation}'
 
 
 def compose_forecast(
