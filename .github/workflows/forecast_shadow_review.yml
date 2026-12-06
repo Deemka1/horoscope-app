@@ -88,6 +88,54 @@ jobs:
           PY
           git diff --exit-code -- horoscope.json monthly_forecasts.json
 
+      - name: Cross-date regression for adjacent forecast periods
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from datetime import date, timedelta
+          from pathlib import Path
+
+          from forecast_preview import build_forecast_preview
+
+          source = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
+          anchor = date.fromisoformat(
+              json.loads(Path("/tmp/forecast-preview.json").read_text(encoding="utf-8"))["as_of_date"]
+          )
+
+          for offset in (-1, 0, 1):
+              target = anchor + timedelta(days=offset)
+              preview = build_forecast_preview(target, source)
+              forecasts = preview["forecasts"]
+
+              assert preview["forecast_count"] == 36 and len(forecasts) == 36
+              assert len({item["sign"] for item in forecasts}) == 12
+              assert Counter(item["period"] for item in forecasts) == {
+                  "day": 12, "week": 12, "month": 12
+              }
+              for item in forecasts:
+                  assert item["period_start"] <= item["period_end"]
+                  assert item["overview"].strip()
+                  assert item["recommendation"].strip()
+                  assert item["caution"].strip()
+                  for event in item["source_events"]:
+                      assert item["period_start"] <= event["date"][:10] <= item["period_end"], (
+                          f"{target}: event outside period for {item['sign']} / {item['period']}"
+                      )
+              for period in ("day", "week", "month"):
+                  group = [item for item in forecasts if item["period"] == period]
+                  for field in ("overview", "recommendation", "caution"):
+                      values = [item[field].strip() for item in group]
+                      assert len(set(values)) == 12, (
+                          f"{target}: duplicate {field} in {period} forecasts"
+                      )
+
+              print(f"CROSS_DATE_OK: {target.isoformat()} / 36 forecasts")
+
+          print("CROSS_DATE_REGRESSION_OK: 108 forecasts across three adjacent dates")
+          PY
+          git diff --exit-code -- horoscope.json monthly_forecasts.json
+
       - name: Upload review pack
         uses: actions/upload-artifact@v4
         with:
