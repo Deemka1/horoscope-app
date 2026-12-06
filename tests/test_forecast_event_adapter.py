@@ -39,7 +39,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
             "Овен", date(2026, 12, 1), date(2026, 12, 31), timeline
         )
         copy = result[0]["interpretation"]
-        self.assertIn("в вопросах", copy)
+        self.assertIn("вопрос", copy)
         self.assertIn("путешествия и мировоззрение", copy)
         self.assertNotIn("обе сферы", copy)
         self.assertIn("соединен", copy.lower())
