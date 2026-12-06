@@ -352,10 +352,20 @@ try {
   await page.locator('#screen-horoscope.active').waitFor();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
   const sphereDetails = page.locator('#dailyHomeBrief details.daily-home-progressive');
-  await sphereDetails.locator('summary').click();
-  await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor({ state: 'visible' });
-  const sphereCount = await page.locator('#dailyHomeBrief .daily-home-sphere').count();
-  if (sphereCount !== 4) throw new Error(`Today screen rendered ${sphereCount} life spheres instead of 4`);
+  if (await sphereDetails.locator('summary').textContent() !== 'Ближайшее событие') {
+    throw new Error('Today screen should keep only the nearest-event disclosure, not repeat the four detailed life spheres');
+  }
+  if (await page.locator('#dailyHomeBrief .daily-home-sphere').count() !== 0) {
+    throw new Error('Detailed life-sphere cards must live only in the dedicated Spheres screen');
+  }
+  await page.locator('#dailyHomeSpheresBtn').click();
+  await page.locator('#screen-spheres.active').waitFor();
+  await page.locator('#lifeSpheresContent .sphere-switcher .sphere-choice').first().waitFor();
+  const dedicatedSphereCount = await page.locator('#lifeSpheresContent .sphere-switcher .sphere-choice').count();
+  if (dedicatedSphereCount !== 4) throw new Error(`Dedicated Spheres screen should expose all 4 life spheres, found ${dedicatedSphereCount}`);
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#screen-horoscope.active').waitFor();
+  await page.locator('#dailyHomeBrief .daily-home-personal').waitFor();
   await page.locator('#dailyHomeShareBtn').waitFor();
   if (!(await page.locator('#dailyHomeShareBtn').isVisible())) throw new Error('Personal Today forecast must expose its share-card action');
   // A shared forecast must carry a direct route back to ASTRO as well as the image.
@@ -392,12 +402,8 @@ try {
     if (dimensions.document > dimensions.viewport || dimensions.content > dimensions.viewport || dimensions.nav > dimensions.viewport) {
       throw new Error(`Horizontal overflow at ${width}px: ${JSON.stringify(dimensions)}`);
     }
-    const cards = await page.locator('#dailyHomeBrief .daily-home-sphere').evaluateAll(nodes => nodes.map(node => {
-      const rect = node.getBoundingClientRect();
-      return { left: rect.left, right: rect.right, width: rect.width };
-    }));
-    if (cards.some(card => card.left < 0 || card.right > width || card.width < 120)) {
-      throw new Error(`Life-sphere cards do not fit at ${width}px: ${JSON.stringify(cards)}`);
+    if (await page.locator('#dailyHomeBrief .daily-home-sphere').count() !== 0) {
+      throw new Error(`Detailed sphere cards unexpectedly reappeared on Today at ${width}px`);
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });
