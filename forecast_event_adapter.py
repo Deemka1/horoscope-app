@@ -52,7 +52,7 @@ def _priority(planet_keys, event_type):
     return weight * 10 + exact_bonus
 
 
-def _aspect_interpretation(event):
+def _aspect_interpretation(event, period="day"):
     first_topic = SIGN_HOUSE_TOPICS[event["house1"] - 1]
     second_topic = SIGN_HOUSE_TOPICS[event["house2"] - 1]
     interpretation = build_aspect_forecast_interpretation(
@@ -61,11 +61,12 @@ def _aspect_interpretation(event):
         event["aspect"],
         first_topic,
         second_topic,
+        period=period,
     )
     return compact_forecast_copy(interpretation, 190)
 
 
-def adapt_period_timeline(sign, period_start, period_end, timeline):
+def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"):
     """Return composer-ready events from build_period_timeline() output.
 
     Supported source collections are exact_aspect_events, exact_planet_ingresses,
@@ -73,6 +74,8 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
     current calculation engine does not yet produce station events; if that
     collection is absent, no station event is emitted.
     """
+    if period not in ("day", "week", "month"):
+        raise ValueError(f"Unsupported forecast period: {period}")
     if not isinstance(period_start, date) or not isinstance(period_end, date):
         raise TypeError("period_start and period_end must be datetime.date values")
     if period_start > period_end:
@@ -91,7 +94,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "event_type": "exact_aspect",
             "date": date_value,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
-            "interpretation": _aspect_interpretation(item),
+            "interpretation": _aspect_interpretation(item, period),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]), "exact_aspect"
             ),
@@ -126,7 +129,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "event_type": "sampled_aspect_window",
             "date": closest_date,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
-            "interpretation": _aspect_interpretation(item),
+            "interpretation": _aspect_interpretation(item, period),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]),
                 "sampled_aspect_window",
