@@ -389,7 +389,13 @@ try {
     throw new Error('Shared personal forecast must include its PNG and a direct ASTRO return link: ' + JSON.stringify(sharedForecast));
   }
   console.log('BROWSER_SHARE_CARD_RETURN_LINK_OK');
-  await page.locator('#dailyHomeBrief .daily-home-next').waitFor();
+  const nextEventDisclosure = page.locator('#dailyHomeBrief .daily-home-progressive');
+  await nextEventDisclosure.waitFor({ state: 'attached' });
+  if (await nextEventDisclosure.locator('summary').innerText() !== 'Ближайшее событие') {
+    throw new Error('Personal forecast must expose the progressive next-event disclosure');
+  }
+  await nextEventDisclosure.locator('summary').tap();
+  await page.locator('#dailyHomeBrief .daily-home-next').waitFor({ state: 'visible' });
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(120);
