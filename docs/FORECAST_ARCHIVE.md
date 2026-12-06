@@ -87,3 +87,31 @@ python forecast_archive_pipeline.py \
   --approval /tmp/forecast-approval-approved.json \
   --write
 ```
+
+## Verified backup and restore
+
+The archive has a separate backup helper. It is not called by the scheduled publisher and does not create a production archive.
+
+Create a checksum-protected ZIP backup of an existing archive:
+
+```bash
+python - <<'PY'
+from forecast_archive_backup import create_backup
+print(create_backup("/path/to/forecast_archive.json", "/path/to/backups/forecast_archive-YYYY-MM-DD.zip"))
+PY
+```
+
+Restore a backup to a separate archive file (never directly over the production frontend JSON files):
+
+```bash
+python - <<'PY'
+from forecast_archive_backup import restore_backup
+print(restore_backup("/path/to/backups/forecast_archive-YYYY-MM-DD.zip", "/path/to/restore/forecast_archive.json"))
+PY
+```
+
+The bundle contains the exact archive bytes and a manifest with SHA-256 and record count. Restore verifies bundle structure, checksum, manifest and archive schema before writing. The destination is replaced atomically only after all checks pass; a damaged backup leaves an existing destination unchanged. Restoring to `horoscope.json` or `monthly_forecasts.json` is refused.
+
+CI tests backup/restore round-trip byte equality, checksum tampering, malformed archives, missing/damaged backups and protected production targets. These tests use temporary directories only.
+
+**Operational limitation:** this is a verified local backup/restore primitive, not an automated off-site backup policy. No real archive currently exists or is seeded by this change. Before production cutover, choose an independent storage destination/retention policy and perform a restore drill from that separate copy.
