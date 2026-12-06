@@ -1066,6 +1066,94 @@ def split_period_copy(value):
     return compact_forecast_copy(headline, 90), supporting
 
 
+PERIOD_AVOIDS = {
+    "aries": {
+        "this_week": "Распыления на срочные дела в ущерб главным целям",
+        "next_week": "Поспешных решений без оценки последствий",
+        "this_month": "Конфликта между скоростью и качеством",
+        "next_month": "Спешки при запуске новых проектов",
+        "this_year": "Борьбы за лидерство любой ценой"
+    },
+    "taurus": {
+        "this_week": "Упрямства и отказа от разумных перемен",
+        "next_week": "Отказа от возможностей из-за страха перемен",
+        "this_month": "Привычки держаться за комфорт любой ценой",
+        "next_month": "Игнорирования новых возможностей ради привычного",
+        "this_year": "Страха перемен и чрезмерной привязанности к привычному"
+    },
+    "gemini": {
+        "this_week": "Поверхностных обещаний и информационного шума",
+        "next_week": "Одновременного старта множества дел",
+        "this_month": "Разговоров без перехода к делу",
+        "next_month": "Поверхностного изучения важных тем",
+        "this_year": "Накопления знаний без практического применения"
+    },
+    "cancer": {
+        "this_week": "Привычки брать чужие заботы на себя",
+        "next_week": "Замыкания в себе при сильных эмоциях",
+        "this_month": "Подавления чувств и накопления обид",
+        "next_month": "Решений, принятых только под влиянием настроения",
+        "this_year": "Привычки ставить чужие интересы выше своих"
+    },
+    "leo": {
+        "this_week": "Стремления перетянуть всё внимание на себя",
+        "next_week": "Ожидания признания без реальных действий",
+        "this_month": "Стремления всё решать единолично",
+        "next_month": "Сравнения себя с чужими успехами",
+        "this_year": "Зависимости от внешнего признания"
+    },
+    "virgo": {
+        "this_week": "Бесконечной подготовки вместо конкретных действий",
+        "next_week": "Чрезмерного контроля над каждой мелочью",
+        "this_month": "Поиска идеала вместо достаточного результата",
+        "next_month": "Излишней критики к себе и окружающим",
+        "this_year": "Перфекционизма, который мешает двигаться вперёд"
+    },
+    "libra": {
+        "this_week": "Попыток угодить всем сразу",
+        "next_week": "Затягивания переговоров из-за сомнений",
+        "this_month": "Компромиссов в ущерб собственным принципам",
+        "next_month": "Зависимости от чужого одобрения",
+        "this_year": "Отказа от собственных потребностей ради всеобщего мира"
+    },
+    "scorpio": {
+        "this_week": "Подозрительности и желания всё контролировать",
+        "next_week": "Резких решений под влиянием подозрений",
+        "this_month": "Подозрительности и излишней закрытости",
+        "next_month": "Стремления удержать то, что уже завершилось",
+        "this_year": "Стремления контролировать то, что пора отпустить"
+    },
+    "sagittarius": {
+        "this_week": "Обещаний без чёткого плана",
+        "next_week": "Спонтанных поездок без подготовки",
+        "this_month": "Поиска смыслов в ущерб практическим задачам",
+        "next_month": "Планов без сроков и конкретных шагов",
+        "this_year": "Распыления на множество направлений"
+    },
+    "capricorn": {
+        "this_week": "Работы без пауз и полноценного отдыха",
+        "next_week": "Попытки решить всё в одиночку",
+        "this_month": "Перегрузки обязательствами",
+        "next_month": "Работы на износ ради статуса",
+        "this_year": "Выгорания из-за постоянной гонки за результатом"
+    },
+    "aquarius": {
+        "this_week": "Резкого отказа от чужих идей",
+        "next_week": "Бунта ради самого бунта",
+        "this_month": "Отказа от проверенных решений только ради новизны",
+        "next_month": "Поспешных перемен без оценки последствий",
+        "this_year": "Отрыва от реальности в погоне за идеями"
+    },
+    "pisces": {
+        "this_week": "Ухода в мечты вместо конкретных шагов",
+        "next_week": "Откладывания важных завершений",
+        "this_month": "Ухода от конкретных вопросов в мечты",
+        "next_month": "Идеализации прошлого",
+        "this_year": "Откладывания решений в ожидании знака"
+    }
+}
+
+
 def get_text_for_period(sign, period, reference_date):
     sign_lower = sign.lower()
     day_of_year = reference_date.timetuple().tm_yday
@@ -1086,17 +1174,17 @@ def get_text_for_period(sign, period, reference_date):
         }
     elif period in ("this_week", "next_week"):
         idx = (week_num - 1) % 4
-        avoid = "Распыления на второстепенное" if period == "this_week" else "Спешки и суеты"
+        avoid = PERIOD_AVOIDS[sign_lower][period]
         focus, action = split_period_copy(WEEKLY_TEXTS[sign_lower][idx])
         return {"focus": focus, "do": action or focus, "avoid": avoid}
     elif period in ("this_month", "next_month"):
         idx = (month_num - 1) % 4
-        avoid = "Отклонения от курса" if period == "this_month" else "Игнорирования деталей"
+        avoid = PERIOD_AVOIDS[sign_lower][period]
         focus, action = split_period_copy(MONTHLY_TEXTS[sign_lower][idx])
         return {"focus": focus, "do": action or focus, "avoid": avoid}
     elif period == "this_year":
         focus, action = split_period_copy(YEARLY_TEXTS[sign_lower])
-        return {"focus": focus, "do": action or focus, "avoid": "Отклонения от пути"}
+        return {"focus": focus, "do": action or focus, "avoid": PERIOD_AVOIDS[sign_lower][period]}
     return {"focus": "", "do": "", "avoid": ""}
 
 
