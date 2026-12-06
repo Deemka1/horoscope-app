@@ -59,7 +59,7 @@ jobs:
         id: bundle
         run: |
           set -euo pipefail
-          stamp="$(date -u +'%Y%m%dT%H%M%SZ')"
+          stamp="$(date -u +'%Y%m%dT%H%M%SZ')-run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           digest="$(sha256sum forecast_archive.json | awk '{print $1}')"
           size="$(stat -c '%s' forecast_archive.json)"
           printf '%s  forecast_archive.json\n' "$digest" > forecast_archive.json.sha256
