@@ -8,12 +8,14 @@ on:
     paths:
       - ".github/scripts/production-browser-e2e.mjs"
       - ".github/workflows/production-browser-e2e.yml"
+      - "styles.css"
   push:
     branches: [main]
     paths:
       - ".github/scripts/production-browser-e2e.mjs"
       - ".github/workflows/production-browser-e2e.yml"
       - "index.html"
+      - "styles.css"
       - "manifest.webmanifest"
       - "sw.js"
       - "pwa-install.js"
