@@ -102,7 +102,7 @@ jobs:
               "forecast-approval.json",
               "approval[\"status\"] == \"pending\"",
               "all(item[\"approved\"] is False",
-              "git diff --exit-code -- horoscope.json monthly_forecasts.json forecast_archive.json",
+              "git diff --exit-code -- horoscope.json monthly_forecasts.json",
               "actions/upload-artifact@v4",
               "retention-days: 14",
           ]
