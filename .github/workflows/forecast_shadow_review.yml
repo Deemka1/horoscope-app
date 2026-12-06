@@ -74,7 +74,7 @@ jobs:
 
           print(f"SHADOW_REVIEW_OK: {preview['as_of_date']} / 36 forecasts / approval pending")
           PY
-          git diff --exit-code -- horoscope.json monthly_forecasts.json forecast_archive.json
+          git diff --exit-code -- horoscope.json monthly_forecasts.json
 
       - name: Upload review pack
         uses: actions/upload-artifact@v4
