@@ -29,6 +29,10 @@ class ForecastComposerTests(unittest.TestCase):
             "Телец", "month", "2027-01-01", "2027-01-31", events, FALLBACK
         )
 
+    def test_composed_overview_fits_production_focus_limit(self):
+        result = self.compose([event("long-copy")])
+        self.assertLessEqual(len(result["overview"]), 175)
+
     def test_exact_events_are_composed_with_traceable_sources(self):
         result = self.compose([event("venus-mars-2027-01-12")])
         self.assertEqual(result["composition"], "transit_driven")
