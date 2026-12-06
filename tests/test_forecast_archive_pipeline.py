@@ -187,6 +187,7 @@ class ForecastArchivePipelineTests(unittest.TestCase):
 
     def test_source_event_must_belong_to_forecast_period(self):
         data = preview()
+        data["forecasts"][0]["composition"] = "transit_driven"
         data["forecasts"][0]["source_events"] = [{
             "source_id": "outside-event",
             "event_type": "exact_aspect",
