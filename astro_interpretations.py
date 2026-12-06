@@ -108,9 +108,12 @@ def format_forecast_house_topics(first_topic, second_topic):
 
 
 def build_aspect_forecast_interpretation(
-    planet1_key, planet2_key, aspect, house1_topic, house2_topic
+    planet1_key, planet2_key, aspect, house1_topic, house2_topic, period="day"
 ):
-    """Build concise, aspect-specific Russian copy with deterministic variation."""
+    """Build concise, aspect- and period-specific Russian copy deterministically."""
+    period_offsets = {"day": 0, "week": 1, "month": 2}
+    if period not in period_offsets:
+        raise ValueError(f"Unsupported forecast period: {period}")
     try:
         templates = ASPECT_FORECAST_TEMPLATES[aspect]
         planets = (
@@ -126,5 +129,7 @@ def build_aspect_forecast_interpretation(
     variant_key = planet1_key + planet2_key + aspect + house1_topic
     if house2_topic != house1_topic:
         variant_key += house2_topic
-    variant = sum(ord(char) for char in variant_key) % len(templates)
+    base_variant = sum(ord(char) for char in variant_key) % len(templates)
+    # Adjacent horizons use different reviewed phrasings for the same transit.
+    variant = (base_variant + period_offsets[period]) % len(templates)
     return templates[variant].format(planets=planets, topics=topics)
