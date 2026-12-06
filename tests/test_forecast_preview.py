@@ -65,6 +65,46 @@ class ForecastPreviewTests(unittest.TestCase):
         self.assertEqual(daily["source_events"][0]["event_type"], "exact_aspect")
         self.assertIn("exact-aspect:venus:mars", daily["source_events"][0]["source_id"])
 
+    def test_editorial_copy_overrides_change_only_named_fields(self):
+        overrides = {
+            "sagittarius": {
+                "today": {
+                    "do": "Сегодня выпиши три критерия и задай один вопрос практику."
+                }
+            }
+        }
+        original = FALLBACK["sagittarius"]["today"]["do"]
+        with patch("forecast_preview.build_period_timeline", return_value={}):
+            with patch("forecast_preview.get_cached_astro_data", return_value={}):
+                result = build_forecast_preview(
+                    date(2027, 1, 13), FALLBACK, copy_overrides=overrides
+                )
+        daily = next(
+            item for item in result["forecasts"]
+            if item["sign"] == "Стрелец" and item["period"] == "day"
+        )
+        weekly = next(
+            item for item in result["forecasts"]
+            if item["sign"] == "Стрелец" and item["period"] == "week"
+        )
+        self.assertEqual(daily["recommendation"], overrides["sagittarius"]["today"]["do"])
+        self.assertEqual(
+            weekly["recommendation"], FALLBACK["sagittarius"]["this_week"]["do"]
+        )
+        self.assertEqual(FALLBACK["sagittarius"]["today"]["do"], original)
+
+    def test_copy_overrides_reject_unknown_fields_and_empty_copy(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported copy override field"):
+            build_forecast_preview(
+                date(2027, 1, 13), FALLBACK,
+                copy_overrides={"aries": {"today": {"cta": "Купи сейчас"}}},
+            )
+        with self.assertRaisesRegex(ValueError, "must be non-empty text"):
+            build_forecast_preview(
+                date(2027, 1, 13), FALLBACK,
+                copy_overrides={"aries": {"today": {"do": " "}}},
+            )
+
     def test_missing_fallback_copy_fails_closed(self):
         with patch("forecast_preview.build_period_timeline", return_value={}):
             with patch("forecast_preview.get_cached_astro_data", return_value={}):
