@@ -963,7 +963,17 @@ def normalize_forecast_voice(text):
         ("вы изучите", "ты изучишь"), ("вы распространяете", "ты распространяешь"),
     ]
     for source, target in future_forms:
-        text = re.sub(r"\b" + re.escape(source) + r"\b", target, text, flags=re.IGNORECASE)
+        def preserve_future_case(match):
+            replacement = target
+            if match.group(0)[:1].isupper():
+                replacement = replacement[:1].upper() + replacement[1:]
+            return replacement
+        text = re.sub(
+            r"\b" + re.escape(source) + r"\b",
+            preserve_future_case,
+            text,
+            flags=re.IGNORECASE,
+        )
 
     replacements = [
         ("за вами", "за тобой"),
