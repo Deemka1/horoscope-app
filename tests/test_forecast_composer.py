@@ -122,6 +122,28 @@ class ForecastComposerTests(unittest.TestCase):
         )
         self.assertIn("К концу месяца, 28.01:", result["overview"])
 
+    def test_same_event_has_period_specific_editorial_role(self):
+        shared = event("shared-transit", date="2027-01-12")
+        day = compose_forecast(
+            "Телец", "day", "2027-01-12", "2027-01-12",
+            [shared], FALLBACK,
+        )["overview"]
+        week = compose_forecast(
+            "Телец", "week", "2027-01-11", "2027-01-17",
+            [shared], FALLBACK,
+        )["overview"]
+        month = compose_forecast(
+            "Телец", "month", "2027-01-01", "2027-01-31",
+            [shared], FALLBACK,
+        )["overview"]
+        self.assertIn("При планировании недели учитывай этот фактор", week)
+        self.assertIn("В общей динамике месяца это один из этапов", month)
+        self.assertNotIn("При планировании недели", day)
+        self.assertNotIn("В общей динамике месяца", day)
+        self.assertEqual(len({day, week, month}), 3)
+        self.assertTrue(all("Аспект связывает темы отношений" in item
+                            for item in (day, week, month)))
+
     def test_daily_copy_stays_concise_without_period_filler(self):
         result = compose_forecast(
             "Телец", "day", "2027-01-12", "2027-01-12",
