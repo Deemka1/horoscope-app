@@ -215,6 +215,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(result["composition"], "transit_driven")
         self.assertEqual(result["source_events"][0]["event_type"], "exact_ingress")
         self.assertIn("общение и обучение", result["overview"])
+        self.assertIn("Юпитер переходит", result["overview"])
 
 
     def test_exact_aspect_suppresses_same_day_sampled_duplicate(self):
