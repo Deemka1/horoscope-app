@@ -190,23 +190,15 @@ jobs:
           data = json.loads(before)
           assert data["schema_version"] == 1
           assert len(data["records"]) == 36
-          digest = hashlib.sha256(before).hexdigest()
           print("REAL_PREVIEW_ARCHIVE_STAGING_WRITE_OK")
           PY
+          sha256sum "$archive" > /tmp/forecast-archive-before.sha256
           if python forecast_archive_pipeline.py $common_args; then
             echo "Duplicate archive identities must be rejected"
             exit 1
           fi
-          python - <<'PY'
-          import hashlib
-          from pathlib import Path
-
-          archive_path = Path("/tmp/forecast-archive-staging.json")
-          assert hashlib.sha256(archive_path.read_bytes()).hexdigest() == hashlib.sha256(
-              Path("/tmp/forecast-archive-staging.json").read_bytes()
-          ).hexdigest()
-          print("REAL_PREVIEW_ARCHIVE_DUPLICATE_GUARD_OK")
-          PY
+          sha256sum -c /tmp/forecast-archive-before.sha256
+          echo "REAL_PREVIEW_ARCHIVE_DUPLICATE_GUARD_OK"
           git diff --exit-code -- horoscope.json monthly_forecasts.json
       - name: Verify editorial transit events against pinned ephemeris
         run: python tests/test_monthly_forecast_ephemeris.py
