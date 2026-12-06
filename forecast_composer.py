@@ -1,0 +1,153 @@
+"""Deterministic forecast composition from verified transit events.
+
+This module never calculates astrology and never invents transit events. It only
+turns validated, dated event records plus reviewed fallback copy into a stable
+editorial structure.
+"""
+from datetime import date
+from typing import Any
+
+
+ALLOWED_PERIODS = {"day", "week", "month"}
+ALLOWED_EVENT_TYPES = {
+    "exact_aspect",
+    "exact_ingress",
+    "sampled_aspect_window",
+}
+
+
+def _require_text(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a non-empty string")
+    return value.strip()
+
+
+def _validate_event(event: dict) -> dict:
+    if not isinstance(event, dict):
+        raise ValueError("Each transit event must be an object")
+    event_type = _require_text(event.get("event_type"), "event_type")
+    if event_type not in ALLOWED_EVENT_TYPES:
+        raise ValueError(f"Unsupported transit event type: {event_type}")
+    source_id = _require_text(event.get("source_id"), "source_id")
+    title = _require_text(event.get("title"), "title")
+    event_date = _require_text(event.get("date"), "date")
+    try:
+        date.fromisoformat(event_date[:10])
+    except ValueError as exc:
+        raise ValueError(f"{source_id}: date must begin with YYYY-MM-DD") from exc
+    interpretation = _require_text(event.get("interpretation"), "interpretation")
+    priority = event.get("priority", 0)
+    if not isinstance(priority, (int, float)):
+        raise ValueError(f"{source_id}: priority must be numeric")
+    normalized = dict(event)
+    normalized.update({
+        "event_type": event_type,
+        "source_id": source_id,
+        "title": title,
+        "date": event_date,
+        "interpretation": interpretation,
+        "priority": priority,
+    })
+    return normalized
+
+
+def _event_copy(event: dict) -> str:
+    event_type = event["event_type"]
+    title = event["title"]
+    interpretation = event["interpretation"]
+    event_date = event["date"]
+    display_date = date.fromisoformat(event_date[:10]).strftime("%d.%m.%Y")
+    if len(event_date) > 10:
+        display_date += event_date[10:].replace("T", " ")
+    if event_type == "exact_aspect":
+        return f'{title} — точное событие {display_date}. {interpretation}'
+    if event_type == "exact_ingress":
+        return f'{title} — переход планеты {display_date}. {interpretation}'
+    return (
+        f'{title} заметен в расчётных срезах периода; ближайшая отмеченная дата — '
+        f'{display_date}. {interpretation}'
+    )
+
+
+def compose_forecast(
+    sign: str,
+    period: str,
+    period_start: str,
+    period_end: str,
+    events: list[dict],
+    fallback: dict,
+    max_events: int = 3,
+) -> dict:
+    """Compose a forecast without adding events or overwriting reviewed fallback copy."""
+    sign = _require_text(sign, "sign")
+    if period not in ALLOWED_PERIODS:
+        raise ValueError(f"Unsupported forecast period: {period}")
+    for value, field in ((period_start, "period_start"), (period_end, "period_end")):
+        try:
+            date.fromisoformat(_require_text(value, field))
+        except ValueError as exc:
+            raise ValueError(f"{field} must use YYYY-MM-DD") from exc
+    if period_start > period_end:
+        raise ValueError("period_start must not be after period_end")
+    if not isinstance(events, list):
+        raise ValueError("events must be a list")
+    if not isinstance(fallback, dict):
+        raise ValueError("fallback must be an object")
+    if not isinstance(max_events, int) or max_events < 1:
+        raise ValueError("max_events must be a positive integer")
+
+    required_fallback = {
+        key: _require_text(fallback.get(key), f"fallback.{key}")
+        for key in ("overview", "recommendation", "caution")
+    }
+    validated = [_validate_event(event) for event in events]
+    ids = [event["source_id"] for event in validated]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Transit event source_id values must be unique")
+
+    in_range = [
+        event for event in validated
+        if period_start <= event["date"][:10] <= period_end
+    ]
+    selected = sorted(
+        in_range,
+        key=lambda item: (-item["priority"], item["date"], item["source_id"]),
+    )[:max_events]
+
+    if not selected:
+        return {
+            "sign": sign,
+            "period": period,
+            "period_start": period_start,
+            "period_end": period_end,
+            **required_fallback,
+            "source_events": [],
+            "composition": "reviewed_fallback",
+        }
+
+    event_summaries = [_event_copy(event) for event in selected]
+    overview = f'{required_fallback["overview"]} {event_summaries[0]}'
+    if len(event_summaries) > 1:
+        overview += " Дополнительный акцент: " + " ".join(event_summaries[1:])
+    recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
+    caution = required_fallback["caution"]
+
+    return {
+        "sign": sign,
+        "period": period,
+        "period_start": period_start,
+        "period_end": period_end,
+        "overview": overview,
+        "recommendation": _require_text(recommendation, "recommendation"),
+        "caution": caution,
+        "source_events": [
+            {
+                "source_id": event["source_id"],
+                "event_type": event["event_type"],
+                "date": event["date"],
+                "title": event["title"],
+            }
+            for event in selected
+        ],
+        "composition": "transit_driven",
+    }
