@@ -6,6 +6,9 @@ let currentNatalData = null;
 let activeSavedChartId = null;
 const NATAL_STORAGE_KEY = 'astro.savedNatalCharts.v1';
 let horoscopeData = null;
+let monthlyForecastData = null;
+let monthlyForecastLoadError = false;
+let selectedEditorialMonth = '01';
 let currentSign = null;
 let currentPeriod = 'today';
 const SAVED_SIGN_KEY = 'astro.savedSunSign.v1';
@@ -773,6 +776,22 @@ fetch('horoscope.json?v=' + HOROSCOPE_DATA_VERSION)
     })
     .catch(err => console.error('Ошибка загрузки:', err));
 
+fetch('monthly_forecasts.json?v=' + HOROSCOPE_DATA_VERSION)
+    .then(response => {
+        if (!response.ok) throw new Error('Не удалось загрузить годовые прогнозы');
+        return response.json();
+    })
+    .then(data => {
+        monthlyForecastData = data;
+        monthlyForecastLoadError = false;
+        if (currentPeriod === 'this_year') renderForecast();
+    })
+    .catch(error => {
+        monthlyForecastLoadError = true;
+        console.error('Ошибка загрузки годовых прогнозов:', error);
+        if (currentPeriod === 'this_year') renderForecast();
+    });
+
 document.querySelectorAll('.tab-item').forEach(tab => {
     tab.addEventListener('click', () => {
         const screenId = tab.dataset.screen;
@@ -801,11 +820,114 @@ document.querySelectorAll('.sign-card').forEach(card => {
     });
 });
 
+function renderEditorialYearForecast(container) {
+    const months = [
+        ['01', 'Янв'], ['02', 'Фев'], ['03', 'Мар'], ['04', 'Апр'],
+        ['05', 'Май'], ['06', 'Июн'], ['07', 'Июл'], ['08', 'Авг'],
+        ['09', 'Сен'], ['10', 'Окт'], ['11', 'Ноя'], ['12', 'Дек']
+    ];
+    let html = '<div class="forecast-switcher" aria-label="Период прогноза">';
+    PERIODS.forEach(period => {
+        html += `<button class="segment ${period.id === currentPeriod ? 'active' : ''}" data-period="${period.id}">${period.label}</button>`;
+    });
+    html += '</div>';
+
+    if (!monthlyForecastData) {
+        html += monthlyForecastLoadError
+            ? '<section class="year-forecast-state"><h2>Годовой прогноз пока недоступен</h2><p>Не удалось загрузить редакционный календарь. Проверь подключение и попробуй ещё раз.</p><button type="button" class="primary-btn" data-retry-year>Повторить загрузку</button></section>'
+            : '<section class="year-forecast-state"><span class="year-forecast-kicker">ASTRO · 2027</span><h2>Готовим твой годовой прогноз</h2><p>Загружаем 12 месяцев и календарь астрологических событий.</p><div class="year-forecast-loading" aria-hidden="true"></div></section>';
+        container.innerHTML = html;
+        bindYearForecastControls(container);
+        const retry = container.querySelector('[data-retry-year]');
+        if (retry) retry.addEventListener('click', () => {
+            monthlyForecastLoadError = false;
+            renderForecast();
+            fetch('monthly_forecasts.json?v=' + HOROSCOPE_DATA_VERSION + '&retry=' + Date.now())
+                .then(response => { if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); })
+                .then(data => { monthlyForecastData = data; monthlyForecastLoadError = false; renderForecast(); })
+                .catch(error => { monthlyForecastLoadError = true; console.error('Ошибка загрузки годовых прогнозов:', error); renderForecast(); });
+        });
+        return;
+    }
+
+    const signMonths = monthlyForecastData.signs && monthlyForecastData.signs[currentSign];
+    const record = signMonths && signMonths[selectedEditorialMonth];
+    if (!record) {
+        html += '<section class="year-forecast-state"><h2>Для этого знака пока нет прогноза</h2><p>Проверь выбор знака или попробуй позже.</p></section>';
+        container.innerHTML = html;
+        bindYearForecastControls(container);
+        return;
+    }
+
+    const monthName = months.find(([key]) => key === selectedEditorialMonth)?.[1] || selectedEditorialMonth;
+    const monthFull = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][Number(selectedEditorialMonth) - 1];
+    html += `
+        <section class="year-forecast">
+            <header class="year-forecast-header">
+                <div><span class="year-forecast-kicker">ГОДОВОЙ ПРОГНОЗ · 2027</span>
+                <h2>${escapeHtml(SIGN_NAMES[currentSign])}: год в 12 главах</h2></div>
+                <span class="year-forecast-count">12 месяцев</span>
+            </header>
+            <nav class="year-month-nav" aria-label="Выбери месяц">
+                ${months.map(([key, label]) => `<button type="button" class="year-month-button ${key === selectedEditorialMonth ? 'active' : ''}" data-year-month="${key}" aria-pressed="${key === selectedEditorialMonth}">${label}</button>`).join('')}
+            </nav>
+            <article class="year-month-story">
+                <div class="year-month-heading"><span class="year-forecast-kicker">${monthName.toUpperCase()} · 2027</span><h3>${escapeHtml(monthFull)}</h3><p>${escapeHtml(record.theme)}</p></div>
+                <p class="year-month-overview">${escapeHtml(record.overview)}</p>
+            </article>
+            <section class="year-content-section">
+                <div class="year-section-heading"><span>01</span><div><h3>Как будет развиваться месяц</h3><p>Три этапа — от первых сигналов до итогов</p></div></div>
+                <div class="year-phase-grid">
+                    <article class="year-phase-card"><span>НАЧАЛО МЕСЯЦА</span><p>${escapeHtml(record.phases.beginning)}</p></article>
+                    <article class="year-phase-card"><span>СЕРЕДИНА МЕСЯЦА</span><p>${escapeHtml(record.phases.middle)}</p></article>
+                    <article class="year-phase-card"><span>КОНЕЦ МЕСЯЦА</span><p>${escapeHtml(record.phases.end)}</p></article>
+                </div>
+            </section>
+            <section class="year-content-section">
+                <div class="year-section-heading"><span>02</span><div><h3>Главные сферы</h3><p>На что направить внимание в повседневной жизни</p></div></div>
+                <div class="year-sphere-grid">
+                    <article class="year-sphere-card"><span>РАБОТА И ДЕНЬГИ</span><p>${escapeHtml(record.spheres.work_money)}</p></article>
+                    <article class="year-sphere-card"><span>ОТНОШЕНИЯ</span><p>${escapeHtml(record.spheres.relationships)}</p></article>
+                    <article class="year-sphere-card"><span>ЭНЕРГИЯ И РЕСУРС</span><p>${escapeHtml(record.spheres.energy)}</p></article>
+                </div>
+            </section>
+            <aside class="year-recommendation"><span>ЛИЧНЫЙ ОРИЕНТИР МЕСЯЦА</span><p>${escapeHtml(record.recommendation)}</p></aside>
+            <details class="year-events-details">
+                <summary><span>Астрологические события месяца</span><span class="year-events-count">${record.source_events.length} событий</span></summary>
+                <div class="year-events-list">
+                    ${record.source_events.map(event => {
+                        const kind = event.kind === 'exact_aspect' ? 'АСПЕКТ' : event.kind === 'exact_ingress' ? 'ПЕРЕХОД' : event.kind === 'exact_station' ? 'СТАНЦИЯ' : 'ПЕРИОД';
+                        return `<article class="year-event"><span class="year-event-date">${escapeHtml(event.at || event.date)}</span><span class="year-event-kind">${kind}</span><p>${escapeHtml(event.event)}</p></article>`;
+                    }).join('')}
+                </div>
+                <p class="year-events-note">Даты и положения рассчитаны по эфемеридам; дома указаны относительно солнечного знака. Это общий прогноз, не индивидуальная натальная карта.</p>
+            </details>
+        </section>`;
+    container.innerHTML = html;
+    bindYearForecastControls(container);
+}
+
+function bindYearForecastControls(container) {
+    container.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => {
+        currentPeriod = button.dataset.period;
+        trackEvent('horoscope_period_selected', 'horoscope');
+        renderForecast();
+    }));
+    container.querySelectorAll('[data-year-month]').forEach(button => button.addEventListener('click', () => {
+        selectedEditorialMonth = button.dataset.yearMonth;
+        renderForecast();
+    }));
+}
+
 function renderForecast() {
     const container = document.getElementById('forecastContainer');
     if (!container) return;
     if (!currentSign) {
         container.innerHTML = '<p class="forecast-empty-hint">Выбери знак выше, чтобы открыть общий прогноз на выбранный период.</p>';
+        return;
+    }
+    if (currentPeriod === 'this_year') {
+        renderEditorialYearForecast(container);
         return;
     }
     if (!horoscopeData) {
