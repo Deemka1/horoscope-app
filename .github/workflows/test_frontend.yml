@@ -103,6 +103,26 @@ jobs:
                   for item in timeline.get("aspect_events", []):
                       assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
           generator = Path("generate.py").read_text(encoding="utf-8")
+          import ast
+          generator_ast = ast.parse(generator)
+          period_avoids_node = next(
+              node for node in generator_ast.body
+              if isinstance(node, ast.Assign)
+              and any(isinstance(target, ast.Name) and target.id == "PERIOD_AVOIDS" for target in node.targets)
+          )
+          period_avoids = ast.literal_eval(period_avoids_node.value)
+          expected_periods = ("this_week", "next_week", "this_month", "next_month", "this_year")
+          assert set(period_avoids) == {sign for sign in data if sign != "meta"}, "Every zodiac sign must have period-specific cautions"
+          for sign in period_avoids:
+              assert set(period_avoids[sign]) == set(expected_periods), f"{sign}: period caution coverage is incomplete"
+              for period in expected_periods:
+                  assert period_avoids[sign][period] == data[sign][period]["avoid"], (
+                      f"{sign}.{period}: generator caution must match the reviewed published copy"
+                  )
+          generic_cautions = {"Распыления на второстепенное", "Спешки и суеты", "Отклонения от курса", "Игнорирования деталей", "Отклонения от пути"}
+          assert not any(value in generic_cautions for sign_values in period_avoids.values() for value in sign_values.values()), (
+              "Generic period cautions must not return in generated forecasts"
+          )
           assert "def describe_planet_theme(" in generator, "Transit theme labels must keep planet names attached to their themes"
           assert "def format_house_topics(" in generator, "Repeated house topics must be collapsed"
           assert generator.count("format_house_topics(first_topic, second_topic)") == 3, "Both transit copy builders must avoid duplicate house topics"
