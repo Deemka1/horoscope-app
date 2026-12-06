@@ -18,6 +18,8 @@ on:
       - "tests/test_forecast_period_indexing.py"
       - "monthly_forecasts.json"
       - "tests/test_monthly_forecasts.py"
+      - "tests/test_monthly_forecast_ephemeris.py"
+      - "requirements.txt"
 
 permissions:
   contents: read
@@ -88,6 +90,10 @@ jobs:
         run: python tests/test_forecast_period_indexing.py
       - name: Validate monthly editorial pilot schema
         run: python tests/test_monthly_forecasts.py
+      - name: Install pinned ephemeris dependency
+        run: python -m pip install -r requirements.txt
+      - name: Verify editorial transit events against pinned ephemeris
+        run: python tests/test_monthly_forecast_ephemeris.py
       - name: Test forecast voice normalization
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Check forecast copy length and language
