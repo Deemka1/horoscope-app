@@ -136,10 +136,10 @@ class ForecastComposerTests(unittest.TestCase):
             "Телец", "month", "2027-01-01", "2027-01-31",
             [shared], FALLBACK,
         )["overview"]
-        self.assertIn("При планировании недели учитывай этот фактор", week)
-        self.assertIn("В общей динамике месяца это один из этапов", month)
-        self.assertNotIn("При планировании недели", day)
-        self.assertNotIn("В общей динамике месяца", day)
+        self.assertIn("В начале недели, 12.01:", week)
+        self.assertIn("В середине месяца, 12.01:", month)
+        self.assertNotIn("недели", day)
+        self.assertNotIn("месяца", day)
         self.assertEqual(len({day, week, month}), 3)
         self.assertTrue(all("Аспект связывает темы отношений" in item
                             for item in (day, week, month)))
