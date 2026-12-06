@@ -56,7 +56,7 @@ class ForecastComposerTests(unittest.TestCase):
 
     def test_sampled_event_is_not_mislabelled_as_exact(self):
         result = self.compose([event("sampled", "sampled_aspect_window")])
-        self.assertIn("Около 12.01:", result["overview"])
+        self.assertIn("Около 12.01, в середине месяца:", result["overview"])
         self.assertNotIn("отмечен аспект", result["overview"])
         self.assertNotIn("заметен в расчётных срезах", result["overview"])
         self.assertNotIn("точное событие", result["overview"])
@@ -106,6 +106,42 @@ class ForecastComposerTests(unittest.TestCase):
         result = self.compose([station])
         self.assertIn("Меркурий переходит к прямому движению 12.01.2027", result["overview"])
         self.assertEqual(result["source_events"][0]["event_type"], "exact_station")
+
+
+    def test_weekly_events_receive_a_week_position(self):
+        result = compose_forecast(
+            "Телец", "week", "2027-01-11", "2027-01-17",
+            [event("weekly", date="2027-01-12")], FALLBACK,
+        )
+        self.assertIn("В начале недели, 12.01:", result["overview"])
+
+    def test_monthly_events_receive_a_month_position(self):
+        result = compose_forecast(
+            "Телец", "month", "2027-01-01", "2027-01-31",
+            [event("monthly", date="2027-01-28")], FALLBACK,
+        )
+        self.assertIn("К концу месяца, 28.01:", result["overview"])
+
+    def test_daily_copy_stays_concise_without_period_filler(self):
+        result = compose_forecast(
+            "Телец", "day", "2027-01-12", "2027-01-12",
+            [event("daily", date="2027-01-12")], FALLBACK,
+        )
+        self.assertIn("12.01:", result["overview"])
+        self.assertNotIn("недели", result["overview"])
+        self.assertNotIn("месяца", result["overview"])
+
+    def test_multiple_events_do_not_use_generic_additional_accent_label(self):
+        result = compose_forecast(
+            "Телец", "month", "2027-01-01", "2027-01-31",
+            [
+                event("early", date="2027-01-03", priority=10),
+                event("late", date="2027-01-28", priority=9),
+            ], FALLBACK,
+        )
+        self.assertIn("В начале месяца, 03.01:", result["overview"])
+        self.assertIn("К концу месяца, 28.01:", result["overview"])
+        self.assertNotIn("Дополнительный акцент", result["overview"])
 
     def test_invalid_period_range_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "must not be after"):
