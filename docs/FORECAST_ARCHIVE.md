@@ -84,5 +84,6 @@ python forecast_archive_pipeline.py \
   --generated-at 2026-12-06T19:00:00+03:00 \
   --engine-version astro-engine-<version> \
   --editorial-version editorial-library-<version> \
+  --approval /tmp/forecast-approval-approved.json \
   --write
 ```
