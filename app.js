@@ -473,14 +473,19 @@ function buildDailyReturnBrief(charts) {
 let dailyHomeRequestChartId = null;
 let dailyHomeRequestInFlight = false;
 
+function syncHomeProgressiveSections() {
+    const hasSavedCharts = readSavedNatalCharts().length > 0;
+    const generalForecastPanel = document.getElementById('generalForecastPanel');
+    if (generalForecastPanel) generalForecastPanel.open = !hasSavedCharts;
+    const natalEntryCard = document.querySelector('.natal-entry-card');
+    if (natalEntryCard) natalEntryCard.classList.toggle('hidden', hasSavedCharts);
+}
+
 function renderDailyHomeBrief() {
     const container = document.getElementById('dailyHomeBrief');
     if (!container) return;
+    syncHomeProgressiveSections();
     const charts = readSavedNatalCharts();
-    const generalForecastPanel = document.getElementById('generalForecastPanel');
-    if (generalForecastPanel) generalForecastPanel.open = charts.length === 0;
-    const natalEntryCard = document.querySelector('.natal-entry-card');
-    if (natalEntryCard) natalEntryCard.classList.toggle('hidden', charts.length > 0);
     if (!charts.length) {
         activeSavedChartId = null;
         currentNatalData = null;
@@ -2225,6 +2230,7 @@ function openNatalScreenFromHash() {
 
 document.addEventListener('DOMContentLoaded', () => {
     renderAnalyticsConsent();
+    syncHomeProgressiveSections();
     if (!renderSharedNatalChartFromHash()) {
         renderSavedNatalLibrary();
         renderDailyHomeBrief();
