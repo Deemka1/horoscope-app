@@ -1,6 +1,18 @@
 name: Daily Forecast Shadow Review
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "astro_engine.py"
+      - "astro_interpretations.py"
+      - "forecast_composer.py"
+      - "forecast_event_adapter.py"
+      - "forecast_preview.py"
+      - "forecast_review.py"
+      - "horoscope.json"
+      - "requirements.txt"
+      - ".github/workflows/forecast_shadow_review.yml"
   schedule:
     - cron: "0 2 * * *"
   workflow_dispatch:
