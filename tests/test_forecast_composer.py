@@ -171,8 +171,12 @@ class ForecastComposerTests(unittest.TestCase):
             ], FALLBACK,
         )
         self.assertIn("В начале месяца, 03.01:", result["overview"])
-        self.assertIn("К концу месяца, 28.01:", result["overview"])
-        self.assertNotIn("Дополнительный акцент", result["overview"])
+        self.assertNotIn("28.01", result["overview"])
+        self.assertEqual(len(result["source_events"]), 2)
+        self.assertEqual(
+            [item["source_id"] for item in result["source_events"]],
+            ["early", "late"],
+        )
 
     def test_invalid_period_range_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "must not be after"):
