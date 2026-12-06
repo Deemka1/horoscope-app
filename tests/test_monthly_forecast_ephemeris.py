@@ -28,14 +28,19 @@ SIGNS_RU = {
     "Стрельца": "Sag", "Козерога": "Cap", "Водолея": "Aqu", "Рыб": "Pis",
 }
 SIGN_ORDER = ("Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis")
+SIGN_SLUGS = {
+    "aries": "Ari", "taurus": "Tau", "gemini": "Gem", "cancer": "Can",
+    "leo": "Leo", "virgo": "Vir", "libra": "Lib", "scorpio": "Sco",
+    "sagittarius": "Sag", "capricorn": "Cap", "aquarius": "Aqu", "pisces": "Pis",
+}
 ASPECT_ANGLES = {
     "соединение": 0.0, "секстиль": 60.0, "квадрат": 90.0,
     "трин": 120.0, "оппозиция": 180.0,
 }
 
 
-def solar_house(sign_short):
-    return (SIGN_ORDER.index(sign_short) - SIGN_ORDER.index("Ari")) % 12 + 1
+def solar_house(sign_short, horoscope_sign):
+    return (SIGN_ORDER.index(sign_short) - SIGN_ORDER.index(SIGN_SLUGS[horoscope_sign])) % 12 + 1
 
 
 @lru_cache(maxsize=None)
@@ -65,7 +70,7 @@ class MonthlyForecastEphemerisTests(unittest.TestCase):
             for event in record["source_events"]
             if event["kind"] in {"exact_aspect", "exact_ingress", "exact_station"}
         ]
-        self.assertEqual(len(exact_events), 111)
+        self.assertEqual(len(exact_events), 111 * len(DATA["signs"]))
 
         for sign, month, event in exact_events:
             with self.subTest(sign=sign, month=month, event=event["event"]):
@@ -90,7 +95,7 @@ class MonthlyForecastEphemerisTests(unittest.TestCase):
                     separation = min(delta, 360.0 - delta)
                     error = abs(separation - ASPECT_ANGLES[aspect_name])
                     self.assertLessEqual(error, 0.05, f"Aspect differs by {error:.4f} degrees")
-                    actual_houses = [solar_house(first.sign), solar_house(second.sign)]
+                    actual_houses = [solar_house(first.sign, sign), solar_house(second.sign, sign)]
                     self.assertEqual(actual_houses, expected_houses)
 
                 elif event["kind"] == "exact_ingress":
@@ -109,7 +114,7 @@ class MonthlyForecastEphemerisTests(unittest.TestCase):
                     after_sign = getattr(after, planet_key).sign
                     self.assertEqual(before_sign, SIGNS_RU[from_ru.strip()])
                     self.assertEqual(after_sign, SIGNS_RU[to_ru.strip()])
-                    self.assertEqual([solar_house(after_sign)], expected_houses)
+                    self.assertEqual([solar_house(after_sign, sign)], expected_houses)
 
                 elif event["kind"] == "exact_station":
                     planet_name = description.split()[0]
@@ -118,7 +123,7 @@ class MonthlyForecastEphemerisTests(unittest.TestCase):
                     after = subject_at((moment + timedelta(hours=2)).isoformat())
                     point = getattr(after, planet_key)
                     self.assertEqual(bool(point.retrograde), expected_retrograde)
-                    self.assertEqual([solar_house(point.sign)], expected_houses)
+                    self.assertEqual([solar_house(point.sign, sign)], expected_houses)
 
 
 if __name__ == "__main__":
@@ -126,4 +131,4 @@ if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)
-    print(f"Verified 111 exact Aries 2027 events against Kerykeion {importlib.metadata.version('kerykeion')}")
+    print(f"Verified {111 * len(DATA['signs'])} exact 2027 events across {len(DATA['signs'])} signs against Kerykeion {importlib.metadata.version('kerykeion')}")
