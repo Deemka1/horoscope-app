@@ -76,8 +76,9 @@ class ForecastComposerTests(unittest.TestCase):
 
     def test_exact_station_is_not_labelled_as_an_aspect_or_ingress(self):
         station = event("mercury-station", "exact_station")
+        station["title"] = "Меркурий переходит к прямому движению"
         result = self.compose([station])
-        self.assertIn("Венера — Марс: секстиль 12.01.2027", result["overview"])
+        self.assertIn("Меркурий переходит к прямому движению 12.01.2027", result["overview"])
         self.assertEqual(result["source_events"][0]["event_type"], "exact_station")
 
     def test_invalid_period_range_is_rejected(self):
