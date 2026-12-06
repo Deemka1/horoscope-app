@@ -11,7 +11,8 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from forecast_approval import preview_digest, validate_approval_manifest\nfrom forecast_archive import (
+from forecast_approval import preview_digest, validate_approval_manifest
+from forecast_archive import (
     VALID_PERIODS,
     VALID_SIGNS,
     append_forecasts,
@@ -144,6 +145,8 @@ def archive_preview(
     engine_version: str,
     editorial_version: str,
     write: bool = False,
+    approval: dict[str, Any] | None = None,
+    preview_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Validate and inspect a preview; append only when write=True is explicit."""
     _validate_metadata(generated_at, engine_version, editorial_version)
@@ -152,6 +155,14 @@ def archive_preview(
 
     if not write:
         return {"mode": "dry_run", **plan}
+
+    if approval is None:
+        raise ValueError("An explicit editorial approval manifest is required for --write")
+    if not preview_sha256:
+        raise ValueError("The original preview SHA-256 is required for --write")
+    approval_result = validate_approval_manifest(
+        approval, digest=preview_sha256, forecasts=forecasts
+    )
 
     result = append_forecasts(
         archive_path,
@@ -171,13 +182,22 @@ def main() -> None:
     parser.add_argument("--engine-version", required=True)
     parser.add_argument("--editorial-version", required=True)
     parser.add_argument(
+        "--approval",
+        help="Editorial approval JSON created from this exact preview",
+    )
+    parser.add_argument(
         "--write",
         action="store_true",
         help="Explicitly append to the archive. Without this flag, the command is dry-run only.",
     )
     args = parser.parse_args()
 
-    preview = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    raw_preview = Path(args.input).read_bytes()
+    preview = json.loads(raw_preview.decode("utf-8"))
+    approval = (
+        json.loads(Path(args.approval).read_text(encoding="utf-8"))
+        if args.approval else None
+    )
     result = archive_preview(
         preview,
         args.archive,
@@ -185,6 +205,8 @@ def main() -> None:
         engine_version=args.engine_version,
         editorial_version=args.editorial_version,
         write=args.write,
+        approval=approval,
+        preview_sha256=preview_digest(raw_preview),
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
