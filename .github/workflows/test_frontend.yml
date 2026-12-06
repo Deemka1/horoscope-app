@@ -17,6 +17,7 @@ on:
       - ".github/workflows/test_frontend.yml"
       - ".github/workflows/daily_update.yml"
       - "tests/test_forecast_period_indexing.py"
+      - "tests/test_forecast_templates.py"
       - "monthly_forecasts.json"
       - "tests/test_monthly_forecasts.py"
       - "tests/test_monthly_forecast_ephemeris.py"
