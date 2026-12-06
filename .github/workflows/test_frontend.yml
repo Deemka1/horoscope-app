@@ -214,7 +214,7 @@ jobs:
           for entry in manifest["forecasts"].values():
               entry["approved"] = True
           Path("/tmp/forecast-approval-ci.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8",
           )
           PY
