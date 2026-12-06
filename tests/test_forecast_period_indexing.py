@@ -7,6 +7,9 @@ from pathlib import Path
 SOURCE_PATH = Path(__file__).resolve().parents[1] / "generate.py"
 SOURCE = SOURCE_PATH.read_text(encoding="utf-8")
 TREE = ast.parse(SOURCE)
+ENGINE_PATH = Path(__file__).resolve().parents[1] / "astro_engine.py"
+ENGINE_SOURCE = ENGINE_PATH.read_text(encoding="utf-8")
+ENGINE_TREE = ast.parse(ENGINE_SOURCE)
 
 
 def load_generator_functions():
@@ -35,7 +38,7 @@ def load_generator_functions():
     }
     wanted = {"get_period_info", "get_text_for_period"}
     nodes = [
-        node for node in TREE.body
+        node for node in TREE.body + ENGINE_TREE.body
         if isinstance(node, ast.FunctionDef) and node.name in wanted
     ]
     if {node.name for node in nodes} != wanted:
@@ -81,7 +84,7 @@ class ForecastMonthlyIndexTests(unittest.TestCase):
 
     def test_generation_clock_is_moscow_timezone_aware(self):
         assignment = next(
-            node for node in TREE.body
+            node for node in ENGINE_TREE.body
             if isinstance(node, ast.Assign)
             and any(isinstance(target, ast.Name) and target.id == "RUN_AT" for target in node.targets)
         )

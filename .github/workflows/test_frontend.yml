@@ -5,6 +5,7 @@ on:
     paths:
       - "app.js"
       - "generate.py"
+      - "astro_engine.py"
       - "horoscope.json"
       - "styles.css"
       - "index.html"
@@ -18,6 +19,8 @@ on:
       - ".github/workflows/daily_update.yml"
       - "tests/test_forecast_period_indexing.py"
       - "tests/test_forecast_templates.py"
+      - "tests/test_astro_engine.py"
+      - "tests/test_forecast_voice.py"
       - "monthly_forecasts.json"
       - "tests/test_monthly_forecasts.py"
       - "tests/test_monthly_forecast_ephemeris.py"
@@ -104,7 +107,7 @@ jobs:
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
-        run: python -m py_compile generate.py
+        run: python -m py_compile generate.py astro_engine.py
       - name: Test forecast calendar and monthly index boundaries
         run: python tests/test_forecast_period_indexing.py
       - name: Validate monthly editorial pilot schema
@@ -140,6 +143,8 @@ jobs:
                   for item in timeline.get("aspect_events", []):
                       assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
           generator = Path("generate.py").read_text(encoding="utf-8")
+          engine = Path("astro_engine.py").read_text(encoding="utf-8")
+          generator_and_engine = generator + "\n" + engine
           import ast
           generator_ast = ast.parse(generator)
           period_avoids_node = next(
@@ -160,13 +165,13 @@ jobs:
           assert not any(value in generic_cautions for sign_values in period_avoids.values() for value in sign_values.values()), (
               "Generic period cautions must not return in generated forecasts"
           )
-          assert "def describe_planet_theme(" in generator, "Transit theme labels must keep planet names attached to their themes"
-          assert "def format_house_topics(" in generator, "Repeated house topics must be collapsed"
-          assert generator.count("format_house_topics(first_topic, second_topic)") == 3, "Both transit copy builders must avoid duplicate house topics"
-          assert "Взаимодействие {describe_planet_theme(" in generator, "Transit interpretation must separate compound planet themes"
-          assert "связывает '" in generator and "describe_planet_theme(first_planet" in generator, "Timeline interpretation must separate compound planet themes"
-          assert "PLANET_THEMES[first_key].capitalize()} и {PLANET_THEMES[second_key]" not in generator, "Old flattened transit wording must not return"
-          assert "PLANET_THEMES[planet1_key]} и {PLANET_THEMES[planet2_key]" not in generator, "Old flattened timeline wording must not return"
+          assert "def describe_planet_theme(" in generator_and_engine, "Transit theme labels must keep planet names attached to their themes"
+          assert "def format_house_topics(" in generator_and_engine, "Repeated house topics must be collapsed"
+          assert generator_and_engine.count("format_house_topics(first_topic, second_topic)") == 3, "Both transit copy builders must avoid duplicate house topics"
+          assert "Взаимодействие {describe_planet_theme(" in generator_and_engine, "Transit interpretation must separate compound planet themes"
+          assert "связывает '" in generator_and_engine and "describe_planet_theme(first_planet" in generator_and_engine, "Timeline interpretation must separate compound planet themes"
+          assert "PLANET_THEMES[first_key].capitalize()} и {PLANET_THEMES[second_key]" not in generator_and_engine, "Old flattened transit wording must not return"
+          assert "PLANET_THEMES[planet1_key]} и {PLANET_THEMES[planet2_key]" not in generator_and_engine, "Old flattened timeline wording must not return"
           all_copy = json.dumps(data, ensure_ascii=False).lower()
           for fragment in ("sooner than you think", "здоровье твой", "тело твой", "создавай её сами"):
               assert fragment not in all_copy, f"Unreviewed phrase found: {fragment}"
