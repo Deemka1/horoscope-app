@@ -131,6 +131,7 @@ jobs:
           from pathlib import Path
 
           daily = Path(".github/workflows/daily_update.yml").read_text(encoding="utf-8")
+          assert "forecast_copy_promotion.py" not in daily, "Daily workflow must not promote new-engine copy without an explicit editorial cutover"
           assert daily.index("      - name: Generate horoscope") < daily.index("      - name: Validate generated forecast copy") < daily.index("      - name: Commit and push"), (
               "Daily generation must be validated before the JSON commit"
           )
@@ -240,6 +241,10 @@ jobs:
           assert all(len({event["source_id"] for event in item["source_events"]}) == len(item["source_events"]) for item in forecasts)
           print("NON_PUBLISHING_PREVIEW_36_FORECASTS_OK")
           PY
+      - name: Test real preview against production schema in dry-run
+        run: |
+          python forecast_copy_promotion.py --production horoscope.json --preview /tmp/forecast-preview.json
+          git diff --exit-code -- horoscope.json monthly_forecasts.json
       - name: Build editorial review report and pending approval template
         run: |
           python forecast_review.py \
