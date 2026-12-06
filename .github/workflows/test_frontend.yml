@@ -29,6 +29,8 @@ on:
       - ".github/workflows/forecast_archive_offsite_backup.yml"
       - ".github/workflows/daily_update.yml"
       - "tests/test_forecast_period_indexing.py"
+      - "tests/test_preserve_forecast_copy.py"
+      - "scripts/preserve_forecast_copy.py"
       - "tests/test_forecast_templates.py"
       - "tests/test_astro_engine.py"
       - "tests/test_astro_interpretations.py"

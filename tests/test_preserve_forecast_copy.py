@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 import tempfile
 import unittest
 from pathlib import Path
@@ -58,6 +59,56 @@ class PreserveForecastCopyTests(unittest.TestCase):
         self.source.write_text(json.dumps(broken, ensure_ascii=False), encoding="utf-8")
         with self.assertRaises(ValueError):
             backup_copy(self.source, self.backup)
+
+
+    def test_real_horoscope_dataset_round_trip_preserves_all_copy_and_astronomy(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        production_path = repository_root / "horoscope.json"
+        original = json.loads(production_path.read_text(encoding="utf-8"))
+        signs = {key for key in original if key != "meta"}
+        self.assertEqual(len(signs), 12)
+
+        expected_periods = {
+            "today", "tomorrow", "this_week", "next_week",
+            "this_month", "next_month", "this_year",
+        }
+        copy_count = 0
+        for sign in signs:
+            self.assertEqual(set(original[sign]), expected_periods)
+            for forecast in original[sign].values():
+                for field in ("focus", "do", "avoid"):
+                    self.assertIsInstance(forecast.get(field), str)
+                    self.assertTrue(forecast[field].strip())
+                    copy_count += 1
+        self.assertEqual(copy_count, 252)
+
+        self.source.write_text(json.dumps(original, ensure_ascii=False), encoding="utf-8")
+        backup_copy(self.source, self.backup)
+
+        generated = deepcopy(original)
+        for sign in signs:
+            for period, forecast in generated[sign].items():
+                forecast["focus"] = "Старый шаблон фокуса"
+                forecast["do"] = "Старый шаблон действия"
+                forecast["avoid"] = "Старый шаблон предостережения"
+                forecast["astro_fact"] = f"Обновлённая астрономия: {sign}/{period}"
+        generated["meta"] = {"generated_at": "new"}
+        self.generated.write_text(json.dumps(generated, ensure_ascii=False), encoding="utf-8")
+
+        restore_copy(self.generated, self.backup, self.output)
+        restored = json.loads(self.output.read_text(encoding="utf-8"))
+
+        for sign in signs:
+            for period in expected_periods:
+                self.assertEqual(
+                    {field: restored[sign][period][field] for field in ("focus", "do", "avoid")},
+                    {field: original[sign][period][field] for field in ("focus", "do", "avoid")},
+                )
+                self.assertEqual(
+                    restored[sign][period]["astro_fact"],
+                    f"Обновлённая астрономия: {sign}/{period}",
+                )
+        self.assertEqual(restored["meta"]["generated_at"], "new")
 
 
 if __name__ == "__main__":
