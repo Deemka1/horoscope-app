@@ -23,7 +23,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["event_type"], "exact_aspect")
         self.assertEqual(result[0]["date"], "2027-01-12T14:30+03:00")
-        self.assertIn("деньги и личные ресурсы", result[0]["interpretation"])
+        self.assertIn("денег и личных ресурсов", result[0]["interpretation"])
         self.assertLessEqual(len(result[0]["interpretation"]), 190)
         self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
 
@@ -40,7 +40,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         )
         copy = result[0]["interpretation"]
         self.assertIn("вопрос", copy)
-        self.assertIn("путешествия и мировоззрение", copy)
+        self.assertIn("путешествий и мировоззрения", copy)
         self.assertNotIn("обе сферы", copy)
         self.assertIn("соединен", copy.lower())
         self.assertNotIn("Темы усиливают друг друга", copy)
@@ -84,8 +84,8 @@ class ForecastEventAdapterTests(unittest.TestCase):
             {"exact_aspect_events": [other_houses]},
         )[0]["interpretation"]
         self.assertEqual(first, second)
-        self.assertIn("общение и обучение", third)
-        self.assertIn("путешествия и мировоззрение", third)
+        self.assertIn("общения и обучения", third)
+        self.assertIn("путешествий и мировоззрения", third)
 
     def test_same_aspect_varies_with_different_house_topics(self):
         base = {
