@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from kerykeion import AstrologicalSubjectFactory
 
+from astro_interpretations import ASPECT_INTERPRETATIONS, PLANET_THEMES, describe_planet_theme, format_house_topics
 SIGN_MAP = {
     'Ari': 'Aries', 'Tau': 'Taurus', 'Gem': 'Gemini', 'Can': 'Cancer',
     'Leo': 'Leo', 'Vir': 'Virgo', 'Lib': 'Libra', 'Sco': 'Scorpio',
@@ -332,40 +333,6 @@ def get_solar_house_context(horoscope_sign, planet_positions, major_aspects):
         })
 
     return houses, contextual_aspects
-
-
-PLANET_THEMES = {
-    "sun": "самовыражение и жизненная энергия",
-    "moon": "эмоции и чувство безопасности",
-    "mercury": "мышление и общение",
-    "venus": "отношения и ценности",
-    "mars": "инициатива и действия",
-    "jupiter": "рост и новые возможности",
-    "saturn": "ответственность и личные границы",
-    "uranus": "свобода и перемены",
-    "neptune": "воображение и идеалы",
-    "pluto": "глубокие перемены",
-}
-
-ASPECT_INTERPRETATIONS = {
-    "соединение": "Темы усиливают друг друга.",
-    "секстиль": "Появляется пространство для сотрудничества — многое зависит от твоих действий.",
-    "квадрат": "Может возникнуть противоречие: ищи рабочий баланс вместо резкой реакции.",
-    "трин": "Взаимодействие может даваться легче, но это не гарантирует результат.",
-    "оппозиция": "Важно учесть две разные потребности и найти компромисс.",
-}
-
-
-def describe_planet_theme(planet_name, planet_key):
-    """Pair a planet name with its theme without flattening two compound themes together."""
-    return f"{planet_name} ({PLANET_THEMES[planet_key]})"
-
-
-def format_house_topics(first_topic, second_topic):
-    """Avoid repeating a house topic when both planets activate the same house."""
-    if first_topic == second_topic:
-        return first_topic
-    return f"{first_topic}; {second_topic}"
 
 
 def build_transit_interpretations(planet_positions, contextual_aspects, limit=3):
