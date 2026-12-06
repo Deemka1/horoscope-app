@@ -91,6 +91,8 @@ def build_aspect_forecast_interpretation(
 
     # Stable variation: identical input always produces identical copy, while
     # different planetary pairs/houses do not all receive the same sentence.
-    variant_key = planet1_key + planet2_key + aspect + house1_topic + house2_topic
+    variant_key = planet1_key + planet2_key + aspect + house1_topic
+    if house2_topic != house1_topic:
+        variant_key += house2_topic
     variant = sum(ord(char) for char in variant_key) % len(templates)
     return templates[variant].format(planets=planets, topics=topics)
