@@ -11,7 +11,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from forecast_archive import (
+from forecast_approval import preview_digest, validate_approval_manifest\nfrom forecast_archive import (
     VALID_PERIODS,
     VALID_SIGNS,
     append_forecasts,
@@ -160,7 +160,7 @@ def archive_preview(
         engine_version=engine_version,
         editorial_version=editorial_version,
     )
-    return {"mode": "write", **plan, **result}
+    return {"mode": "write", **plan, **result, "approval": approval_result}
 
 
 def main() -> None:
