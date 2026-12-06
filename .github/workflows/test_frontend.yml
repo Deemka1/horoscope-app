@@ -173,6 +173,33 @@ jobs:
           name: forecast-preview-2027-01-15
           path: /tmp/forecast-preview.json
           retention-days: 7
+      - name: Exercise archive staging with the real 36-forecast preview
+        run: |
+          archive=/tmp/forecast-archive-staging.json
+          common_args="--input /tmp/forecast-preview.json --archive $archive --generated-at 2026-12-06T19:00:00+03:00 --engine-version ci-preview --editorial-version ci-editorial"
+          python forecast_archive_pipeline.py $common_args
+          test ! -e "$archive"
+          python forecast_archive_pipeline.py $common_args --write
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          archive_path = Path("/tmp/forecast-archive-staging.json")
+          before = archive_path.read_bytes()
+          data = json.loads(before)
+          assert data["schema_version"] == 1
+          assert len(data["records"]) == 36
+          print("REAL_PREVIEW_ARCHIVE_STAGING_WRITE_OK")
+          PY
+          sha256sum "$archive" > /tmp/forecast-archive-before.sha256
+          if python forecast_archive_pipeline.py $common_args; then
+            echo "Duplicate archive identities must be rejected"
+            exit 1
+          fi
+          sha256sum -c /tmp/forecast-archive-before.sha256
+          echo "REAL_PREVIEW_ARCHIVE_DUPLICATE_GUARD_OK"
+          git diff --exit-code -- horoscope.json monthly_forecasts.json
       - name: Verify editorial transit events against pinned ephemeris
         run: python tests/test_monthly_forecast_ephemeris.py
       - name: Test forecast voice normalization
