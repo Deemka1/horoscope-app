@@ -46,12 +46,14 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 "planet1_key": "sun", "planet2_key": "saturn",
                 "planet1": "Солнце", "planet2": "Сатурн", "aspect": "квадрат",
                 "closest_date": "18.01",
+                "house1": 2, "house2": 7,
                 "interpretation": "Аспект заметен в дневных срезах.",
             }]
         }
         result = adapt_period_timeline("Телец", self.start, self.end, timeline)
         self.assertEqual(result[0]["event_type"], "sampled_aspect_window")
         self.assertEqual(result[0]["date"], "2027-01-18")
+        self.assertIn("деньги и личные ресурсы", result[0]["interpretation"])
         self.assertLessEqual(len(result[0]["interpretation"]), 190)
 
     def test_sampled_date_resolves_across_new_year(self):
@@ -60,6 +62,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 "planet1_key": "sun", "planet2_key": "saturn",
                 "planet1": "Солнце", "planet2": "Сатурн", "aspect": "трин",
                 "closest_date": "02.01",
+                "house1": 2, "house2": 7,
                 "interpretation": "Постепенное сближение.",
             }]
         }
@@ -75,6 +78,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 "planet1_key": "sun", "planet2_key": "saturn",
                 "planet1": "Солнце", "planet2": "Сатурн", "aspect": "соединение",
                 "closest_date": "29.02",
+                "house1": 2, "house2": 7,
                 "interpretation": "Аспект заметен в дневных срезах.",
             }]
         }
@@ -141,6 +145,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
             "planet1_key": "sun", "planet2_key": "moon",
             "planet1": "Солнце", "planet2": "Луна", "aspect": "квадрат",
             "closest_date": "15.01",
+                "house1": 2, "house2": 7,
             "interpretation": "Аспект заметен в расчётных срезах.",
         }
         result = adapt_period_timeline("Овен", self.start, self.end, {
