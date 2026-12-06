@@ -27,6 +27,11 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertLessEqual(len(result[0]["interpretation"]), 190)
         self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
 
+    def test_same_aspect_gets_distinct_interpretation_for_each_period(self):
+        timeline = {"exact_aspect_events": [{"planet1_key": "moon", "planet2_key": "mercury", "planet1": "Луна", "planet2": "Меркурий", "aspect": "соединение", "exact_at": "07.12.2026 22:28", "house1": 9, "house2": 9}]}
+        copies = {period: adapt_period_timeline("Овен", date(2026, 12, 1), date(2026, 12, 31), timeline, period=period)[0]["interpretation"] for period in ("day", "week", "month")}
+        self.assertEqual(len(set(copies.values())), 3)
+
     def test_same_house_aspect_uses_grammatically_correct_wording(self):
         timeline = {
             "exact_aspect_events": [{
