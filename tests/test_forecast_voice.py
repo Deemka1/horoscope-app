@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 def load_normalizer():
-    source = Path(__file__).resolve().parents[1].joinpath("generate.py").read_text(encoding="utf-8")
+    source = Path(__file__).resolve().parents[1].joinpath("astro_engine.py").read_text(encoding="utf-8")
     module = ast.parse(source)
     function = next(
         node for node in module.body
