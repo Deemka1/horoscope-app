@@ -10,7 +10,18 @@ const failures = [];
 const analyticsPayloads = [];
 let resolveFirstAnalyticsEvent;
 const firstAnalyticsEvent = new Promise(resolve => { resolveFirstAnalyticsEvent = resolve; });
-// Exercise the candidate branch's responsive CSS against the live production app shell.
+// Load the candidate HTML, CSS and application logic while keeping real calculation APIs live.
+const candidateHtml = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+const baseUrl = new URL(BASE_URL);
+await page.route(url => {
+  const requestUrl = new URL(url);
+  return requestUrl.origin === baseUrl.origin &&
+    (requestUrl.pathname === baseUrl.pathname || requestUrl.pathname === new URL('./index.html', baseUrl).pathname);
+}, route => route.fulfill({
+  status: 200,
+  contentType: 'text/html; charset=utf-8',
+  body: candidateHtml
+}));
 const candidateStyles = await readFile(new URL('../../styles.css', import.meta.url), 'utf8');
 await page.route('**/styles.css*', route => route.fulfill({
   status: 200,
