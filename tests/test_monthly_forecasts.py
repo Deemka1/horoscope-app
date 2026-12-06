@@ -29,6 +29,26 @@ class MonthlyEditorialPilotTests(unittest.TestCase):
         self.assertTrue(all(value.strip() for value in record["spheres"].values()))
         self.assertGreaterEqual(len(record["source_events"]), 5)
 
+    def test_aries_q1_pilot_months_are_complete_and_distinct(self):
+        months = DATA["signs"]["aries"]
+        self.assertTrue({"01", "02", "03", "04"}.issubset(months))
+        records = [months[key] for key in ("01", "02", "03", "04")]
+        self.assertEqual(len({record["theme"] for record in records}), 4)
+        self.assertEqual(len({record["overview"] for record in records}), 4)
+        for month, record in zip(("01", "02", "03", "04"), records):
+            with self.subTest(month=month):
+                self.assertGreaterEqual(len(record["overview"]), 300)
+                self.assertTrue(all(len(text) >= 180 for text in record["phases"].values()))
+                self.assertTrue(all(len(text) >= 100 for text in record["spheres"].values()))
+                self.assertGreaterEqual(len(record["source_events"]), 5)
+                for event in record["source_events"]:
+                    self.assertEqual(event["date"][:7], f"2027-{month}")
+                    self.assertIn(event["kind"], {
+                        "exact_aspect", "exact_ingress", "exact_station",
+                        "sampled_aspect_window"
+                    })
+                    self.assertTrue(event["event"].strip())
+
     def test_pilot_covers_monthly_phases_and_event_provenance(self):
         record = DATA["signs"]["aries"]["01"]
         event_kinds = {event["kind"] for event in record["source_events"]}
