@@ -165,6 +165,46 @@ try {
   await page.locator('#signPickerPanel .sign-card[data-sign="taurus"]').waitFor({ state: 'visible' });
   console.log('BROWSER_SAVED_SIGN_RETURN_OK');
 
+  // The editorial annual forecast must load the complete 2027 calendar and switch months.
+  await page.locator('#forecastContainer [data-period="this_year"]').click();
+  await page.locator('#forecastContainer .year-forecast').waitFor({ timeout: 20000 });
+  const annualStructure = await page.evaluate(() => ({
+    monthButtons: document.querySelectorAll('#forecastContainer [data-year-month]').length,
+    phaseCards: document.querySelectorAll('#forecastContainer .year-phase-card').length,
+    sphereCards: document.querySelectorAll('#forecastContainer .year-sphere-card').length,
+    events: document.querySelectorAll('#forecastContainer .year-event').length,
+    title: document.querySelector('#forecastContainer .year-forecast-header h2')?.textContent?.trim(),
+    month: document.querySelector('#forecastContainer .year-month-heading h3')?.textContent?.trim()
+  }));
+  if (annualStructure.monthButtons !== 12 || annualStructure.phaseCards !== 3 ||
+      annualStructure.sphereCards !== 3 || annualStructure.events < 5 ||
+      !annualStructure.title?.includes('Телец') || annualStructure.month !== 'Январь') {
+    throw new Error('Editorial annual forecast structure is incomplete: ' + JSON.stringify(annualStructure));
+  }
+  const januaryOverview = await page.locator('#forecastContainer .year-month-overview').innerText();
+  await page.locator('#forecastContainer [data-year-month="02"]').click();
+  await page.locator('#forecastContainer .year-month-heading h3').getByText('Февраль', { exact: true }).waitFor();
+  const februaryOverview = await page.locator('#forecastContainer .year-month-overview').innerText();
+  if (!februaryOverview || februaryOverview === januaryOverview) {
+    throw new Error('Switching months must display a distinct editorial forecast');
+  }
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      content: document.querySelector('.content')?.scrollWidth || 0,
+      forecast: document.querySelector('#forecastContainer')?.scrollWidth || 0
+    }));
+    if (dimensions.document > width || dimensions.content > width || dimensions.forecast > width) {
+      throw new Error('Annual forecast horizontal overflow at ' + width + 'px: ' + JSON.stringify(dimensions));
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#forecastContainer [data-period="today"]').click();
+  await page.locator('#forecastContainer .forecast-card').waitFor();
+  console.log('BROWSER_EDITORIAL_YEAR_12_MONTHS_AND_MOBILE_LAYOUT_OK');
+
   // Full user journey: geocode -> select city -> calculate natal chart.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
   await page.locator('#screen-ascendant.active').waitFor();
