@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from forecast_approval import build_approval_template
+from forecast_archive_backup import create_backup, restore_backup
 from forecast_archive_pipeline import archive_preview, validate_preview
 
 
@@ -100,6 +101,31 @@ class ForecastArchivePipelineTests(unittest.TestCase):
             self.assertEqual(result["approval"]["reviewer"], "Editorial QA")
             archive = json.loads(target.read_text(encoding="utf-8"))
             self.assertEqual(len(archive["records"]), 36)
+
+    def test_approved_archive_can_be_backed_up_and_restored_byte_exactly(self):
+        data = preview()
+        approval, digest = approval_for(data)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive_path = root / "forecast_archive.json"
+            backup_path = root / "backup" / "forecast_archive.zip"
+            restored_path = root / "restore" / "forecast_archive.json"
+
+            archive_preview(
+                data, archive_path, **METADATA, write=True,
+                approval=approval, preview_sha256=digest,
+            )
+            archived_bytes = archive_path.read_bytes()
+            backup_result = create_backup(archive_path, backup_path)
+            restore_result = restore_backup(backup_path, restored_path)
+
+            self.assertEqual(backup_result["record_count"], 36)
+            self.assertEqual(restore_result["record_count"], 36)
+            self.assertEqual(restored_path.read_bytes(), archived_bytes)
+            self.assertEqual(
+                restore_result["archive_sha256"],
+                backup_result["archive_sha256"],
+            )
 
     def test_changed_preview_invalidates_approval(self):
         data = preview()
