@@ -66,6 +66,7 @@ jobs:
               periods = data[sign]
               assert set(periods) == expected_periods, f"{sign}: period coverage is incomplete"
               for period, forecast in periods.items():
+                  values = {}
                   for field, maximum in (("focus", 175), ("do", 175), ("avoid", 145)):
                       value = forecast.get(field, "").strip()
                       assert 40 <= len(value) <= maximum, (
@@ -73,6 +74,17 @@ jobs:
                       )
                       assert not formal.search(value), f"{sign}.{period}.{field}: formal address found"
                       assert not forbidden_cta.search(value), f"{sign}.{period}.{field}: obsolete CTA found"
+                      values[field] = value
+                  assert len(set(values.values())) == 3, (
+                      f"{sign}.{period}: focus, action and avoid must be distinct"
+                  )
+
+          for period in expected_periods:
+              for field in ("focus", "do", "avoid"):
+                  texts = [data[sign][period][field].strip() for sign in sorted(expected_signs)]
+                  assert len(set(texts)) == len(expected_signs), (
+                      f"{period}.{field}: identical copy is reused across zodiac signs"
+                  )
           print("GENERATED_FORECAST_COPY_VALIDATION_OK")
           PY
 

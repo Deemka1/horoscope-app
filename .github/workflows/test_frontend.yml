@@ -60,6 +60,8 @@ jobs:
               "formal.search(value)",
               r'r"\b(?:вы|ваш',
               "forbidden_cta.search(value)",
+              "len(set(values.values())) == 3",
+              "len(set(texts)) == len(expected_signs)",
           ):
               assert required in daily, f"Daily generation guard is missing: {required}"
 
