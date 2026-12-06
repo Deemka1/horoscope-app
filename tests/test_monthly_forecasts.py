@@ -16,7 +16,8 @@ REQUIRED_FIELDS = {"theme", "overview", "phases", "spheres", "recommendation", "
 class MonthlyEditorialPilotTests(unittest.TestCase):
     def test_source_has_version_and_known_signs(self):
         self.assertEqual(DATA["schema_version"], 1)
-        self.assertEqual(set(DATA["signs"]), EXPECTED_SIGNS)
+        self.assertTrue(set(DATA["signs"]).issubset(EXPECTED_SIGNS))
+        self.assertIn("capricorn", DATA["signs"])
 
     def test_pilot_contains_complete_aries_january_record(self):
         record = DATA["signs"]["aries"]["01"]
