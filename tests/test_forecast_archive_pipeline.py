@@ -1,9 +1,11 @@
-"""Tests for the explicit, dry-run-first forecast archive pipeline."""
+"""Tests for dry-run staging and hash-bound editorial approval."""
+import hashlib
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
+from forecast_approval import build_approval_template
 from forecast_archive_pipeline import archive_preview, validate_preview
 
 
@@ -46,6 +48,21 @@ def preview():
     }
 
 
+def preview_bytes(data):
+    return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def approval_for(data):
+    raw = preview_bytes(data)
+    manifest = build_approval_template(data["forecasts"], hashlib.sha256(raw).hexdigest())
+    manifest["status"] = "approved"
+    manifest["reviewer"] = "Editorial QA"
+    manifest["reviewed_at"] = "2026-12-06T19:30:00+03:00"
+    for entry in manifest["forecasts"].values():
+        entry["approved"] = True
+    return manifest, hashlib.sha256(raw).hexdigest()
+
+
 class ForecastArchivePipelineTests(unittest.TestCase):
     def test_preview_requires_all_36_sign_period_combinations(self):
         data = preview()
@@ -57,39 +74,107 @@ class ForecastArchivePipelineTests(unittest.TestCase):
     def test_dry_run_does_not_create_archive(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "forecast_archive.json"
-            result = archive_preview(
-                preview(), target, **METADATA, write=False
-            )
+            result = archive_preview(preview(), target, **METADATA, write=False)
             self.assertEqual(result["mode"], "dry_run")
             self.assertEqual(result["incoming_records"], 36)
             self.assertFalse(target.exists())
 
-    def test_explicit_write_appends_all_36_forecasts(self):
+    def test_explicit_write_requires_approval_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "forecast_archive.json"
+            with self.assertRaisesRegex(ValueError, "approval manifest is required"):
+                archive_preview(preview(), target, **METADATA, write=True)
+
+    def test_explicit_write_appends_all_36_with_approval_provenance(self):
+        data = preview()
+        approval, digest = approval_for(data)
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "forecast_archive.json"
             result = archive_preview(
-                preview(), target, **METADATA, write=True
+                data, target, **METADATA, write=True,
+                approval=approval, preview_sha256=digest,
             )
             self.assertEqual(result["mode"], "write")
             self.assertEqual(result["added"], 36)
+            self.assertEqual(result["approval"]["approved_forecasts"], 36)
+            self.assertEqual(result["approval"]["reviewer"], "Editorial QA")
             archive = json.loads(target.read_text(encoding="utf-8"))
             self.assertEqual(len(archive["records"]), 36)
 
+    def test_changed_preview_invalidates_approval(self):
+        data = preview()
+        approval, digest = approval_for(data)
+        data["forecasts"][0]["overview"] += " Изменённый текст."
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                archive_preview(
+                    data, Path(directory) / "archive.json", **METADATA,
+                    write=True, approval=approval,
+                    preview_sha256=digest,
+                )
+
+    def test_every_forecast_must_be_explicitly_approved(self):
+        data = preview()
+        approval, digest = approval_for(data)
+        first_key = next(iter(approval["forecasts"]))
+        approval["forecasts"][first_key]["approved"] = False
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "not been explicitly approved"):
+                archive_preview(
+                    data, Path(directory) / "archive.json", **METADATA,
+                    write=True, approval=approval, preview_sha256=digest,
+                )
+
+    def test_approval_coverage_must_match_exact_forecast_set(self):
+        data = preview()
+        approval, digest = approval_for(data)
+        approval["forecasts"].pop(next(iter(approval["forecasts"])))
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "coverage mismatch"):
+                archive_preview(
+                    data, Path(directory) / "archive.json", **METADATA,
+                    write=True, approval=approval, preview_sha256=digest,
+                )
+
+    def test_approval_requires_reviewer_and_timezone_aware_timestamp(self):
+        data = preview()
+        approval, digest = approval_for(data)
+        approval["reviewed_at"] = "2026-12-06T19:30:00"
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "timezone offset"):
+                archive_preview(
+                    data, Path(directory) / "archive.json", **METADATA,
+                    write=True, approval=approval, preview_sha256=digest,
+                )
+
     def test_duplicate_identity_is_rejected_without_changing_archive(self):
+        data = preview()
+        approval, digest = approval_for(data)
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "forecast_archive.json"
-            archive_preview(preview(), target, **METADATA, write=True)
+            archive_preview(
+                data, target, **METADATA, write=True,
+                approval=approval, preview_sha256=digest,
+            )
             before = target.read_bytes()
             with self.assertRaisesRegex(ValueError, "already exist"):
-                archive_preview(preview(), target, **METADATA, write=True)
+                archive_preview(
+                    data, target, **METADATA, write=True,
+                    approval=approval, preview_sha256=digest,
+                )
             self.assertEqual(target.read_bytes(), before)
 
     def test_dry_run_detects_existing_identity_conflicts(self):
+        data = preview()
+        approval, digest = approval_for(data)
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "forecast_archive.json"
-            archive_preview(preview(), target, **METADATA, write=True)
+            archive_preview(
+                data, target, **METADATA, write=True,
+                approval=approval, preview_sha256=digest,
+            )
             with self.assertRaisesRegex(ValueError, "already exist"):
-                archive_preview(preview(), target, **METADATA, write=False)
+                archive_preview(data, target, **METADATA, write=False)
 
     def test_production_json_filenames_are_protected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -114,8 +199,7 @@ class ForecastArchivePipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "timezone offset"):
                 archive_preview(
-                    preview(),
-                    Path(directory) / "forecast_archive.json",
+                    preview(), Path(directory) / "forecast_archive.json",
                     **metadata,
                 )
 
