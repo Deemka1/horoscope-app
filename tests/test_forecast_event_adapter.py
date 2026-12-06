@@ -39,9 +39,51 @@ class ForecastEventAdapterTests(unittest.TestCase):
             "Овен", date(2026, 12, 1), date(2026, 12, 31), timeline
         )
         copy = result[0]["interpretation"]
-        self.assertIn("затрагивает тему", copy)
-        self.assertNotIn("сосредоточен", copy)
+        self.assertIn("тема", copy)
+        self.assertIn("Соединение", copy)
+        self.assertNotIn("Темы усиливают друг друга", copy)
         self.assertLessEqual(len(copy), 190)
+
+    def test_each_aspect_has_a_distinct_astrological_meaning(self):
+        base = {
+            "planet1_key": "venus", "planet2_key": "mars",
+            "planet1": "Венера", "planet2": "Марс",
+            "exact_at": "12.01.2027 14:30", "house1": 2, "house2": 7,
+        }
+        copies = {}
+        for aspect in ("соединение", "секстиль", "квадрат", "трин", "оппозиция"):
+            item = dict(base, aspect=aspect)
+            copies[aspect] = adapt_period_timeline(
+                "Телец", self.start, self.end,
+                {"exact_aspect_events": [item]},
+            )[0]["interpretation"]
+        self.assertEqual(len(set(copies.values())), 5)
+        self.assertIn("усиливает", copies["соединение"])
+        self.assertIn("возможность", copies["секстиль"])
+        self.assertIn("противоречия", copies["квадрат"])
+        self.assertIn("облегчает", copies["трин"])
+        self.assertIn("разные интересы", copies["оппозиция"])
+
+    def test_aspect_copy_is_deterministic_and_house_specific(self):
+        base = {
+            "planet1_key": "venus", "planet2_key": "mars",
+            "planet1": "Венера", "planet2": "Марс", "aspect": "секстиль",
+            "exact_at": "12.01.2027 14:30", "house1": 2, "house2": 7,
+        }
+        first = adapt_period_timeline(
+            "Телец", self.start, self.end, {"exact_aspect_events": [base]}
+        )[0]["interpretation"]
+        second = adapt_period_timeline(
+            "Телец", self.start, self.end, {"exact_aspect_events": [base]}
+        )[0]["interpretation"]
+        other_houses = dict(base, house1=3, house2=9)
+        third = adapt_period_timeline(
+            "Телец", self.start, self.end,
+            {"exact_aspect_events": [other_houses]},
+        )[0]["interpretation"]
+        self.assertEqual(first, second)
+        self.assertIn("общение и обучение", third)
+        self.assertIn("путешествия и мировоззрение", third)
 
     def test_exact_ingress_maps_house_topic(self):
         timeline = {
