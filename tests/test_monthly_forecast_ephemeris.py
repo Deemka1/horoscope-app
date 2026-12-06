@@ -65,7 +65,7 @@ class MonthlyForecastEphemerisTests(unittest.TestCase):
             for event in record["source_events"]
             if event["kind"] in {"exact_aspect", "exact_ingress", "exact_station"}
         ]
-        self.assertEqual(len(exact_events), 111)
+        self.assertEqual(len(exact_events), 111 * len(DATA["signs"]))
 
         for sign, month, event in exact_events:
             with self.subTest(sign=sign, month=month, event=event["event"]):
@@ -126,4 +126,4 @@ if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)
-    print(f"Verified 111 exact Aries 2027 events against Kerykeion {importlib.metadata.version('kerykeion')}")
+    print(f"Verified {111 * len(DATA['signs'])} exact 2027 events across {len(DATA['signs'])} signs against Kerykeion {importlib.metadata.version('kerykeion')}")
