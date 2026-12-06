@@ -53,6 +53,7 @@ class ForecastReviewTests(unittest.TestCase):
             self.assertIn("## Рыбы", rendered)
             self.assertIn("### День", rendered)
             self.assertIn("Источники расчёта", rendered)
+            self.assertIn("Автоматические сигналы для проверки", rendered)
 
     def test_manifest_digest_tracks_exact_input_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
