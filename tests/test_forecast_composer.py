@@ -30,7 +30,12 @@ class ForecastComposerTests(unittest.TestCase):
         )
 
     def test_composed_overview_fits_production_focus_limit(self):
-        result = self.compose([event("long-copy")])
+        long_event = event("long-copy")
+        long_event["interpretation"] = (
+            "Аспект связывает темы отношений и инициативы, помогает увидеть "
+            "важные обстоятельства и проверить первые выводы на практике. "
+        ) * 3
+        result = self.compose([long_event])
         self.assertLessEqual(len(result["overview"]), 175)
 
     def test_exact_events_are_composed_with_traceable_sources(self):
