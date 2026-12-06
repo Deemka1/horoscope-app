@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,39 @@ def render_review_markdown(preview: dict[str, Any], digest: str) -> str:
         "**Ничего из этого пакета не публикуется автоматически.**",
         "",
     ]
+    composition_counts = Counter(item["composition"] for item in forecasts)
+    lines.extend([
+        "## Автоматические сигналы для проверки",
+        "",
+        f"- Прогнозов с транзитными событиями: {composition_counts.get('transit_driven', 0)}",
+        f"- Прогнозов на редакционном fallback: {composition_counts.get('reviewed_fallback', 0)}",
+        f"- Прогнозов без исходных событий: {sum(not item['source_events'] for item in forecasts)}",
+    ])
+    duplicate_groups = []
+    for field in ("recommendation", "caution"):
+        grouped = {}
+        for item in forecasts:
+            grouped.setdefault(item[field], []).append(f"{item['sign']} / {item['period']}")
+        for copy, keys in grouped.items():
+            if len(keys) > 1:
+                duplicate_groups.append((field, copy, keys))
+    if duplicate_groups:
+        lines.append("- Полные повторы рекомендаций/предостережений:")
+        for field, copy, keys in duplicate_groups:
+            lines.append(f"  - {field}, {len(keys)} прогнозов ({', '.join(keys)}): {copy}")
+    else:
+        lines.append("- Полных повторов рекомендаций и предостережений не найдено.")
+    repeated_phrases = (
+        "Напряжение лучше снять гибким решением.",
+        "Ищи баланс между двумя разными потребностями.",
+        "Есть шанс договориться и действовать сообща.",
+        "Действовать будет легче, но результат требует участия.",
+    )
+    for phrase in repeated_phrases:
+        count = sum(phrase in item["overview"] for item in forecasts)
+        if count > 1:
+            lines.append(f"- Повторяющаяся формула в прогнозах ({count}): «{phrase}»")
+    lines.append("")
     for sign in (
         "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
         "Весы", "Скорпион", "Стрелец", "Козерог", "Водолей", "Рыбы",
