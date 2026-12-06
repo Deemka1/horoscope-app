@@ -60,11 +60,15 @@ def _aspect_interpretation(event):
     first_key, second_key = event["planet1_key"], event["planet2_key"]
     first_topic = SIGN_HOUSE_TOPICS[event["house1"] - 1]
     second_topic = SIGN_HOUSE_TOPICS[event["house2"] - 1]
+    # Keep the solar-house context inside the compact sentence. Truncating a
+    # longer paragraph at a sentence boundary used to discard the most useful
+    # sign-specific information (e.g. money/resources for house 2).
+    planet_pair = f'{event["planet1"]} и {event["planet2"]}'
+    aspect_copy = ASPECT_INTERPRETATIONS[event["aspect"]]
+    house_copy = format_house_topics(first_topic, second_topic)
     interpretation = (
-        f'Взаимодействие {describe_planet_theme(event["planet1"], first_key)} и '
-        f'{describe_planet_theme(event["planet2"], second_key)}. '
-        f'{ASPECT_INTERPRETATIONS[event["aspect"]]} '
-        f'В общем прогнозе акцент на сферах: {format_house_topics(first_topic, second_topic)}.'
+        f'{planet_pair}: {event["aspect"]}. {aspect_copy} '
+        f'Акцент: {house_copy}.'
     )
     return compact_forecast_copy(interpretation, 190)
 
