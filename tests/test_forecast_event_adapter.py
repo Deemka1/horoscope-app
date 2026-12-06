@@ -42,7 +42,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertIn("в вопросах", copy)
         self.assertIn("путешествия и мировоззрение", copy)
         self.assertNotIn("обе сферы", copy)
-        self.assertIn("соединении", copy.lower())
+        self.assertIn("соединен", copy.lower())
         self.assertNotIn("Темы усиливают друг друга", copy)
         self.assertLessEqual(len(copy), 190)
 
