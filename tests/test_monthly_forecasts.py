@@ -32,10 +32,10 @@ class MonthlyEditorialPilotTests(unittest.TestCase):
     def test_aries_full_year_pilot_months_are_complete_and_distinct(self):
         months = DATA["signs"]["aries"]
         self.assertTrue({f"{month:02d}" for month in range(1, 13)}.issubset(months))
-        records = [months[f"{month:02d}"] for month in range(1, 11)]
+        records = [months[f"{month:02d}"] for month in range(1, 13)]
         self.assertEqual(len({record["theme"] for record in records}), 12)
         self.assertEqual(len({record["overview"] for record in records}), 12)
-        for month, record in zip((f"{month:02d}" for month in range(1, 11)), records):
+        for month, record in zip((f"{month:02d}" for month in range(1, 13)), records):
             with self.subTest(month=month):
                 self.assertGreaterEqual(len(record["overview"]), 300)
                 self.assertTrue(all(len(text) >= 180 for text in record["phases"].values()))
