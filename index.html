@@ -81,11 +81,11 @@
                 <div class="screen-header">
                     <h1 class="screen-title">Натальная карта</h1>
                     <p class="screen-subtitle">Натальная карта по месту и времени рождения</p>
-                    <p class="natal-muted">Введи данные о рождении. Мы не подставляем случайные дату и время: от них зависит точность расчёта.</p>
+                    <p class="natal-muted">Место, дата и время рождения — всё, что нужно для расчёта.</p>
                 </div>
                 
                 <section class="natal-form-step" aria-labelledby="natalPlaceHeading">
-                    <div class="natal-form-step-heading"><span>01</span><div><h2 id="natalPlaceHeading">Где ты родился?</h2><p>Город нужен, чтобы определить координаты и исторический часовой пояс.</p></div></div>
+                    <div class="natal-form-step-heading"><span>01</span><div><h2 id="natalPlaceHeading">Где ты родился?</h2><p>Выбери город из списка — это важно для часового пояса.</p></div></div>
                     <div class="form-group">
                         <label class="form-label" for="cityInput">Город рождения</label>
                         <input type="text" class="form-input" id="cityInput" placeholder="Например, Москва" autocomplete="off" aria-describedby="citySearchStatus">
@@ -95,7 +95,7 @@
                     </div>
                 </section>
                 <section class="natal-form-step" aria-labelledby="natalDateHeading">
-                    <div class="natal-form-step-heading"><span>02</span><div><h2 id="natalDateHeading">Когда ты родился?</h2><p>Укажи дату из свидетельства о рождении или другого надёжного источника.</p></div></div>
+                    <div class="natal-form-step-heading"><span>02</span><div><h2 id="natalDateHeading">Когда ты родился?</h2></div></div>
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label" for="dayInput">День</label>
@@ -112,7 +112,7 @@
                     </div>
                 </section>
                 <section class="natal-form-step" aria-labelledby="natalTimeHeading">
-                    <div class="natal-form-step-heading"><span>03</span><div><h2 id="natalTimeHeading">Во сколько?</h2><p>Точное время влияет на Асцендент и дома. Если не знаешь его, выбери примерный период.</p></div></div>
+                    <div class="natal-form-step-heading"><span>03</span><div><h2 id="natalTimeHeading">Во сколько?</h2><p>Если точное время неизвестно, укажи примерный период.</p></div></div>
                     <div class="time-toggle">
                         <input type="checkbox" id="approximateTime" onchange="toggleTimeInput()">
                         <label for="approximateTime">Не помню точное время</label>
@@ -150,7 +150,7 @@
                         </label>
                     </div>
                     <button class="primary-btn" id="calcBtn" onclick="calculateAscendant()">Рассчитать натальную карту</button>
-                    <p class="natal-form-privacy-note">Данные рождения передаются только для расчёта. Сохранить карту в этом браузере можно отдельно после построения.</p>
+                    
                 </section>
                 <div id="ascendantResult"></div>
                 <div id="savedNatalLibrary"></div>

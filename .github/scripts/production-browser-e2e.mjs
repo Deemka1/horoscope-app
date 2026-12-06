@@ -112,6 +112,15 @@ try {
   await page.waitForSelector('#screen-ascendant.active');
   const natalFormSteps = await page.locator('#screen-ascendant .natal-form-step').count();
   if (natalFormSteps !== 3) throw new Error(`Natal chart form should present 3 guided steps, found ${natalFormSteps}`);
+  const natalFormStyle = await page.locator('#screen-ascendant .natal-form-step').first().evaluate(node => ({
+    borderTopStyle: getComputedStyle(node).borderTopStyle,
+    backgroundImage: getComputedStyle(node).backgroundImage,
+    headingFont: getComputedStyle(node.querySelector('h2')).fontFamily
+  }));
+  if (natalFormStyle.borderTopStyle !== 'none' || natalFormStyle.backgroundImage !== 'none' ||
+      !natalFormStyle.headingFont.toLowerCase().includes('inter')) {
+    throw new Error('Natal form should use the compact, flat mobile layout: ' + JSON.stringify(natalFormStyle));
+  }
   for (const heading of ['Где ты родился?', 'Когда ты родился?', 'Во сколько?']) {
     await page.getByRole('heading', { name: heading, exact: true }).waitFor();
   }
@@ -148,6 +157,12 @@ try {
   // Full user journey: geocode -> select city -> calculate natal chart.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
   await page.locator('#screen-ascendant.active').waitFor();
+  await page.locator('#cityInput').fill('Helsinki');
+  await page.locator('#citySearchBtn').click();
+  await page.locator('.city-option').first().waitFor({ timeout: 30000 });
+  await page.locator('.city-option').first().click();
+  await page.locator('#cityInput').fill('Helsinki changed');
+  await page.getByText('Выбери город из списка', { exact: true }).waitFor();
   await page.locator('#cityInput').fill('Helsinki');
   await page.locator('#citySearchBtn').click();
   await page.locator('.city-option').first().waitFor({ timeout: 30000 });

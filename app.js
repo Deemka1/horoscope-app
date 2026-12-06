@@ -1130,7 +1130,7 @@ function escapeHtml(value) {
 
 document.getElementById('cityInput')?.addEventListener('input', () => {
     selectedBirthPlace = null;
-    document.getElementById('citySearchStatus').textContent = '';
+    document.getElementById('citySearchStatus').textContent = 'Выбери город из списка';
     document.getElementById('citySuggestions').innerHTML = '';
 });
 
