@@ -15,6 +15,7 @@ on:
       - "offline.html"
       - "icon.svg"
       - ".github/workflows/test_frontend.yml"
+      - "tests/test_forecast_period_indexing.py"
 
 permissions:
   contents: read
@@ -81,6 +82,8 @@ jobs:
           PY
       - name: Check horoscope generator syntax
         run: python -m py_compile generate.py
+      - name: Test forecast calendar and monthly index boundaries
+        run: python tests/test_forecast_period_indexing.py
       - name: Test forecast voice normalization
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Check forecast copy length and language
