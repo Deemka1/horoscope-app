@@ -15,6 +15,7 @@ on:
       - "offline.html"
       - "icon.svg"
       - ".github/workflows/test_frontend.yml"
+      - ".github/workflows/daily_update.yml"
       - "tests/test_forecast_period_indexing.py"
       - "monthly_forecasts.json"
       - "tests/test_monthly_forecasts.py"
@@ -46,6 +47,21 @@ jobs:
           python - <<'PY'
           import re
           from pathlib import Path
+
+          daily = Path(".github/workflows/daily_update.yml").read_text(encoding="utf-8")
+          assert daily.index("      - name: Generate horoscope") < daily.index("      - name: Validate generated forecast copy") < daily.index("      - name: Commit and push"), (
+              "Daily generation must be validated before the JSON commit"
+          )
+          for required in (
+              "python -m unittest discover -s tests -p 'test_*.py'",
+              "assert signs == expected_signs",
+              "assert set(periods) == expected_periods",
+              "assert 40 <= len(value) <= maximum",
+              "formal.search(value)",
+              r'r"\b(?:вы|ваш',
+              "forbidden_cta.search(value)",
+          ):
+              assert required in daily, f"Daily generation guard is missing: {required}"
 
           js = Path("app.js").read_text(encoding="utf-8") + "\n" + Path("index.html").read_text(encoding="utf-8")
           formal = re.compile(
