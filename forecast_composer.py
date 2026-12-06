@@ -60,14 +60,16 @@ def _event_copy(event: dict) -> str:
     # The full timestamp and event title remain in source_events for traceability.
     # In the reader-facing overview, use a short date and avoid repeating the
     # same planet pair twice (the interpretation already names the aspect).
-    display_date = date.fromisoformat(event_date[:10]).strftime("%d.%m")
+    event_day = date.fromisoformat(event_date[:10])
+    display_date = event_day.strftime("%d.%m")
     if event_type == "exact_aspect":
         return f'{display_date}: {interpretation}'
     if event_type == "exact_ingress":
         return f'{display_date}: {title}. {interpretation}'
     if event_type == "exact_station":
-        return f'{display_date}: {title}. {interpretation}'
-    return f'{display_date}: {interpretation}'
+        # Preserve the full date for a rare cycle-direction change.
+        return f'{title} {event_day.strftime("%d.%m.%Y")}. {interpretation}'
+    return f'{display_date}: {title} заметен в расчётных срезах. {interpretation}'
 
 
 def compose_forecast(
