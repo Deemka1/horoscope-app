@@ -58,6 +58,7 @@ jobs:
               "assert set(periods) == expected_periods",
               "assert 40 <= len(value) <= maximum",
               "formal.search(value)",
+              'r"\b(?:вы|ваш',
               "forbidden_cta.search(value)",
           ):
               assert required in daily, f"Daily generation guard is missing: {required}"
