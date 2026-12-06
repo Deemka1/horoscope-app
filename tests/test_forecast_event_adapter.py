@@ -24,6 +24,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(result[0]["event_type"], "exact_aspect")
         self.assertEqual(result[0]["date"], "2027-01-12T14:30+03:00")
         self.assertIn("деньги и личные ресурсы", result[0]["interpretation"])
+        self.assertLessEqual(len(result[0]["interpretation"]), 190)
         self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
 
     def test_exact_ingress_maps_house_topic(self):
@@ -51,6 +52,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         result = adapt_period_timeline("Телец", self.start, self.end, timeline)
         self.assertEqual(result[0]["event_type"], "sampled_aspect_window")
         self.assertEqual(result[0]["date"], "2027-01-18")
+        self.assertLessEqual(len(result[0]["interpretation"]), 190)
 
     def test_sampled_date_resolves_across_new_year(self):
         timeline = {
