@@ -6,11 +6,7 @@ positions, infer stations, or manufacture event dates.
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from astro_interpretations import (
-    ASPECT_INTERPRETATIONS,
-    describe_planet_theme,
-    format_house_topics,
-)
+from astro_interpretations import format_house_topics
 from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
