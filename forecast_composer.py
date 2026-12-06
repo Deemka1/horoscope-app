@@ -81,15 +81,15 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
     position = _period_position(event_day, period_start, period_end, period)
     temporal_prefix = f"{position}, " if position else ""
     if period == "week":
-        period_frame = "При планировании недели учитывай этот фактор: "
+        period_suffix = "; соотнеси этот сигнал с другими событиями недели."
     elif period == "month":
-        period_frame = "В общей динамике месяца это один из этапов: "
+        period_suffix = "; оцени, как эта тема развивается на фоне остальных событий месяца."
     else:
-        period_frame = ""
+        period_suffix = ""
     if event_type == "exact_aspect":
-        return f'{temporal_prefix}{display_date}: {period_frame}{interpretation}'
+        return f'{temporal_prefix}{display_date}: {interpretation.rstrip(".; ")}{period_suffix}'
     if event_type == "exact_ingress":
-        return f'{temporal_prefix}{display_date}: {period_frame}{title}. {interpretation}'
+        return f'{temporal_prefix}{display_date}: {title}. {interpretation.rstrip(".; ")}{period_suffix}'
     if event_type == "exact_station":
         # Preserve the full date for a rare cycle-direction change.
         return f'{temporal_prefix}{title} {event_day.strftime("%d.%m.%Y")}. {period_frame}{interpretation}'
