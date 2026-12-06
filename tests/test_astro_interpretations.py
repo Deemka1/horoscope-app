@@ -40,6 +40,12 @@ class AstroInterpretationsTests(unittest.TestCase):
             "работы и повседневных привычек",
         )
 
+    def test_same_transit_uses_distinct_copy_for_each_forecast_horizon(self):
+        from astro_interpretations import build_aspect_forecast_interpretation
+        args = ("moon", "mercury", "соединение", "путешествия и мировоззрение", "путешествия и мировоззрение")
+        copies = {period: build_aspect_forecast_interpretation(*args, period=period) for period in ("day", "week", "month")}
+        self.assertEqual(len(set(copies.values())), 3)
+
     def test_aspect_interpretation_uses_natural_house_topic_grammar(self):
         from astro_interpretations import build_aspect_forecast_interpretation
         result = build_aspect_forecast_interpretation(
