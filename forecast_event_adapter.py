@@ -28,12 +28,20 @@ def _iso_event_datetime(value):
 
 def _sample_date(value, period_start, period_end):
     """Resolve the engine's DD.MM sample date unambiguously inside the period."""
-    parsed = datetime.strptime(value, "%d.%m").date()
-    candidates = [
-        date(year, parsed.month, parsed.day)
-        for year in range(period_start.year, period_end.year + 1)
-    ]
-    matches = [candidate for candidate in candidates if period_start <= candidate <= period_end]
+    try:
+        day_text, month_text = value.split(".", 1)
+        day, month = int(day_text), int(month_text)
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid sampled event date: {value!r}") from exc
+    candidates = []
+    for year in range(period_start.year, period_end.year + 1):
+        try:
+            candidate = date(year, month, day)
+        except ValueError:
+            continue
+        if period_start <= candidate <= period_end:
+            candidates.append(candidate)
+    matches = candidates
     if len(matches) != 1:
         raise ValueError(
             f"Cannot resolve sampled event date {value!r} uniquely inside "
