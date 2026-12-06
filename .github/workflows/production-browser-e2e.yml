@@ -8,12 +8,18 @@ on:
     paths:
       - ".github/scripts/production-browser-e2e.mjs"
       - ".github/workflows/production-browser-e2e.yml"
+      - "app.js"
+      - "monthly_forecasts.json"
+      - "index.html"
       - "styles.css"
+      - "sw.js"
   push:
     branches: [main]
     paths:
       - ".github/scripts/production-browser-e2e.mjs"
       - ".github/workflows/production-browser-e2e.yml"
+      - "app.js"
+      - "monthly_forecasts.json"
       - "index.html"
       - "styles.css"
       - "manifest.webmanifest"
