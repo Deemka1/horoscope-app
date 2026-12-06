@@ -67,6 +67,7 @@ class ForecastPreviewTests(unittest.TestCase):
     def test_composed_forecasts_keep_traceable_exact_transit_sources(
         self, _astro, _timeline
     ):
+        result = build_forecast_preview(date(2027, 1, 13), FALLBACK)
         daily = next(
             item for item in result["forecasts"]
             if item["sign"] == "Телец" and item["period"] == "day"
