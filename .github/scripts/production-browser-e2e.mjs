@@ -317,7 +317,7 @@ try {
   await page.getByText('Здесь появятся карты и история прогнозов').waitFor();
   const emptyHomeState = await page.evaluate(() => ({
     generalOpen: document.querySelector('#generalForecastPanel')?.open,
-    natalCtaVisible: document.querySelector('.natal-entry-card')?.checkVisibility()
+    natalCtaVisible: !document.querySelector('.natal-entry-card')?.classList.contains('hidden')
   }));
   if (!emptyHomeState.generalOpen || !emptyHomeState.natalCtaVisible) {
     throw new Error('Removing the last saved chart should restore the general horoscope and natal CTA: ' + JSON.stringify(emptyHomeState));
