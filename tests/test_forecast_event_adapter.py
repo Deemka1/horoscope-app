@@ -3,6 +3,7 @@ import unittest
 from datetime import date
 
 from forecast_event_adapter import adapt_period_timeline
+from forecast_composer import compose_forecast
 
 
 class ForecastEventAdapterTests(unittest.TestCase):
@@ -103,6 +104,29 @@ class ForecastEventAdapterTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "Unsupported station direction"):
             adapt_period_timeline("Телец", self.start, self.end, timeline)
+
+
+    def test_adapter_output_is_accepted_by_composer(self):
+        timeline = {
+            "exact_planet_ingresses": [{
+                "planet_key": "jupiter", "planet": "Юпитер",
+                "from_sign": "Близнецы", "to_sign": "Рак",
+                "exact_at": "08.01.2027 09:00", "house": 3,
+                "house_topic": "общение и обучение",
+            }]
+        }
+        events = adapt_period_timeline("Телец", self.start, self.end, timeline)
+        result = compose_forecast(
+            "Телец", "month", "2027-01-01", "2027-01-31", events,
+            {
+                "overview": "Месяц подходит для спокойной оценки обстоятельств.",
+                "recommendation": "Сверяй планы с реальными сроками.",
+                "caution": "Не принимай решения под давлением спешки.",
+            },
+        )
+        self.assertEqual(result["composition"], "transit_driven")
+        self.assertEqual(result["source_events"][0]["event_type"], "exact_ingress")
+        self.assertIn("общение и обучение", result["overview"])
 
     def test_duplicate_source_events_are_rejected(self):
         event = {
