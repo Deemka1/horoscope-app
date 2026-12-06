@@ -5,6 +5,7 @@ on:
     paths:
       - "app.js"
       - "generate.py"
+      - "astro_engine.py"
       - "horoscope.json"
       - "styles.css"
       - "index.html"
@@ -18,6 +19,8 @@ on:
       - ".github/workflows/daily_update.yml"
       - "tests/test_forecast_period_indexing.py"
       - "tests/test_forecast_templates.py"
+      - "tests/test_astro_engine.py"
+      - "tests/test_forecast_voice.py"
       - "monthly_forecasts.json"
       - "tests/test_monthly_forecasts.py"
       - "tests/test_monthly_forecast_ephemeris.py"
