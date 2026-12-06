@@ -55,8 +55,6 @@ class ForecastPreviewTests(unittest.TestCase):
 
     @patch("forecast_preview.build_period_timeline", return_value=TIMELINE)
     @patch("forecast_preview.get_cached_astro_data", return_value={"fixture": True})
-    @patch("forecast_preview.build_period_timeline", return_value=TIMELINE)
-    @patch("forecast_preview.get_cached_astro_data", return_value={"fixture": True})
     def test_all_composed_copy_fields_fit_production_schema_limits(self, _astro, _timeline):
         result = build_forecast_preview(date(2027, 1, 13), FALLBACK)
         for item in result["forecasts"]:
@@ -64,10 +62,11 @@ class ForecastPreviewTests(unittest.TestCase):
             self.assertLessEqual(len(item["recommendation"]), 175)
             self.assertLessEqual(len(item["caution"]), 145)
 
+    @patch("forecast_preview.build_period_timeline", return_value=TIMELINE)
+    @patch("forecast_preview.get_cached_astro_data", return_value={"fixture": True})
     def test_composed_forecasts_keep_traceable_exact_transit_sources(
         self, _astro, _timeline
     ):
-        result = build_forecast_preview(date(2027, 1, 13), FALLBACK)
         daily = next(
             item for item in result["forecasts"]
             if item["sign"] == "Телец" and item["period"] == "day"
