@@ -144,7 +144,8 @@ jobs:
                       assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: timeline copy is too long"
           generator = Path("generate.py").read_text(encoding="utf-8")
           engine = Path("astro_engine.py").read_text(encoding="utf-8")
-          generator_and_engine = generator + "\n" + engine
+          interpretations = Path("astro_interpretations.py").read_text(encoding="utf-8")
+          generator_and_engine = generator + "\n" + engine + "\n" + interpretations
           import ast
           generator_ast = ast.parse(generator)
           period_avoids_node = next(
