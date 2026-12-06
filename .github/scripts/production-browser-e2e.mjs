@@ -10,7 +10,18 @@ const failures = [];
 const analyticsPayloads = [];
 let resolveFirstAnalyticsEvent;
 const firstAnalyticsEvent = new Promise(resolve => { resolveFirstAnalyticsEvent = resolve; });
-// Exercise the candidate branch's responsive CSS against the live production app shell.
+// Load the candidate HTML, CSS and application logic while keeping real calculation APIs live.
+const candidateHtml = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+const baseUrl = new URL(BASE_URL);
+await page.route(url => {
+  const requestUrl = new URL(url);
+  return requestUrl.origin === baseUrl.origin &&
+    (requestUrl.pathname === baseUrl.pathname || requestUrl.pathname === new URL('./index.html', baseUrl).pathname);
+}, route => route.fulfill({
+  status: 200,
+  contentType: 'text/html; charset=utf-8',
+  body: candidateHtml
+}));
 const candidateStyles = await readFile(new URL('../../styles.css', import.meta.url), 'utf8');
 await page.route('**/styles.css*', route => route.fulfill({
   status: 200,
@@ -232,6 +243,13 @@ try {
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
+  const savedHomeState = await page.evaluate(() => ({
+    generalOpen: document.querySelector('#generalForecastPanel')?.open,
+    natalCtaHidden: document.querySelector('.natal-entry-card')?.classList.contains('hidden')
+  }));
+  if (savedHomeState.generalOpen || !savedHomeState.natalCtaHidden) {
+    throw new Error('Saving a natal chart should prioritize the personal home and collapse the general forecast: ' + JSON.stringify(savedHomeState));
+  }
   // Recalculate the personal daily forecast from the natal-chart screen after saving.
   const dailyForecastResponse = page.waitForResponse(response =>
     response.url().includes('/forecast') && response.request().method() === 'POST' && response.status() < 500
@@ -297,6 +315,13 @@ try {
   await page.locator('.saved-delete-chart-btn').first().click();
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor({ state: 'detached' });
   await page.getByText('Здесь появятся карты и история прогнозов').waitFor();
+  const emptyHomeState = await page.evaluate(() => ({
+    generalOpen: document.querySelector('#generalForecastPanel')?.open,
+    natalCtaVisible: !document.querySelector('.natal-entry-card')?.classList.contains('hidden')
+  }));
+  if (!emptyHomeState.generalOpen || !emptyHomeState.natalCtaVisible) {
+    throw new Error('Removing the last saved chart should restore the general horoscope and natal CTA: ' + JSON.stringify(emptyHomeState));
+  }
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#natalBackupFile').setInputFiles({
     name: backupDownload.suggestedFilename(),
