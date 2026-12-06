@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from kerykeion import AstrologicalSubjectFactory
 
 from astro_interpretations import ASPECT_INTERPRETATIONS, PLANET_THEMES, describe_planet_theme, format_house_topics
+
 SIGN_MAP = {
     'Ari': 'Aries', 'Tau': 'Taurus', 'Gem': 'Gemini', 'Can': 'Cancer',
     'Leo': 'Leo', 'Vir': 'Virgo', 'Lib': 'Libra', 'Sco': 'Scorpio',
