@@ -28,6 +28,7 @@ on:
       - ".github/workflows/test_frontend.yml"
       - ".github/workflows/forecast_archive_offsite_backup.yml"
       - ".github/workflows/daily_update.yml"
+      - ".github/workflows/forecast_shadow_review.yml"
       - "tests/test_forecast_period_indexing.py"
       - "tests/test_preserve_forecast_copy.py"
       - "scripts/preserve_forecast_copy.py"
@@ -85,6 +86,39 @@ jobs:
           assert "aws s3 rm" not in workflow, "Backup workflow must never delete historical backups"
           assert "forecast_archive_pipeline.py" not in workflow, "Backup workflow must not create or publish forecasts"
           print("OFFSITE_ARCHIVE_BACKUP_SAFETY_OK")
+          PY
+      - name: Check daily shadow review safety contract
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          workflow = Path(".github/workflows/forecast_shadow_review.yml").read_text(encoding="utf-8")
+          required = [
+              "schedule:",
+              'cron: "0 2 * * *"',
+              "workflow_dispatch:",
+              "forecast_preview.py",
+              "forecast_review.py",
+              "approval-template",
+              "status"] if False else [
+              "schedule:",
+              'cron: "0 2 * * *"',
+              "workflow_dispatch:",
+              "forecast_preview.py",
+              "forecast_review.py",
+              "forecast-approval.json",
+              "approval[\"status\"] == \"pending\"",
+              "all(item[\"approved\"] is False",
+              "git diff --exit-code -- horoscope.json monthly_forecasts.json forecast_archive.json",
+              "actions/upload-artifact@v4",
+              "retention-days: 14",
+          ]
+          missing = [item for item in required if item not in workflow]
+          assert not missing, "Shadow review safety contract missing: " + ", ".join(missing)
+          assert "contents: write" not in workflow, "Shadow review must not have write permissions"
+          assert "--write" not in workflow, "Shadow review must never write the forecast archive"
+          assert "git push" not in workflow, "Shadow review must never push generated content"
+          print("DAILY_FORECAST_SHADOW_REVIEW_SAFETY_OK")
           PY
       - name: Check JavaScript syntax
         run: |
