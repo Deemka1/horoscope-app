@@ -2596,3 +2596,98 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .content { padding-left: 13px; padding-right: 13px; }
     .tab-label { font-size: .62rem; }
 }
+
+
+/* Mobile editorial pass: tighter hierarchy, stronger cards, less document-like flow. */
+@media (max-width: 600px) {
+    .content { padding: 18px 16px calc(88px + env(safe-area-inset-bottom)); }
+    .screen-header { margin-bottom: 19px; padding-top: 3px; }
+    .screen-title { font-size: clamp(1.75rem, 8vw, 2rem); line-height: 1.04; margin-bottom: 7px; }
+    .screen-subtitle { max-width: 34rem; font-size: .8rem; line-height: 1.45; }
+    .forecast-card { padding: 16px; border-radius: 17px; }
+    .forecast-meta { margin-bottom: 14px; padding-bottom: 12px; }
+    .forecast-lead { padding: 15px 14px; border-radius: 14px; }
+    .forecast-lead p { font-size: clamp(1.2rem, 5.5vw, 1.45rem); line-height: 1.22; }
+    .forecast-practical-grid { gap: 8px; }
+    .forecast-practical { padding: 11px 10px; border-radius: 12px; }
+    .forecast-practical p { font-size: .76rem; line-height: 1.45; }
+    .forecast-label { font-size: .64rem; letter-spacing: 1.1px; line-height: 1.35; }
+    .forecast-details { margin-top: 14px; }
+
+    .sphere-switcher { gap: 9px; margin: 12px 0; }
+    .sphere-choice {
+        position: relative;
+        display: flex;
+        min-height: 68px;
+        align-items: flex-end;
+        justify-content: flex-start;
+        padding: 13px 12px 12px 42px;
+        border-radius: 14px;
+        text-align: left;
+        font-size: .84rem;
+        background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018)), var(--bg-card);
+        transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .sphere-choice::before {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #d8c294;
+        font-size: 1.05rem;
+        line-height: 1;
+    }
+    .sphere-choice:nth-child(1)::before { content: "♡"; }
+    .sphere-choice:nth-child(2)::before { content: "↗"; }
+    .sphere-choice:nth-child(3)::before { content: "◇"; }
+    .sphere-choice:nth-child(4)::before { content: "✧"; }
+    .sphere-choice.active {
+        border-color: rgba(212,200,255,.7);
+        background: linear-gradient(145deg, rgba(155,130,220,.2), rgba(155,130,220,.07));
+        box-shadow: inset 0 0 0 1px rgba(212,200,255,.08);
+    }
+    .sphere-periods { margin: 10px 0 14px; }
+    .sphere-summary { padding: 16px 14px; border-radius: 16px; }
+    .sphere-summary h3 { font-size: 1.45rem; margin: 4px 0 6px; }
+    .sphere-summary .sphere-overview { font-size: .86rem; line-height: 1.52; }
+    .sphere-summary .sphere-focus,
+    .sphere-summary .sphere-advice {
+        margin: 9px 0 0;
+        padding: 10px 11px;
+        border-radius: 11px;
+        background: rgba(255,255,255,.045);
+        font-size: .78rem;
+        line-height: 1.48;
+    }
+    .sphere-summary .sphere-focus { border-left: 2px solid rgba(212,200,255,.65); }
+    .sphere-summary .sphere-advice { border-left: 2px solid rgba(201,173,120,.7); }
+    .sphere-summary .sphere-method { margin-top: 10px; }
+    .sphere-event { padding: 13px; border-radius: 14px; }
+    .sphere-event h4 { font-size: .92rem; line-height: 1.35; }
+    .sphere-event p { font-size: .77rem; line-height: 1.48; }
+    .sphere-event-top { flex-wrap: wrap; row-gap: 4px; }
+    .sphere-results-heading { display: flex; align-items: baseline; gap: 7px; margin: 12px 2px 6px; }
+    .sphere-results-heading strong { color: var(--accent); font-size: 1.15rem; }
+    .sphere-results-heading span { color: var(--text-dim); font-size: .75rem; }
+    .sphere-more-events { margin-top: 10px; padding: 12px 13px; border: 1px solid var(--border); border-radius: 12px; }
+    .sphere-more-events summary { color: var(--accent); font-size: .78rem; cursor: pointer; }
+    .sphere-more-events-content { padding-top: 7px; }
+
+    .daily-home-personal, .daily-home-loading { padding: 16px; border-radius: 18px; }
+    .daily-home-personal h2, .daily-home-loading h2 { font-size: 1.62rem; }
+    .daily-home-overview { font-size: .86rem; line-height: 1.52; }
+    .daily-home-sphere-grid { gap: 8px; }
+    .daily-home-sphere { padding: 10px; border-radius: 12px; }
+    .daily-home-sphere-top strong { font-size: .8rem; }
+    .daily-home-sphere h4 { font-size: .76rem; }
+    .daily-home-next { padding: 13px; }
+    .natal-entry-card { padding: 17px; border-radius: 16px; }
+}
+@media (max-width: 360px) {
+    .content { padding-left: 13px; padding-right: 13px; }
+    .forecast-practical-grid { grid-template-columns: 1fr; }
+    .sphere-choice { min-height: 62px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sphere-choice { transition: none; }
+}
