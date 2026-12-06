@@ -57,19 +57,17 @@ def _event_copy(event: dict) -> str:
     title = event["title"]
     interpretation = event["interpretation"]
     event_date = event["date"]
-    display_date = date.fromisoformat(event_date[:10]).strftime("%d.%m.%Y")
-    if len(event_date) > 10:
-        display_date += event_date[10:].replace("T", " ")
+    # The full timestamp and event title remain in source_events for traceability.
+    # In the reader-facing overview, use a short date and avoid repeating the
+    # same planet pair twice (the interpretation already names the aspect).
+    display_date = date.fromisoformat(event_date[:10]).strftime("%d.%m")
     if event_type == "exact_aspect":
-        return f'{title} — точное событие {display_date}. {interpretation}'
+        return f'{display_date}: {interpretation}'
     if event_type == "exact_ingress":
-        return f'{title} — переход планеты {display_date}. {interpretation}'
+        return f'{display_date}: {title}. {interpretation}'
     if event_type == "exact_station":
-        return f'{title} {display_date}. {interpretation}'
-    return (
-        f'{title} заметен в расчётных срезах периода; ближайшая отмеченная дата — '
-        f'{display_date}. {interpretation}'
-    )
+        return f'{display_date}: {title}. {interpretation}'
+    return f'{display_date}: {interpretation}'
 
 
 def compose_forecast(
