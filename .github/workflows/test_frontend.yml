@@ -12,6 +12,7 @@ on:
       - "forecast_copy_candidates.json"
       - "forecast_archive.py"
       - "forecast_archive_pipeline.py"
+      - "forecast_archive_backup.py"
       - "forecast_approval.py"
       - "forecast_review.py"
       - "forecast_event_adapter.py"
@@ -34,6 +35,7 @@ on:
       - "tests/test_forecast_preview.py"
       - "tests/test_forecast_archive.py"
       - "tests/test_forecast_archive_pipeline.py"
+      - "tests/test_forecast_archive_backup.py"
       - "tests/test_forecast_review.py"
       - "tests/test_forecast_event_adapter.py"
       - "tests/test_forecast_voice.py"
@@ -123,9 +125,11 @@ jobs:
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
-        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py forecast_archive_pipeline.py forecast_approval.py forecast_review.py
+        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py forecast_archive_pipeline.py forecast_archive_backup.py forecast_approval.py forecast_review.py
       - name: Test immutable forecast archive
         run: python -m unittest discover -s tests -p 'test_forecast_archive.py'
+      - name: Test verified archive backup and restore
+        run: python -m unittest discover -s tests -p "test_forecast_archive_backup.py"
       - name: Test dry-run-first archive staging pipeline
         run: |
           python -m unittest discover -s tests -p 'test_forecast_archive_pipeline.py'
