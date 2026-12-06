@@ -34,10 +34,27 @@ def validate_preview(preview: dict[str, Any]) -> list[dict[str, Any]]:
     """Validate a complete 12-sign × 3-period preview before it can be archived."""
     if not isinstance(preview, dict) or preview.get("schema_version") != 1:
         raise ValueError("Unsupported or malformed forecast preview schema")
+    raw_as_of = preview.get("as_of_date")
     try:
-        date.fromisoformat(preview.get("as_of_date", ""))
+        as_of = date.fromisoformat(raw_as_of)
     except (TypeError, ValueError) as exc:
         raise ValueError("Preview as_of_date must use YYYY-MM-DD") from exc
+    if as_of.isoformat() != raw_as_of:
+        raise ValueError("Preview as_of_date must use canonical YYYY-MM-DD")
+    from datetime import timedelta
+    month_start = as_of.replace(day=1)
+    if month_start.month == 12:
+        next_month = month_start.replace(year=month_start.year + 1, month=1)
+    else:
+        next_month = month_start.replace(month=month_start.month + 1)
+    expected_ranges = {
+        "day": (as_of, as_of),
+        "week": (
+            as_of - timedelta(days=as_of.weekday()),
+            as_of - timedelta(days=as_of.weekday()) + timedelta(days=6),
+        ),
+        "month": (month_start, next_month - timedelta(days=1)),
+    }
 
     forecasts = preview.get("forecasts")
     if not isinstance(forecasts, list) or preview.get("forecast_count") != len(forecasts):
@@ -65,6 +82,17 @@ def validate_preview(preview: dict[str, Any]) -> list[dict[str, Any]]:
             raise ValueError(f"{key}: unsupported composition type")
         start = date.fromisoformat(forecast["period_start"])
         end = date.fromisoformat(forecast["period_end"])
+        if start.isoformat() != forecast["period_start"] or end.isoformat() != forecast["period_end"]:
+            raise ValueError(f"{key}: period dates must use canonical YYYY-MM-DD")
+        if (start, end) != expected_ranges[period]:
+            expected_start, expected_end = expected_ranges[period]
+            raise ValueError(
+                f"{key}: period dates must match {expected_start.isoformat()} through {expected_end.isoformat()}"
+            )
+        if forecast["composition"] == "transit_driven" and not forecast["source_events"]:
+            raise ValueError(f"{key}: transit_driven forecast must contain source events")
+        if forecast["composition"] == "reviewed_fallback" and forecast["source_events"]:
+            raise ValueError(f"{key}: reviewed_fallback forecast must not contain source events")
         for event in forecast["source_events"]:
             if event.get("event_type") not in VALID_EVENT_TYPES:
                 raise ValueError(f"{key}: unsupported source event type")
@@ -72,9 +100,19 @@ def validate_preview(preview: dict[str, Any]) -> list[dict[str, Any]]:
             if not isinstance(event_date, str):
                 raise ValueError(f"{key}: source event date must be a string")
             try:
-                event_day = date.fromisoformat(event_date[:10])
+                if len(event_date) == 10:
+                    event_day = date.fromisoformat(event_date)
+                    if event_day.isoformat() != event_date:
+                        raise ValueError
+                else:
+                    event_timestamp = datetime.fromisoformat(event_date.replace("Z", "+00:00"))
+                    event_day = event_timestamp.date()
+                    if event_timestamp.tzinfo is None or event_timestamp.utcoffset() is None:
+                        raise ValueError
             except ValueError as exc:
-                raise ValueError(f"{key}: invalid source event date {event_date!r}") from exc
+                raise ValueError(
+                    f"{key}: source event date must be YYYY-MM-DD or timezone-aware ISO 8601: {event_date!r}"
+                ) from exc
             if not start <= event_day <= end:
                 raise ValueError(f"{key}: source event date is outside forecast period")
 
