@@ -92,11 +92,11 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
         return f'{temporal_prefix}{display_date}: {title}. {interpretation.rstrip(".; ")}{period_suffix}'
     if event_type == "exact_station":
         # Preserve the full date for a rare cycle-direction change.
-        return f'{temporal_prefix}{title} {event_day.strftime("%d.%m.%Y")}. {period_frame}{interpretation}'
+        return f'{temporal_prefix}{title} {event_day.strftime("%d.%m.%Y")}. {interpretation.rstrip(".; ")}{period_suffix}'
     # A sampled window gives an approximate closest date, not an exact event time.
     if position:
-        return f'Около {display_date}, {position.lower()}: {period_frame}{interpretation}'
-    return f'Около {display_date}: {period_frame}{interpretation}'
+        return f'Около {display_date}, {position.lower()}: {interpretation.rstrip(".; ")}{period_suffix}'
+    return f'Около {display_date}: {interpretation.rstrip(".; ")}{period_suffix}'
 
 
 def compose_forecast(
