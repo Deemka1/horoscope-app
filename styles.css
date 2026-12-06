@@ -2608,10 +2608,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .forecast-meta { margin-bottom: 14px; padding-bottom: 12px; }
     .forecast-lead { padding: 15px 14px; border-radius: 14px; }
     .forecast-lead p { font-size: clamp(1.2rem, 5.5vw, 1.45rem); line-height: 1.22; }
-    .forecast-practical-grid { gap: 8px; }
-    .forecast-practical { padding: 11px 10px; border-radius: 12px; }
-    .forecast-practical p { font-size: .76rem; line-height: 1.45; }
-    .forecast-label { font-size: .64rem; letter-spacing: 1.1px; line-height: 1.35; }
+    .forecast-practical-grid { grid-template-columns: 1fr; gap: 9px; }
+    .forecast-practical { padding: 13px 13px; border-radius: 12px; }
+    .forecast-practical p { font-size: .84rem; line-height: 1.5; }
+    .forecast-label { font-size: .67rem; letter-spacing: 1px; line-height: 1.4; }
     .forecast-details { margin-top: 14px; }
 
     .sphere-switcher { gap: 9px; margin: 12px 0; }
