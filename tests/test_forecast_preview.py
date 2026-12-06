@@ -67,6 +67,33 @@ class ForecastPreviewTests(unittest.TestCase):
         self.assertEqual(daily["source_events"][0]["event_type"], "exact_aspect")
         self.assertIn("exact-aspect:venus:mars", daily["source_events"][0]["source_id"])
 
+
+    @patch("forecast_preview.build_period_timeline", return_value=TIMELINE)
+    @patch("forecast_preview.get_cached_astro_data", return_value={"fixture": True})
+    def test_same_transit_gets_distinct_day_week_month_context(
+        self, _astro, _timeline
+    ):
+        result = build_forecast_preview(date(2027, 1, 13), FALLBACK)
+        forecasts = {
+            item["period"]: item for item in result["forecasts"]
+            if item["sign"] == "Телец"
+        }
+        daily = forecasts["day"]["overview"]
+        weekly = forecasts["week"]["overview"]
+        monthly = forecasts["month"]["overview"]
+        self.assertIn("13.01:", daily)
+        self.assertNotIn("недели", daily)
+        self.assertIn("недели", weekly)
+        self.assertIn("месяца", monthly)
+        self.assertEqual(
+            forecasts["day"]["source_events"][0]["source_id"],
+            forecasts["week"]["source_events"][0]["source_id"],
+        )
+        self.assertEqual(
+            forecasts["week"]["source_events"][0]["source_id"],
+            forecasts["month"]["source_events"][0]["source_id"],
+        )
+
     def test_editorial_copy_overrides_change_only_named_fields(self):
         overrides = {
             "sagittarius": {
