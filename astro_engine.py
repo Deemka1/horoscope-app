@@ -186,6 +186,45 @@ def get_astro_data_at(moment):
     return ASTRO_MOMENT_CACHE[cache_key]
 
 
+def _find_station_events(moments, samples, positions_at):
+    """Refine retrograde/direct state changes between ephemeris samples to minute precision."""
+    if len(moments) != len(samples) or len(moments) < 2:
+        raise ValueError("Station detection requires matching samples across at least two moments")
+
+    events = []
+    for index in range(len(moments) - 1):
+        left, right = moments[index], moments[index + 1]
+        first_sample, second_sample = samples[index], samples[index + 1]
+        for planet_key, current in first_sample.items():
+            following = second_sample[planet_key]
+            if current["retrograde"] == following["retrograde"]:
+                continue
+
+            low, high = left, right
+            initial_state = current["retrograde"]
+            while (high - low).total_seconds() > 60:
+                middle = low + (high - low) / 2
+                middle_state = positions_at(middle)[planet_key]["retrograde"]
+                if middle_state == initial_state:
+                    low = middle
+                else:
+                    high = middle
+
+            exact_at = (low + (high - low) / 2).replace(second=0, microsecond=0)
+            events.append({
+                "planet_key": planet_key,
+                "planet": current["name"],
+                "station": "retrograde" if following["retrograde"] else "direct",
+                "exact_at": exact_at.strftime("%d.%m.%Y %H:%M"),
+                "_sort_at": exact_at,
+            })
+
+    events.sort(key=lambda item: (item["_sort_at"], item["planet_key"]))
+    for event in events:
+        event.pop("_sort_at", None)
+    return events
+
+
 EXACT_ASPECT_TARGETS = (
     ("соединение", (0.0,)),
     ("секстиль", (60.0, 300.0)),
@@ -215,6 +254,7 @@ def find_exact_transit_events(period_start, period_end):
         cursor += timedelta(hours=6)
     moments.append(end)
     samples = [get_astro_data_at(moment) for moment in moments]
+    station_events = _find_station_events(moments, samples, get_astro_data_at)
 
     aspect_events, ingress_events = [], []
     last_aspect_at = {}
@@ -295,6 +335,7 @@ def find_exact_transit_events(period_start, period_end):
     result = {
         "aspect_exact_events": aspect_events,
         "planet_ingresses": ingress_events,
+        "station_events": station_events,
         "event_time_zone": "Europe/Moscow",
         "event_time_precision": "до минуты",
         "event_sampling_hours": 6,
@@ -533,9 +574,22 @@ def build_period_timeline(horoscope_sign, sample_dates, astro_samples):
             "house_topic": SIGN_HOUSE_TOPICS[house_number - 1],
         })
 
+    exact_station_events = []
+    for event in exact_events["station_events"]:
+        event_moment = datetime.strptime(event["exact_at"], "%d.%m.%Y %H:%M").replace(tzinfo=MOSCOW_TZ)
+        event_positions = get_astro_data_at(event_moment)
+        station_sign = event_positions[event["planet_key"]]["sign"]
+        house_number = (SIGN_ORDER.index(station_sign) - sign_index) % 12 + 1
+        exact_station_events.append({
+            **event,
+            "house": house_number,
+            "house_topic": SIGN_HOUSE_TOPICS[house_number - 1],
+        })
+
     return {
         "exact_aspect_events": exact_aspects[:20],
         "exact_planet_ingresses": exact_ingresses[:20],
+        "exact_station_events": exact_station_events[:20],
         "event_time_zone": exact_events["event_time_zone"],
         "event_time_precision": exact_events["event_time_precision"],
         "sample_count": len(sample_dates),
