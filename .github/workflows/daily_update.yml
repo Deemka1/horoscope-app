@@ -32,7 +32,7 @@ jobs:
             --source horoscope.json \
             --backup /tmp/forecast-copy-backup.json
 
-      - name: Generate astronomical data
+      - name: Generate horoscope
         run: python generate.py
 
       - name: Restore editorial copy after astronomical refresh
