@@ -2205,6 +2205,19 @@ function openNatalScreenFromHash() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const birthCityInput = document.getElementById('cityInput');
+    if (birthCityInput) {
+        birthCityInput.addEventListener('input', () => {
+            if (selectedBirthPlace && birthCityInput.value.trim() !== selectedBirthPlace.name) {
+                selectedBirthPlace = null;
+                const suggestions = document.getElementById('citySuggestions');
+                const status = document.getElementById('citySearchStatus');
+                if (suggestions) suggestions.innerHTML = '';
+                if (status) status.textContent = 'Выбери город из списка';
+            }
+        });
+    }
+
     renderAnalyticsConsent();
     syncHomeProgressiveSections();
     if (!renderSharedNatalChartFromHash()) {
