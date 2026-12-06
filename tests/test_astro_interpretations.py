@@ -6,6 +6,7 @@ from astro_interpretations import (
     PLANET_THEMES,
     describe_planet_theme,
     format_house_topics,
+    format_forecast_house_topics,
 )
 
 
@@ -26,6 +27,28 @@ class AstroInterpretationsTests(unittest.TestCase):
     def test_duplicate_house_topics_are_not_repeated(self):
         self.assertEqual(format_house_topics("работа", "работа"), "работа")
         self.assertEqual(format_house_topics("работа", "отношения"), "работа; отношения")
+
+    def test_all_twelve_solar_house_topics_have_russian_genitive_forms(self):
+        from astro_interpretations import HOUSE_TOPIC_GENITIVE
+        self.assertEqual(len(HOUSE_TOPIC_GENITIVE), 12)
+        self.assertEqual(
+            format_forecast_house_topics("путешествия и мировоззрение", "дом и семья"),
+            "путешествий и мировоззрения, дома и семьи",
+        )
+        self.assertEqual(
+            format_forecast_house_topics("работа и повседневные привычки", "работа и повседневные привычки"),
+            "работы и повседневных привычек",
+        )
+
+    def test_aspect_interpretation_uses_natural_house_topic_grammar(self):
+        from astro_interpretations import build_aspect_forecast_interpretation
+        result = build_aspect_forecast_interpretation(
+            "moon", "mercury", "соединение",
+            "путешествия и мировоззрение", "дом и семья",
+        )
+        self.assertIn("путешествий и мировоззрения", result)
+        self.assertIn("дома и семьи", result)
+        self.assertNotIn("«", result)
 
 
 if __name__ == "__main__":
