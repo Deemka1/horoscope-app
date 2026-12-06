@@ -1,5 +1,7 @@
 """Tests for the isolated, non-publishing 36-forecast preview builder."""
+import json
 import unittest
+from pathlib import Path
 from datetime import date
 from unittest.mock import patch
 
@@ -64,6 +66,76 @@ class ForecastPreviewTests(unittest.TestCase):
         self.assertEqual(daily["composition"], "transit_driven")
         self.assertEqual(daily["source_events"][0]["event_type"], "exact_aspect")
         self.assertIn("exact-aspect:venus:mars", daily["source_events"][0]["source_id"])
+
+    def test_editorial_copy_overrides_change_only_named_fields(self):
+        overrides = {
+            "sagittarius": {
+                "today": {
+                    "do": "Сегодня выпиши три критерия и задай один вопрос практику."
+                }
+            }
+        }
+        original = FALLBACK["sagittarius"]["today"]["do"]
+        with patch("forecast_preview.build_period_timeline", return_value={}):
+            with patch("forecast_preview.get_cached_astro_data", return_value={}):
+                result = build_forecast_preview(
+                    date(2027, 1, 13), FALLBACK, copy_overrides=overrides
+                )
+        daily = next(
+            item for item in result["forecasts"]
+            if item["sign"] == "Стрелец" and item["period"] == "day"
+        )
+        weekly = next(
+            item for item in result["forecasts"]
+            if item["sign"] == "Стрелец" and item["period"] == "week"
+        )
+        self.assertEqual(daily["recommendation"], overrides["sagittarius"]["today"]["do"])
+        self.assertEqual(
+            weekly["recommendation"], FALLBACK["sagittarius"]["this_week"]["do"]
+        )
+        self.assertEqual(FALLBACK["sagittarius"]["today"]["do"], original)
+
+    def test_copy_overrides_reject_unknown_fields_and_empty_copy(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported copy override field"):
+            build_forecast_preview(
+                date(2027, 1, 13), FALLBACK,
+                copy_overrides={"aries": {"today": {"cta": "Купи сейчас"}}},
+            )
+        with self.assertRaisesRegex(ValueError, "must be non-empty text"):
+            build_forecast_preview(
+                date(2027, 1, 13), FALLBACK,
+                copy_overrides={"aries": {"today": {"do": " "}}},
+            )
+
+    def test_checked_in_candidates_apply_only_to_their_four_targets(self):
+        candidate_path = Path(__file__).resolve().parents[1] / "forecast_copy_candidates.json"
+        candidates = json.loads(candidate_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(candidates), 4)
+
+        with patch("forecast_preview.build_period_timeline", return_value={}):
+            with patch("forecast_preview.get_cached_astro_data", return_value={}):
+                result = build_forecast_preview(
+                    date(2027, 1, 13), FALLBACK, copy_overrides=candidates
+                )
+
+        sign_names = {
+            "aries": "Овен", "leo": "Лев",
+            "sagittarius": "Стрелец", "aquarius": "Водолей",
+        }
+        period_names = {
+            "today": "day", "this_week": "week", "this_month": "month",
+        }
+        self.assertEqual(result["forecast_count"], 36)
+        for sign_key, periods in candidates.items():
+            for source_period, fields in periods.items():
+                item = next(
+                    forecast for forecast in result["forecasts"]
+                    if forecast["sign"] == sign_names[sign_key]
+                    and forecast["period"] == period_names[source_period]
+                )
+                for field, value in fields.items():
+                    output_field = {"focus": "overview", "do": "recommendation", "avoid": "caution"}[field]
+                    self.assertEqual(item[output_field], value)
 
     def test_missing_fallback_copy_fails_closed(self):
         with patch("forecast_preview.build_period_timeline", return_value={}):

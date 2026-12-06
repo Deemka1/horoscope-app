@@ -29,13 +29,44 @@ PREVIEW_PERIODS = (
 )
 
 
-def _fallback_for(dataset, sign_key, source_period):
+def _validate_copy_overrides(copy_overrides):
+    """Validate optional editorial candidates without changing source fallback data."""
+    if copy_overrides is None:
+        return {}
+    if not isinstance(copy_overrides, dict):
+        raise ValueError("copy_overrides must be an object")
+
+    allowed_signs = {sign.lower() for sign in SIGN_ORDER}
+    allowed_periods = {source for source, _ in PREVIEW_PERIODS}
+    allowed_fields = {"focus", "do", "avoid"}
+    for sign_key, periods in copy_overrides.items():
+        if sign_key not in allowed_signs or not isinstance(periods, dict):
+            raise ValueError(f"Unsupported copy override sign: {sign_key}")
+        for source_period, fields in periods.items():
+            if source_period not in allowed_periods or not isinstance(fields, dict):
+                raise ValueError(
+                    f"Unsupported copy override period: {sign_key}.{source_period}"
+                )
+            for field, value in fields.items():
+                if field not in allowed_fields:
+                    raise ValueError(
+                        f"Unsupported copy override field: {sign_key}.{source_period}.{field}"
+                    )
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError(
+                        f"Copy override must be non-empty text: {sign_key}.{source_period}.{field}"
+                    )
+    return copy_overrides
+
+
+def _fallback_for(dataset, sign_key, source_period, copy_overrides=None):
     try:
         source = dataset[sign_key][source_period]
+        candidate = copy_overrides.get(sign_key, {}).get(source_period, {})
         return {
-            "overview": source["focus"],
-            "recommendation": source["do"],
-            "caution": source["avoid"],
+            "overview": candidate.get("focus", source["focus"]),
+            "recommendation": candidate.get("do", source["do"]),
+            "caution": candidate.get("avoid", source["avoid"]),
         }
     except (KeyError, TypeError) as exc:
         raise ValueError(
@@ -43,12 +74,13 @@ def _fallback_for(dataset, sign_key, source_period):
         ) from exc
 
 
-def build_forecast_preview(as_of_date, fallback_dataset):
+def build_forecast_preview(as_of_date, fallback_dataset, copy_overrides=None):
     """Build 36 forecasts in memory without publishing or writing repository data."""
     if not isinstance(as_of_date, date):
         raise TypeError("as_of_date must be a datetime.date value")
     if not isinstance(fallback_dataset, dict):
         raise ValueError("fallback_dataset must be an object")
+    copy_overrides = _validate_copy_overrides(copy_overrides)
 
     forecasts = []
     for sign in SIGN_ORDER:
@@ -71,7 +103,7 @@ def build_forecast_preview(as_of_date, fallback_dataset):
                 period_start=period_start.isoformat(),
                 period_end=period_end.isoformat(),
                 events=events,
-                fallback=_fallback_for(fallback_dataset, sign_key, source_period),
+                fallback=_fallback_for(fallback_dataset, sign_key, source_period, copy_overrides),
                 max_events={"day": 1, "week": 2, "month": 3}[composer_period],
             )
             forecasts.append(forecast)
@@ -98,6 +130,10 @@ def main():
         help="JSON file containing reviewed fallback copy",
     )
     parser.add_argument(
+        "--copy-overrides",
+        help="Optional JSON file with non-production editorial copy candidates",
+    )
+    parser.add_argument(
         "--output",
         help="Optional output path. Without it, JSON is written to stdout only.",
     )
@@ -106,7 +142,13 @@ def main():
     fallback_dataset = json.loads(
         Path(args.source).read_text(encoding="utf-8")
     )
-    preview = build_forecast_preview(args.as_of, fallback_dataset)
+    copy_overrides = (
+        json.loads(Path(args.copy_overrides).read_text(encoding="utf-8"))
+        if args.copy_overrides else None
+    )
+    preview = build_forecast_preview(
+        args.as_of, fallback_dataset, copy_overrides=copy_overrides
+    )
     rendered = json.dumps(preview, ensure_ascii=False, indent=2)
 
     if args.output:
