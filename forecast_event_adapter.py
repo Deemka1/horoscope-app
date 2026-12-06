@@ -135,7 +135,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "event_type": "sampled_aspect_window",
             "date": closest_date,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
-            "interpretation": compact_forecast_copy(item["interpretation"], 190),
+            "interpretation": _aspect_interpretation(item),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]),
                 "sampled_aspect_window",
