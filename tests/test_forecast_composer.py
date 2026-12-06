@@ -56,7 +56,7 @@ class ForecastComposerTests(unittest.TestCase):
 
     def test_sampled_event_is_not_mislabelled_as_exact(self):
         result = self.compose([event("sampled", "sampled_aspect_window")])
-        self.assertIn("По дневным срезам прослеживается", result["overview"])
+        self.assertIn("Около 12.01:", result["overview"])
         self.assertNotIn("отмечен аспект", result["overview"])
         self.assertNotIn("заметен в расчётных срезах", result["overview"])
         self.assertNotIn("точное событие", result["overview"])
