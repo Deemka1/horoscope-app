@@ -38,7 +38,7 @@ ASPECT_INTERPRETATIONS = {
 # attaching the same generic sentence to every event of a given aspect.
 ASPECT_FORECAST_TEMPLATES = {
     "соединение": (
-        "Соединение {planets} усиливает взаимное влияние в вопросах {topics}; решения могут затрагивать обе сферы.",
+        "Соединение {planets} усиливает взаимное влияние в вопросах {topics}; не торопись с выводами.",
         "При соединении {planets} вопросы {topics} выходят на первый план; не действуй только на импульсе.",
     ),
     "секстиль": (
