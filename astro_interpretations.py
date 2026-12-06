@@ -38,24 +38,24 @@ ASPECT_INTERPRETATIONS = {
 # attaching the same generic sentence to every event of a given aspect.
 ASPECT_FORECAST_TEMPLATES = {
     "соединение": (
-        "Соединение {planets} усиливает тему {topics}: события в этой сфере могут заметно влиять на решения.",
-        "При соединении {planets} тема {topics} выходит на первый план; важно не действовать только на импульсе.",
+        "Соединение {planets} усиливает влияние в вопросах, связанных с {topics}: события здесь могут заметно влиять на решения.",
+        "При соединении {planets} на первый план выходят вопросы, связанные с {topics}; не действуй только на импульсе.",
     ),
     "секстиль": (
-        "Секстиль {planets} открывает возможность продвинуть тему {topics} через диалог и своевременную инициативу.",
-        "Влияние секстиля {planets} помогает найти общий интерес в теме {topics} — если самому сделать первый шаг.",
+        "Секстиль {planets} помогает продвинуться в вопросах, связанных с {topics}, если проявить инициативу.",
+        "Влияние секстиля {planets} облегчает диалог по вопросам, связанным с {topics}; сделай первый шаг.",
     ),
     "квадрат": (
-        "Квадрат {planets} обостряет противоречия вокруг темы {topics}; проверь, где ожидания расходятся с возможностями.",
-        "При квадрате {planets} спешка в вопросах {topics} может добавить трения: выбери реалистичный темп.",
+        "Квадрат {planets} обостряет противоречия в вопросах, связанных с {topics}; проверь ожидания и возможности.",
+        "При квадрате {planets} спешка в вопросах, связанных с {topics}, может добавить трения — выбери реалистичный темп.",
     ),
     "трин": (
-        "Трин {planets} облегчает продвижение в теме {topics}; используй подходящий момент, не полагаясь на случай.",
-        "Гармоничный трин {planets} поддерживает тему {topics}, но результат всё равно зависит от твоего участия.",
+        "Трин {planets} облегчает продвижение в вопросах, связанных с {topics}; используй момент, но не полагайся на случай.",
+        "Гармоничный трин {planets} поддерживает решения по вопросам, связанным с {topics}; результат зависит и от твоего участия.",
     ),
     "оппозиция": (
-        "Оппозиция {planets} подчёркивает разные интересы в теме {topics}; решение потребует учесть обе стороны.",
-        "При оппозиции {planets} важно распределить внимание между темой {topics}, а не тянуть ситуацию в одну сторону.",
+        "Оппозиция {planets} подчёркивает разные интересы в вопросах, связанных с {topics}; учти обе стороны.",
+        "При оппозиции {planets} не тяни ситуацию в одну сторону: найди баланс в вопросах, связанных с {topics}.",
     ),
 }
 
@@ -85,11 +85,12 @@ def build_aspect_forecast_interpretation(
         raise ValueError(f"Unsupported aspect interpretation input: {exc}") from exc
 
     if house1_topic == house2_topic:
-        topics = f'«{house1_topic}»'
+        topics = f'темой «{house1_topic}»'
     else:
-        topics = f'«{house1_topic}» и «{house2_topic}»'
+        topics = f'темами «{house1_topic}» и «{house2_topic}»'
 
     # Stable variation: identical input always produces identical copy, while
     # different planetary pairs/houses do not all receive the same sentence.
-    variant = (sum(ord(char) for char in planet1_key + planet2_key) + len(house1_topic)) % len(templates)
+    variant_key = planet1_key + planet2_key + aspect + house1_topic + house2_topic
+    variant = sum(ord(char) for char in variant_key) % len(templates)
     return templates[variant].format(planets=planets, topics=topics)
