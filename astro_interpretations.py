@@ -70,6 +70,21 @@ ASPECT_FORECAST_TEMPLATES = {
 }
 
 
+HOUSE_TOPIC_GENITIVE = {
+    "личность и инициативы": "самовыражения и личных инициатив",
+    "деньги и личные ресурсы": "денег и личных ресурсов",
+    "общение и обучение": "общения и обучения",
+    "дом и семья": "дома и семьи",
+    "творчество и романтика": "творчества и романтики",
+    "работа и повседневные привычки": "работы и повседневных привычек",
+    "партнёрства и договорённости": "партнёрства и договорённостей",
+    "общие ресурсы и глубокие перемены": "общих ресурсов и глубоких перемен",
+    "путешествия и мировоззрение": "путешествий и мировоззрения",
+    "карьера и общественная роль": "карьеры и общественной роли",
+    "друзья и долгосрочные планы": "друзей и долгосрочных планов",
+    "отдых и завершение дел": "отдыха и завершения дел",
+}
+
 def describe_planet_theme(planet_name, planet_key):
     """Pair a planet name with its theme without flattening two compound themes together."""
     return f"{planet_name} ({PLANET_THEMES[planet_key]})"
@@ -80,6 +95,16 @@ def format_house_topics(first_topic, second_topic):
     if first_topic == second_topic:
         return first_topic
     return f"{first_topic}; {second_topic}"
+
+
+def format_forecast_house_topics(first_topic, second_topic):
+    """Return solar-house topics in grammatical genitive case for Russian prose."""
+    try:
+        first = HOUSE_TOPIC_GENITIVE[first_topic]
+        second = HOUSE_TOPIC_GENITIVE[second_topic]
+    except KeyError as exc:
+        raise ValueError(f"Unsupported solar-house topic: {exc}") from exc
+    return first if first == second else f"{first}, {second}"
 
 
 def build_aspect_forecast_interpretation(
@@ -94,10 +119,7 @@ def build_aspect_forecast_interpretation(
     except KeyError as exc:
         raise ValueError(f"Unsupported aspect interpretation input: {exc}") from exc
 
-    if house1_topic == house2_topic:
-        topics = f'«{house1_topic}»'
-    else:
-        topics = f'«{house1_topic}» и «{house2_topic}»'
+    topics = format_forecast_house_topics(house1_topic, house2_topic)
 
     # Stable variation: identical input always produces identical copy, while
     # different planetary pairs/houses do not all receive the same sentence.
