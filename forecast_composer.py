@@ -112,10 +112,42 @@ def compose_forecast(
         event for event in validated
         if period_start <= event["date"][:10] <= period_end
     ]
-    selected = sorted(
+    ranked = sorted(
         in_range,
         key=lambda item: (-item["priority"], item["date"], item["source_id"]),
-    )[:max_events]
+    )
+
+    # Spread multi-event forecasts across the period instead of taking only
+    # the earliest high-priority events. Each equal date bucket contributes
+    # its strongest event; remaining slots are filled by overall priority.
+    start_day = date.fromisoformat(period_start)
+    end_day = date.fromisoformat(period_end)
+    period_days = (end_day - start_day).days + 1
+    bucket_winners = []
+    used_ids = set()
+    if max_events > 1 and period_days > 1:
+        buckets = [[] for _ in range(max_events)]
+        for item in ranked:
+            event_day = date.fromisoformat(item["date"][:10])
+            bucket_index = min(
+                max_events - 1,
+                ((event_day - start_day).days * max_events) // period_days,
+            )
+            buckets[bucket_index].append(item)
+        for bucket in buckets:
+            if bucket:
+                winner = bucket[0]
+                bucket_winners.append(winner)
+                used_ids.add(winner["source_id"])
+
+    selected = bucket_winners[:max_events]
+    for item in ranked:
+        if len(selected) >= max_events:
+            break
+        if item["source_id"] not in used_ids:
+            selected.append(item)
+            used_ids.add(item["source_id"])
+    selected.sort(key=lambda item: (item["date"], item["source_id"]))
 
     if not selected:
         return {
