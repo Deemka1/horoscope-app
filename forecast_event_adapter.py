@@ -63,7 +63,7 @@ def _aspect_interpretation(event, period="day"):
         second_topic,
         period=period,
     )
-    return compact_forecast_copy(interpretation, 190)
+    return compact_forecast_copy(interpretation, 145)
 
 
 def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"):
