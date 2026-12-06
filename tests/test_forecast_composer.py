@@ -1,0 +1,82 @@
+"""Regression tests for deterministic, source-backed forecast composition."""
+import unittest
+
+from forecast_composer import compose_forecast
+
+
+FALLBACK = {
+    "overview": "Период подходит для спокойной оценки текущих обстоятельств.",
+    "recommendation": "Сверяй планы с реальными сроками и доступными ресурсами.",
+    "caution": "Не принимай важные решения под давлением спешки.",
+}
+
+
+def event(source_id, event_type="exact_aspect", date="2027-01-12", priority=5):
+    return {
+        "source_id": source_id,
+        "event_type": event_type,
+        "date": date,
+        "title": "Венера — Марс: секстиль",
+        "interpretation": "Аспект связывает темы отношений и инициативы.",
+        "priority": priority,
+        "recommendation": "Обсуди ожидания до того, как брать новые обязательства.",
+    }
+
+
+class ForecastComposerTests(unittest.TestCase):
+    def compose(self, events):
+        return compose_forecast(
+            "Телец", "month", "2027-01-01", "2027-01-31", events, FALLBACK
+        )
+
+    def test_exact_events_are_composed_with_traceable_sources(self):
+        result = self.compose([event("venus-mars-2027-01-12")])
+        self.assertEqual(result["composition"], "transit_driven")
+        self.assertIn("12.01", result["overview"])
+        self.assertEqual(result["source_events"][0]["source_id"], "venus-mars-2027-01-12")
+        self.assertEqual(result["recommendation"], event("x")["recommendation"])
+
+    def test_events_outside_period_are_not_used(self):
+        result = self.compose([event("outside", date="2027-02-01")])
+        self.assertEqual(result["composition"], "reviewed_fallback")
+        self.assertEqual(result["source_events"], [])
+        self.assertEqual(result["overview"], FALLBACK["overview"])
+
+    def test_empty_event_set_uses_reviewed_fallback(self):
+        result = self.compose([])
+        self.assertEqual(result["composition"], "reviewed_fallback")
+        self.assertEqual(result["caution"], FALLBACK["caution"])
+
+    def test_order_is_deterministic_and_priority_based(self):
+        events = [event("lower", priority=1), event("higher", priority=9)]
+        first = self.compose(events)
+        second = self.compose(list(reversed(events)))
+        self.assertEqual(first, second)
+        self.assertEqual(first["source_events"][0]["source_id"], "higher")
+
+    def test_sampled_event_is_not_mislabelled_as_exact(self):
+        result = self.compose([event("sampled", "sampled_aspect_window")])
+        self.assertIn("расчётных срезах", result["overview"])
+        self.assertNotIn("точное событие", result["overview"])
+
+    def test_duplicate_source_ids_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must be unique"):
+            self.compose([event("same"), event("same")])
+
+    def test_unknown_event_types_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported transit event type"):
+            self.compose([event("bad", "invented_event")])
+
+    def test_missing_interpretation_is_rejected(self):
+        item = event("missing")
+        item["interpretation"] = ""
+        with self.assertRaisesRegex(ValueError, "interpretation"):
+            self.compose([item])
+
+    def test_invalid_period_range_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must not be after"):
+            compose_forecast("Телец", "month", "2027-02-01", "2027-01-01", [], FALLBACK)
+
+
+if __name__ == "__main__":
+    unittest.main()
