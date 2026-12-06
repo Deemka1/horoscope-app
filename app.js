@@ -476,7 +476,10 @@ let dailyHomeRequestInFlight = false;
 function syncHomeProgressiveSections() {
     const hasSavedCharts = readSavedNatalCharts().length > 0;
     const generalForecastPanel = document.getElementById('generalForecastPanel');
-    if (generalForecastPanel) generalForecastPanel.open = !hasSavedCharts;
+    if (generalForecastPanel) {
+        generalForecastPanel.open = !hasSavedCharts;
+        generalForecastPanel.classList.toggle('first-visit', !currentSign);
+    }
     const natalEntryCard = document.querySelector('.natal-entry-card');
     if (natalEntryCard) natalEntryCard.classList.toggle('hidden', hasSavedCharts);
 }
@@ -789,6 +792,8 @@ document.querySelectorAll('.sign-card').forEach(card => {
         card.classList.add('active');
         currentSign = card.dataset.sign;
         try { localStorage.setItem(SAVED_SIGN_KEY, currentSign); } catch (error) {}
+        const generalForecastPanel = document.getElementById('generalForecastPanel');
+        if (generalForecastPanel) generalForecastPanel.classList.remove('first-visit');
         if (signPickerPanel) signPickerPanel.open = false;
         updateSignPickerSummary();
         trackEvent('horoscope_sign_selected', 'horoscope');
