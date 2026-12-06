@@ -16,7 +16,7 @@ REQUIRED_FIELDS = {"theme", "overview", "phases", "spheres", "recommendation", "
 class MonthlyEditorialPilotTests(unittest.TestCase):
     def test_source_has_version_and_known_signs(self):
         self.assertEqual(DATA["schema_version"], 1)
-        self.assertEqual(set(DATA["signs"]), {"aries"})
+        self.assertEqual(set(DATA["signs"]), {"aries", "taurus"})
 
     def test_pilot_contains_complete_aries_january_record(self):
         record = DATA["signs"]["aries"]["01"]
@@ -48,6 +48,25 @@ class MonthlyEditorialPilotTests(unittest.TestCase):
                         "sampled_aspect_window"
                     })
                     self.assertTrue(event["event"].strip())
+
+    def test_taurus_full_year_is_complete_and_distinct(self):
+        months = DATA["signs"]["taurus"]
+        self.assertEqual(set(months), MONTH_KEYS)
+        records = [months[f"{month:02d}"] for month in range(1, 13)]
+        self.assertEqual(len({record["theme"] for record in records}), 12)
+        self.assertEqual(len({record["overview"] for record in records}), 12)
+        for month, record in zip((f"{month:02d}" for month in range(1, 13)), records):
+            with self.subTest(month=month):
+                self.assertGreaterEqual(len(record["overview"]), 300)
+                self.assertTrue(all(len(text) >= 180 for text in record["phases"].values()))
+                self.assertTrue(all(len(text) >= 100 for text in record["spheres"].values()))
+                self.assertGreaterEqual(len(record["source_events"]), 5)
+                for event in record["source_events"]:
+                    self.assertEqual(event["date"][:7], f"2027-{month}")
+                    self.assertIn(event["kind"], {
+                        "exact_aspect", "exact_ingress", "exact_station",
+                        "sampled_aspect_window"
+                    })
 
     def test_pilot_covers_monthly_phases_and_event_provenance(self):
         record = DATA["signs"]["aries"]["01"]
