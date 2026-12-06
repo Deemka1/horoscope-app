@@ -154,7 +154,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_forecast_preview.py'
       - name: Build and validate 36 real forecast previews without publishing
         run: |
-          python forecast_preview.py --as-of 2027-01-15 --output /tmp/forecast-preview.json
+          python forecast_preview.py --as-of 2026-12-07 --output /tmp/forecast-preview.json
           python - <<'PY'
           import json
           from pathlib import Path
@@ -194,7 +194,7 @@ jobs:
       - name: Upload forecast editorial review pack
         uses: actions/upload-artifact@v4
         with:
-          name: forecast-review-pack-2027-01-15
+          name: forecast-review-pack-2026-12-07
           path: |
             /tmp/forecast-preview.json
             /tmp/forecast-review.md
