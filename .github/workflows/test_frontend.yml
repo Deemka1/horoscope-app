@@ -116,7 +116,9 @@ jobs:
           assert not re.search(r"\b(?:вы|ваш|ваша|ваши|вашей|вашего|вашему|вашим)\b", all_copy), "Formal pronoun found in informal ASTRO copy"
           assert not re.search(r"\b(?:ты|твой|твоя|твои|твоей|твоего|тебе|тебя)\s+[а-яё]+(?:йте|итесь|ите)\b", all_copy), "Mixed informal pronoun and formal verb found"
           assert "не цепляйтесь" not in all_copy, "Formal imperative found: не цепляйтесь"
-          assert not re.search(r"(?<![а-яё])[а-яё]+(?:йте|итесь|ите)\b", all_copy), "Formal plural imperative found in informal ASTRO copy"
+          for fragment in ("будь внимательны", "не прячьте", "не останавливайтесь", "погружайтесь", "не отвлекайтесь"):
+              assert fragment not in all_copy, f"Formal or mismatched imperative found: {fragment}"
+          assert not re.search(r"(?<![а-яё])[а-яё]+(?:йте|итесь|ите|тесь|йтесь)\b", all_copy), "Formal plural imperative found in informal ASTRO copy"
           print("FORECAST_COPY_QUALITY_OK")
           PY
       - name: Ensure secondary screens stay inside the scrollable content
@@ -282,8 +284,8 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v19" sw.js
-          grep -q "horoscope.json?v=2026.12.04.2" sw.js
+          grep -q "astro-shell-v20" sw.js
+          grep -q "horoscope.json?v=2026.12.06.1" sw.js
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html
           test -s manifest.webmanifest
