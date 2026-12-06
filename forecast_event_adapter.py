@@ -63,13 +63,13 @@ def _aspect_interpretation(event):
         "оппозиция": "Ищи баланс между двумя разными потребностями.",
     }[event["aspect"]]
     if first_topic == second_topic:
-        house_copy = f'теме «{first_topic}»'
+        house_phrase = f'сосредоточен на теме «{first_topic}»'
     else:
-        house_copy = f'темам «{first_topic}» и «{second_topic}»'
+        house_phrase = f'связывает темы «{first_topic}» и «{second_topic}»'
     # A single sign-specific sentence keeps the solar-house context while
     # avoiding the generic, repeated planet-theme paragraphs in every forecast.
     interpretation = (
-        f'{planet_pair}: {event["aspect"]} между {house_copy}. {aspect_copy}'
+        f'{planet_pair}: {event["aspect"]} {house_phrase}. {aspect_copy}'
     )
     return compact_forecast_copy(interpretation, 190)
 
