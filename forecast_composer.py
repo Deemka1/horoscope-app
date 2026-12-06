@@ -52,24 +52,43 @@ def _validate_event(event: dict) -> dict:
     return normalized
 
 
-def _event_copy(event: dict) -> str:
+def _period_position(event_day: date, period_start: str, period_end: str, period: str) -> str:
+    """Describe where an event falls in a week/month without changing its date."""
+    if period == "day":
+        return ""
+    start = date.fromisoformat(period_start)
+    end = date.fromisoformat(period_end)
+    total_days = (end - start).days + 1
+    elapsed = (event_day - start).days
+    position = elapsed / max(total_days, 1)
+    if period == "week":
+        labels = ("В начале недели", "В середине недели", "К концу недели")
+    else:
+        labels = ("В начале месяца", "В середине месяца", "К концу месяца")
+    return labels[min(2, int(position * 3))]
+
+
+def _event_copy(event: dict, period: str, period_start: str, period_end: str) -> str:
     event_type = event["event_type"]
     title = event["title"]
     interpretation = event["interpretation"]
     event_date = event["date"]
-    # The full timestamp and event title remain in source_events for traceability.
-    # In the reader-facing overview, use a short date and avoid repeating the
-    # same planet pair twice (the interpretation already names the aspect).
+    # Keep exact dates and source IDs intact, while giving the same transit a
+    # distinct temporal role in the weekly and monthly narrative.
     event_day = date.fromisoformat(event_date[:10])
     display_date = event_day.strftime("%d.%m")
+    position = _period_position(event_day, period_start, period_end, period)
+    temporal_prefix = f"{position}, " if position else ""
     if event_type == "exact_aspect":
-        return f'{display_date}: {interpretation}'
+        return f'{temporal_prefix}{display_date}: {interpretation}'
     if event_type == "exact_ingress":
-        return f'{display_date}: {title}. {interpretation}'
+        return f'{temporal_prefix}{display_date}: {title}. {interpretation}'
     if event_type == "exact_station":
         # Preserve the full date for a rare cycle-direction change.
-        return f'{title} {event_day.strftime("%d.%m.%Y")}. {interpretation}'
+        return f'{temporal_prefix}{title} {event_day.strftime("%d.%m.%Y")}. {interpretation}'
     # A sampled window gives an approximate closest date, not an exact event time.
+    if position:
+        return f'Около {display_date}, {position.lower()}: {interpretation}'
     return f'Около {display_date}: {interpretation}'
 
 
@@ -161,10 +180,12 @@ def compose_forecast(
             "composition": "reviewed_fallback",
         }
 
-    event_summaries = [_event_copy(event) for event in selected]
+    event_summaries = [
+        _event_copy(event, period, period_start, period_end) for event in selected
+    ]
     overview = f'{required_fallback["overview"]} {event_summaries[0]}'
     if len(event_summaries) > 1:
-        overview += " Дополнительный акцент: " + " ".join(event_summaries[1:])
+        overview += " " + " ".join(event_summaries[1:])
     recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
     caution = required_fallback["caution"]
 
