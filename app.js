@@ -868,6 +868,14 @@ function renderForecast() {
             <span>${item.observed_on} · ${item.house}-й дом — ${item.house_topic}</span></div>`).join('')
         : '';
 
+    const astroSnapshotDate = typeof data.astro_fact === 'string'
+        ? (data.astro_fact.match(/^Срез на ([^:]+):/) || [])[1] || ''
+        : '';
+    const astroSnapshotSuffix = astroSnapshotDate ? ` · срез на ${astroSnapshotDate}` : '';
+    const annualSnapshotNote = currentPeriod === 'this_year'
+        ? `<p class="forecast-disclaimer">Показанные положения и аспекты относятся к ${astroSnapshotDate || 'дате формирования'} и не описывают весь год.</p>`
+        : '';
+
     html += `
         <p class="forecast-return-note">Твой знак запомнен на этом устройстве — в следующий раз прогноз откроется сразу. Выбор можно изменить выше.</p>
         <article class="forecast-card">
@@ -896,8 +904,9 @@ function renderForecast() {
 
             <details class="forecast-details">
                 <summary>Астрологические детали и расчёт</summary>
+                ${annualSnapshotNote}
                 <section class="forecast-section">
-                    <div class="forecast-label">Астрологический фон</div>
+                    <div class="forecast-label">Астрологический фон${astroSnapshotSuffix}</div>
                     ${transitInterpretations}
                 </section>
                 <section class="forecast-section">
@@ -906,11 +915,11 @@ function renderForecast() {
                     <p class="forecast-disclaimer">Дома отсчитываются от солнечного знака. Это общий, не персональный прогноз.</p>
                 </section>
                 <section class="forecast-section">
-                    <div class="forecast-label">Положения планет</div>
+                    <div class="forecast-label">Положения планет${astroSnapshotSuffix}</div>
                     <div class="forecast-text">${planetRows}</div>
                 </section>
                 <section class="forecast-section">
-                    <div class="forecast-label">Главные аспекты</div>
+                    <div class="forecast-label">Главные аспекты${astroSnapshotSuffix}</div>
                     <div class="forecast-text">${aspectRows}</div>
                 </section>
                 ${timeline ? `<section class="forecast-section">
