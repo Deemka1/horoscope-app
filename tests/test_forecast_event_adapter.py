@@ -130,7 +130,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         result = adapt_period_timeline("Телец", self.start, self.end, timeline)
         self.assertEqual(result[0]["event_type"], "sampled_aspect_window")
         self.assertEqual(result[0]["date"], "2027-01-18")
-        self.assertIn("деньги и личные ресурсы", result[0]["interpretation"])
+        self.assertIn("денег и личных ресурсов", result[0]["interpretation"])
         self.assertLessEqual(len(result[0]["interpretation"]), 190)
 
     def test_sampled_date_resolves_across_new_year(self):
