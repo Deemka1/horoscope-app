@@ -11,7 +11,7 @@ from astro_interpretations import (
     describe_planet_theme,
     format_house_topics,
 )
-from astro_engine import SIGN_HOUSE_TOPICS
+from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
 PLANET_PRIORITY = {
@@ -60,12 +60,13 @@ def _aspect_interpretation(event):
     first_key, second_key = event["planet1_key"], event["planet2_key"]
     first_topic = SIGN_HOUSE_TOPICS[event["house1"] - 1]
     second_topic = SIGN_HOUSE_TOPICS[event["house2"] - 1]
-    return (
+    interpretation = (
         f'Взаимодействие {describe_planet_theme(event["planet1"], first_key)} и '
         f'{describe_planet_theme(event["planet2"], second_key)}. '
         f'{ASPECT_INTERPRETATIONS[event["aspect"]]} '
         f'В общем прогнозе акцент на сферах: {format_house_topics(first_topic, second_topic)}.'
     )
+    return compact_forecast_copy(interpretation, 190)
 
 
 def adapt_period_timeline(sign, period_start, period_end, timeline):
@@ -115,7 +116,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "title": (
                 f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
             ),
-            "interpretation": interpretation,
+            "interpretation": compact_forecast_copy(interpretation, 190),
             "priority": _priority((item["planet_key"],), "exact_ingress"),
         })
 
@@ -129,7 +130,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "event_type": "sampled_aspect_window",
             "date": closest_date,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
-            "interpretation": item["interpretation"],
+            "interpretation": compact_forecast_copy(item["interpretation"], 190),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]),
                 "sampled_aspect_window",
@@ -149,10 +150,11 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "event_type": "exact_station",
             "date": date_value,
             "title": f'{item["planet"]}: {direction_ru}',
-            "interpretation": (
+            "interpretation": compact_forecast_copy(
                 f'Изменение направления движения {item["planet"]} обращает внимание '
                 f'на тему «{house_topic}». Это астрономический поворот цикла, '
-                f'а практический эффект зависит от твоих решений и обстоятельств.'
+                f'а практический эффект зависит от твоих решений и обстоятельств.',
+                190,
             ),
             "priority": _priority((planet_key,), "exact_station"),
         })
