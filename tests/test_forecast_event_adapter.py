@@ -87,6 +87,23 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertIn("общение и обучение", third)
         self.assertIn("путешествия и мировоззрение", third)
 
+    def test_same_aspect_varies_with_different_house_topics(self):
+        base = {
+            "planet1_key": "venus", "planet2_key": "mars",
+            "planet1": "Венера", "planet2": "Марс", "aspect": "секстиль",
+            "exact_at": "12.01.2027 14:30", "house1": 2, "house2": 2,
+        }
+        first = adapt_period_timeline(
+            "Телец", self.start, self.end,
+            {"exact_aspect_events": [base]},
+        )[0]["interpretation"]
+        other_topic = dict(base, house1=5, house2=5)
+        second = adapt_period_timeline(
+            "Телец", self.start, self.end,
+            {"exact_aspect_events": [other_topic]},
+        )[0]["interpretation"]
+        self.assertNotEqual(first, second)
+
     def test_exact_ingress_maps_house_topic(self):
         timeline = {
             "exact_planet_ingresses": [{
