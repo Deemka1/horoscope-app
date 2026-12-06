@@ -72,6 +72,7 @@ def build_forecast_preview(as_of_date, fallback_dataset):
                 period_end=period_end.isoformat(),
                 events=events,
                 fallback=_fallback_for(fallback_dataset, sign_key, source_period),
+                max_events={"day": 1, "week": 2, "month": 3}[composer_period],
             )
             forecasts.append(forecast)
 

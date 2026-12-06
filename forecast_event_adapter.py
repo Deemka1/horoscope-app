@@ -6,12 +6,7 @@ positions, infer stations, or manufacture event dates.
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from astro_interpretations import (
-    ASPECT_INTERPRETATIONS,
-    describe_planet_theme,
-    format_house_topics,
-)
-from astro_engine import SIGN_HOUSE_TOPICS
+from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
 PLANET_PRIORITY = {
@@ -57,15 +52,26 @@ def _priority(planet_keys, event_type):
 
 
 def _aspect_interpretation(event):
-    first_key, second_key = event["planet1_key"], event["planet2_key"]
     first_topic = SIGN_HOUSE_TOPICS[event["house1"] - 1]
     second_topic = SIGN_HOUSE_TOPICS[event["house2"] - 1]
-    return (
-        f'Взаимодействие {describe_planet_theme(event["planet1"], first_key)} и '
-        f'{describe_planet_theme(event["planet2"], second_key)}. '
-        f'{ASPECT_INTERPRETATIONS[event["aspect"]]} '
-        f'В общем прогнозе акцент на сферах: {format_house_topics(first_topic, second_topic)}.'
+    planet_pair = f'{event["planet1"]} и {event["planet2"]}'
+    aspect_copy = {
+        "соединение": "Темы усиливают друг друга.",
+        "секстиль": "Есть шанс договориться и действовать сообща.",
+        "квадрат": "Напряжение лучше снять гибким решением.",
+        "трин": "Действовать будет легче, но результат требует участия.",
+        "оппозиция": "Ищи баланс между двумя разными потребностями.",
+    }[event["aspect"]]
+    if first_topic == second_topic:
+        house_phrase = f'сосредоточен на теме «{first_topic}»'
+    else:
+        house_phrase = f'связывает темы «{first_topic}» и «{second_topic}»'
+    # A single sign-specific sentence keeps the solar-house context while
+    # avoiding the generic, repeated planet-theme paragraphs in every forecast.
+    interpretation = (
+        f'{planet_pair}: {event["aspect"]} {house_phrase}. {aspect_copy}'
     )
+    return compact_forecast_copy(interpretation, 190)
 
 
 def adapt_period_timeline(sign, period_start, period_end, timeline):
@@ -115,7 +121,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "title": (
                 f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
             ),
-            "interpretation": interpretation,
+            "interpretation": compact_forecast_copy(interpretation, 190),
             "priority": _priority((item["planet_key"],), "exact_ingress"),
         })
 
@@ -129,7 +135,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "event_type": "sampled_aspect_window",
             "date": closest_date,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
-            "interpretation": item["interpretation"],
+            "interpretation": _aspect_interpretation(item),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]),
                 "sampled_aspect_window",
@@ -149,13 +155,33 @@ def adapt_period_timeline(sign, period_start, period_end, timeline):
             "event_type": "exact_station",
             "date": date_value,
             "title": f'{item["planet"]}: {direction_ru}',
-            "interpretation": (
+            "interpretation": compact_forecast_copy(
                 f'Изменение направления движения {item["planet"]} обращает внимание '
                 f'на тему «{house_topic}». Это астрономический поворот цикла, '
-                f'а практический эффект зависит от твоих решений и обстоятельств.'
+                f'а практический эффект зависит от твоих решений и обстоятельств.',
+                190,
             ),
             "priority": _priority((planet_key,), "exact_station"),
         })
+
+    # A sampled aspect window and a refined exact aspect can describe the same
+    # conjunction on the same local date. Keep the exact event as the canonical
+    # source; do not narrate the same sky event twice.
+    exact_aspects = {
+        (
+            item["title"],
+            item["date"][:10],
+        )
+        for item in events
+        if item["event_type"] == "exact_aspect"
+    }
+    events = [
+        item for item in events
+        if not (
+            item["event_type"] == "sampled_aspect_window"
+            and (item["title"], item["date"][:10]) in exact_aspects
+        )
+    ]
 
     source_ids = [item["source_id"] for item in events]
     if len(source_ids) != len(set(source_ids)):

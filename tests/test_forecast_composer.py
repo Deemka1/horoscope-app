@@ -56,7 +56,9 @@ class ForecastComposerTests(unittest.TestCase):
 
     def test_sampled_event_is_not_mislabelled_as_exact(self):
         result = self.compose([event("sampled", "sampled_aspect_window")])
-        self.assertIn("расчётных срезах", result["overview"])
+        self.assertIn("По дневным срезам прослеживается", result["overview"])
+        self.assertNotIn("отмечен аспект", result["overview"])
+        self.assertNotIn("заметен в расчётных срезах", result["overview"])
         self.assertNotIn("точное событие", result["overview"])
 
     def test_duplicate_source_ids_are_rejected(self):
@@ -73,6 +75,30 @@ class ForecastComposerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "interpretation"):
             self.compose([item])
 
+
+    def test_month_events_are_distributed_across_the_period(self):
+        events = [
+            event("early-strong", date="2027-01-02", priority=20),
+            event("early-next", date="2027-01-08", priority=19),
+            event("middle", date="2027-01-16", priority=10),
+            event("late", date="2027-01-28", priority=8),
+        ]
+        result = self.compose(events)
+        self.assertEqual(
+            [item["source_id"] for item in result["source_events"]],
+            ["early-strong", "middle", "late"],
+        )
+
+    def test_event_distribution_fills_empty_buckets_by_priority(self):
+        events = [
+            event("first", date="2027-01-02", priority=20),
+            event("second", date="2027-01-03", priority=10),
+        ]
+        result = self.compose(events)
+        self.assertEqual(
+            [item["source_id"] for item in result["source_events"]],
+            ["first", "second"],
+        )
 
     def test_exact_station_is_not_labelled_as_an_aspect_or_ingress(self):
         station = event("mercury-station", "exact_station")

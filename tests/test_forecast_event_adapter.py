@@ -24,6 +24,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(result[0]["event_type"], "exact_aspect")
         self.assertEqual(result[0]["date"], "2027-01-12T14:30+03:00")
         self.assertIn("деньги и личные ресурсы", result[0]["interpretation"])
+        self.assertLessEqual(len(result[0]["interpretation"]), 190)
         self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
 
     def test_exact_ingress_maps_house_topic(self):
@@ -45,12 +46,15 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 "planet1_key": "sun", "planet2_key": "saturn",
                 "planet1": "Солнце", "planet2": "Сатурн", "aspect": "квадрат",
                 "closest_date": "18.01",
+                "house1": 2, "house2": 7,
                 "interpretation": "Аспект заметен в дневных срезах.",
             }]
         }
         result = adapt_period_timeline("Телец", self.start, self.end, timeline)
         self.assertEqual(result[0]["event_type"], "sampled_aspect_window")
         self.assertEqual(result[0]["date"], "2027-01-18")
+        self.assertIn("деньги и личные ресурсы", result[0]["interpretation"])
+        self.assertLessEqual(len(result[0]["interpretation"]), 190)
 
     def test_sampled_date_resolves_across_new_year(self):
         timeline = {
@@ -58,6 +62,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 "planet1_key": "sun", "planet2_key": "saturn",
                 "planet1": "Солнце", "planet2": "Сатурн", "aspect": "трин",
                 "closest_date": "02.01",
+                "house1": 2, "house2": 7,
                 "interpretation": "Постепенное сближение.",
             }]
         }
@@ -73,6 +78,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 "planet1_key": "sun", "planet2_key": "saturn",
                 "planet1": "Солнце", "planet2": "Сатурн", "aspect": "соединение",
                 "closest_date": "29.02",
+                "house1": 2, "house2": 7,
                 "interpretation": "Аспект заметен в дневных срезах.",
             }]
         }
@@ -127,6 +133,27 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(result["composition"], "transit_driven")
         self.assertEqual(result["source_events"][0]["event_type"], "exact_ingress")
         self.assertIn("общение и обучение", result["overview"])
+
+
+    def test_exact_aspect_suppresses_same_day_sampled_duplicate(self):
+        exact = {
+            "planet1_key": "sun", "planet2_key": "moon",
+            "planet1": "Солнце", "planet2": "Луна", "aspect": "квадрат",
+            "exact_at": "15.01.2027 23:35", "house1": 10, "house2": 1,
+        }
+        sampled = {
+            "planet1_key": "sun", "planet2_key": "moon",
+            "planet1": "Солнце", "planet2": "Луна", "aspect": "квадрат",
+            "closest_date": "15.01",
+                "house1": 2, "house2": 7,
+            "interpretation": "Аспект заметен в расчётных срезах.",
+        }
+        result = adapt_period_timeline("Овен", self.start, self.end, {
+            "exact_aspect_events": [exact],
+            "aspect_events": [sampled],
+        })
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["event_type"], "exact_aspect")
 
     def test_duplicate_source_events_are_rejected(self):
         event = {

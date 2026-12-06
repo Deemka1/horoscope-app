@@ -57,19 +57,19 @@ def _event_copy(event: dict) -> str:
     title = event["title"]
     interpretation = event["interpretation"]
     event_date = event["date"]
-    display_date = date.fromisoformat(event_date[:10]).strftime("%d.%m.%Y")
-    if len(event_date) > 10:
-        display_date += event_date[10:].replace("T", " ")
+    # The full timestamp and event title remain in source_events for traceability.
+    # In the reader-facing overview, use a short date and avoid repeating the
+    # same planet pair twice (the interpretation already names the aspect).
+    event_day = date.fromisoformat(event_date[:10])
+    display_date = event_day.strftime("%d.%m")
     if event_type == "exact_aspect":
-        return f'{title} — точное событие {display_date}. {interpretation}'
+        return f'{display_date}: {interpretation}'
     if event_type == "exact_ingress":
-        return f'{title} — переход планеты {display_date}. {interpretation}'
+        return f'{display_date}: {title}. {interpretation}'
     if event_type == "exact_station":
-        return f'{title} {display_date}. {interpretation}'
-    return (
-        f'{title} заметен в расчётных срезах периода; ближайшая отмеченная дата — '
-        f'{display_date}. {interpretation}'
-    )
+        # Preserve the full date for a rare cycle-direction change.
+        return f'{title} {event_day.strftime("%d.%m.%Y")}. {interpretation}'
+    return f'{display_date}: По дневным срезам прослеживается такая динамика: {interpretation}'
 
 
 def compose_forecast(
@@ -112,10 +112,42 @@ def compose_forecast(
         event for event in validated
         if period_start <= event["date"][:10] <= period_end
     ]
-    selected = sorted(
+    ranked = sorted(
         in_range,
         key=lambda item: (-item["priority"], item["date"], item["source_id"]),
-    )[:max_events]
+    )
+
+    # Spread multi-event forecasts across the period instead of taking only
+    # the earliest high-priority events. Each equal date bucket contributes
+    # its strongest event; remaining slots are filled by overall priority.
+    start_day = date.fromisoformat(period_start)
+    end_day = date.fromisoformat(period_end)
+    period_days = (end_day - start_day).days + 1
+    bucket_winners = []
+    used_ids = set()
+    if max_events > 1 and period_days > 1:
+        buckets = [[] for _ in range(max_events)]
+        for item in ranked:
+            event_day = date.fromisoformat(item["date"][:10])
+            bucket_index = min(
+                max_events - 1,
+                ((event_day - start_day).days * max_events) // period_days,
+            )
+            buckets[bucket_index].append(item)
+        for bucket in buckets:
+            if bucket:
+                winner = bucket[0]
+                bucket_winners.append(winner)
+                used_ids.add(winner["source_id"])
+
+    selected = bucket_winners[:max_events]
+    for item in ranked:
+        if len(selected) >= max_events:
+            break
+        if item["source_id"] not in used_ids:
+            selected.append(item)
+            used_ids.add(item["source_id"])
+    selected.sort(key=lambda item: (item["date"], item["source_id"]))
 
     if not selected:
         return {
