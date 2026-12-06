@@ -95,7 +95,8 @@ def build_forecast_preview(as_of_date, fallback_dataset, copy_overrides=None):
             ]
             timeline = build_period_timeline(sign, sample_dates, astro_samples)
             events = adapt_period_timeline(
-                SIGN_RU[sign], period_start, period_end, timeline
+                SIGN_RU[sign], period_start, period_end, timeline,
+                period=composer_period,
             )
             forecast = compose_forecast(
                 sign=SIGN_RU[sign],
