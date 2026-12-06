@@ -111,7 +111,7 @@ jobs:
           assert "PLANET_THEMES[first_key].capitalize()} и {PLANET_THEMES[second_key]" not in generator, "Old flattened transit wording must not return"
           assert "PLANET_THEMES[planet1_key]} и {PLANET_THEMES[planet2_key]" not in generator, "Old flattened timeline wording must not return"
           all_copy = json.dumps(data, ensure_ascii=False).lower()
-          for fragment in ("sooner than you think", "здоровье твой", "тело твой"):
+          for fragment in ("sooner than you think", "здоровье твой", "тело твой", "создавай её сами"):
               assert fragment not in all_copy, f"Unreviewed phrase found: {fragment}"
           assert not re.search(r"\b(?:вы|ваш|ваша|ваши|вашей|вашего|вашему|вашим)\b", all_copy), "Formal pronoun found in informal ASTRO copy"
           assert not re.search(r"\b(?:ты|твой|твоя|твои|твоей|твоего|тебе|тебя)\s+[а-яё]+(?:йте|итесь|ите)\b", all_copy), "Mixed informal pronoun and formal verb found"
