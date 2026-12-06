@@ -32,31 +32,36 @@
                 
                 <div id="dailyHomeBrief" aria-live="polite"></div>
 
-                <details class="sign-picker-panel" id="signPickerPanel">
-                    <summary class="sign-picker-summary">
-                        <span id="signPickerSummaryLabel">Выбери солнечный знак</span>
-                        <span class="sign-picker-summary-action">Выбрать знак <span aria-hidden="true">⌄</span></span>
+                <details class="general-forecast-panel" id="generalForecastPanel">
+                    <summary class="general-forecast-summary">
+                        <span>Общий прогноз по знаку</span>
+                        <span class="general-forecast-action">Открыть <span aria-hidden="true">⌄</span></span>
                     </summary>
-                    <div class="sign-picker-content">
-                        <div class="sign-picker-heading"><span>ОБЩИЙ ПРОГНОЗ</span><h2>Выбери свой знак</h2><p>Знак можно изменить в любой момент.</p></div>
-                        <div class="signs-grid" aria-label="Выбор солнечного знака">
-                    <button class="sign-card" data-sign="aries"><span class="sign-name">Овен</span></button>
-                    <button class="sign-card" data-sign="taurus"><span class="sign-name">Телец</span></button>
-                    <button class="sign-card" data-sign="gemini"><span class="sign-name">Близнецы</span></button>
-                    <button class="sign-card" data-sign="cancer"><span class="sign-name">Рак</span></button>
-                    <button class="sign-card" data-sign="leo"><span class="sign-name">Лев</span></button>
-                    <button class="sign-card" data-sign="virgo"><span class="sign-name">Дева</span></button>
-                    <button class="sign-card" data-sign="libra"><span class="sign-name">Весы</span></button>
-                    <button class="sign-card" data-sign="scorpio"><span class="sign-name">Скорпион</span></button>
-                    <button class="sign-card" data-sign="sagittarius"><span class="sign-name">Стрелец</span></button>
-                    <button class="sign-card" data-sign="capricorn"><span class="sign-name">Козерог</span></button>
-                    <button class="sign-card" data-sign="aquarius"><span class="sign-name">Водолей</span></button>
-                    <button class="sign-card" data-sign="pisces"><span class="sign-name">Рыбы</span></button>
+                    <details class="sign-picker-panel" id="signPickerPanel">
+                        <summary class="sign-picker-summary">
+                            <span id="signPickerSummaryLabel">Выбери солнечный знак</span>
+                            <span class="sign-picker-summary-action">Выбрать знак <span aria-hidden="true">⌄</span></span>
+                        </summary>
+                        <div class="sign-picker-content">
+                            <div class="sign-picker-heading"><span>ОБЩИЙ ПРОГНОЗ</span><h2>Выбери свой знак</h2><p>Знак можно изменить в любой момент.</p></div>
+                            <div class="signs-grid" aria-label="Выбор солнечного знака">
+                        <button class="sign-card" data-sign="aries"><span class="sign-name">Овен</span></button>
+                        <button class="sign-card" data-sign="taurus"><span class="sign-name">Телец</span></button>
+                        <button class="sign-card" data-sign="gemini"><span class="sign-name">Близнецы</span></button>
+                        <button class="sign-card" data-sign="cancer"><span class="sign-name">Рак</span></button>
+                        <button class="sign-card" data-sign="leo"><span class="sign-name">Лев</span></button>
+                        <button class="sign-card" data-sign="virgo"><span class="sign-name">Дева</span></button>
+                        <button class="sign-card" data-sign="libra"><span class="sign-name">Весы</span></button>
+                        <button class="sign-card" data-sign="scorpio"><span class="sign-name">Скорпион</span></button>
+                        <button class="sign-card" data-sign="sagittarius"><span class="sign-name">Стрелец</span></button>
+                        <button class="sign-card" data-sign="capricorn"><span class="sign-name">Козерог</span></button>
+                        <button class="sign-card" data-sign="aquarius"><span class="sign-name">Водолей</span></button>
+                        <button class="sign-card" data-sign="pisces"><span class="sign-name">Рыбы</span></button>
+                            </div>
                         </div>
-                    </div>
+                    </details>
+                    <div id="forecastContainer"></div>
                 </details>
-                
-                <div id="forecastContainer"></div>
 
                 <section class="natal-entry-card" aria-labelledby="natalEntryTitle">
                     <div class="natal-entry-copy">
@@ -171,8 +176,8 @@
 
             <div class="screen" id="screen-about">
 <div class="screen-header">
-                    <h1 class="screen-title">О сервисе</h1>
-                    <p class="screen-subtitle">Как это работает</p>
+                    <h1 class="screen-title">Ещё</h1>
+                    <p class="screen-subtitle">Дополнительные возможности ASTRO</p>
                 </div>
                 
                 <section class="about-section synastry-entry"><h2 class="about-title">Совместимость</h2><p class="about-text">Сравни две натальные карты: увидь темы притяжения, общения, эмоциональной близости и возможных различий.</p><button type="button" class="primary-btn" onclick="openCompatibilityScreen()">Рассчитать совместимость</button></section>
@@ -258,7 +263,7 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.12.05.1"></script>
+    <script src="app.js?v=2026.12.06.2"></script>
     <script src="pwa-install.js?v=1"></script>
 </body>
 </html>
