@@ -211,6 +211,8 @@ jobs:
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
           grep -q "app.js?v=2026.12.06.2" index.html
+          grep -q "styles.css?v=2026.12.06.1" sw.js
+          grep -q "app.js?v=2026.12.06.2" sw.js
           grep -q "styles.css?v=2026.12.06.1" index.html
           grep -q "Например, Москва" index.html
           grep -q "https://t.me/astro_facts_bot" index.html
