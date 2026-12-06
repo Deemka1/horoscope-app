@@ -106,7 +106,7 @@ try {
   }
   await page.locator('.natal-form-submit #consentCheckbox').waitFor();
   await page.locator('#calcBtn').click();
-  await page.getByText('Подтвердите согласие на обработку данных').waitFor();
+  await page.getByText('Подтверди согласие на обработку данных', { exact: true }).waitFor();
   console.log('BROWSER_NAVIGATION_AND_CONSENT_OK');
 
   // A returning visitor should see their last selected solar sign immediately.
@@ -261,6 +261,7 @@ try {
   const ownChartValue = await page.locator('#synastryOwnChart option').evaluateAll(options => options.find(option => option.value)?.value || '');
   if (!ownChartValue) throw new Error('Compatibility screen has no saved natal chart to compare');
   await page.locator('#synastryOwnChart').selectOption(ownChartValue);
+  await page.locator('#synastryConsent').check();
   await page.locator('#synastryCity').fill('Helsinki');
   await page.locator('#synastryCitySearch').click();
   await page.locator('#synastryCityOptions .city-option').first().waitFor({ timeout: 30000 });
@@ -325,7 +326,9 @@ try {
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#screen-horoscope.active').waitFor();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
-  await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor();
+  const sphereDetails = page.locator('#dailyHomeBrief details.daily-home-progressive');
+  await sphereDetails.locator('summary').click();
+  await page.locator('#dailyHomeBrief .daily-home-sphere').first().waitFor({ state: 'visible' });
   const sphereCount = await page.locator('#dailyHomeBrief .daily-home-sphere').count();
   if (sphereCount !== 4) throw new Error(`Today screen rendered ${sphereCount} life spheres instead of 4`);
   await page.locator('#dailyHomeShareBtn').waitFor();
