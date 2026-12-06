@@ -81,6 +81,8 @@ jobs:
           PY
       - name: Check horoscope generator syntax
         run: python -m py_compile generate.py
+      - name: Test forecast voice normalization
+        run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Check forecast copy length and language
         run: |
           python - <<'PY'
