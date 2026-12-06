@@ -84,10 +84,12 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
     if event_type == "exact_aspect":
         return f'{temporal_prefix}{display_date}: {interpretation}'
     if event_type == "exact_ingress":
-        return f'{temporal_prefix}{display_date}: {title}. {interpretation}'
+        # The interpretation already names the planet and sign change; avoid
+        # repeating the title so the compact focus can retain its house topic.
+        return f'{temporal_prefix}{display_date}: {interpretation}'
     if event_type == "exact_station":
         # Preserve the full date for a rare cycle-direction change.
-        return f'{temporal_prefix}{title} {event_day.strftime("%d.%m.%Y")}. {interpretation}'
+        return f'{temporal_prefix}{interpretation}'
     # A sampled window gives an approximate closest date, not an exact event time.
     if position:
         return f'Около {display_date}, {position.lower()}: {interpretation}'
