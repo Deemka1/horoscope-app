@@ -72,6 +72,12 @@ def build_promoted_dataset(
                 raise ValueError(
                     f"Forecast {item['sign']}.{item['period']} has empty {source_field}"
                 )
+            limit = {"overview": 175, "recommendation": 175, "caution": 145}[source_field]
+            if len(value.strip()) > limit:
+                raise ValueError(
+                    f"Forecast {item['sign']}.{item['period']}.{source_field} "
+                    f"exceeds production limit of {limit} characters: {len(value.strip())}"
+                )
             target[target_field] = value.strip()
             counts["fields"] += 1
         counts["forecasts"] += 1
