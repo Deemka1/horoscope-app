@@ -9,6 +9,7 @@ on:
       - "astro_interpretations.py"
       - "forecast_composer.py"
       - "forecast_preview.py"
+      - "forecast_copy_candidates.json"
       - "forecast_archive.py"
       - "forecast_archive_pipeline.py"
       - "forecast_approval.py"
@@ -199,6 +200,37 @@ jobs:
             /tmp/forecast-preview.json
             /tmp/forecast-review.md
             /tmp/forecast-approval.json
+          retention-days: 14
+      - name: Build non-publishing preview with targeted copy candidates
+        run: |
+          python forecast_preview.py \
+            --as-of 2026-12-07 \
+            --copy-overrides forecast_copy_candidates.json \
+            --output /tmp/forecast-copy-candidates-preview.json
+          python forecast_review.py \
+            --input /tmp/forecast-copy-candidates-preview.json \
+            --report /tmp/forecast-copy-candidates-review.md \
+            --approval-template /tmp/forecast-copy-candidates-approval.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          preview = json.loads(Path("/tmp/forecast-copy-candidates-preview.json").read_text(encoding="utf-8"))
+          assert preview["forecast_count"] == 36
+          manifest = json.loads(Path("/tmp/forecast-copy-candidates-approval.json").read_text(encoding="utf-8"))
+          assert manifest["status"] == "pending"
+          assert len(manifest["forecasts"]) == 36
+          assert all(not item["approved"] for item in manifest["forecasts"].values())
+          print("EDITORIAL_COPY_CANDIDATE_PREVIEW_OK")
+          PY
+      - name: Upload separate editorial copy candidate review pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-copy-candidates-2026-12-07
+          path: |
+            /tmp/forecast-copy-candidates-preview.json
+            /tmp/forecast-copy-candidates-review.md
+            /tmp/forecast-copy-candidates-approval.json
           retention-days: 14
       - name: Exercise archive staging with the real 36-forecast preview
         run: |
