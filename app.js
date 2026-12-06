@@ -562,30 +562,6 @@ function renderDailyHomeBrief() {
     });
 }
 
-function renderDailyHomeSpherePreview(data) {
-    const definitions = [
-        { title: 'Отношения', subtitle: 'Близость и партнёрство', houses: [5, 7, 8] },
-        { title: 'Карьера', subtitle: 'Работа и профессиональные цели', houses: [6, 10, 11] },
-        { title: 'Деньги', subtitle: 'Ресурсы и общие финансы', houses: [2, 8, 10] },
-        { title: 'Энергия', subtitle: 'Ритм и восстановление', houses: [1, 6, 12] }
-    ];
-    const events = data && Array.isArray(data.events) ? data.events : [];
-    return '<section class="daily-home-spheres"><div class="daily-home-section-heading"><span>ЧЕТЫРЕ СФЕРЫ</span><h3>Где сегодня сосредоточено внимание</h3></div><div class="daily-home-sphere-grid">' +
-        definitions.map(sphere => {
-            const matches = events.filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)));
-            const first = matches.find(event => event.interpretation) || matches[0];
-            const reading = first && first.interpretation ? first.interpretation : {};
-            const detail = first ? (reading.title || [first.transitPlanet, first.aspect, first.natalPlanet].filter(Boolean).join(' · ') || 'Тема натальной карты') :
-                'В выбранных домах нет выделенных аспектов в заданных орбисах';
-            return '<article class="daily-home-sphere"><div class="daily-home-sphere-top"><strong>' + sphere.title +
-                '</strong><span>' + matches.length + ' ' + (matches.length === 1 ? 'тема' : matches.length > 1 && matches.length < 5 ? 'темы' : 'тем') +
-                '</span></div><p>' + sphere.subtitle + '</p><h4>' + escapeHtml(detail) + '</h4>' +
-                (first && reading.meaning ? '<p class="daily-home-sphere-meaning">' + escapeHtml(reading.meaning) + '</p>' :
-                    '<p class="daily-home-sphere-meaning">' + (matches.length ? 'Транзитная тема выделена в расчёте.' : 'Это не означает, что сфера не важна или в ней ничего не происходит.') + '</p>') +
-                '</article>';
-        }).join('') + '</div></section>';
-}
-
 function renderDailyHomeNextEvent(data) {
     const events = data && Array.isArray(data.events) ? data.events : [];
     const now = Date.now();
@@ -621,7 +597,7 @@ function renderDailyHomeForecast(data, place) {
         '</article>' : '<p class="daily-home-muted">На сегодня нет выделенных аспектов в заданных орбисах. Это не означает, что день будет пустым или лишённым возможностей.</p>';
     return '<section class="daily-home-personal"><div class="daily-home-topline"><span class="daily-home-kicker">ТВОЙ ЛИЧНЫЙ ПРОГНОЗ</span><span>' +
         escapeHtml(date) + '</span></div><p class="daily-home-chart">По натальной карте · ' + escapeHtml(place) + '</p><h2>' +
-        escapeHtml(headline) + '</h2><p class="daily-home-overview">' + escapeHtml(overview) + '</p>' + focus + advice + eventHtml + '<details class="daily-home-progressive"><summary>Ближайшее событие и четыре сферы</summary>' + renderDailyHomeNextEvent(data) + renderDailyHomeSpherePreview(data) + '</details>' +
+        escapeHtml(headline) + '</h2><p class="daily-home-overview">' + escapeHtml(overview) + '</p>' + focus + advice + eventHtml + '<details class="daily-home-progressive"><summary>Ближайшее событие</summary>' + renderDailyHomeNextEvent(data) + '</details>' +
         '<div class="daily-home-actions"><button type="button" class="primary-btn" id="dailyHomeSpheresBtn">Подробно по сферам</button>' +
         '<button type="button" class="daily-home-secondary" id="dailyHomeHistoryBtn">История прогнозов</button>' +
         '<button type="button" class="share-card-btn" id="dailyHomeShareBtn">Поделиться личным прогнозом</button></div>' +
