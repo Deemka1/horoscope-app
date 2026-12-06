@@ -26,6 +26,7 @@ on:
       - "offline.html"
       - "icon.svg"
       - ".github/workflows/test_frontend.yml"
+      - ".github/workflows/forecast_archive_offsite_backup.yml"
       - ".github/workflows/daily_update.yml"
       - "tests/test_forecast_period_indexing.py"
       - "tests/test_forecast_templates.py"
@@ -57,6 +58,32 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check off-site archive backup safety contract
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          workflow = Path(".github/workflows/forecast_archive_offsite_backup.yml").read_text(encoding="utf-8")
+          required = [
+              "workflow_dispatch:",
+              'cron: "17 3 * * 0"',
+              "R2_ACCOUNT_ID",
+              "R2_ACCESS_KEY_ID",
+              "R2_SECRET_ACCESS_KEY",
+              "R2_BUCKET",
+              "forecast_archive.json",
+              "sha256sum",
+              "manifest.json",
+              "astro-forecast-archive/",
+              "if: steps.prerequisites.outputs.ready == 'true'",
+              "if: steps.prerequisites.outputs.ready == 'true' && steps.archive.outputs.exists == 'true'",
+          ]
+          missing = [item for item in required if item not in workflow]
+          assert not missing, "Off-site backup safety contract missing: " + ", ".join(missing)
+          assert "aws s3 rm" not in workflow, "Backup workflow must never delete historical backups"
+          assert "forecast_archive_pipeline.py" not in workflow, "Backup workflow must not create or publish forecasts"
+          print("OFFSITE_ARCHIVE_BACKUP_SAFETY_OK")
+          PY
       - name: Check JavaScript syntax
         run: |
           node --check app.js
