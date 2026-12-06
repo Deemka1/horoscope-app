@@ -1,0 +1,193 @@
+"""Safe, explicit staging writer for composed forecast previews.
+
+Dry-run is the default. Writing requires the explicit --write flag and a
+separate archive path. This module is not connected to any scheduled workflow.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+from forecast_archive import (
+    VALID_PERIODS,
+    VALID_SIGNS,
+    append_forecasts,
+    forecast_key,
+    validate_forecast,
+)
+
+VALID_EVENT_TYPES = {
+    "exact_aspect",
+    "exact_ingress",
+    "exact_station",
+    "sampled_aspect_window",
+}
+VALID_COMPOSITIONS = {"transit_driven", "reviewed_fallback"}
+PROTECTED_FILENAMES = {"horoscope.json", "monthly_forecasts.json"}
+
+
+def validate_preview(preview: dict[str, Any]) -> list[dict[str, Any]]:
+    """Validate a complete 12-sign × 3-period preview before it can be archived."""
+    if not isinstance(preview, dict) or preview.get("schema_version") != 1:
+        raise ValueError("Unsupported or malformed forecast preview schema")
+    try:
+        date.fromisoformat(preview.get("as_of_date", ""))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Preview as_of_date must use YYYY-MM-DD") from exc
+
+    forecasts = preview.get("forecasts")
+    if not isinstance(forecasts, list) or preview.get("forecast_count") != len(forecasts):
+        raise ValueError("Preview forecast_count does not match its forecasts list")
+    if len(forecasts) != len(VALID_SIGNS) * len(VALID_PERIODS):
+        raise ValueError("Preview must contain exactly 36 forecasts")
+
+    expected = {(sign, period) for sign in VALID_SIGNS for period in VALID_PERIODS}
+    actual = set()
+    keys = set()
+    for item in forecasts:
+        forecast = validate_forecast(item)
+        sign, period = forecast["sign"], forecast["period"]
+        pair = (sign, period)
+        if pair not in expected or pair in actual:
+            raise ValueError(f"Unexpected or duplicate sign/period pair: {pair}")
+        actual.add(pair)
+
+        key = forecast_key(forecast)
+        if key in keys:
+            raise ValueError(f"Duplicate forecast identity: {key}")
+        keys.add(key)
+
+        if forecast.get("composition") not in VALID_COMPOSITIONS:
+            raise ValueError(f"{key}: unsupported composition type")
+        start = date.fromisoformat(forecast["period_start"])
+        end = date.fromisoformat(forecast["period_end"])
+        for event in forecast["source_events"]:
+            if event.get("event_type") not in VALID_EVENT_TYPES:
+                raise ValueError(f"{key}: unsupported source event type")
+            event_date = event.get("date")
+            if not isinstance(event_date, str):
+                raise ValueError(f"{key}: source event date must be a string")
+            try:
+                event_day = date.fromisoformat(event_date[:10])
+            except ValueError as exc:
+                raise ValueError(f"{key}: invalid source event date {event_date!r}") from exc
+            if not start <= event_day <= end:
+                raise ValueError(f"{key}: source event date is outside forecast period")
+
+    if actual != expected:
+        missing = sorted(expected - actual)
+        raise ValueError(f"Preview is missing sign/period pairs: {missing}")
+    return forecasts
+
+
+def _validate_metadata(generated_at: str, engine_version: str, editorial_version: str) -> None:
+    for name, value in (
+        ("generated_at", generated_at),
+        ("engine_version", engine_version),
+        ("editorial_version", editorial_version),
+    ):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{name} must be a non-empty string")
+    try:
+        timestamp = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("generated_at must be an ISO 8601 timestamp") from exc
+    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+        raise ValueError("generated_at must include a timezone offset")
+
+
+def inspect_archive_target(path: str | Path, forecasts: list[dict[str, Any]]) -> dict[str, Any]:
+    """Check archive schema and identity conflicts without writing any files."""
+    archive_path = Path(path)
+    if archive_path.name in PROTECTED_FILENAMES:
+        raise ValueError(f"Refusing to use protected production file: {archive_path.name}")
+
+    if archive_path.exists():
+        try:
+            archive = json.loads(archive_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError("Existing archive cannot be read as valid JSON") from exc
+        if (
+            not isinstance(archive, dict)
+            or archive.get("schema_version") != 1
+            or not isinstance(archive.get("records"), dict)
+        ):
+            raise ValueError("Unsupported or malformed existing forecast archive")
+        existing_keys = set(archive["records"])
+    else:
+        existing_keys = set()
+
+    incoming_keys = [forecast_key(item) for item in forecasts]
+    conflicts = sorted(existing_keys.intersection(incoming_keys))
+    if conflicts:
+        raise ValueError(
+            "Immutable forecast identities already exist in archive: "
+            + ", ".join(conflicts)
+        )
+    return {
+        "archive_path": str(archive_path),
+        "archive_exists": archive_path.exists(),
+        "existing_records": len(existing_keys),
+        "incoming_records": len(forecasts),
+        "resulting_records": len(existing_keys) + len(forecasts),
+    }
+
+
+def archive_preview(
+    preview: dict[str, Any],
+    archive_path: str | Path,
+    *,
+    generated_at: str,
+    engine_version: str,
+    editorial_version: str,
+    write: bool = False,
+) -> dict[str, Any]:
+    """Validate and inspect a preview; append only when write=True is explicit."""
+    _validate_metadata(generated_at, engine_version, editorial_version)
+    forecasts = validate_preview(preview)
+    plan = inspect_archive_target(archive_path, forecasts)
+
+    if not write:
+        return {"mode": "dry_run", **plan}
+
+    result = append_forecasts(
+        archive_path,
+        forecasts,
+        generated_at=generated_at,
+        engine_version=engine_version,
+        editorial_version=editorial_version,
+    )
+    return {"mode": "write", **plan, **result}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, help="Non-publishing forecast preview JSON")
+    parser.add_argument("--archive", required=True, help="Separate archive JSON path")
+    parser.add_argument("--generated-at", required=True, help="ISO 8601 timestamp with timezone")
+    parser.add_argument("--engine-version", required=True)
+    parser.add_argument("--editorial-version", required=True)
+    parser.add_argument(
+        "--write",
+        action="store_true",
+        help="Explicitly append to the archive. Without this flag, the command is dry-run only.",
+    )
+    args = parser.parse_args()
+
+    preview = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    result = archive_preview(
+        preview,
+        args.archive,
+        generated_at=args.generated_at,
+        engine_version=args.engine_version,
+        editorial_version=args.editorial_version,
+        write=args.write,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
