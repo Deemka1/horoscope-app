@@ -180,7 +180,9 @@ def compose_forecast(
             "composition": "reviewed_fallback",
         }
 
-    event_summaries = [\n        _event_copy(event, period, period_start, period_end) for event in selected\n    ]
+    event_summaries = [
+        _event_copy(event, period, period_start, period_end) for event in selected
+    ]
     overview = f'{required_fallback["overview"]} {event_summaries[0]}'
     if len(event_summaries) > 1:
         overview += " " + " ".join(event_summaries[1:])
