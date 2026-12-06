@@ -17,6 +17,7 @@ def load_normalizer():
         if isinstance(node, ast.FunctionDef) and node.name == "normalize_forecast_voice"
     )
     isolated = ast.Module(body=[ast.Import(names=[ast.alias(name="re")]), function], type_ignores=[])
+    isolated = ast.fix_missing_locations(isolated)
     namespace = {}
     exec(compile(isolated, "generate.py", "exec"), namespace)
     return namespace["normalize_forecast_voice"]
