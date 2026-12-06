@@ -105,12 +105,13 @@ class ForecastArchivePipelineTests(unittest.TestCase):
         data = preview()
         approval, digest = approval_for(data)
         data["forecasts"][0]["overview"] += " Изменённый текст."
+        changed_digest = hashlib.sha256(preview_bytes(data)).hexdigest()
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 archive_preview(
                     data, Path(directory) / "archive.json", **METADATA,
                     write=True, approval=approval,
-                    preview_sha256=digest,
+                    preview_sha256=changed_digest,
                 )
 
     def test_every_forecast_must_be_explicitly_approved(self):
