@@ -65,6 +65,21 @@ class ForecastEventAdapterTests(unittest.TestCase):
         )
         self.assertEqual(result[0]["date"], "2027-01-02")
 
+
+    def test_sampled_date_resolves_on_leap_day(self):
+        timeline = {
+            "aspect_events": [{
+                "planet1_key": "sun", "planet2_key": "saturn",
+                "planet1": "Солнце", "planet2": "Сатурн", "aspect": "соединение",
+                "closest_date": "29.02",
+                "interpretation": "Аспект заметен в дневных срезах.",
+            }]
+        }
+        result = adapt_period_timeline(
+            "Рыбы", date(2028, 2, 1), date(2028, 2, 29), timeline
+        )
+        self.assertEqual(result[0]["date"], "2028-02-29")
+
     def test_station_event_schema_is_supported_without_inventing_missing_events(self):
         empty = adapt_period_timeline("Телец", self.start, self.end, {})
         self.assertEqual(empty, [])
