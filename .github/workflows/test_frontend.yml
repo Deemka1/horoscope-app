@@ -10,6 +10,7 @@ on:
       - "forecast_composer.py"
       - "forecast_preview.py"
       - "forecast_archive.py"
+      - "forecast_archive_pipeline.py"
       - "forecast_event_adapter.py"
       - "horoscope.json"
       - "styles.css"
@@ -29,6 +30,7 @@ on:
       - "tests/test_forecast_composer.py"
       - "tests/test_forecast_preview.py"
       - "tests/test_forecast_archive.py"
+      - "tests/test_forecast_archive_pipeline.py"
       - "tests/test_forecast_event_adapter.py"
       - "tests/test_forecast_voice.py"
       - "monthly_forecasts.json"
@@ -117,9 +119,23 @@ jobs:
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
-        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py
+        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py forecast_archive_pipeline.py
       - name: Test immutable forecast archive
         run: python -m unittest discover -s tests -p 'test_forecast_archive.py'
+      - name: Test dry-run-first archive staging pipeline
+        run: |
+          python -m unittest discover -s tests -p 'test_forecast_archive_pipeline.py'
+          python - <<'PY'
+          from pathlib import Path
+
+          pipeline = Path("forecast_archive_pipeline.py").read_text(encoding="utf-8")
+          daily = Path(".github/workflows/daily_update.yml").read_text(encoding="utf-8")
+          assert 'write: bool = False' in pipeline, "Archive pipeline must default to dry-run"
+          assert 'action="store_true"' in pipeline, "Archive writes must require explicit --write"
+          assert "horoscope.json" in pipeline and "monthly_forecasts.json" in pipeline, "Production JSON files must be protected"
+          assert "forecast_archive_pipeline.py" not in daily, "Archive staging must not be connected to the scheduled publisher"
+          print("FORECAST_ARCHIVE_STAGING_SAFETY_OK")
+          PY
       - name: Test forecast calendar and monthly index boundaries
         run: python tests/test_forecast_period_indexing.py
       - name: Validate monthly editorial pilot schema
