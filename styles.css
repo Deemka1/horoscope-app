@@ -2434,3 +2434,50 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .forecast-card { padding: 14px; }
     .forecast-text { font-size: .92rem; }
 }
+
+
+/* Progressive home: returning users see their personal forecast first. */
+.general-forecast-panel {
+    margin: 0 0 18px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: rgba(255,255,255,.02);
+    overflow: clip;
+}
+.general-forecast-summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-size: .84rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+.general-forecast-summary::-webkit-details-marker { display: none; }
+.general-forecast-summary::marker { content: ''; }
+.general-forecast-action {
+    flex: 0 0 auto;
+    color: var(--gold);
+    font-size: .72rem;
+    font-weight: 500;
+}
+.general-forecast-panel[open] > .general-forecast-summary {
+    border-bottom: 1px solid var(--border);
+}
+.general-forecast-panel[open] > .general-forecast-summary .general-forecast-action span {
+    display: inline-block;
+    transform: rotate(180deg);
+}
+.general-forecast-panel > .sign-picker-panel {
+    margin: 12px 12px 14px;
+}
+.general-forecast-panel > #forecastContainer {
+    padding: 0 12px 2px;
+}
+@media (max-width: 380px) {
+    .general-forecast-summary { padding-inline: 12px; }
+}
