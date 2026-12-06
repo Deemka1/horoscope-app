@@ -34,7 +34,7 @@ class MonthlyEditorialPilotTests(unittest.TestCase):
         self.assertTrue({f"{month:02d}" for month in range(1, 13)}.issubset(months))
         records = [months[f"{month:02d}"] for month in range(1, 11)]
         self.assertEqual(len({record["theme"] for record in records}), 12)
-        self.assertEqual(len({record["overview"] for record in records}), 10)
+        self.assertEqual(len({record["overview"] for record in records}), 12)
         for month, record in zip((f"{month:02d}" for month in range(1, 11)), records):
             with self.subTest(month=month):
                 self.assertGreaterEqual(len(record["overview"]), 300)
