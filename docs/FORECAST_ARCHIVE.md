@@ -115,3 +115,59 @@ The bundle contains the exact archive bytes and a manifest with SHA-256 and reco
 CI tests backup/restore round-trip byte equality, checksum tampering, malformed archives, missing/damaged backups and protected production targets. These tests use temporary directories only.
 
 **Operational limitation:** this is a verified local backup/restore primitive, not an automated off-site backup policy. No real archive currently exists or is seeded by this change. Before production cutover, choose an independent storage destination/retention policy and perform a restore drill from that separate copy.
+
+
+## Off-site backup to Cloudflare R2
+
+A separate GitHub Actions workflow can copy a reviewed archive to Cloudflare R2
+using the S3-compatible API. It runs weekly (Sunday 03:17 UTC) and can also be
+started manually from **Actions → Forecast Archive Off-site Backup → Run workflow**.
+Every run writes to a new UTC timestamped object prefix; it never overwrites an
+older backup. The archive, SHA-256 file and JSON manifest are uploaded together.
+
+### One-time setup
+
+1. In Cloudflare, open **R2 Object Storage** and create a bucket (for example
+   `astro-forecast-backups`). Keep the bucket private.
+2. Create an R2 API token with **Object Read & Write** permission limited to
+   this bucket. Do not use account-wide admin credentials.
+3. In the GitHub repository, open **Settings → Secrets and variables → Actions**
+   and add these repository secrets:
+
+   - `R2_ACCOUNT_ID` — Cloudflare account ID.
+   - `R2_ACCESS_KEY_ID` — access key from the R2 token.
+   - `R2_SECRET_ACCESS_KEY` — secret key from the R2 token.
+   - `R2_BUCKET` — bucket name.
+
+4. After the approved archive `forecast_archive.json` exists in the repository,
+   run the workflow manually once and confirm that all three objects appear in
+   the private bucket under `astro-forecast-archive/<UTC timestamp>/`.
+
+If secrets are not configured, scheduled runs safely skip with a warning;
+manual runs fail with a clear setup error. If the archive file does not exist,
+the workflow skips without uploading anything. No archive is generated,
+approved, or published by this backup workflow.
+
+### Restore drill
+
+Download the three objects from one timestamped folder, then verify the
+checksum before using the existing restore helper:
+
+```bash
+sha256sum --check forecast_archive.json.sha256
+python - <<'PY'
+from forecast_archive_backup import create_backup, restore_backup
+create_backup("forecast_archive.json", "offsite-download.zip")
+restore_backup("offsite-download.zip", "restore/forecast_archive.json")
+PY
+```
+
+Compare the manifest SHA-256 with the checksum output. Restore only to a separate
+path; the helper refuses the production frontend JSON filenames.
+
+**Cost and retention:** Cloudflare R2 has a free usage allowance, but usage can
+exceed it. Check the current Cloudflare pricing and usage dashboard before
+relying on it. Keep the bucket private and set a lifecycle/retention rule only
+after deciding how long historical forecast records must be retained. The
+workflow itself does not delete old backups. This workflow is not operational
+until the four GitHub secrets are configured and a first manual upload succeeds.
