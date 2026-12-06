@@ -3129,3 +3129,28 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     #screen-history .history-filter { font-size: .69rem; }
     #screen-about .synastry-entry { padding: 15px 13px; }
 }
+
+
+/* Keep the natal input flow flat and compact; later visual polish must not reintroduce card chrome. */
+#screen-ascendant .natal-form-step {
+    margin: 0;
+    padding: 15px 0 13px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
+}
+#screen-ascendant .natal-form-step-heading {
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+}
+#screen-ascendant .natal-form-step-heading h2 {
+    margin: 0;
+    font: 600 .94rem/1.25 Inter, sans-serif;
+    letter-spacing: 0;
+}
+@media (max-width: 380px) {
+    #screen-ascendant .natal-form-step { padding: 13px 0 11px; }
+    #screen-ascendant .natal-form-step-heading { margin-bottom: 9px; }
+}
