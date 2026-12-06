@@ -12,6 +12,7 @@ ALLOWED_PERIODS = {"day", "week", "month"}
 ALLOWED_EVENT_TYPES = {
     "exact_aspect",
     "exact_ingress",
+    "exact_station",
     "sampled_aspect_window",
 }
 
@@ -63,6 +64,8 @@ def _event_copy(event: dict) -> str:
         return f'{title} — точное событие {display_date}. {interpretation}'
     if event_type == "exact_ingress":
         return f'{title} — переход планеты {display_date}. {interpretation}'
+    if event_type == "exact_station":
+        return f'{title} {display_date}. {interpretation}'
     return (
         f'{title} заметен в расчётных срезах периода; ближайшая отмеченная дата — '
         f'{display_date}. {interpretation}'

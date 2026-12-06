@@ -8,6 +8,7 @@ on:
       - "astro_engine.py"
       - "astro_interpretations.py"
       - "forecast_composer.py"
+      - "forecast_event_adapter.py"
       - "horoscope.json"
       - "styles.css"
       - "index.html"
@@ -24,6 +25,7 @@ on:
       - "tests/test_astro_engine.py"
       - "tests/test_astro_interpretations.py"
       - "tests/test_forecast_composer.py"
+      - "tests/test_forecast_event_adapter.py"
       - "tests/test_forecast_voice.py"
       - "monthly_forecasts.json"
       - "tests/test_monthly_forecasts.py"
@@ -111,7 +113,7 @@ jobs:
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
-        run: python -m py_compile generate.py astro_engine.py forecast_composer.py
+        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py
       - name: Test forecast calendar and monthly index boundaries
         run: python tests/test_forecast_period_indexing.py
       - name: Validate monthly editorial pilot schema
