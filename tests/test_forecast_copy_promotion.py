@@ -96,6 +96,11 @@ class ForecastCopyPromotionTests(unittest.TestCase):
             self.assertEqual(counts["forecasts"], 36)
             self.assertEqual(production_path.read_bytes(), before)
 
+    def test_dry_run_rejects_copy_that_exceeds_production_field_limit(self):
+        self.preview["forecasts"][0]["overview"] = "Слишком длинный фокус. " * 12
+        with self.assertRaisesRegex(ValueError, "exceeds production limit of 175"):
+            build_promoted_dataset(self.production, self.preview)
+
     def test_write_requires_approval_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

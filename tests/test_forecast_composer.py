@@ -29,6 +29,15 @@ class ForecastComposerTests(unittest.TestCase):
             "Телец", "month", "2027-01-01", "2027-01-31", events, FALLBACK
         )
 
+    def test_composed_overview_fits_production_focus_limit(self):
+        long_event = event("long-copy")
+        long_event["interpretation"] = (
+            "Аспект связывает темы отношений и инициативы, помогает увидеть "
+            "важные обстоятельства и проверить первые выводы на практике. "
+        ) * 3
+        result = self.compose([long_event])
+        self.assertLessEqual(len(result["overview"]), 175)
+
     def test_exact_events_are_composed_with_traceable_sources(self):
         result = self.compose([event("venus-mars-2027-01-12")])
         self.assertEqual(result["composition"], "transit_driven")
@@ -162,8 +171,12 @@ class ForecastComposerTests(unittest.TestCase):
             ], FALLBACK,
         )
         self.assertIn("В начале месяца, 03.01:", result["overview"])
-        self.assertIn("К концу месяца, 28.01:", result["overview"])
-        self.assertNotIn("Дополнительный акцент", result["overview"])
+        self.assertNotIn("28.01", result["overview"])
+        self.assertEqual(len(result["source_events"]), 2)
+        self.assertEqual(
+            [item["source_id"] for item in result["source_events"]],
+            ["early", "late"],
+        )
 
     def test_invalid_period_range_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "must not be after"):
