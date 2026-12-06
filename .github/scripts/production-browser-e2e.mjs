@@ -58,6 +58,17 @@ try {
   const response = await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 60000 });
   if (!response || !response.ok()) throw new Error(`Production page returned ${response?.status()}`);
   await page.waitForSelector('.tab-item[data-screen="ascendant"]');
+  const firstVisitState = await page.evaluate(() => ({
+    firstVisit: document.querySelector('#generalForecastPanel')?.classList.contains('first-visit'),
+    pickerOpen: document.querySelector('#signPickerPanel')?.open,
+    redundantHeadingVisible: document.querySelector('#generalForecastPanel > .general-forecast-summary')?.checkVisibility(),
+    signChoicesVisible: Boolean(document.querySelector('#signPickerPanel .signs-grid')?.checkVisibility())
+  }));
+  if (!firstVisitState.firstVisit || !firstVisitState.pickerOpen ||
+      firstVisitState.redundantHeadingVisible || !firstVisitState.signChoicesVisible) {
+    throw new Error('First-time visitors should see the zodiac choices immediately without a redundant accordion heading: ' + JSON.stringify(firstVisitState));
+  }
+  console.log('BROWSER_FIRST_VISIT_SIGN_ENTRY_OK');
   const pwaStatus = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration?.active) return { deployed: false };
