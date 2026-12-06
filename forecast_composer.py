@@ -7,6 +7,8 @@ editorial structure.
 from datetime import date
 from typing import Any
 
+from astro_engine import compact_forecast_copy
+
 
 ALLOWED_PERIODS = {"day", "week", "month"}
 ALLOWED_EVENT_TYPES = {
@@ -182,9 +184,10 @@ def compose_forecast(
     event_summaries = [
         _event_copy(event, period, period_start, period_end) for event in selected
     ]
-    overview = f'{required_fallback["overview"]} {event_summaries[0]}'
-    if len(event_summaries) > 1:
-        overview += " " + " ".join(event_summaries[1:])
+    # The production horoscope schema has a strict 175-character focus field.
+    # Keep one primary event in the compact overview; retain every selected
+    # event in source_events for traceability and the separate event timeline.
+    overview = compact_forecast_copy(event_summaries[0], 175)
     recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
     caution = required_fallback["caution"]
 
