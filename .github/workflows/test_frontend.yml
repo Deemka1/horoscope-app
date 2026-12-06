@@ -108,8 +108,11 @@ jobs:
               if sign == "meta":
                   continue
               for period, forecast in periods.items():
+                  assert len(forecast.get("focus", "")) >= 40, f"{sign}.{period}: focus is too short"
                   assert len(forecast.get("focus", "")) <= 175, f"{sign}.{period}: focus is too long"
+                  assert len(forecast.get("do", "")) >= 40, f"{sign}.{period}: action is too short"
                   assert len(forecast.get("do", "")) <= 175, f"{sign}.{period}: action is too long"
+                  assert len(forecast.get("avoid", "")) >= 40, f"{sign}.{period}: caution is too short"
                   assert len(forecast.get("avoid", "")) <= 145, f"{sign}.{period}: caution is too long"
                   for item in forecast.get("transit_interpretations", []):
                       assert len(item.get("interpretation", "")) <= 260, f"{sign}.{period}: transit copy is too long"
