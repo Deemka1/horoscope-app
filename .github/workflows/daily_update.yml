@@ -29,6 +29,53 @@ jobs:
       - name: Generate horoscope
         run: python generate.py
 
+      - name: Validate generated forecast copy
+        run: |
+          python -m py_compile generate.py
+          python tests/test_forecast_period_indexing.py
+          python -m unittest discover -s tests -p 'test_*.py'
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          data = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
+          expected_signs = {
+              "aries", "taurus", "gemini", "cancer", "leo", "virgo",
+              "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
+          }
+          expected_periods = {
+              "today", "tomorrow", "this_week", "next_week",
+              "this_month", "next_month", "this_year",
+          }
+          signs = set(data) - {"meta"}
+          assert signs == expected_signs, f"Unexpected sign coverage: {sorted(signs)}"
+
+          formal = re.compile(
+              r"\\b(?:вы|ваш|ваша|ваше|ваши|вам|вас|выберите|откройте|наблюдайте|"
+              r"постарайтесь|уточните|проверьте|попробуйте|введите|укажите|"
+              r"подтвердите|перенесите|восстановите|отправьте|скопируйте|"
+              r"попросите|рассчитайте|отметьте)\\b",
+              re.IGNORECASE,
+          )
+          forbidden_cta = re.compile(
+              r"полном разборе|полный разбор|узнаешь больше|подробный разбор",
+              re.IGNORECASE,
+          )
+          for sign in sorted(expected_signs):
+              periods = data[sign]
+              assert set(periods) == expected_periods, f"{sign}: period coverage is incomplete"
+              for period, forecast in periods.items():
+                  for field, maximum in (("focus", 175), ("do", 175), ("avoid", 145)):
+                      value = forecast.get(field, "").strip()
+                      assert 40 <= len(value) <= maximum, (
+                          f"{sign}.{period}.{field}: invalid length {len(value)}"
+                      )
+                      assert not formal.search(value), f"{sign}.{period}.{field}: formal address found"
+                      assert not forbidden_cta.search(value), f"{sign}.{period}.{field}: obsolete CTA found"
+          print("GENERATED_FORECAST_COPY_VALIDATION_OK")
+          PY
+
       - name: Commit and push
         run: |
           git config --global user.name "github-actions[bot]"
