@@ -2481,3 +2481,87 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 @media (max-width: 380px) {
     .general-forecast-summary { padding-inline: 12px; }
 }
+
+
+/* Compact mobile-first natal form: less card chrome, same three clear steps. */
+#screen-ascendant .screen-header { margin-bottom: 12px; }
+#screen-ascendant .screen-header .natal-muted { margin: 7px 0 0; font-size: .76rem; line-height: 1.4; }
+#screen-ascendant .natal-form-step {
+    margin: 0;
+    padding: 15px 0 13px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
+}
+#screen-ascendant .natal-form-step-heading {
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+}
+#screen-ascendant .natal-form-step-heading > span {
+    flex-basis: 24px;
+    width: 24px;
+    height: 24px;
+    border-color: rgba(217,189,120,.28);
+    font-size: .64rem;
+}
+#screen-ascendant .natal-form-step-heading h2 {
+    margin: 0;
+    font: 600 .94rem/1.25 Inter, sans-serif;
+    letter-spacing: 0;
+}
+#screen-ascendant .natal-form-step-heading p {
+    margin-top: 3px;
+    font-size: .69rem;
+    line-height: 1.35;
+}
+#screen-ascendant .natal-form-step .form-group { margin-bottom: 10px; }
+#screen-ascendant .form-label {
+    margin-bottom: 5px;
+    font-size: .66rem;
+    letter-spacing: .06em;
+}
+#screen-ascendant .form-input,
+#screen-ascendant .form-select {
+    min-height: 43px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: .9rem;
+}
+#screen-ascendant .natal-form-step .form-row { gap: 8px; }
+#screen-ascendant #exactTimeBlock .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#screen-ascendant #exactTimeBlock .form-group:empty { display: none; }
+#screen-ascendant .city-search-btn {
+    min-height: 40px;
+    margin-top: 7px;
+    padding: 8px 12px;
+    font-size: .82rem;
+}
+#screen-ascendant .city-search-status { min-height: 0; margin-top: 5px; font-size: .72rem; }
+#screen-ascendant .time-toggle {
+    gap: 9px;
+    margin: 10px 0;
+    padding: 10px 11px;
+}
+#screen-ascendant .time-toggle label { font-size: .8rem; }
+#screen-ascendant .natal-form-submit {
+    margin: 14px 0 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+#screen-ascendant .natal-form-submit .consent-block { margin-bottom: 10px; }
+#screen-ascendant .natal-form-submit .primary-btn {
+    min-height: 48px;
+    margin-top: 0;
+    padding: 13px 15px;
+}
+@media (max-width: 380px) {
+    #screen-ascendant .natal-form-step { padding: 13px 0 11px; }
+    #screen-ascendant .natal-form-step-heading { margin-bottom: 9px; }
+    #screen-ascendant .form-row { gap: 6px; }
+    #screen-ascendant .form-input,
+    #screen-ascendant .form-select { padding-inline: 9px; }
+}
