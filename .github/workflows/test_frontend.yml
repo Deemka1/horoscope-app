@@ -8,6 +8,7 @@ on:
       - "astro_engine.py"
       - "astro_interpretations.py"
       - "forecast_composer.py"
+      - "forecast_preview.py"
       - "forecast_event_adapter.py"
       - "horoscope.json"
       - "styles.css"
@@ -25,6 +26,7 @@ on:
       - "tests/test_astro_engine.py"
       - "tests/test_astro_interpretations.py"
       - "tests/test_forecast_composer.py"
+      - "tests/test_forecast_preview.py"
       - "tests/test_forecast_event_adapter.py"
       - "tests/test_forecast_voice.py"
       - "monthly_forecasts.json"
@@ -113,7 +115,7 @@ jobs:
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
-        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py
+        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py
       - name: Test forecast calendar and monthly index boundaries
         run: python tests/test_forecast_period_indexing.py
       - name: Validate monthly editorial pilot schema
@@ -122,6 +124,29 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Test exact planetary station detection
         run: python -m unittest discover -s tests -p 'test_astro_engine.py'
+      - name: Test non-publishing forecast preview builder
+        run: python -m unittest discover -s tests -p 'test_forecast_preview.py'
+      - name: Build and validate 36 real forecast previews without publishing
+        run: |
+          python forecast_preview.py --as-of 2027-01-15 --output /tmp/forecast-preview.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          preview = json.loads(Path("/tmp/forecast-preview.json").read_text(encoding="utf-8"))
+          forecasts = preview["forecasts"]
+          expected_signs = {
+              "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
+              "Весы", "Скорпион", "Стрелец", "Козерог", "Водолей", "Рыбы",
+          }
+          assert preview["forecast_count"] == 36 and len(forecasts) == 36
+          assert {item["sign"] for item in forecasts} == expected_signs
+          assert {item["period"] for item in forecasts} == {"day", "week", "month"}
+          assert all(item.get("overview") and item.get("recommendation") and item.get("caution") for item in forecasts)
+          assert all(item["composition"] in {"transit_driven", "reviewed_fallback"} for item in forecasts)
+          assert all(len({event["source_id"] for event in item["source_events"]}) == len(item["source_events"]) for item in forecasts)
+          print("NON_PUBLISHING_PREVIEW_36_FORECASTS_OK")
+          PY
       - name: Verify editorial transit events against pinned ephemeris
         run: python tests/test_monthly_forecast_ephemeris.py
       - name: Test forecast voice normalization
