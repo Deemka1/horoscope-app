@@ -1,0 +1,100 @@
+name: Daily Forecast Shadow Review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "astro_engine.py"
+      - "astro_interpretations.py"
+      - "forecast_composer.py"
+      - "forecast_event_adapter.py"
+      - "forecast_preview.py"
+      - "forecast_review.py"
+      - "horoscope.json"
+      - "requirements.txt"
+      - ".github/workflows/forecast_shadow_review.yml"
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      as_of_date:
+        description: "Reference date (YYYY-MM-DD); leave empty for the current Moscow date"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forecast-shadow-review
+  cancel-in-progress: false
+
+jobs:
+  build-review-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned astronomy dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Build non-publishing forecast preview
+        env:
+          AS_OF_DATE: ${{ inputs.as_of_date }}
+        run: |
+          if [ -n "$AS_OF_DATE" ]; then
+            python forecast_preview.py --as-of "$AS_OF_DATE" --output /tmp/forecast-preview.json
+          else
+            python forecast_preview.py --output /tmp/forecast-preview.json
+          fi
+
+      - name: Build editorial report and pending approval manifest
+        run: |
+          python forecast_review.py \
+            --input /tmp/forecast-preview.json \
+            --report /tmp/forecast-review.md \
+            --approval-template /tmp/forecast-approval.json
+
+      - name: Validate shadow run and production isolation
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+
+          preview = json.loads(Path("/tmp/forecast-preview.json").read_text(encoding="utf-8"))
+          approval = json.loads(Path("/tmp/forecast-approval.json").read_text(encoding="utf-8"))
+          forecasts = preview["forecasts"]
+
+          assert preview["forecast_count"] == 36 and len(forecasts) == 36
+          assert len({item["sign"] for item in forecasts}) == 12
+          assert Counter(item["period"] for item in forecasts) == {
+              "day": 12, "week": 12, "month": 12
+          }
+          assert all(item["composition"] in {"transit_driven", "reviewed_fallback"} for item in forecasts)
+          assert all(item["overview"] and item["recommendation"] and item["caution"] for item in forecasts)
+          assert approval["status"] == "pending"
+          assert len(approval["forecasts"]) == 36
+          assert all(item["approved"] is False for item in approval["forecasts"].values())
+          assert Path("/tmp/forecast-review.md").stat().st_size > 1000
+
+          print(f"SHADOW_REVIEW_OK: {preview['as_of_date']} / 36 forecasts / approval pending")
+          PY
+          git diff --exit-code -- horoscope.json monthly_forecasts.json
+
+      - name: Upload review pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-shadow-review-${{ github.run_id }}
+          path: |
+            /tmp/forecast-preview.json
+            /tmp/forecast-review.md
+            /tmp/forecast-approval.json
+          if-no-files-found: error
+          retention-days: 14
