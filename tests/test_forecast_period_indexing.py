@@ -15,10 +15,10 @@ def load_generator_functions():
         "timedelta": timedelta,
         "MONTHLY_TEXTS": {
             "aries": [
-                "JAN. January action",
-                "FEB. February action",
-                "MAR. March action",
-                "DEC. December action",
+                "slot0. First monthly template",
+                "slot1. Second monthly template",
+                "slot2. Third monthly template",
+                "slot3. Fourth monthly template",
             ]
         },
         "PERIOD_AVOIDS": {
@@ -66,8 +66,8 @@ class ForecastMonthlyIndexTests(unittest.TestCase):
 
         current_copy = self.get_text_for_period("aries", "this_month", current_snapshot)
         next_copy = self.get_text_for_period("aries", "next_month", next_snapshot)
-        self.assertEqual(current_copy["focus"], "DEC.")
-        self.assertEqual(next_copy["focus"], "JAN.")
+        self.assertEqual(current_copy["focus"], "slot3.")
+        self.assertEqual(next_copy["focus"], "slot0.")
 
     def test_regular_month_transition_advances_month_index(self):
         today = date(2027, 3, 12)
@@ -76,8 +76,8 @@ class ForecastMonthlyIndexTests(unittest.TestCase):
 
         current_copy = self.get_text_for_period("aries", "this_month", current_snapshot)
         next_copy = self.get_text_for_period("aries", "next_month", next_snapshot)
-        self.assertEqual(current_copy["focus"], "MAR.")
-        self.assertEqual(next_copy["focus"], "DEC.")
+        self.assertEqual(current_copy["focus"], "slot2.")
+        self.assertEqual(next_copy["focus"], "slot3.")
 
     def test_generation_clock_is_moscow_timezone_aware(self):
         assignment = next(
