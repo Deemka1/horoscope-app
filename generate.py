@@ -1193,15 +1193,21 @@ def get_text_for_period(sign, period, reference_date):
         idx = (week_num - 1) % 4
         avoid = PERIOD_AVOIDS[sign_lower][period]
         focus, action = split_period_copy(WEEKLY_TEXTS[sign_lower][idx])
-        return {"focus": focus, "do": action or focus, "avoid": avoid}
+        if not action:
+            raise ValueError(f"{sign_lower}.{period}: weekly template must contain a distinct supporting sentence")
+        return {"focus": focus, "do": action, "avoid": avoid}
     elif period in ("this_month", "next_month"):
         idx = (month_num - 1) % 4
         avoid = PERIOD_AVOIDS[sign_lower][period]
         focus, action = split_period_copy(MONTHLY_TEXTS[sign_lower][idx])
-        return {"focus": focus, "do": action or focus, "avoid": avoid}
+        if not action:
+            raise ValueError(f"{sign_lower}.{period}: monthly template must contain a distinct supporting sentence")
+        return {"focus": focus, "do": action, "avoid": avoid}
     elif period == "this_year":
         focus, action = split_period_copy(YEARLY_TEXTS[sign_lower])
-        return {"focus": focus, "do": action or focus, "avoid": PERIOD_AVOIDS[sign_lower][period]}
+        if not action:
+            raise ValueError(f"{sign_lower}.{period}: yearly template must contain a distinct supporting sentence")
+        return {"focus": focus, "do": action, "avoid": PERIOD_AVOIDS[sign_lower][period]}
     return {"focus": "", "do": "", "avoid": ""}
 
 
