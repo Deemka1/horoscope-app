@@ -128,6 +128,26 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(result["source_events"][0]["event_type"], "exact_ingress")
         self.assertIn("общение и обучение", result["overview"])
 
+
+    def test_exact_aspect_suppresses_same_day_sampled_duplicate(self):
+        exact = {
+            "planet1_key": "sun", "planet2_key": "moon",
+            "planet1": "Солнце", "planet2": "Луна", "aspect": "квадрат",
+            "exact_at": "15.01.2027 23:35", "house1": 10, "house2": 1,
+        }
+        sampled = {
+            "planet1_key": "sun", "planet2_key": "moon",
+            "planet1": "Солнце", "planet2": "Луна", "aspect": "квадрат",
+            "closest_date": "15.01",
+            "interpretation": "Аспект заметен в расчётных срезах.",
+        }
+        result = adapt_period_timeline("Овен", self.start, self.end, {
+            "exact_aspect_events": [exact],
+            "aspect_events": [sampled],
+        })
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["event_type"], "exact_aspect")
+
     def test_duplicate_source_events_are_rejected(self):
         event = {
             "planet1_key": "venus", "planet2_key": "mars",
