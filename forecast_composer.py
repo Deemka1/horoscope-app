@@ -69,7 +69,8 @@ def _event_copy(event: dict) -> str:
     if event_type == "exact_station":
         # Preserve the full date for a rare cycle-direction change.
         return f'{title} {event_day.strftime("%d.%m.%Y")}. {interpretation}'
-    return f'{display_date}: По дневным срезам прослеживается такая динамика: {interpretation}'
+    # A sampled window gives an approximate closest date, not an exact event time.
+    return f'Около {display_date}: {interpretation}'
 
 
 def compose_forecast(
