@@ -11,6 +11,8 @@ on:
       - "forecast_preview.py"
       - "forecast_archive.py"
       - "forecast_archive_pipeline.py"
+      - "forecast_approval.py"
+      - "forecast_review.py"
       - "forecast_event_adapter.py"
       - "horoscope.json"
       - "styles.css"
@@ -31,6 +33,7 @@ on:
       - "tests/test_forecast_preview.py"
       - "tests/test_forecast_archive.py"
       - "tests/test_forecast_archive_pipeline.py"
+      - "tests/test_forecast_review.py"
       - "tests/test_forecast_event_adapter.py"
       - "tests/test_forecast_voice.py"
       - "monthly_forecasts.json"
@@ -119,12 +122,13 @@ jobs:
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
-        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py forecast_archive_pipeline.py
+        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py forecast_archive_pipeline.py forecast_approval.py forecast_review.py
       - name: Test immutable forecast archive
         run: python -m unittest discover -s tests -p 'test_forecast_archive.py'
       - name: Test dry-run-first archive staging pipeline
         run: |
           python -m unittest discover -s tests -p 'test_forecast_archive_pipeline.py'
+          python -m unittest discover -s tests -p 'test_forecast_review.py'
           python - <<'PY'
           from pathlib import Path
 
@@ -132,6 +136,8 @@ jobs:
           daily = Path(".github/workflows/daily_update.yml").read_text(encoding="utf-8")
           assert 'write: bool = False' in pipeline, "Archive pipeline must default to dry-run"
           assert 'action="store_true"' in pipeline, "Archive writes must require explicit --write"
+          assert '--approval' in pipeline, "Archive writes must require an editorial approval manifest"
+          assert "validate_approval_manifest" in pipeline, "Archive writes must validate approval coverage and preview hash"
           assert "horoscope.json" in pipeline and "monthly_forecasts.json" in pipeline, "Production JSON files must be protected"
           assert "forecast_archive_pipeline.py" not in daily, "Archive staging must not be connected to the scheduled publisher"
           print("FORECAST_ARCHIVE_STAGING_SAFETY_OK")
@@ -148,7 +154,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_forecast_preview.py'
       - name: Build and validate 36 real forecast previews without publishing
         run: |
-          python forecast_preview.py --as-of 2027-01-15 --output /tmp/forecast-preview.json
+          python forecast_preview.py --as-of 2026-12-07 --output /tmp/forecast-preview.json
           python - <<'PY'
           import json
           from pathlib import Path
@@ -167,19 +173,59 @@ jobs:
           assert all(len({event["source_id"] for event in item["source_events"]}) == len(item["source_events"]) for item in forecasts)
           print("NON_PUBLISHING_PREVIEW_36_FORECASTS_OK")
           PY
-      - name: Upload non-publishing forecast preview for editorial review
+      - name: Build editorial review report and pending approval template
+        run: |
+          python forecast_review.py \
+            --input /tmp/forecast-preview.json \
+            --report /tmp/forecast-review.md \
+            --approval-template /tmp/forecast-approval.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("/tmp/forecast-approval.json").read_text(encoding="utf-8"))
+          assert manifest["status"] == "pending"
+          assert len(manifest["forecasts"]) == 36
+          assert all(item["approved"] is False for item in manifest["forecasts"].values())
+          report = Path("/tmp/forecast-review.md").read_text(encoding="utf-8")
+          assert "## Овен" in report and "## Рыбы" in report
+          print("EDITORIAL_REVIEW_PACK_36_FORECASTS_OK")
+          PY
+      - name: Upload forecast editorial review pack
         uses: actions/upload-artifact@v4
         with:
-          name: forecast-preview-2027-01-15
-          path: /tmp/forecast-preview.json
-          retention-days: 7
+          name: forecast-review-pack-2026-12-07
+          path: |
+            /tmp/forecast-preview.json
+            /tmp/forecast-review.md
+            /tmp/forecast-approval.json
+          retention-days: 14
       - name: Exercise archive staging with the real 36-forecast preview
         run: |
           archive=/tmp/forecast-archive-staging.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("/tmp/forecast-approval.json").read_text(encoding="utf-8"))
+          manifest["status"] = "approved"
+          manifest["reviewer"] = "CI isolated test fixture"
+          manifest["reviewed_at"] = "2026-12-06T19:00:00+03:00"
+          for entry in manifest["forecasts"].values():
+              entry["approved"] = True
+          Path("/tmp/forecast-approval-ci.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
           common_args="--input /tmp/forecast-preview.json --archive $archive --generated-at 2026-12-06T19:00:00+03:00 --engine-version ci-preview --editorial-version ci-editorial"
           python forecast_archive_pipeline.py $common_args
           test ! -e "$archive"
-          python forecast_archive_pipeline.py $common_args --write
+          if python forecast_archive_pipeline.py $common_args --write; then
+            echo "Archive write without approval must fail"
+            exit 1
+          fi
+          python forecast_archive_pipeline.py $common_args --approval /tmp/forecast-approval-ci.json --write
           python - <<'PY'
           import hashlib
           import json
@@ -193,7 +239,7 @@ jobs:
           print("REAL_PREVIEW_ARCHIVE_STAGING_WRITE_OK")
           PY
           sha256sum "$archive" > /tmp/forecast-archive-before.sha256
-          if python forecast_archive_pipeline.py $common_args; then
+          if python forecast_archive_pipeline.py $common_args --approval /tmp/forecast-approval-ci.json --write; then
             echo "Duplicate archive identities must be rejected"
             exit 1
           fi

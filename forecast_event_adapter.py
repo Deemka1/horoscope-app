@@ -63,7 +63,7 @@ def _aspect_interpretation(event):
         "оппозиция": "Ищи баланс между двумя разными потребностями.",
     }[event["aspect"]]
     if first_topic == second_topic:
-        house_phrase = f'сосредоточен на теме «{first_topic}»'
+        house_phrase = f'затрагивает тему «{first_topic}»'
     else:
         house_phrase = f'связывает темы «{first_topic}» и «{second_topic}»'
     # A single sign-specific sentence keeps the solar-house context while
