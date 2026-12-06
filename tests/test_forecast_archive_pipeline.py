@@ -195,6 +195,40 @@ class ForecastArchivePipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside forecast period"):
             validate_preview(data)
 
+    def test_period_windows_must_match_preview_as_of_date(self):
+        data = preview()
+        data["forecasts"][0]["period_start"] = "2027-01-14"
+        data["forecasts"][0]["period_end"] = "2027-01-14"
+        with self.assertRaisesRegex(ValueError, "period dates must match"):
+            validate_preview(data)
+
+    def test_event_timestamp_must_be_valid_and_timezone_aware(self):
+        data = preview()
+        data["forecasts"][0]["composition"] = "transit_driven"
+        data["forecasts"][0]["source_events"] = [{
+            "source_id": "bad-timestamp",
+            "event_type": "exact_aspect",
+            "date": "2027-01-15garbage",
+        }]
+        with self.assertRaisesRegex(ValueError, "timezone-aware ISO 8601"):
+            validate_preview(data)
+
+    def test_transit_driven_forecast_requires_a_source_event(self):
+        data = preview()
+        data["forecasts"][0]["composition"] = "transit_driven"
+        with self.assertRaisesRegex(ValueError, "must contain source events"):
+            validate_preview(data)
+
+    def test_reviewed_fallback_must_not_claim_source_events(self):
+        data = preview()
+        data["forecasts"][0]["source_events"] = [{
+            "source_id": "unexpected-event",
+            "event_type": "exact_aspect",
+            "date": "2027-01-15",
+        }]
+        with self.assertRaisesRegex(ValueError, "must not contain source events"):
+            validate_preview(data)
+
     def test_generated_at_requires_timezone(self):
         metadata = {**METADATA, "generated_at": "2026-12-06T19:00:00"}
         with tempfile.TemporaryDirectory() as directory:
