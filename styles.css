@@ -2565,3 +2565,18 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     #screen-ascendant .form-input,
     #screen-ascendant .form-select { padding-inline: 9px; }
 }
+
+
+/* Compact mobile forecast history */
+.history-entry { padding: 13px; margin: .65rem 0; border-radius: 14px; box-shadow: none; }
+.history-entry .saved-chart-heading { align-items: flex-start; flex-wrap: wrap; gap: 3px 8px; line-height: 1.35; }
+.history-entry h3 { margin: .55rem 0 .3rem; font-size: .98rem; line-height: 1.35; }
+.history-entry > p { margin: .25rem 0 .5rem; font-size: .82rem; line-height: 1.5; color: var(--text-muted); }
+.history-entry .saved-chart-actions { margin: .55rem 0 0; justify-content: flex-start; flex-wrap: wrap; }
+.history-entry .saved-chart-actions button { min-height: 36px; padding: .45rem .65rem; font-size: .72rem; }
+.saved-forecast-details { margin-top: .55rem; }
+.saved-forecast-details > summary { min-height: 38px; display: flex; align-items: center; color: var(--accent); font-size: .8rem; cursor: pointer; }
+@media (max-width: 380px) {
+  .history-filter { min-height: 38px; border-radius: 10px; font-size: .73rem; }
+  .history-entry { padding: 11px; }
+}

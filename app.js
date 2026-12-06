@@ -667,7 +667,7 @@ function renderSavedHistory() {
     });
     entries.sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());
     if (!entries.length) {
-        container.innerHTML = '<section class="sphere-empty"><h3>История пока пуста</h3><p>Сохрани натальную карту, затем рассчитай персональный прогноз. ASTRO будет складывать последние прогнозы сюда — только на этом устройстве.</p><button type="button" class="primary-btn" id="historyNatalCta">Построить натальную карту</button></section>';
+        container.innerHTML = '<section class="sphere-empty"><h3>История пока пуста</h3><p>Сохрани натальную карту и рассчитай личный прогноз. Он появится здесь автоматически.</p><button type="button" class="primary-btn" id="historyNatalCta">Построить натальную карту</button></section>';
         const cta = document.getElementById('historyNatalCta');
         if (cta) cta.addEventListener('click', openNatalCalculator);
         return;
@@ -692,12 +692,12 @@ function renderSavedHistory() {
             (narrative.headline ? '<h3>' + escapeHtml(narrative.headline) + '</h3>' : '') +
             (narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '') +
             '<details class="saved-forecast-details"><summary>Открыть полный прогноз</summary>' + renderPersonalForecast(item.data) + '</details>' +
-            '<div class="saved-chart-actions"><button type="button" class="segment history-open-chart" data-chart-id="' + escapeHtml(item.chartId) + '">Открыть натальную карту</button>' +
+            '<div class="saved-chart-actions"><button type="button" class="segment history-open-chart" data-chart-id="' + escapeHtml(item.chartId) + '">Карта</button>' +
             '<button type="button" class="saved-delete-btn history-delete-entry" data-chart-id="' + escapeHtml(item.chartId) + '" data-saved-at="' + escapeHtml(item.savedAt) + '">Удалить прогноз</button></div></article>';
     }).join('') : '<section class="history-filter-empty"><h3>Таких прогнозов пока нет</h3><p>Здесь появятся сохранённые прогнозы за выбранный период.</p><button type="button" class="segment" data-history-filter="all">Показать всю историю</button></section>';
     container.innerHTML = buildDailyReturnBrief(readSavedNatalCharts()) + filterHtml +
         '<p class="natal-muted">Показано ' + visibleEntries.length + ' из ' + entries.length +
-        ' прогнозов. История хранится локально в этом браузере; для переноса используй резервную копию в разделе «Натальная карта».</p>' + listHtml;
+        ' прогнозов. Хранится на этом устройстве. До 20 последних прогнозов для каждой карты.</p>' + listHtml;
     container.querySelectorAll('.history-entry').forEach((entry, index) => {
         const savedForecast = visibleEntries[index];
         if (savedForecast) bindForecastShareButtons(entry, savedForecast.data);

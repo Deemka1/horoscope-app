@@ -277,6 +277,14 @@ try {
   if (await page.locator('#savedHistoryContent .history-entry').count() < 1) {
     throw new Error('A saved daily personal forecast must appear in local history');
   }
+  const historyCardStyle = await page.locator('#savedHistoryContent .history-entry').first().evaluate(node => ({
+    padding: getComputedStyle(node).padding,
+    boxShadow: getComputedStyle(node).boxShadow
+  }));
+  if (historyCardStyle.padding !== '13px' || historyCardStyle.boxShadow !== 'none') {
+    throw new Error('Forecast history cards should use the compact mobile layout: ' + JSON.stringify(historyCardStyle));
+  }
+  await page.locator('#savedHistoryContent .history-open-chart').first().getByText('Карта', { exact: true }).waitFor();
   await page.locator('#savedHistoryContent [data-history-filter="week"]').click();
   await page.locator('#savedHistoryContent .history-filter-empty').waitFor();
   await page.locator('#savedHistoryContent .history-filter-empty [data-history-filter="all"]').click();
