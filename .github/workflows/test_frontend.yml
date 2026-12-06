@@ -15,6 +15,7 @@ on:
       - "forecast_archive_backup.py"
       - "forecast_approval.py"
       - "forecast_review.py"
+      - "forecast_copy_promotion.py"
       - "forecast_event_adapter.py"
       - "horoscope.json"
       - "styles.css"
@@ -41,6 +42,7 @@ on:
       - "tests/test_forecast_archive_pipeline.py"
       - "tests/test_forecast_archive_backup.py"
       - "tests/test_forecast_review.py"
+      - "tests/test_forecast_copy_promotion.py"
       - "tests/test_forecast_event_adapter.py"
       - "tests/test_forecast_voice.py"
       - "monthly_forecasts.json"
@@ -183,7 +185,9 @@ jobs:
           print("APP_COPY_TONE_AND_SAFE_AREA_OK")
           PY
       - name: Check horoscope generator syntax
-        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py forecast_archive_pipeline.py forecast_archive_backup.py forecast_approval.py forecast_review.py
+        run: python -m py_compile generate.py astro_engine.py forecast_composer.py forecast_event_adapter.py forecast_preview.py forecast_archive.py forecast_archive_pipeline.py forecast_archive_backup.py forecast_approval.py forecast_review.py forecast_copy_promotion.py
+      - name: Test approval-gated forecast copy promotion
+        run: python -m unittest discover -s tests -p 'test_forecast_copy_promotion.py'
       - name: Test immutable forecast archive
         run: python -m unittest discover -s tests -p 'test_forecast_archive.py'
       - name: Test verified archive backup and restore
