@@ -210,7 +210,9 @@ jobs:
           grep -Fq "/^\\d{4}-\\d{2}-\\d{2}$/.test(item.dayKey)" app.js
           grep -q "buildNatalWheel(data)" app.js
           grep -q "natal-wheel" styles.css
-          grep -q "app.js?v=2026.12.05.1" index.html
+          grep -q "app.js?v=2026.12.06.2" index.html
+          grep -q "styles.css?v=2026.12.06.1" sw.js
+          grep -q "app.js?v=2026.12.06.2" sw.js
           grep -q "styles.css?v=2026.12.06.1" index.html
           grep -q "Например, Москва" index.html
           grep -q "https://t.me/astro_facts_bot" index.html
@@ -281,7 +283,7 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v19" sw.js
+          grep -q "astro-shell-v20" sw.js
           grep -q "horoscope.json?v=2026.12.04.2" sw.js
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html

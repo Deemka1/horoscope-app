@@ -239,7 +239,8 @@ try {
   await page.locator('#screen-ascendant .forecast-period-buttons:not(.sphere-periods) .segment').filter({ hasText: /^День$/ }).click();
   await dailyForecastResponse;
   await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
-  await page.locator('.tab-item[data-screen="history"]').tap();
+  await page.locator('.tab-item[data-screen="about"]').tap();
+  await page.getByRole('button', { name: 'Открыть историю →' }).click();
   await page.locator('#savedHistoryContent [data-history-filter="all"]').waitFor();
   if (await page.locator('#savedHistoryContent .history-entry').count() < 1) {
     throw new Error('A saved daily personal forecast must appear in local history');
@@ -381,7 +382,7 @@ try {
   // Exercise every primary screen at phone widths, not only the Today dashboard.
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const screen of ['horoscope', 'spheres', 'history', 'ascendant', 'about']) {
+    for (const screen of ['horoscope', 'spheres', 'ascendant', 'about']) {
       await page.locator('.tab-item[data-screen="' + screen + '"]').tap();
       await page.locator('#screen-' + screen + '.active').waitFor();
       const layout = await page.evaluate(() => {

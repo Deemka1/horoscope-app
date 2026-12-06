@@ -163,7 +163,7 @@
             <div class="screen" id="screen-spheres">
                 <div class="screen-header">
                     <p class="screen-brand">ASTRO · ПЕРСОНАЛЬНЫЙ РАЗБОР</p>
-                    <h1 class="screen-title">Сферы жизни</h1>
+                    <h1 class="screen-title">Прогнозы по сферам</h1>
                     <p class="screen-subtitle">Посмотри, какие транзитные темы затрагивают отношения, карьеру, деньги и энергию в твоей натальной карте.</p>
                 </div>
                 <div id="lifeSpheresContent" aria-live="polite"></div>
@@ -171,11 +171,16 @@
 
             <div class="screen" id="screen-about">
 <div class="screen-header">
-                    <h1 class="screen-title">О сервисе</h1>
-                    <p class="screen-subtitle">Как это работает</p>
+                    <h1 class="screen-title">Ещё</h1>
+                    <p class="screen-subtitle">Дополнительные возможности и настройки</p>
                 </div>
                 
-                <section class="about-section synastry-entry"><h2 class="about-title">Совместимость</h2><p class="about-text">Сравни две натальные карты: увидь темы притяжения, общения, эмоциональной близости и возможных различий.</p><button type="button" class="primary-btn" onclick="openCompatibilityScreen()">Рассчитать совместимость</button></section>
+                <section class="about-section history-entry">
+                    <h2 class="about-title">История прогнозов</h2>
+                    <p class="about-text">Сохранённые персональные прогнозы и их изменения со временем.</p>
+                    <button type="button" class="segment" onclick="openSavedForecastHistory()">Открыть историю →</button>
+                </section>
+                                <section class="about-section synastry-entry"><h2 class="about-title">Совместимость</h2><p class="about-text">Сравни две натальные карты: увидь темы притяжения, общения, эмоциональной близости и возможных различий.</p><button type="button" class="primary-btn" onclick="openCompatibilityScreen()">Рассчитать совместимость</button></section>
                 
                 <details class="about-details">
                     <summary class="about-details-summary">Как устроены расчёты</summary>
@@ -239,13 +244,9 @@
                 <span class="tab-icon" aria-hidden="true">✦</span>
                 <span class="tab-label">Сегодня</span>
             </button>
-            <button class="tab-item" data-screen="spheres" aria-label="Сферы">
+            <button class="tab-item" data-screen="spheres" aria-label="Прогнозы">
                 <span class="tab-icon" aria-hidden="true">✧</span>
-                <span class="tab-label">Сферы</span>
-            </button>
-            <button class="tab-item" data-screen="history" aria-label="История">
-                <span class="tab-icon" aria-hidden="true">◷</span>
-                <span class="tab-label">История</span>
+                <span class="tab-label">Прогнозы</span>
             </button>
             <button class="tab-item" data-screen="ascendant" aria-label="Моя карта">
                 <span class="tab-icon" aria-hidden="true">◐</span>
@@ -258,7 +259,7 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.12.05.1"></script>
+    <script src="app.js?v=2026.12.06.2"></script>
     <script src="pwa-install.js?v=1"></script>
 </body>
 </html>
