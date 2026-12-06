@@ -2394,3 +2394,43 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .about-details-content { padding: 0 16px 2px; }
 .about-details-content .about-section { margin-bottom: 16px; }
 .about-details-content .about-title { font-size: 1.15rem; margin-bottom: 6px; }
+
+
+/* Mobile space optimization: preserve the visual style while reducing scroll fatigue. */
+@media (max-width: 600px) {
+    .content { padding: 17px 15px 16px; }
+    .screen-header { margin-bottom: 18px; padding-top: 4px; }
+    .screen-title { font-size: 1.9rem; line-height: 1.08; margin-bottom: 5px; }
+    .screen-subtitle { font-size: .81rem; line-height: 1.4; }
+    .signs-grid { gap: 7px; margin-bottom: 17px; }
+    .sign-card { padding: 13px 6px; border-radius: 10px; }
+    .segmented { margin-bottom: 17px; }
+    .segment { padding: 8px 3px; font-size: .78rem; }
+    .forecast-card { padding: 17px; margin-bottom: 12px; border-radius: 14px; }
+    .forecast-meta { margin-bottom: 13px; padding-bottom: 11px; }
+    .forecast-section { margin-bottom: 16px; }
+    .forecast-label { margin-bottom: 7px; }
+    .forecast-text { font-size: .96rem; line-height: 1.52; }
+    .transit-insight { padding: 9px 0; }
+    .planet-row { padding: 11px; margin-bottom: 8px; }
+    .form-group { margin-bottom: 12px; }
+    .form-input, .form-select { padding: 12px 13px; }
+    .time-toggle { margin: 13px 0; padding: 11px; }
+    .primary-btn { padding: 14px; }
+    .result-card { padding: 17px; margin-top: 15px; }
+    .natal-section { margin-top: 15px; }
+    .natal-details { margin-top: 12px; padding-top: 10px; }
+    .natal-wheel-section { margin-top: 16px; }
+    .about-section { margin-bottom: 17px; }
+    .about-title { margin-bottom: 8px; }
+    .about-text { line-height: 1.5; margin-bottom: 8px; }
+    .disclaimer-box { margin-top: 14px; }
+    .tab-bar { padding-top: 7px; }
+    .tab-item { gap: 3px; padding: 6px 3px; }
+}
+@media (max-width: 380px) {
+    .content { padding-left: 12px; padding-right: 12px; }
+    .screen-title { font-size: 1.75rem; }
+    .forecast-card { padding: 14px; }
+    .forecast-text { font-size: .92rem; }
+}
