@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises';
 
 const BASE_URL = process.env.ASTRO_BASE_URL || 'https://deemka1.github.io/horoscope-app/';
 const API_URL = 'https://astro-calc.fit-for.workers.dev';
@@ -75,6 +75,23 @@ try {
     throw new Error('First-time visitors should see the zodiac choices immediately without a redundant accordion heading: ' + JSON.stringify(firstVisitState));
   }
   console.log('BROWSER_FIRST_VISIT_SIGN_ENTRY_OK');
+
+  // Capture a compact mobile visual review pack from the candidate branch.
+  await mkdir('visual-review', { recursive: true });
+  await page.screenshot({ path: 'visual-review/01-home.png', fullPage: true });
+  for (const [screen, file] of [
+    ['spheres', '02-forecasts.png'],
+    ['ascendant', '03-natal-chart.png'],
+    ['history', '04-history.png'],
+    ['about', '05-more.png']
+  ]) {
+    await page.locator('.tab-item[data-screen="' + screen + '"]').click();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
+  }
+  await page.locator('.tab-item[data-screen="spheres"]').click();
+  await page.waitForTimeout(150);
+  console.log('BROWSER_VISUAL_REVIEW_PACK_CAPTURED');
   const pwaStatus = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration?.active) return { deployed: false };
