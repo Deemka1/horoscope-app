@@ -1,0 +1,7 @@
+{
+  "package": "forecast-copy-2026-12-07",
+  "preview_sha256": "d5ffef8ef98bc9ab916634aa3b4a23a917d5947c0ed0841a7ceb6acd7b999904",
+  "backup": "backups/horoscope-before-forecast-copy-2026-12-07.json",
+  "scope": "36 forecasts / 108 editorial fields",
+  "rollback": "Restore backups/horoscope-before-forecast-copy-2026-12-07.json to horoscope.json"
+}
