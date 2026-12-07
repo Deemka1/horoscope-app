@@ -23,6 +23,7 @@ on:
       - "monthly_forecasts.json"
       - "index.html"
       - "styles.css"
+      - "redesign.css"
       - "manifest.webmanifest"
       - "sw.js"
       - "pwa-install.js"
