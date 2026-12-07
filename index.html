@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=2026.12.06.2">
-    <link rel="stylesheet" href="redesign.css?v=2026.12.07.6">
+    <link rel="stylesheet" href="redesign.css?v=2026.12.07.7">
 </head>
 <body>
     <div class="app">
@@ -32,6 +32,18 @@
 
                 
                 <div id="dailyHomeBrief" aria-live="polite"></div>
+
+                <section class="natal-entry-card" aria-labelledby="natalEntryTitle">
+                    <div class="natal-entry-copy">
+                        <p class="natal-entry-kicker">ТВОЯ ЛИЧНАЯ КАРТА</p>
+                        <h2 id="natalEntryTitle">Узнай свою натальную карту</h2>
+                        <p>Положение планет, Асцендент, 12 домов и персональный прогноз по дате, времени и месту рождения.</p>
+                    </div>
+                    <button type="button" class="natal-entry-btn" onclick="openNatalCalculator()">
+                        Построить натальную карту <span aria-hidden="true">→</span>
+                    </button>
+                    <p class="natal-entry-note">Расчёт бесплатно, регистрация не нужна</p>
+                </section>
 
                 <details class="general-forecast-panel" id="generalForecastPanel">
                     <summary class="general-forecast-summary">
@@ -64,17 +76,6 @@
                     <div id="forecastContainer"></div>
                 </details>
 
-                <section class="natal-entry-card" aria-labelledby="natalEntryTitle">
-                    <div class="natal-entry-copy">
-                        <p class="natal-entry-kicker">ТВОЯ ЛИЧНАЯ КАРТА</p>
-                        <h2 id="natalEntryTitle">Узнай свою натальную карту</h2>
-                        <p>Положение планет, Асцендент, 12 домов и персональный прогноз по дате, времени и месту рождения.</p>
-                    </div>
-                    <button type="button" class="natal-entry-btn" onclick="openNatalCalculator()">
-                        Построить натальную карту <span aria-hidden="true">→</span>
-                    </button>
-                    <p class="natal-entry-note">Расчёт бесплатно, регистрация не нужна</p>
-                </section>
                 <a class="telegram-entry-link" href="https://t.me/astro_facts_bot" target="_blank" rel="noopener noreferrer">Открыть ASTRO в Telegram <span aria-hidden="true">→</span></a>
             </div>
             
