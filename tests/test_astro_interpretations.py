@@ -3,6 +3,7 @@ import unittest
 
 from astro_interpretations import (
     ASPECT_INTERPRETATIONS,
+    HOUSE_TOPIC_GENITIVE,
     PLANET_THEMES,
     describe_planet_theme,
     format_house_topics,
