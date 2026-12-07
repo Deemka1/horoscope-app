@@ -933,3 +933,44 @@ body {
   margin:0;
   padding:15px 0 14px;
 }
+
+
+/* Home dashboard — keep the daily headline visible, move long-form reading behind one clear action */
+#screen-horoscope .daily-home-personal {
+  padding-bottom: 20px;
+}
+#screen-horoscope .daily-home-personal > h2 {
+  max-width: 17ch;
+  margin-bottom: 18px;
+}
+#screen-horoscope .daily-home-reading-details {
+  margin-top: 12px;
+  padding: 0 15px;
+  border: 1px solid rgba(215,197,255,.2);
+  border-radius: 15px;
+  background: rgba(255,255,255,.025);
+}
+#screen-horoscope .daily-home-reading-details > summary {
+  min-height: 54px;
+  font-size: .82rem;
+  font-weight: 600;
+}
+#screen-horoscope .daily-home-reading-details[open] {
+  padding-bottom: 14px;
+  background: rgba(255,255,255,.035);
+}
+#screen-horoscope .daily-home-reading-details .daily-home-overview {
+  margin: 0 0 13px;
+  color: var(--text-dim);
+  font-size: .9rem;
+  line-height: 1.72;
+}
+#screen-horoscope .daily-home-reading-details .daily-home-focus {
+  margin: 0 0 13px;
+}
+#screen-horoscope .daily-home-reading-details .daily-home-event {
+  border-top: 1px solid rgba(215,197,255,.12);
+}
+@media (max-width:380px) {
+  #screen-horoscope .daily-home-reading-details { padding: 0 12px; }
+}
