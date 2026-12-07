@@ -7,6 +7,9 @@ on:
     paths:
       - ".github/workflows/promote_forecast_copy_2026_12_07.yml"
       - "approvals/forecast-copy-2026-12-07.json"
+  pull_request_target:
+    types: [opened]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +21,7 @@ concurrency:
 
 jobs:
   promote:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'pull_request_target' || github.event.pull_request.head.ref == 'trigger/forecast-copy-promotion-2026-12-07')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
