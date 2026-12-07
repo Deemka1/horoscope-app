@@ -122,6 +122,5 @@ def build_aspect_forecast_interpretation(
     template = templates[variant]
     return template.format(
         planets=planets,
-        Planets=planets[0].upper() + planets[1:],
         topics=topics,
     )
