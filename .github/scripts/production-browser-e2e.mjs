@@ -241,10 +241,11 @@ try {
   }
   const natalCoreCount = await page.locator('.natal-core-placement').count();
   if (natalCoreCount !== 3) throw new Error('Natal chart summary should show Sun, Moon and Ascendant; found ' + natalCoreCount);
-  await page.locator('.natal-wheel').waitFor({ state: 'attached' });
-  await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).locator('summary').click();
+  await page.locator('.natal-wheel-feature').waitFor({ state: 'visible' });
   await page.locator('.natal-wheel').waitFor({ state: 'visible' });
-  await page.locator('.natal-wheel').waitFor();
+  if (await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).count()) {
+    throw new Error('Natal wheel should be the primary visible chart, not hidden in a disclosure');
+  }
   console.log('BROWSER_NATAL_CALCULATION_OK');
 
   // Forecast controls must call the live API and render a result.
