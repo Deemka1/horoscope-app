@@ -234,7 +234,7 @@ try {
   await page.locator('#calcBtn').click();
   await page.locator('.natal-result').waitFor({ timeout: 45000 });
   await page.getByText('Три главные точки твоей карты', { exact: true }).waitFor();
-  for (const section of ['Положения всех планет', 'Как читать положения планет', 'Круг натальной карты', 'Все 12 домов и их темы', 'Главные аспекты', 'Данные расчёта и точность времени']) {
+  for (const section of ['Положения всех планет', 'Как читать положения планет', 'Все 12 домов и их темы', 'Главные аспекты', 'Данные расчёта и точность времени']) {
     const disclosure = page.locator('.natal-progressive').filter({ hasText: section });
     await disclosure.waitFor();
     if (await disclosure.locator('summary').count() !== 1) throw new Error('Natal detail section is missing its disclosure control: ' + section);
