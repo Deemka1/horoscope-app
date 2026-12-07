@@ -1,1 +1,2 @@
 One-time trigger for the already-approved 2026-12-07 forecast promotion. This file contains no production forecast data.
+Synchronize once more after the guarded dispatch job was installed in the base workflow.
