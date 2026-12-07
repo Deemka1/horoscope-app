@@ -264,7 +264,8 @@ try {
   if (await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).count()) {
     throw new Error('Natal wheel should be the primary visible chart, not hidden in a disclosure');
   }
-  await page.locator('#screen-ascendant .natal-result').screenshot({ path: 'visual-review/06-natal-result.png', animations: 'disabled' });
+  await page.locator('#screen-ascendant .natal-result-hero').screenshot({ path: 'visual-review/06-natal-result.png', animations: 'disabled' });
+  await page.locator('#screen-ascendant .natal-wheel-feature').screenshot({ path: 'visual-review/06b-natal-wheel.png', animations: 'disabled' });
   console.log('BROWSER_NATAL_CALCULATION_OK');
 
   // Forecast controls must call the live API and render a result.
@@ -376,9 +377,11 @@ try {
   await page.locator('#savedHistoryContent .history-filter-empty').waitFor();
   await page.locator('#savedHistoryContent .history-filter-empty [data-history-filter="all"]').click();
   await page.locator('#savedHistoryContent .history-entry').first().waitFor();
+  await page.locator('#screen-history.active').waitFor();
+  await page.screenshot({ path: 'visual-review/10-history-populated.png', fullPage: true });
   await page.locator('#savedHistoryContent #historyTodayBtn').click();
   await page.locator('#screen-horoscope.active').waitFor();
-  await page.screenshot({ path: 'visual-review/10-history-populated.png', fullPage: true });
+  await page.locator('.tab-item[data-screen="horoscope"].active').waitFor();
   console.log('BROWSER_HISTORY_FILTERS_AND_TODAY_RETURN_OK');
   console.log('BROWSER_LOCAL_SAVE_OK');
 
