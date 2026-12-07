@@ -1,5 +1,6 @@
 name: One-time Approved Forecast Promotion (2026-12-07)
 # This workflow is activated by a follow-up main-branch push after installation.
+# The applied marker makes the one-time promotion idempotent; later runs safely exit.
 
 on:
   push:
