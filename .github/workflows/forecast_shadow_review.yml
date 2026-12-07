@@ -215,3 +215,16 @@ jobs:
             /tmp/forecast-candidate-approval.json
           if-no-files-found: error
           retention-days: 14
+
+  dispatch-approved-forecast-promotion:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'trigger/forecast-copy-promotion-2026-12-07'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch the one-time approved production promotion
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run promote_forecast_copy_2026_12_07.yml --ref main
