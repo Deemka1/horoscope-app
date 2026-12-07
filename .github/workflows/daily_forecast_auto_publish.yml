@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'forecast-date='))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_*.py'
 
   publish:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'forecast-date='))
     runs-on: ubuntu-latest
     outputs:
       published: ${{ steps.commit.outputs.published }}
@@ -266,7 +266,7 @@ jobs:
 
   deploy:
     needs: publish
-    if: needs.publish.outputs.published == 'true'
+    if: always() && (needs.publish.outputs.published == 'true' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'forecast-rollback=')))
     runs-on: ubuntu-latest
     environment:
       name: github-pages
