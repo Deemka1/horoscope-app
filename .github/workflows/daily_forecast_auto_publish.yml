@@ -3,8 +3,6 @@ name: Daily Forecast Auto Publish
 on:
   schedule:
     - cron: "15 3 * * *"
-  push:
-    branches: [feat/daily-forecast-auto-publish]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -20,7 +18,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: astro-daily-forecast-publish
+  group: astro-daily-forecast-publish-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
