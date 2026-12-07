@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises';
 
 const BASE_URL = process.env.ASTRO_BASE_URL || 'https://deemka1.github.io/horoscope-app/';
 const API_URL = 'https://astro-calc.fit-for.workers.dev';
@@ -27,6 +27,12 @@ await page.route('**/styles.css*', route => route.fulfill({
   status: 200,
   contentType: 'text/css',
   body: candidateStyles
+}));
+const candidateRedesignStyles = await readFile(new URL('../../redesign.css', import.meta.url), 'utf8');
+await page.route('**/redesign.css*', route => route.fulfill({
+  status: 200,
+  contentType: 'text/css',
+  body: candidateRedesignStyles
 }));
 // Load the candidate application logic too; production HTML remains the stable shell.
 const candidateApp = await readFile(new URL('../../app.js', import.meta.url), 'utf8');
@@ -69,6 +75,7 @@ try {
     throw new Error('First-time visitors should see the zodiac choices immediately without a redundant accordion heading: ' + JSON.stringify(firstVisitState));
   }
   console.log('BROWSER_FIRST_VISIT_SIGN_ENTRY_OK');
+
   const pwaStatus = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration?.active) return { deployed: false };
@@ -117,6 +124,23 @@ try {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(firstEvent.sessionId)) throw new Error('Analytics session ID is not an ephemeral UUID');
     console.log('BROWSER_ANALYTICS_OPT_IN_PRIVACY_OK');
   }
+
+  // Capture a compact mobile visual review pack from the candidate branch.
+  await mkdir('visual-review', { recursive: true });
+  await page.screenshot({ path: 'visual-review/01-home.png', fullPage: true });
+  for (const [screen, file] of [
+    ['spheres', '02-forecasts.png'],
+    ['ascendant', '03-natal-chart.png'],
+    ['history', '04-history.png'],
+    ['about', '05-more.png']
+  ]) {
+    await page.locator('.tab-item[data-screen="' + screen + '"]').click();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
+  }
+  await page.locator('.tab-item[data-screen="spheres"]').click();
+  await page.waitForTimeout(150);
+  console.log('BROWSER_VISUAL_REVIEW_PACK_CAPTURED');
 
   // Main navigation and required-consent validation.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
@@ -228,17 +252,20 @@ try {
   await page.locator('#calcBtn').click();
   await page.locator('.natal-result').waitFor({ timeout: 45000 });
   await page.getByText('Три главные точки твоей карты', { exact: true }).waitFor();
-  for (const section of ['Положения всех планет', 'Как читать положения планет', 'Круг натальной карты', 'Все 12 домов и их темы', 'Главные аспекты', 'Данные расчёта и точность времени']) {
+  for (const section of ['Положения всех планет', 'Как читать положения планет', 'Все 12 домов и их темы', 'Главные аспекты', 'Данные расчёта и точность времени']) {
     const disclosure = page.locator('.natal-progressive').filter({ hasText: section });
     await disclosure.waitFor();
     if (await disclosure.locator('summary').count() !== 1) throw new Error('Natal detail section is missing its disclosure control: ' + section);
   }
   const natalCoreCount = await page.locator('.natal-core-placement').count();
   if (natalCoreCount !== 3) throw new Error('Natal chart summary should show Sun, Moon and Ascendant; found ' + natalCoreCount);
-  await page.locator('.natal-wheel').waitFor({ state: 'attached' });
-  await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).locator('summary').click();
+  await page.locator('.natal-wheel-feature').waitFor({ state: 'visible' });
   await page.locator('.natal-wheel').waitFor({ state: 'visible' });
-  await page.locator('.natal-wheel').waitFor();
+  if (await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).count()) {
+    throw new Error('Natal wheel should be the primary visible chart, not hidden in a disclosure');
+  }
+  await page.locator('#screen-ascendant .natal-result-hero').screenshot({ path: 'visual-review/06-natal-result.png', animations: 'disabled' });
+  await page.locator('#screen-ascendant .natal-wheel-feature').screenshot({ path: 'visual-review/06b-natal-wheel.png', animations: 'disabled' });
   console.log('BROWSER_NATAL_CALCULATION_OK');
 
   // Forecast controls must call the live API and render a result.
@@ -273,6 +300,7 @@ try {
   }
   await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Динамика по контрольным датам' }).waitFor();
   await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Методика и точность прогноза' }).waitFor();
+  await page.screenshot({ path: 'visual-review/07-personal-forecast.png', fullPage: true });
   console.log('BROWSER_PERSONAL_FORECAST_OK');
 
   // The Spheres screen should turn the same natal forecast into a focused life-area view.
@@ -303,9 +331,15 @@ try {
     throw new Error('Sphere share must include its focused deep link and PNG card: ' + JSON.stringify(spherePayload));
   }
   console.log('BROWSER_SPHERE_SHARE_DEEP_LINK_OK');
-  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('.tab-item[data-screen="spheres"]').click();
+  await page.locator('#screen-spheres').waitFor({ state: 'visible' });
+  await page.screenshot({ path: 'visual-review/08-life-spheres.png', fullPage: true });
   console.log('BROWSER_PERSONAL_SPHERES_OK');
 
+  // Saving is available on the natal-chart screen, not on the Spheres screen.
+  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('#screen-ascendant.active').waitFor();
+  await page.locator('#ascendantResult .save-natal-actions button').waitFor({ state: 'visible' });
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
@@ -316,13 +350,10 @@ try {
   if (savedHomeState.generalOpen || !savedHomeState.natalCtaHidden) {
     throw new Error('Saving a natal chart should prioritize the personal home and collapse the general forecast: ' + JSON.stringify(savedHomeState));
   }
-  // Recalculate the personal daily forecast from the natal-chart screen after saving.
-  const dailyForecastResponse = page.waitForResponse(response =>
-    response.url().includes('/forecast') && response.request().method() === 'POST' && response.status() < 500
-  );
-  await page.locator('#screen-ascendant .forecast-period-buttons:not(.sphere-periods) .segment').filter({ hasText: /^День$/ }).click();
-  await dailyForecastResponse;
-  await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
+  await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
+  // The earlier natal journey already generated a personal forecast; verify its saved history.
   await page.locator('.tab-item[data-screen="history"]').tap();
   await page.locator('#savedHistoryContent [data-history-filter="all"]').waitFor();
   if (await page.locator('#savedHistoryContent .history-entry').count() < 1) {
@@ -332,16 +363,25 @@ try {
     padding: getComputedStyle(node).padding,
     boxShadow: getComputedStyle(node).boxShadow
   }));
-  if (historyCardStyle.padding !== '13px' || historyCardStyle.boxShadow !== 'none') {
-    throw new Error('Forecast history cards should use the compact mobile layout: ' + JSON.stringify(historyCardStyle));
+  if (historyCardStyle.padding !== '16px 15px' || historyCardStyle.boxShadow !== 'none') {
+    throw new Error('Forecast history cards should use the editorial layout at 390px: ' + JSON.stringify(historyCardStyle));
   }
+  await page.setViewportSize({ width: 320, height: 844 });
+  const narrowHistoryPadding = await page.locator('#savedHistoryContent .history-entry').first().evaluate(node => getComputedStyle(node).padding);
+  if (narrowHistoryPadding !== '13px 12px') {
+    throw new Error('Forecast history cards should compact at 320px: ' + narrowHistoryPadding);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#savedHistoryContent .history-open-chart').first().getByText('Карта', { exact: true }).waitFor();
   await page.locator('#savedHistoryContent [data-history-filter="week"]').click();
   await page.locator('#savedHistoryContent .history-filter-empty').waitFor();
   await page.locator('#savedHistoryContent .history-filter-empty [data-history-filter="all"]').click();
   await page.locator('#savedHistoryContent .history-entry').first().waitFor();
+  await page.locator('#screen-history.active').waitFor();
+  await page.screenshot({ path: 'visual-review/10-history-populated.png', fullPage: true });
   await page.locator('#savedHistoryContent #historyTodayBtn').click();
   await page.locator('#screen-horoscope.active').waitFor();
+  await page.locator('.tab-item[data-screen="horoscope"].active').waitFor();
   console.log('BROWSER_HISTORY_FILTERS_AND_TODAY_RETURN_OK');
   console.log('BROWSER_LOCAL_SAVE_OK');
 
@@ -508,10 +548,12 @@ try {
           document: document.documentElement.scrollWidth,
           screen: active?.scrollWidth || 0,
           nav: nav?.getBoundingClientRect().width || 0,
+          contentBottomPadding: parseFloat(getComputedStyle(document.querySelector('.content')).paddingBottom) || 0,
           navItems: items
         };
       });
       if (layout.document > width || layout.screen > width || layout.nav > width ||
+          layout.contentBottomPadding < 88 ||
           layout.navItems.some(item => item.left < -1 || item.right > width + 1 || item.height < 44)) {
         throw new Error('Mobile layout issue on ' + screen + ' at ' + width + 'px: ' + JSON.stringify(layout));
       }

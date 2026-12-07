@@ -1720,7 +1720,7 @@ function renderNatalChart(data) {
         '<details class="natal-details natal-progressive"><summary>Положения всех планет · ' + data.planets.length + '</summary><div class="natal-details-content">' + planets + '</div></details>' +
         '<details class="natal-details natal-progressive"><summary>Как читать положения планет</summary><div class="natal-details-content"><p class="natal-muted">Планета описывает тему, знак — стиль её проявления, а дом — жизненную сферу, где тема заметнее всего.</p>' +
         '<div class="natal-interpretation-list">' + reading.planets + '</div></div></details>' +
-        '<details class="natal-details natal-progressive"><summary>Круг натальной карты</summary><div class="natal-details-content">' + buildNatalWheel(data) + '</div></details>' +
+        '<section class="natal-wheel-feature" aria-label="Визуальная схема натальной карты"><div class="natal-wheel-feature-heading"><span>КАРТА РОЖДЕНИЯ</span><h4>Небесный рисунок твоего рождения</h4><p>Планеты, знаки и аспекты в одном круге</p></div>' + buildNatalWheel(data) + '<p class="natal-wheel-caption">Схема помогает увидеть общую структуру карты. Подробные значения каждого положения — ниже.</p></section>' +
         '<details class="natal-details natal-progressive"><summary>Все 12 домов и их темы · Whole Sign</summary><div class="natal-details-content">' +
         '<div class="natal-house-grid">' + reading.houses + '</div><div class="natal-guide-list">' + reading.houseGuides + '</div></div></details>' +
         '<details class="natal-details natal-progressive"><summary>Главные аспекты · ' + data.aspects.length + '</summary><div class="natal-details-content"><div class="natal-interpretation-list">' + reading.aspects + '</div></div></details>' +
