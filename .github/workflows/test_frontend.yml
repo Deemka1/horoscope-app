@@ -19,6 +19,7 @@ on:
       - "forecast_event_adapter.py"
       - "horoscope.json"
       - "styles.css"
+      - "redesign.css"
       - "index.html"
       - "privacy.html"
       - "manifest.webmanifest"
