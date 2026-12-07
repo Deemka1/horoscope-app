@@ -171,12 +171,29 @@ class ForecastComposerTests(unittest.TestCase):
             ], FALLBACK,
         )
         self.assertIn("В начале месяца, 03.01:", result["overview"])
-        self.assertNotIn("28.01", result["overview"])
+        self.assertIn("28.01", result["overview"])
+        self.assertLessEqual(len(result["overview"]), 175)
         self.assertEqual(len(result["source_events"]), 2)
         self.assertEqual(
             [item["source_id"] for item in result["source_events"]],
             ["early", "late"],
         )
+
+    def test_monthly_overview_summarizes_events_across_the_month(self):
+        events = [
+            event("early", date="2027-01-03", priority=20),
+            event("middle", date="2027-01-16", priority=10),
+            event("late", date="2027-01-28", priority=8),
+        ]
+        events[0]["interpretation"] = "Венера помогает договориться и согласовать ожидания."
+        events[1]["interpretation"] = "Марс добавляет решительности для практического шага."
+        events[2]["interpretation"] = "Меркурий помогает пересмотреть планы и сроки."
+        result = self.compose(events)
+        self.assertIn("03.01:", result["overview"])
+        self.assertIn("16.01:", result["overview"])
+        self.assertIn("28.01:", result["overview"])
+        self.assertLessEqual(len(result["overview"]), 175)
+        self.assertEqual(len(result["source_events"]), 3)
 
     def test_invalid_period_range_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "must not be after"):
