@@ -305,3 +305,212 @@ body {
   #screen-ascendant .natal-core-placement strong { font-size: 1rem; }
   #screen-ascendant .natal-wheel-feature { padding-left: 8px; padding-right: 8px; }
 }
+
+
+/* Stage 3 — forecasts and life areas: editorial hierarchy, not nested boxes */
+#screen-spheres .sphere-switcher {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:16px 0 13px;
+}
+#screen-spheres .sphere-choice {
+  position:relative;
+  min-height:54px;
+  padding:12px 12px 12px 42px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:rgba(255,255,255,.025);
+  color:var(--text-dim);
+  font-size:.78rem;
+  font-weight:550;
+  text-align:left;
+}
+#screen-spheres .sphere-choice::before {
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--gold);
+  font-size:1.05rem;
+}
+#screen-spheres .sphere-choice.active {
+  border-color:rgba(215,197,255,.48);
+  background:linear-gradient(120deg,rgba(215,197,255,.13),rgba(215,197,255,.035));
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px rgba(215,197,255,.05);
+}
+#screen-spheres .sphere-periods { margin:13px 0 17px; }
+#screen-spheres .sphere-summary {
+  position:relative;
+  overflow:hidden;
+  margin:0 0 17px;
+  padding:21px 18px 18px;
+  border:1px solid rgba(217,189,131,.2);
+  border-radius:21px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(215,197,255,.15),transparent 54%),
+    linear-gradient(150deg,#151e2d,#0d1420 78%);
+  box-shadow:0 16px 38px rgba(0,0,0,.16);
+}
+#screen-spheres .sphere-summary .forecast-label {
+  color:var(--gold);
+  font-size:.59rem;
+  font-weight:650;
+  letter-spacing:.16em;
+}
+#screen-spheres .sphere-summary h3 {
+  margin:8px 0 9px;
+  font:400 clamp(1.75rem,7vw,2.2rem)/1.04 'Cormorant Garamond',Georgia,serif;
+}
+#screen-spheres .sphere-summary .sphere-overview {
+  margin-top:10px;
+  color:#d5cfdb;
+  font-size:.86rem;
+  line-height:1.72;
+}
+#screen-spheres .sphere-summary .sphere-focus,
+#screen-spheres .sphere-summary .sphere-advice {
+  margin-top:15px;
+  padding:12px 13px;
+  border-left:2px solid var(--gold);
+  border-radius:0 11px 11px 0;
+  background:rgba(217,189,131,.065);
+  color:var(--text);
+  font-size:.8rem;
+  line-height:1.62;
+}
+#screen-spheres .sphere-summary .sphere-advice {
+  border-left-color:var(--accent);
+  background:rgba(215,197,255,.055);
+  color:var(--text-dim);
+}
+#screen-spheres .sphere-results-heading {
+  margin:19px 2px 9px;
+  color:var(--text-muted);
+  font-size:.7rem;
+  letter-spacing:.02em;
+}
+#screen-spheres .sphere-results-heading strong {
+  color:var(--gold);
+  font:500 1.65rem 'Cormorant Garamond',Georgia,serif;
+}
+#screen-spheres .sphere-event {
+  margin:9px 0;
+  padding:14px 15px;
+  border:0;
+  border-left:1px solid rgba(215,197,255,.28);
+  border-radius:0 13px 13px 0;
+  background:rgba(255,255,255,.035);
+}
+#screen-spheres .sphere-more-events,
+#screen-ascendant .personal-forecast-details {
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:rgba(255,255,255,.018);
+}
+#screen-ascendant .personal-forecast-hero {
+  padding:22px 19px 19px;
+  border:1px solid rgba(217,189,131,.22);
+  border-radius:21px;
+  background:
+    radial-gradient(ellipse at 95% 0%,rgba(215,197,255,.14),transparent 54%),
+    linear-gradient(150deg,#151e2d,#0d1420 78%);
+}
+#screen-ascendant .personal-forecast-kicker {
+  color:var(--gold);
+  font-size:.59rem;
+  letter-spacing:.16em;
+}
+#screen-ascendant .personal-forecast-hero h3 {
+  margin:9px 0 10px;
+  font:400 clamp(1.8rem,7vw,2.25rem)/1.05 'Cormorant Garamond',Georgia,serif;
+}
+#screen-ascendant .personal-forecast-hero>p {
+  color:#d5cfdb;
+  font-size:.85rem;
+  line-height:1.72;
+}
+#screen-ascendant .personal-forecast-hero .personal-forecast-focus {
+  margin-top:15px;
+  padding:13px 14px;
+  border-left:2px solid var(--gold);
+  border-radius:0 11px 11px 0;
+  background:rgba(217,189,131,.065);
+}
+#screen-ascendant .personal-forecast-stats span {
+  border-color:rgba(215,197,255,.16);
+  background:rgba(255,255,255,.025);
+}
+#screen-ascendant .astro-events-section {
+  margin-top:25px;
+  padding-top:21px;
+  border-top:1px solid rgba(217,189,131,.2);
+}
+#screen-ascendant .astro-events-heading {
+  font:400 1.8rem/1.05 'Cormorant Garamond',Georgia,serif;
+}
+#screen-ascendant .astro-event-timeline { gap:16px; }
+#screen-ascendant .astro-event-card {
+  padding:15px 15px 14px;
+  border:0;
+  border-left:1px solid rgba(215,197,255,.32);
+  border-radius:0 14px 14px 0;
+  background:linear-gradient(100deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+}
+#screen-ascendant .astro-event-marker {
+  width:10px;
+  height:10px;
+  border-color:var(--gold);
+  background:var(--bg);
+}
+#screen-ascendant .astro-event-top time { color:var(--gold); }
+#forecastContainer .year-month-nav {
+  border:0;
+  border-bottom:1px solid var(--border);
+  border-radius:0;
+  padding:7px 0 12px;
+  background:transparent;
+}
+#forecastContainer .year-month-button {
+  min-height:40px;
+  border-radius:11px;
+}
+#forecastContainer .year-month-button.active {
+  border-color:rgba(217,189,131,.38);
+  background:rgba(217,189,131,.1);
+  color:var(--gold);
+}
+#forecastContainer .year-month-story {
+  border-color:rgba(217,189,131,.18);
+  border-radius:21px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(215,197,255,.14),transparent 57%),
+    linear-gradient(150deg,#151e2d,#0d1420 78%);
+}
+#forecastContainer .year-month-heading h3 {
+  font-size:2.2rem;
+}
+#forecastContainer .year-month-overview {
+  color:#d5cfdb;
+  font-size:.86rem;
+  line-height:1.72;
+}
+#forecastContainer .year-phase-card,
+#forecastContainer .year-sphere-card {
+  border:0;
+  border-top:1px solid rgba(215,197,255,.2);
+  border-radius:0;
+  padding:13px 9px;
+  background:transparent;
+}
+#forecastContainer .year-phase-card > span,
+#forecastContainer .year-sphere-card > span {
+  color:var(--gold);
+}
+@media (max-width:380px) {
+  #screen-spheres .sphere-choice { min-height:50px; padding-left:37px; font-size:.73rem; }
+  #screen-spheres .sphere-choice::before { left:11px; }
+  #screen-spheres .sphere-summary { padding:18px 15px 16px; }
+  #screen-ascendant .personal-forecast-hero { padding:19px 15px 16px; }
+}
