@@ -1,4 +1,4 @@
-const CACHE_NAME = 'astro-shell-v37';
+const CACHE_NAME = 'astro-shell-v38';
 const BASE_URL = new URL('./', self.location);
 const CORE_ASSETS = [
   './',
