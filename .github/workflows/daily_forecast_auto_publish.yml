@@ -204,7 +204,7 @@ jobs:
             "backup": "backups/horoscope-before-daily-forecast-${{ steps.date.outputs.as_of_date }}.json",
             "scope": "36 forecasts / 108 editorial fields",
             "rollback": "Restore the dated backup to horoscope.json"
-          }}
+          }
           EOF
 
       - name: Commit and push
