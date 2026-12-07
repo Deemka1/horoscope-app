@@ -113,7 +113,7 @@ def _monthly_overview(events: list[dict], period_start: str, period_end: str,
     for event in events:
         event_day = date.fromisoformat(event["date"][:10])
         date_label = event_day.strftime("%d.%m")
-        interpretation = event["interpretation"].split(". ")[0].strip().rstrip(".")
+        interpretation = event["interpretation"].split(";")[0].split(". ")[0].strip().rstrip(".")
         fragments.append((date_label, interpretation))
 
     rendered = ""
@@ -122,10 +122,11 @@ def _monthly_overview(events: list[dict], period_start: str, period_end: str,
         remaining = limit - len(rendered) - len(separator) - len(date_label) - 2
         if remaining < 12:
             break
-        phrase = _shorten_phrase(interpretation, remaining)
-        if not phrase:
-            continue
-        rendered += f"{separator}{date_label}: {phrase}"
+        # Never publish a clipped sentence. If the next complete clause does not
+        # fit, keep the already-complete monthly summary instead of trailing ellipsis.
+        if len(interpretation) > remaining:
+            break
+        rendered += f"{separator}{date_label}: {interpretation}"
         if len(rendered) >= limit:
             break
     return compact_forecast_copy(rendered, limit)
