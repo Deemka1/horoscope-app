@@ -28,6 +28,12 @@ await page.route('**/styles.css*', route => route.fulfill({
   contentType: 'text/css',
   body: candidateStyles
 }));
+const candidateRedesignStyles = await readFile(new URL('../../redesign.css', import.meta.url), 'utf8');
+await page.route('**/redesign.css*', route => route.fulfill({
+  status: 200,
+  contentType: 'text/css',
+  body: candidateRedesignStyles
+}));
 // Load the candidate application logic too; production HTML remains the stable shell.
 const candidateApp = await readFile(new URL('../../app.js', import.meta.url), 'utf8');
 await page.route('**/app.js*', route => route.fulfill({
