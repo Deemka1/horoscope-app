@@ -895,6 +895,7 @@ body {
   line-height: 1.65;
 }
 @media (max-width:380px) {
+  #screen-history .history-entry { padding:13px 12px; }
   #screen-ascendant .personal-forecast-hero { padding: 21px 16px 18px; }
   #screen-ascendant .astro-event-card { padding: 15px 14px; }
   #screen-ascendant .astro-event-card > p:not(.astro-event-planets) { font-size: .9rem; }
