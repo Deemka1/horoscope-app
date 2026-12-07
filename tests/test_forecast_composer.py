@@ -193,6 +193,7 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertIn("16.01:", result["overview"])
         self.assertIn("28.01:", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
+        self.assertNotIn("…", result["overview"])
         self.assertEqual(len(result["source_events"]), 3)
 
     def test_invalid_period_range_is_rejected(self):
