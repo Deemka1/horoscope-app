@@ -335,6 +335,10 @@ try {
   await page.screenshot({ path: 'visual-review/08-life-spheres.png', fullPage: true });
   console.log('BROWSER_PERSONAL_SPHERES_OK');
 
+  // Saving is available on the natal-chart screen, not on the Spheres screen.
+  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('#screen-ascendant.active').waitFor();
+  await page.locator('#ascendantResult .save-natal-actions button').waitFor({ state: 'visible' });
   // Save locally, then verify the saved library appears.
   await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
   await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
