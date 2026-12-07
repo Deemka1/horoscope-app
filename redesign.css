@@ -514,3 +514,155 @@ body {
   #screen-spheres .sphere-summary { padding:18px 15px 16px; }
   #screen-ascendant .personal-forecast-hero { padding:19px 15px 16px; }
 }
+
+
+/* Stage 4 — relationship, history and utility screens */
+#screen-compatibility .screen-header { margin-bottom:22px; }
+#screen-compatibility .synastry-panel {
+  margin:12px 0;
+  padding:18px 16px;
+  border:1px solid rgba(215,197,255,.13);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(24,31,46,.92),rgba(13,18,29,.92));
+  box-shadow:0 12px 30px rgba(0,0,0,.12);
+}
+#screen-compatibility .synastry-panel h2 {
+  margin:0 0 13px;
+  color:var(--text);
+  font:400 1.55rem/1.1 'Cormorant Garamond',Georgia,serif;
+}
+#screen-compatibility .synastry-panel > label:not(.synastry-check) {
+  display:block;
+  margin:0 0 8px;
+  color:var(--text-dim);
+  font-size:.78rem;
+}
+#screen-compatibility .synastry-input {
+  min-height:46px;
+  border:1px solid rgba(215,197,255,.19);
+  border-radius:11px;
+  background:rgba(4,8,15,.55);
+}
+#screen-compatibility .synastry-city-row { gap:8px; }
+#screen-compatibility .synastry-city-row .secondary-btn { min-height:46px; }
+#screen-compatibility .synastry-check {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  color:var(--text);
+  font-size:.8rem;
+  line-height:1.55;
+}
+#screen-compatibility .synastry-check input { accent-color:var(--accent); margin-top:3px; }
+#screen-compatibility .synastry-panel .natal-muted {
+  color:var(--text-muted);
+  font-size:.75rem;
+  line-height:1.6;
+}
+#screen-compatibility .synastry-result-card {
+  margin:11px 0;
+  padding:16px;
+  border:0;
+  border-left:1px solid rgba(217,189,131,.42);
+  border-radius:0 14px 14px 0;
+  background:linear-gradient(100deg,rgba(217,189,131,.075),rgba(255,255,255,.018));
+}
+#screen-compatibility .synastry-result-card h3 {
+  color:var(--gold);
+  font:500 1.28rem/1.15 'Cormorant Garamond',Georgia,serif;
+}
+#screen-compatibility .synastry-result-card p {
+  color:#d5cfdb;
+  font-size:.82rem;
+  line-height:1.65;
+}
+#screen-compatibility .synastry-more-details {
+  margin:13px 0;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:rgba(255,255,255,.018);
+}
+#screen-compatibility .synastry-more-details > summary {
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  padding:0 14px;
+  color:var(--accent);
+  font-size:.8rem;
+}
+#screen-compatibility #synastryCalculate { width:100%; min-height:50px; }
+#screen-history .screen-header { margin-bottom:20px; }
+#screen-history #savedHistoryContent { display:block; }
+#screen-history .daily-return-brief {
+  padding:18px 17px;
+  border:1px solid rgba(217,189,131,.2);
+  border-radius:18px;
+  background:radial-gradient(ellipse at 100% 0%,rgba(215,197,255,.13),transparent 58%),linear-gradient(145deg,#151e2d,#0d1420);
+}
+#screen-history .daily-return-brief h2,
+#screen-history .daily-return-brief h3 {
+  font:400 1.55rem/1.1 'Cormorant Garamond',Georgia,serif;
+}
+#screen-history .history-toolbar { gap:12px; }
+#screen-history .history-filter {
+  border-radius:10px;
+  background:rgba(255,255,255,.025);
+  color:var(--text-dim);
+}
+#screen-history .history-filter.active {
+  border-color:rgba(215,197,255,.45);
+  background:rgba(215,197,255,.1);
+  color:var(--text);
+}
+#screen-history .history-today-link { color:var(--gold); }
+#screen-history .history-entry {
+  padding:16px 15px;
+  border:0;
+  border-left:1px solid rgba(215,197,255,.28);
+  border-radius:0 15px 15px 0;
+  background:linear-gradient(100deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+}
+#screen-history .history-entry .saved-chart-heading strong {
+  color:var(--text);
+  font-weight:600;
+}
+#screen-history .history-entry .saved-chart-heading span,
+#screen-history .history-entry > p { color:var(--text-muted); }
+#screen-history .saved-forecast-details > summary { color:var(--accent); }
+#screen-history .history-entry .saved-chart-actions button { min-height:39px; }
+#screen-ascendant #savedNatalLibrary .saved-library {
+  padding:17px 16px;
+  border:1px solid rgba(217,189,131,.18);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(24,31,46,.86),rgba(13,18,29,.86));
+}
+#screen-ascendant #savedNatalLibrary .saved-library h3 {
+  font:400 1.6rem/1.1 'Cormorant Garamond',Georgia,serif;
+}
+#screen-ascendant #savedNatalLibrary .saved-chart-card {
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+#screen-about .synastry-entry {
+  padding:20px 18px;
+  border:1px solid rgba(217,189,131,.24);
+  border-radius:20px;
+  background:radial-gradient(ellipse at 100% 0%,rgba(215,197,255,.15),transparent 58%),linear-gradient(145deg,#151e2d,#0d1420);
+}
+#screen-about .synastry-entry .about-title {
+  color:var(--gold);
+  font:400 1.75rem/1.1 'Cormorant Garamond',Georgia,serif;
+}
+#screen-about .synastry-entry .about-text {
+  color:#d5cfdb;
+  font-size:.84rem;
+  line-height:1.7;
+}
+#screen-about .about-details,
+#screen-about .about-section:not(.synastry-entry):not(.pwa-install-section) {
+  border-color:rgba(215,197,255,.12);
+}
+@media(max-width:380px) {
+  #screen-compatibility .synastry-panel { padding:15px 13px; }
+  #screen-history .history-entry { padding:13px 12px; }
+}
