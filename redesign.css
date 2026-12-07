@@ -96,14 +96,14 @@ body {
 .sign-picker-heading > span { color:var(--gold); font-size:.59rem; letter-spacing:.17em; font-weight:650; }
 .sign-picker-heading h2 { margin:6px 0 4px; font:400 1.9rem/1.05 'Cormorant Garamond',serif; }
 .sign-picker-heading p { color:var(--text-muted); font-size:.74rem; }
-.signs-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:17px; }
+.signs-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-bottom:16px; }
 .sign-card {
-  min-height:70px; padding:12px 7px; border:1px solid var(--border);
+  min-height:66px; padding:8px 3px; border:1px solid var(--border);
   border-radius:15px; background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
   transition:transform .2s,border-color .2s,background .2s;
 }
 .sign-card:active { transform:scale(.97); }
-.sign-name { color:var(--text-dim); font-size:.78rem; }
+.sign-name { color:var(--text-dim); font-size:.7rem; line-height:1.15; }
 .sign-card.active { border-color:rgba(215,197,255,.65); background:var(--accent-dim); box-shadow:inset 0 0 0 1px rgba(215,197,255,.08); }
 .sign-card.active .sign-name { color:var(--accent); }
 
