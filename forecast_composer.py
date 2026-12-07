@@ -95,19 +95,7 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
         return f'Около {display_date}, {position.lower()}: {interpretation}'
     return f'Около {display_date}: {interpretation}'
 
-def _shorten_phrase(value: str, limit: int) -> str:
-    """Shorten one event interpretation at a word boundary for compact month copy."""
-    text = " ".join(value.split())
-    if len(text) <= limit:
-        return text
-    if limit < 12:
-        return ""
-    shortened = text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:")
-    return (shortened or text[:limit - 1]) + "…"
-
-
-def _monthly_overview(events: list[dict], period_start: str, period_end: str,
-                      limit: int = 175) -> str:
+def _monthly_overview(events: list[dict], limit: int = 175) -> str:
     """Show the month's main event rhythm, not just its first transit."""
     fragments = []
     for event in events:
@@ -227,7 +215,7 @@ def compose_forecast(
     # Keep one primary event in the compact overview; retain every selected
     # event in source_events for traceability and the separate event timeline.
     overview = (
-        _monthly_overview(selected, period_start, period_end)
+        _monthly_overview(selected)
         if period == "month" and len(selected) > 1
         else compact_forecast_copy(event_summaries[0], 175)
     )
