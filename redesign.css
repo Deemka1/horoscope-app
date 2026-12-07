@@ -92,7 +92,6 @@ body {
 .general-forecast-summary::-webkit-details-marker { display:none; }
 .general-forecast-action { color:var(--accent); font-size:.7rem; font-weight:500; }
 .sign-picker-panel { margin:13px 0 17px; }
-.sign-picker-summary { display:none; }
 .sign-picker-heading { margin:18px 2px 13px; }
 .sign-picker-heading > span { color:var(--gold); font-size:.59rem; letter-spacing:.17em; font-weight:650; }
 .sign-picker-heading h2 { margin:6px 0 4px; font:400 1.9rem/1.05 'Cormorant Garamond',serif; }
