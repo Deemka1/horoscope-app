@@ -107,18 +107,18 @@ body {
 .sign-card.active { border-color:rgba(215,197,255,.65); background:var(--accent-dim); box-shadow:inset 0 0 0 1px rgba(215,197,255,.08); }
 .sign-card.active .sign-name { color:var(--accent); }
 
-/* Supporting entry card */
+/* Supporting entry card — secondary step after the free reading */
 .natal-entry-card {
-  position:relative; overflow:hidden; margin:20px 0 13px; padding:20px 18px 17px;
+  position:relative; overflow:hidden; margin:26px 0 13px; padding:17px 17px 15px;
   border:1px solid rgba(217,189,131,.2); border-radius:21px;
   background:radial-gradient(ellipse at 100% 0%,rgba(217,189,131,.13),transparent 55%),#111925;
 }
 .natal-entry-card::after { content:"☾"; position:absolute; top:7px; right:17px; color:rgba(217,189,131,.25); font:3.6rem 'Cormorant Garamond',serif; }
 .natal-entry-copy { position:relative; z-index:1; }
-.natal-entry-copy h2 { max-width:85%; margin:5px 0 7px; color:var(--text); font:400 1.8rem/1.05 'Cormorant Garamond',serif; }
+.natal-entry-copy h2 { max-width:85%; margin:5px 0 7px; color:var(--text); font:400 1.65rem/1.06 'Cormorant Garamond',serif; }
 .natal-entry-copy > p:last-child { max-width:31rem; color:var(--text-dim); font-size:.77rem; line-height:1.58; }
 .natal-entry-btn {
-  position:relative; z-index:1; width:100%; min-height:48px; margin-top:15px;
+  position:relative; z-index:1; width:100%; min-height:46px; margin-top:12px;
   border:1px solid rgba(217,189,131,.38); border-radius:13px;
   background:rgba(217,189,131,.12); color:#ead9b5; font:600 .77rem Inter,sans-serif;
 }
