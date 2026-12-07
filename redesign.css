@@ -173,6 +173,11 @@ body {
   .tab-label { font-size:.57rem; }
 }
 
+/* Preserve the scroll clearance used by the fixed-height mobile app shell. */
+@media (max-width:600px) {
+  .content { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+}
+
 
 /* Stage 2 — natal chart as the visual centre of "My chart" */
 #screen-ascendant .natal-result {
