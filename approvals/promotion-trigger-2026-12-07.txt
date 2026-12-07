@@ -1,0 +1,2 @@
+One-time trigger for the already-approved 2026-12-07 forecast promotion. This file contains no production forecast data.
+Trigger PR synchronize event after the guarded main-only workflow was installed.
