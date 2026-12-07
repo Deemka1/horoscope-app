@@ -12,6 +12,7 @@ on:
       - "monthly_forecasts.json"
       - "index.html"
       - "styles.css"
+      - "redesign.css"
       - "sw.js"
   push:
     branches: [main]
