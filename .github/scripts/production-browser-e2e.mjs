@@ -521,10 +521,12 @@ try {
           document: document.documentElement.scrollWidth,
           screen: active?.scrollWidth || 0,
           nav: nav?.getBoundingClientRect().width || 0,
+          contentBottomPadding: parseFloat(getComputedStyle(document.querySelector('.content')).paddingBottom) || 0,
           navItems: items
         };
       });
       if (layout.document > width || layout.screen > width || layout.nav > width ||
+          layout.contentBottomPadding < 88 ||
           layout.navItems.some(item => item.left < -1 || item.right > width + 1 || item.height < 44)) {
         throw new Error('Mobile layout issue on ' + screen + ' at ' + width + 'px: ' + JSON.stringify(layout));
       }
