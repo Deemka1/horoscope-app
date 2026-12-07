@@ -264,6 +264,7 @@ try {
   if (await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).count()) {
     throw new Error('Natal wheel should be the primary visible chart, not hidden in a disclosure');
   }
+  await page.screenshot({ path: 'visual-review/06-natal-result.png', fullPage: true });
   console.log('BROWSER_NATAL_CALCULATION_OK');
 
   // Forecast controls must call the live API and render a result.
@@ -298,6 +299,7 @@ try {
   }
   await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Динамика по контрольным датам' }).waitFor();
   await page.locator('#personalTransitResult .personal-forecast-details summary').filter({ hasText: 'Методика и точность прогноза' }).waitFor();
+  await page.screenshot({ path: 'visual-review/07-personal-forecast.png', fullPage: true });
   console.log('BROWSER_PERSONAL_FORECAST_OK');
 
   // The Spheres screen should turn the same natal forecast into a focused life-area view.
@@ -329,6 +331,7 @@ try {
   }
   console.log('BROWSER_SPHERE_SHARE_DEEP_LINK_OK');
   await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.screenshot({ path: 'visual-review/08-life-spheres.png', fullPage: true });
   console.log('BROWSER_PERSONAL_SPHERES_OK');
 
   // Save locally, then verify the saved library appears.
@@ -341,6 +344,9 @@ try {
   if (savedHomeState.generalOpen || !savedHomeState.natalCtaHidden) {
     throw new Error('Saving a natal chart should prioritize the personal home and collapse the general forecast: ' + JSON.stringify(savedHomeState));
   }
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
+  await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
   // Recalculate the personal daily forecast from the natal-chart screen after saving.
   const dailyForecastResponse = page.waitForResponse(response =>
     response.url().includes('/forecast') && response.request().method() === 'POST' && response.status() < 500
@@ -373,6 +379,7 @@ try {
   await page.locator('#savedHistoryContent .history-entry').first().waitFor();
   await page.locator('#savedHistoryContent #historyTodayBtn').click();
   await page.locator('#screen-horoscope.active').waitFor();
+  await page.screenshot({ path: 'visual-review/10-history-populated.png', fullPage: true });
   console.log('BROWSER_HISTORY_FILTERS_AND_TODAY_RETURN_OK');
   console.log('BROWSER_LOCAL_SAVE_OK');
 
