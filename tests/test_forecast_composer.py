@@ -256,5 +256,34 @@ class ForecastComposerTests(unittest.TestCase):
                 self.assertNotIn("проверь", summary)
 
 
+    def test_monthly_overview_extracts_known_house_topics_without_trailing_prose(self):
+        from forecast_composer import _monthly_overview
+
+        examples = [
+            ("Соединение Луны и Меркурия связывает темы путешествий и мировоззрения: проверь детали.",
+             "путешествий и мировоззрения"),
+            ("В вопросах денег и личных ресурсов соединение Луны и Меркурия делает детали заметнее.",
+             "денег и личных ресурсов"),
+            ("Луна и Меркурий акцентируют тему общения и обучения. Уточни обстоятельства.",
+             "общения и обучения"),
+            ("На первый план выходят дома и семьи: обсуди планы.",
+             "дома и семьи"),
+            ("Связка Луны и Меркурия усиливает тему творчества и романтики; проясни ожидания.",
+             "творчества и романтики"),
+            ("В делах, связанных с работой и повседневными привычками, соединение Луны и Меркурия заметнее.",
+             "работы и повседневных привычек"),
+        ]
+        for index, (interpretation, topic) in enumerate(examples):
+            with self.subTest(topic=topic):
+                summary = _monthly_overview([{
+                    "date": f"2027-01-{index + 1:02d}",
+                    "interpretation": interpretation,
+                    "title": "Луна — Меркурий: соединение",
+                }])
+                self.assertIn(f"темы {topic}", summary)
+                self.assertNotIn("соединение", summary)
+                self.assertNotIn("проверь", summary)
+
+
 if __name__ == "__main__":
     unittest.main()
