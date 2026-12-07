@@ -117,6 +117,8 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
         rendered += f"{separator}{date_label}: {interpretation}"
         if len(rendered) >= limit:
             break
+    if rendered and rendered[-1] not in ".!?…":
+        rendered += "."
     return compact_forecast_copy(rendered, limit)
 
 
