@@ -217,7 +217,7 @@ jobs:
           retention-days: 14
 
   dispatch-approved-forecast-promotion:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'trigger/forecast-copy-promotion-2026-12-07'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'trigger/forecast-copy-promotion-2026-12-07-v2'
     runs-on: ubuntu-latest
     permissions:
       actions: write
