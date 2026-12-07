@@ -14,6 +14,8 @@ on:
       - "forecast_copy_candidates.json"
       - "requirements.txt"
       - ".github/workflows/forecast_shadow_review.yml"
+  pull_request:
+    branches: [main]
   schedule:
     - cron: "0 2 * * *"
   workflow_dispatch:
@@ -136,7 +138,7 @@ jobs:
           PY
           git diff --exit-code -- horoscope.json monthly_forecasts.json
 
-      - name: Cross-date regression for adjacent forecast periods
+      - name: Cross-date regression for historical, current, and future dates
         run: |
           python - <<'PY'
           import json
@@ -150,12 +152,24 @@ jobs:
           anchor = date.fromisoformat(
               json.loads(Path("/tmp/forecast-preview.json").read_text(encoding="utf-8"))["as_of_date"]
           )
+          # Fixed checkpoints exercise historical data, the current date, a near
+          # future date, and a cross-year forecast horizon. Adjacent dates around
+          # the live anchor remain covered as an operational regression.
+          checkpoints = {
+              date(2026, 12, 1),
+              date(2026, 12, 7),
+              date(2026, 12, 14),
+              date(2027, 1, 15),
+              anchor - timedelta(days=1),
+              anchor,
+              anchor + timedelta(days=1),
+          }
 
-          for offset in (-1, 0, 1):
-              target = anchor + timedelta(days=offset)
+          for target in sorted(checkpoints):
               preview = build_forecast_preview(target, source)
               forecasts = preview["forecasts"]
 
+              assert preview["as_of_date"] == target.isoformat()
               assert preview["forecast_count"] == 36 and len(forecasts) == 36
               assert len({item["sign"] for item in forecasts}) == 12
               assert Counter(item["period"] for item in forecasts) == {
@@ -180,7 +194,10 @@ jobs:
 
               print(f"CROSS_DATE_OK: {target.isoformat()} / 36 forecasts")
 
-          print("CROSS_DATE_REGRESSION_OK: 108 forecasts across three adjacent dates")
+          print(
+              f"CROSS_DATE_REGRESSION_OK: {len(checkpoints)} dates / "
+              f"{36 * len(checkpoints)} forecasts"
+          )
           PY
           git diff --exit-code -- horoscope.json monthly_forecasts.json
 
