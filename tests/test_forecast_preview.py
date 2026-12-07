@@ -173,7 +173,8 @@ class ForecastPreviewTests(unittest.TestCase):
             "aries": "Овен", "leo": "Лев",
             "sagittarius": "Стрелец", "aquarius": "Водолей",
             "taurus": "Телец", "gemini": "Близнецы", "pisces": "Рыбы",
-            "libra": "Весы", "capricorn": "Козерог",\n            "cancer": "Рак", "virgo": "Дева", "scorpio": "Скорпион",
+            "libra": "Весы", "capricorn": "Козерог",
+            "cancer": "Рак", "virgo": "Дева", "scorpio": "Скорпион",
         }
         period_names = {
             "today": "day", "this_week": "week", "this_month": "month",
