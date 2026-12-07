@@ -264,7 +264,7 @@ try {
   if (await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).count()) {
     throw new Error('Natal wheel should be the primary visible chart, not hidden in a disclosure');
   }
-  await page.screenshot({ path: 'visual-review/06-natal-result.png', fullPage: true });
+  await page.locator('#screen-ascendant .natal-result').screenshot({ path: 'visual-review/06-natal-result.png', animations: 'disabled' });
   console.log('BROWSER_NATAL_CALCULATION_OK');
 
   // Forecast controls must call the live API and render a result.
@@ -330,7 +330,8 @@ try {
     throw new Error('Sphere share must include its focused deep link and PNG card: ' + JSON.stringify(spherePayload));
   }
   console.log('BROWSER_SPHERE_SHARE_DEEP_LINK_OK');
-  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('.tab-item[data-screen="spheres"]').click();
+  await page.locator('#screen-spheres').waitFor({ state: 'visible' });
   await page.screenshot({ path: 'visual-review/08-life-spheres.png', fullPage: true });
   console.log('BROWSER_PERSONAL_SPHERES_OK');
 
