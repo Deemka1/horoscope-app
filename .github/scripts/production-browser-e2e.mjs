@@ -76,22 +76,6 @@ try {
   }
   console.log('BROWSER_FIRST_VISIT_SIGN_ENTRY_OK');
 
-  // Capture a compact mobile visual review pack from the candidate branch.
-  await mkdir('visual-review', { recursive: true });
-  await page.screenshot({ path: 'visual-review/01-home.png', fullPage: true });
-  for (const [screen, file] of [
-    ['spheres', '02-forecasts.png'],
-    ['ascendant', '03-natal-chart.png'],
-    ['history', '04-history.png'],
-    ['about', '05-more.png']
-  ]) {
-    await page.locator('.tab-item[data-screen="' + screen + '"]').click();
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
-  }
-  await page.locator('.tab-item[data-screen="spheres"]').click();
-  await page.waitForTimeout(150);
-  console.log('BROWSER_VISUAL_REVIEW_PACK_CAPTURED');
   const pwaStatus = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration?.active) return { deployed: false };
@@ -140,6 +124,23 @@ try {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(firstEvent.sessionId)) throw new Error('Analytics session ID is not an ephemeral UUID');
     console.log('BROWSER_ANALYTICS_OPT_IN_PRIVACY_OK');
   }
+
+  // Capture a compact mobile visual review pack from the candidate branch.
+  await mkdir('visual-review', { recursive: true });
+  await page.screenshot({ path: 'visual-review/01-home.png', fullPage: true });
+  for (const [screen, file] of [
+    ['spheres', '02-forecasts.png'],
+    ['ascendant', '03-natal-chart.png'],
+    ['history', '04-history.png'],
+    ['about', '05-more.png']
+  ]) {
+    await page.locator('.tab-item[data-screen="' + screen + '"]').click();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
+  }
+  await page.locator('.tab-item[data-screen="spheres"]').click();
+  await page.waitForTimeout(150);
+  console.log('BROWSER_VISUAL_REVIEW_PACK_CAPTURED');
 
   // Main navigation and required-consent validation.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
