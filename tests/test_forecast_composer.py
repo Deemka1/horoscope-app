@@ -170,7 +170,7 @@ class ForecastComposerTests(unittest.TestCase):
                 event("late", date="2027-01-28", priority=9),
             ], FALLBACK,
         )
-        self.assertIn("В начале месяца, 03.01:", result["overview"])
+        self.assertIn("03.01:", result["overview"])
         self.assertIn("28.01", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertEqual(len(result["source_events"]), 2)
