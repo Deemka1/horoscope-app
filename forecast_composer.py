@@ -96,27 +96,36 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
     return f'Около {display_date}: {interpretation}'
 
 def _monthly_overview(events: list[dict], limit: int = 175) -> str:
-    """Show the month's main event rhythm, not just its first transit."""
+    """Summarize dated event themes across the month within the production field limit."""
+    import re
+
     fragments = []
+    topic_patterns = (
+        r"(?:в вопросах|вопросами|вопросы)\\s+(.+?)(?=;|\\.|,| выходят| усиливает| обостряет| подчёркивает| требует| помогает|$)",
+        r"(?:вокруг тем|темы|в темах)\\s+(.+?)(?=;|\\.|,|$)",
+    )
     for event in events:
         event_day = date.fromisoformat(event["date"][:10])
         date_label = event_day.strftime("%d.%m")
-        interpretation = event["interpretation"].split(";")[0].split(". ")[0].strip().rstrip(".")
-        fragments.append((date_label, interpretation))
+        interpretation = event["interpretation"].strip()
+        topic = None
+        for pattern in topic_patterns:
+            match = re.search(pattern, interpretation, flags=re.IGNORECASE)
+            if match:
+                topic = match.group(1).strip().rstrip(" .;,:")
+                break
+        # Event interpretations normally carry a house-topic phrase. For a
+        # different event type, retain a short source title rather than clipping prose.
+        summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
+        fragments.append((date_label, summary))
 
     rendered = ""
-    for index, (date_label, interpretation) in enumerate(fragments):
+    for date_label, summary in fragments:
         separator = "; " if rendered else ""
-        remaining = limit - len(rendered) - len(separator) - len(date_label) - 2
-        if remaining < 12:
+        fragment = f"{date_label}: {summary}"
+        if len(rendered) + len(separator) + len(fragment) + 1 > limit:
             break
-        # Never publish a clipped sentence. If the next complete clause does not
-        # fit, keep the already-complete monthly summary instead of trailing ellipsis.
-        if len(interpretation) > remaining:
-            break
-        rendered += f"{separator}{date_label}: {interpretation}"
-        if len(rendered) >= limit:
-            break
+        rendered += separator + fragment
     if rendered and rendered[-1] not in ".!?…":
         rendered += "."
     return compact_forecast_copy(rendered, limit)
