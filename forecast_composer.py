@@ -100,9 +100,14 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
     import re
 
     fragments = []
+    # Interpretations have several reviewed sentence structures. Extract only
+    # the house topic, never the trailing advice or aspect description.
     topic_patterns = (
-        r"(?:в вопросах|вопросами|вопросы)\s+(.+?)(?=;|\.|,| выходят| усиливает| обостряет| подчёркивает| требует| помогает|$)",
-        r"(?:вокруг тем|темы|в темах)\s+(.+?)(?=;|\.|,|$)",
+        r"(?:в вопросах)\s+(.+?)(?=\s+(?:соединение|секстиль|квадрат|трин|оппозиция)\b|[:;,.]|$)",
+        r"(?:вопросами|вопросы)\s+(.+?)(?=\s+выходят|[:;,.]|$)",
+        r"(?:вокруг тем|темы|тему|в темах)\s+(.+?)(?=[:;,.]|$)",
+        r"(?:связанных с|связанные с)\s+(.+?)(?=[:;,.]|$)",
+        r"выходят\s+(?:темы\s+)?(.+?)(?=[:;,.]|$)",
     )
     for event in events:
         event_day = date.fromisoformat(event["date"][:10])
