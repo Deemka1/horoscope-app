@@ -23,8 +23,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     outputs:
-      published: ${ steps.commit.outputs.published }
-      as_of_date: ${ steps.date.outputs.as_of_date }
+      published: ${{ steps.commit.outputs.published }}
+      as_of_date: ${{ steps.date.outputs.as_of_date }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,7 +34,7 @@ jobs:
       - name: Resolve Moscow date
         id: date
         env:
-          REQUESTED_DATE: ${ inputs.as_of_date }
+          REQUESTED_DATE: ${{ inputs.as_of_date }}
         run: |
           set -euo pipefail
           if [ -n "$REQUESTED_DATE" ]; then
@@ -57,7 +57,7 @@ jobs:
       - name: Idempotency guard
         id: guard
         run: |
-          marker="approvals/daily-forecast-${ steps.date.outputs.as_of_date }.applied.json"
+          marker="approvals/daily-forecast-${{ steps.date.outputs.as_of_date }}.applied.json"
           if [ -s "$marker" ]; then
             echo "already_applied=true" >> "$GITHUB_OUTPUT"
           else
@@ -76,7 +76,7 @@ jobs:
       - name: Generate 36 forecasts
         if: steps.guard.outputs.already_applied != 'true'
         run: |
-          python forecast_preview.py --as-of "${ steps.date.outputs.as_of_date }" \
+          python forecast_preview.py --as-of "${{ steps.date.outputs.as_of_date }}" \
             --copy-overrides forecast_copy_candidates.json --output /tmp/forecast-preview.json
           python forecast_review.py --input /tmp/forecast-preview.json \
             --report /tmp/forecast-review.md --approval-template /tmp/forecast-approval.json
@@ -97,7 +97,7 @@ jobs:
           forecasts = validate_preview(preview)
           assert len(forecasts) == 36 and preview["forecast_count"] == 36
           limits = {"overview": 175, "recommendation": 175, "caution": 145}
-          formal = re.compile(r"\\b(?:вы|ваш|ваша|ваше|ваши|вам|вас)\\b", re.IGNORECASE)
+          formal = re.compile(r"\b(?:вы|ваш|ваша|ваше|ваши|вам|вас)\b", re.IGNORECASE)
           for item in forecasts:
               values = []
               for field, maximum in limits.items():
@@ -119,13 +119,13 @@ jobs:
               "status": "approved",
               "reviewer": "automated-daily-quality-gate-v1",
               "reviewed_at": datetime.now(timezone.utc).isoformat(),
-          })
+          }})
           for entry in manifest["forecasts"].values():
               entry["approved"] = True
               entry["notes"] = "Passed deterministic schema, coverage, length, tone, and duplicate checks."
           validate_approval_manifest(manifest, digest=digest, forecasts=forecasts)
           Path("/tmp/forecast-approval-approved.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
           )
           print("AUTO_QUALITY_GATE_OK: 36 forecasts / 108 fields")
           PY
@@ -139,7 +139,7 @@ jobs:
         if: steps.guard.outputs.already_applied != 'true'
         run: |
           set -euo pipefail
-          DATE="${ steps.date.outputs.as_of_date }"
+          DATE="${{ steps.date.outputs.as_of_date }}"
           BACKUP="backups/horoscope-before-daily-forecast-$DATE.json"
           test ! -e "$BACKUP"
           mkdir -p backups
@@ -157,7 +157,7 @@ jobs:
           from astro_engine import SIGN_RU
           from forecast_copy_promotion import PERIOD_KEY, COPY_FIELD_MAP
           before = json.loads(next(Path("backups").glob(
-              "horoscope-before-daily-forecast-${ steps.date.outputs.as_of_date }.json"
+              "horoscope-before-daily-forecast-${{ steps.date.outputs.as_of_date }}.json"
           )).read_text(encoding="utf-8"))
           after = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
           preview = json.loads(Path("/tmp/forecast-preview.json").read_text(encoding="utf-8"))
@@ -195,16 +195,16 @@ jobs:
         if: steps.guard.outputs.already_applied != 'true'
         run: |
           mkdir -p approvals
-          cat > "approvals/daily-forecast-${ steps.date.outputs.as_of_date }.applied.json" <<EOF
+          cat > "approvals/daily-forecast-${{ steps.date.outputs.as_of_date }}.applied.json" <<EOF
           {
-            "package": "daily-forecast-${ steps.date.outputs.as_of_date }",
-            "as_of_date": "${ steps.date.outputs.as_of_date }",
+            "package": "daily-forecast-${{ steps.date.outputs.as_of_date }}",
+            "as_of_date": "${{ steps.date.outputs.as_of_date }}",
             "reviewer": "automated-daily-quality-gate-v1",
             "preview_sha256": "$(sha256sum /tmp/forecast-preview.json | awk '{print $1}')",
-            "backup": "backups/horoscope-before-daily-forecast-${ steps.date.outputs.as_of_date }.json",
+            "backup": "backups/horoscope-before-daily-forecast-${{ steps.date.outputs.as_of_date }}.json",
             "scope": "36 forecasts / 108 editorial fields",
             "rollback": "Restore the dated backup to horoscope.json"
-          }
+          }}
           EOF
 
       - name: Commit and push
@@ -213,8 +213,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add horoscope.json backups "approvals/daily-forecast-${ steps.date.outputs.as_of_date }.applied.json"
-          git commit -m "publish: daily new-engine forecasts for ${ steps.date.outputs.as_of_date }"
+          git add horoscope.json backups "approvals/daily-forecast-${{ steps.date.outputs.as_of_date }}.applied.json"
+          git commit -m "publish: daily new-engine forecasts for ${{ steps.date.outputs.as_of_date }}"
           git push origin main
           echo "published=true" >> "$GITHUB_OUTPUT"
 
@@ -227,7 +227,7 @@ jobs:
         if: always() && steps.guard.outputs.already_applied != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: daily-forecast-review-${ steps.date.outputs.as_of_date }
+          name: daily-forecast-review-${{ steps.date.outputs.as_of_date }}
           path: |
             /tmp/forecast-preview.json
             /tmp/forecast-review.md
@@ -242,7 +242,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${ steps.deployment.outputs.page_url }
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
