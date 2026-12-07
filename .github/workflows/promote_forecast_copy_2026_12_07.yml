@@ -1,0 +1,177 @@
+name: One-time Approved Forecast Promotion (2026-12-07)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/promote_forecast_copy_2026_12_07.yml"
+      - "approvals/forecast-copy-2026-12-07.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast-copy-promotion-2026-12-07
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Stop if this one-time package was already applied
+        id: guard
+        run: |
+          if [ -f approvals/forecast-copy-2026-12-07.applied ]; then
+            echo "already_applied=true" >> "$GITHUB_OUTPUT"
+            echo "The approved 2026-12-07 package has already been applied."
+          else
+            echo "already_applied=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.guard.outputs.already_applied != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned dependencies
+        if: steps.guard.outputs.already_applied != 'true'
+        run: python -m pip install -r requirements.txt
+
+      - name: Rebuild the exact approved candidate preview
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python forecast_preview.py \
+            --as-of 2026-12-07 \
+            --copy-overrides forecast_copy_candidates.json \
+            --output /tmp/forecast-candidate-preview.json
+
+      - name: Verify approval hash and perform dry-run
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from forecast_approval import preview_digest, validate_approval_manifest
+          from forecast_archive_pipeline import validate_preview
+
+          raw = Path("/tmp/forecast-candidate-preview.json").read_bytes()
+          preview = json.loads(raw.decode("utf-8"))
+          manifest = json.loads(Path("approvals/forecast-copy-2026-12-07.json").read_text(encoding="utf-8"))
+          digest = preview_digest(raw)
+          assert digest == "d5ffef8ef98bc9ab916634aa3b4a23a917d5947c0ed0841a7ceb6acd7b999904", digest
+          approval = validate_approval_manifest(
+              manifest, digest=digest, forecasts=validate_preview(preview)
+          )
+          assert approval["approved_forecasts"] == 36
+          print(f"APPROVAL_OK: {approval['approved_forecasts']} forecasts / {digest}")
+          PY
+          python forecast_copy_promotion.py --production horoscope.json --preview /tmp/forecast-candidate-preview.json
+
+      - name: Create a dated production backup
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          mkdir -p backups
+          test ! -e backups/horoscope-before-forecast-copy-2026-12-07.json
+          git show HEAD:horoscope.json > backups/horoscope-before-forecast-copy-2026-12-07.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          backup = json.loads(Path("backups/horoscope-before-forecast-copy-2026-12-07.json").read_text(encoding="utf-8"))
+          current = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
+          assert backup == current
+          print("PRODUCTION_BACKUP_OK")
+          PY
+
+      - name: Promote the explicitly approved package
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python forecast_copy_promotion.py \
+            --production horoscope.json \
+            --preview /tmp/forecast-candidate-preview.json \
+            --approval approvals/forecast-copy-2026-12-07.json \
+            --write
+
+      - name: Verify only the 108 editorial fields changed
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astro_engine import SIGN_RU
+          from forecast_copy_promotion import SIGN_KEY_BY_RU, PERIOD_KEY, COPY_FIELD_MAP
+
+          before = json.loads(Path("backups/horoscope-before-forecast-copy-2026-12-07.json").read_text(encoding="utf-8"))
+          after = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
+          preview = json.loads(Path("/tmp/forecast-candidate-preview.json").read_text(encoding="utf-8"))
+          allowed = {
+              (sign_key, period_key, field)
+              for sign_key in SIGN_KEY_BY_RU.values()
+              for period_key in PERIOD_KEY.values()
+              for field in COPY_FIELD_MAP.values()
+          }
+          actual = set()
+
+          def walk(a, b, path=()):
+              if isinstance(a, dict) and isinstance(b, dict):
+                  assert set(a) == set(b), f"Object keys changed at {path}"
+                  for key in a:
+                      walk(a[key], b[key], path + (key,))
+              elif isinstance(a, list) and isinstance(b, list):
+                  assert len(a) == len(b), f"Array length changed at {path}"
+                  for index, (left, right) in enumerate(zip(a, b)):
+                      walk(left, right, path + (index,))
+              elif a != b:
+                  if len(path) == 3 and path[0] != "meta":
+                      actual.add((path[0], path[1], path[2]))
+                  else:
+                      raise AssertionError(f"Unexpected production change at {path}")
+
+          walk(before, after)
+          assert actual <= allowed, f"Unexpected changed fields: {sorted(actual - allowed)}"
+
+          for item in preview["forecasts"]:
+              sign_key = next(key.lower() for key, russian in SIGN_RU.items() if russian == item["sign"])
+              period_key = PERIOD_KEY[item["period"]]
+              target = after[sign_key][period_key]
+              for source_field, target_field in COPY_FIELD_MAP.items():
+                  assert target[target_field] == item[source_field].strip(), (
+                      f"Mismatch at {sign_key}.{period_key}.{target_field}"
+                  )
+
+          assert len(preview["forecasts"]) == 36
+          assert json.loads(Path("monthly_forecasts.json").read_text(encoding="utf-8"))
+          print(f"PROMOTION_DIFF_OK: {len(actual)} changed fields; all changes are within the approved 108-field scope")
+          PY
+          git diff --exit-code -- monthly_forecasts.json
+
+      - name: Run forecast regression tests
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python -m py_compile forecast_copy_promotion.py forecast_approval.py
+          python -m unittest discover -s tests -p 'test_*.py'
+
+      - name: Mark package applied and commit production promotion
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          cat > approvals/forecast-copy-2026-12-07.applied <<'EOF'
+          {
+            "package": "forecast-copy-2026-12-07",
+            "preview_sha256": "d5ffef8ef98bc9ab916634aa3b4a23a917d5947c0ed0841a7ceb6acd7b999904",
+            "backup": "backups/horoscope-before-forecast-copy-2026-12-07.json",
+            "scope": "36 forecasts / 108 editorial fields",
+            "rollback": "Restore backups/horoscope-before-forecast-copy-2026-12-07.json to horoscope.json"
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add horoscope.json backups/horoscope-before-forecast-copy-2026-12-07.json approvals/forecast-copy-2026-12-07.applied
+          git commit -m "publish: approved forecast copy for 2026-12-07"
+          git push origin main
