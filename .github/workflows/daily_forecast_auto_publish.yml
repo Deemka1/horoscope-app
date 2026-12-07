@@ -30,9 +30,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Lint workflow
-        uses: rhysd/actionlint@v1.7.7
-        with:
-          args: .github/workflows/daily_forecast_auto_publish.yml
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash | bash
+          ./actionlint .github/workflows/daily_forecast_auto_publish.yml
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
