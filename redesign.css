@@ -901,3 +901,35 @@ body {
   #screen-ascendant .astro-event-card > p:not(.astro-event-planets) { font-size: .9rem; }
   #screen-spheres .sphere-summary { padding: 21px 16px 18px; }
 }
+
+
+/* Home screen — progressive reading keeps the first view calm and actionable */
+#screen-horoscope .daily-home-reading-details {
+  margin: 15px 0 0;
+  border-top: 1px solid rgba(215,197,255,.16);
+  border-bottom: 1px solid rgba(215,197,255,.12);
+}
+#screen-horoscope .daily-home-reading-details > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:48px;
+  color:var(--accent);
+  font-size:.78rem;
+  font-weight:550;
+  cursor:pointer;
+  list-style:none;
+}
+#screen-horoscope .daily-home-reading-details > summary::-webkit-details-marker { display:none; }
+#screen-horoscope .daily-home-reading-details > summary::after {
+  content:"+";
+  color:var(--gold);
+  font-size:1.15rem;
+}
+#screen-horoscope .daily-home-reading-details[open] > summary::after { content:"−"; }
+#screen-horoscope .daily-home-reading-details .daily-home-advice { margin:0 0 14px; }
+#screen-horoscope .daily-home-reading-details .daily-home-event {
+  margin:0;
+  padding:15px 0 14px;
+}
