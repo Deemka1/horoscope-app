@@ -131,7 +131,7 @@ body {
   border-top:1px solid rgba(215,197,255,.1); background:rgba(8,11,18,.94);
   backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
 }
-.tab-item { min-width:0; gap:4px; padding:8px 2px 7px; border-radius:13px; color:#777789; }
+.tab-item { min-width:0; gap:4px; padding:8px 2px 7px; border-radius:13px; color:var(--text-muted); }
 .tab-item.active { color:var(--accent); background:rgba(215,197,255,.085); }
 .tab-icon { font-size:1.12rem; opacity:.9; }
 .tab-label { font-size:.61rem; letter-spacing:0; font-weight:550; }
