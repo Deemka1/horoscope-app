@@ -1,0 +1,1 @@
+Open the one-time promotion dispatcher for the approved 2026-12-07 forecast package. No production data is changed by this PR.
