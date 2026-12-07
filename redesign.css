@@ -671,3 +671,81 @@ body {
   #screen-compatibility .synastry-panel { padding:15px 13px; }
   #screen-history .history-entry { padding:13px 12px; }
 }
+
+
+/* Stage 3 — make the personal chart the first meaningful action */
+#screen-horoscope .screen-header {
+  margin-bottom:  19px;
+}
+#screen-horoscope .screen-header .screen-title {
+  max-width:  11ch;
+}
+#screen-horoscope .natal-entry-card {
+  margin: 0 0 18px;
+  padding: 22px 19px 17px;
+  border-color: rgba(217,189,131,.28);
+  background:
+    radial-gradient(circle at 88% 18%, rgba(215,197,255,.16), transparent 31%),
+    radial-gradient(ellipse at 4% 100%, rgba(217,189,131,.10), transparent 48%),
+    linear-gradient(145deg, #182235 0%, #101725 64%, #0d1420 100%);
+  box-shadow: 0 18px 42px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.045);
+}
+#screen-horoscope .natal-entry-card::after {
+  content: "✧";
+  top: 10px;
+  right: 19px;
+  color: rgba(217,189,131,.48);
+  font-size: 4.1rem;
+  line-height: 1;
+}
+#screen-horoscope .natal-entry-kicker {
+  margin-bottom: 9px;
+  font-size: .58rem;
+  letter-spacing: .2em;
+}
+#screen-horoscope .natal-entry-copy h2 {
+  max-width: 13ch;
+  margin: 0 0 9px;
+  font-size: clamp(2rem,8vw,2.45rem);
+  line-height: .98;
+}
+#screen-horoscope .natal-entry-copy > p:last-child {
+  max-width: 29rem;
+  font-size: .79rem;
+  line-height: 1.65;
+}
+#screen-horoscope .natal-entry-btn {
+  min-height: 51px;
+  margin-top: 17px;
+  border: 0;
+  background: var(--text);
+  color: #15131b;
+  box-shadow: 0 7px 22px rgba(0,0,0,.18);
+  font-size: .79rem;
+  font-weight: 650;
+}
+#screen-horoscope .natal-entry-btn:active {
+  transform: translateY(1px) scale(.99);
+}
+#screen-horoscope .natal-entry-note {
+  margin-top: 10px;
+  font-size: .65rem;
+}
+#screen-horoscope .general-forecast-panel {
+  margin-top: 0;
+}
+#screen-horoscope .general-forecast-panel.first-visit > .general-forecast-summary {
+  border-color: rgba(215,197,255,.2);
+  background: rgba(215,197,255,.055);
+}
+#screen-horoscope .sign-picker-heading {
+  padding: 0 2px;
+}
+#screen-horoscope .sign-card {
+  min-height: 64px;
+}
+@media (min-width:700px) {
+  #screen-horoscope .natal-entry-card {
+    padding: 27px 26px 21px;
+  }
+}
