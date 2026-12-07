@@ -339,9 +339,15 @@ try {
     padding: getComputedStyle(node).padding,
     boxShadow: getComputedStyle(node).boxShadow
   }));
-  if (historyCardStyle.padding !== '13px' || historyCardStyle.boxShadow !== 'none') {
-    throw new Error('Forecast history cards should use the compact mobile layout: ' + JSON.stringify(historyCardStyle));
+  if (historyCardStyle.padding !== '16px 15px' || historyCardStyle.boxShadow !== 'none') {
+    throw new Error('Forecast history cards should use the editorial layout at 390px: ' + JSON.stringify(historyCardStyle));
   }
+  await page.setViewportSize({ width: 320, height: 844 });
+  const narrowHistoryPadding = await page.locator('#savedHistoryContent .history-entry').first().evaluate(node => getComputedStyle(node).padding);
+  if (narrowHistoryPadding !== '13px 12px') {
+    throw new Error('Forecast history cards should compact at 320px: ' + narrowHistoryPadding);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#savedHistoryContent .history-open-chart').first().getByText('Карта', { exact: true }).waitFor();
   await page.locator('#savedHistoryContent [data-history-filter="week"]').click();
   await page.locator('#savedHistoryContent .history-filter-empty').waitFor();
