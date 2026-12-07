@@ -104,7 +104,7 @@ jobs:
                       period = {"today": "day", "this_week": "week", "this_month": "month"}[period_key]
                       assert indexed[(sign_ru, period)]["recommendation"] == fields["do"]
                       applied += 1
-          assert applied == 6, f"Expected 6 recommendation candidates, got {applied}"
+          assert applied == 9, f"Expected 9 recommendation candidates, got {applied}"
           assert Path("/tmp/forecast-candidate-review.md").stat().st_size > 1000
           print(f"CANDIDATE_REVIEW_OK: 36 forecasts / {applied} recommendation edits / approval pending")
           PY
