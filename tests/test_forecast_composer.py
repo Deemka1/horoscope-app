@@ -208,23 +208,52 @@ class ForecastComposerTests(unittest.TestCase):
             "выходят на первый план; не действуй только на импульсе."
         )
         events[1]["interpretation"] = (
-            "Секстиль Венеры и Марса помогает продвинуться в вопросах отношений "
-            "и инициативы, если проявить инициативу."
+            "Секстиль Венеры и Марса помогает продвинуться в вопросах партнёрства "
+            "и договорённостей, если проявить инициативу."
         )
         events[2]["interpretation"] = (
-            "Квадрат Луны и Марса обостряет противоречия в вопросах эмоций и "
-            "действий; проверь ожидания и возможности."
+            "Квадрат Луны и Марса обостряет противоречия в вопросах дома и "
+            "семьи; проверь ожидания и возможности."
         )
         result = self.compose(events)
         self.assertIn("03.01: темы путешествий и мировоззрения", result["overview"])
-        self.assertIn("16.01: темы отношений и инициативы", result["overview"])
-        self.assertIn("28.01: темы эмоций и действий", result["overview"])
+        self.assertIn("16.01: темы партнёрства и договорённостей", result["overview"])
+        self.assertIn("28.01: темы дома и семьи", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertTrue(result["overview"].endswith("."))
 
     def test_invalid_period_range_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "must not be after"):
             compose_forecast("Телец", "month", "2027-02-01", "2027-01-01", [], FALLBACK)
+
+
+    def test_monthly_overview_extracts_known_house_topics_without_trailing_prose(self):
+        from forecast_composer import _monthly_overview
+
+        examples = [
+            ("Соединение Луны и Меркурия связывает темы путешествий и мировоззрения: проверь детали.",
+             "путешествий и мировоззрения"),
+            ("В вопросах денег и личных ресурсов соединение Луны и Меркурия делает детали заметнее.",
+             "денег и личных ресурсов"),
+            ("Луна и Меркурий акцентируют тему общения и обучения. Уточни обстоятельства.",
+             "общения и обучения"),
+            ("На первый план выходят дома и семьи: обсуди планы.",
+             "дома и семьи"),
+            ("Связка Луны и Меркурия усиливает тему творчества и романтики; проясни ожидания.",
+             "творчества и романтики"),
+            ("В делах по теме работы и повседневных привычек соединение Луны и Меркурия подчёркивает взаимосвязи.",
+             "работы и повседневных привычек"),
+        ]
+        for index, (interpretation, topic) in enumerate(examples):
+            with self.subTest(topic=topic):
+                summary = _monthly_overview([{
+                    "date": f"2027-01-{index + 1:02d}",
+                    "interpretation": interpretation,
+                    "title": "Луна — Меркурий: соединение",
+                }])
+                self.assertIn(f"темы {topic}", summary)
+                self.assertNotIn("соединение", summary)
+                self.assertNotIn("проверь", summary)
 
 
 if __name__ == "__main__":

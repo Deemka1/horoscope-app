@@ -12,20 +12,12 @@ PLANET_THEMES = {
     "neptune": "воображение и идеалы",
     "pluto": "глубокие перемены",
 }
-
 PLANET_GENITIVE = {
-    "sun": "Солнца",
-    "moon": "Луны",
-    "mercury": "Меркурия",
-    "venus": "Венеры",
-    "mars": "Марса",
-    "jupiter": "Юпитера",
-    "saturn": "Сатурна",
-    "uranus": "Урана",
-    "neptune": "Нептуна",
+    "sun": "Солнца", "moon": "Луны", "mercury": "Меркурия",
+    "venus": "Венеры", "mars": "Марса", "jupiter": "Юпитера",
+    "saturn": "Сатурна", "uranus": "Урана", "neptune": "Нептуна",
     "pluto": "Плутона",
 }
-
 ASPECT_INTERPRETATIONS = {
     "соединение": "Темы усиливают друг друга.",
     "секстиль": "Появляется пространство для сотрудничества — многое зависит от твоих действий.",
@@ -34,42 +26,49 @@ ASPECT_INTERPRETATIONS = {
     "оппозиция": "Важно учесть две разные потребности и найти компромисс.",
 }
 
-# These templates explain what each aspect changes in the forecast rather than
-# attaching the same generic sentence to every event of a given aspect.
+# Six concise editorial angles per aspect reduce repetitive sentence rhythms.
 ASPECT_FORECAST_TEMPLATES = {
     "соединение": (
-        "Соединение {planets} усиливает взаимное влияние в вопросах {topics}; не торопись с выводами.",
-        "При соединении {planets} вопросы {topics} выходят на первый план; не действуй только на импульсе.",
-        "Соединение {planets} собирает внимание вокруг тем {topics}; отдели главное от второстепенного.",
-        "В период соединения {planets} проще заметить связь между вопросами {topics}; проверь, к чему ведут первые выводы.",
+        "Соединение {planets} связывает темы {topics}: сопоставь факты, прежде чем выбирать направление.",
+        "В вопросах {topics} соединение {planets} делает детали заметнее — проверь, что осталось за рамками.",
+        "В вопросах {topics} аспект соединения {planets} делает детали заметнее; сверь их с фактами.",
+        "На первый план выходят темы {topics}: соединение {planets} помогает увидеть, где они пересекаются.",
+        "Связка {planets} усиливает тему {topics}; используй время, чтобы прояснить спорные моменты.",
+        "В делах по теме {topics} соединение {planets} подчёркивает взаимосвязи. Проверь их на практике.",
     ),
     "секстиль": (
-        "Секстиль {planets} помогает продвинуться в вопросах {topics}, если проявить инициативу.",
-        "Секстиль {planets} облегчает диалог в вопросах {topics}; сделай первый шаг.",
-        "В вопросах {topics} секстиль {planets} создаёт условия для полезного контакта — воспользуйся возможностью.",
-        "Секстиль {planets} помогает согласовать интересы в темах {topics}; предложи конкретный следующий шаг.",
+        "Секстиль {planets} открывает возможности в темах {topics}; начни с конкретного шага.",
+        "В вопросах {topics} секстиль {planets} облегчает взаимодействие — предложи сотрудничество.",
+        "Секстиль {planets} создаёт удобные условия для темы {topics}. Проверь, кто готов подключиться.",
+        "Тема {topics} может продвинуться благодаря секстилю {planets}; не откладывай разговор.",
+        "Секстиль {planets} помогает согласовать интересы вокруг {topics}. Зафиксируй договорённость.",
+        "Секстиль {planets} даёт пространство для манёвра в теме {topics}.",
     ),
     "квадрат": (
-        "Квадрат {planets} обостряет противоречия в вопросах {topics}; проверь ожидания и возможности.",
-        "При квадрате {planets} спешка в вопросах {topics} может добавить трения — выбери реалистичный темп.",
-        "В темах {topics} квадрат {planets} показывает, где планы расходятся с обстоятельствами; скорректируй подход.",
-        "Квадрат {planets} делает вопросы {topics} чувствительнее к разногласиям; сначала уточни условия.",
+        "Квадрат {planets} выявляет напряжение вокруг {topics}; отдели препятствия от поспешных оценок.",
+        "В теме {topics} квадрат {planets} может обострить разногласия. Уточни условия.",
+        "Квадрат {planets} ставит вопрос {topics} ребром: проверь, где ожидания расходятся с возможностями.",
+        "Вопросы {topics} требуют корректировки планов, а не отказа от цели: квадрат {planets} помогает увидеть слабое место.",
+        "Квадрат {planets} осложняет вопросы {topics}; выбери участок, который можно исправить.",
+        "Тема {topics} потребует гибкости: квадрат {planets} показывает слабое место привычного подхода.",
     ),
     "трин": (
-        "Трин {planets} облегчает продвижение в вопросах {topics}; используй момент, но не полагайся на случай.",
-        "Трин {planets} поддерживает решения в вопросах {topics}; результат зависит и от твоего участия.",
-        "В темах {topics} трин {planets} помогает увидеть естественный ход действий; закрепи удачную возможность делом.",
-        "Трин {planets} снижает напряжение вокруг вопросов {topics}; направь освободившиеся силы на конкретный результат.",
+        "Трин {planets} облегчает продвижение в вопросах {topics}; закрепи возможность конкретным делом.",
+        "В теме {topics} трин {planets} помогает действовать согласованно — используй момент.",
+        "Трин {planets} поддерживает естественный ход дел в сфере {topics}; проверь, что можно улучшить.",
+        "Вопросы {topics} могут решаться легче под влиянием трина {planets}, если не бездействовать.",
+        "Трин {planets} помогает соединить ресурсы вокруг {topics}; договорись о следующем шаге.",
+        "Для темы {topics} трин {planets} создаёт благоприятный фон. Направь его на результат.",
     ),
     "оппозиция": (
-        "Оппозиция {planets} подчёркивает разные интересы в вопросах {topics}; учти обе стороны.",
-        "При оппозиции {planets} найди баланс в вопросах {topics}, не тяни ситуацию в одну сторону.",
-        "В темах {topics} оппозиция {planets} требует сопоставить две позиции; не принимай решение за другого.",
-        "Оппозиция {planets} делает заметным расхождение в вопросах {topics}; ищи решение, в котором учтены обе потребности.",
+        "Оппозиция {planets} показывает разные интересы в вопросах {topics}; выслушай обе стороны.",
+        "В теме {topics} оппозиция {planets} требует баланса: не принимай решение за остальных.",
+        "Оппозиция {planets} высвечивает противоречие вокруг {topics}. Сравни потребности и ищи общий вариант.",
+        "Оппозиция {planets} делает различия заметнее в теме {topics} — говори без ультиматумов.",
+        "Тема {topics} потребует учесть две позиции: оппозиция {planets} не делает одну из них неверной.",
+        "Оппозиция {planets} обостряет вопрос {topics}; договорись о приемлемых для всех правилах.",
     ),
 }
-
-
 HOUSE_TOPIC_GENITIVE = {
     "личность и инициативы": "самовыражения и личных инициатив",
     "деньги и личные ресурсы": "денег и личных ресурсов",
@@ -89,13 +88,11 @@ def describe_planet_theme(planet_name, planet_key):
     """Pair a planet name with its theme without flattening two compound themes together."""
     return f"{planet_name} ({PLANET_THEMES[planet_key]})"
 
-
 def format_house_topics(first_topic, second_topic):
     """Avoid repeating a house topic when both planets activate the same house."""
     if first_topic == second_topic:
         return first_topic
     return f"{first_topic}; {second_topic}"
-
 
 def format_forecast_house_topics(first_topic, second_topic):
     """Return solar-house topics in grammatical genitive case for Russian prose."""
@@ -106,30 +103,24 @@ def format_forecast_house_topics(first_topic, second_topic):
         raise ValueError(f"Unsupported solar-house topic: {exc}") from exc
     return first if first == second else f"{first}, {second}"
 
-
 def build_aspect_forecast_interpretation(
     planet1_key, planet2_key, aspect, house1_topic, house2_topic, period="day"
 ):
     """Build concise, aspect- and period-specific Russian copy deterministically."""
-    period_offsets = {"day": 0, "week": 1, "month": 2}
+    period_offsets = {"day": 0, "week": 2, "month": 4}
     if period not in period_offsets:
         raise ValueError(f"Unsupported forecast period: {period}")
     try:
         templates = ASPECT_FORECAST_TEMPLATES[aspect]
-        planets = (
-            f'{PLANET_GENITIVE[planet1_key]} и {PLANET_GENITIVE[planet2_key]}'
-        )
+        planets = f"{PLANET_GENITIVE[planet1_key]} и {PLANET_GENITIVE[planet2_key]}"
     except KeyError as exc:
         raise ValueError(f"Unsupported aspect interpretation input: {exc}") from exc
-
     topics = format_forecast_house_topics(house1_topic, house2_topic)
-
-    # Stable variation: identical input always produces identical copy, while
-    # different planetary pairs/houses do not all receive the same sentence.
-    variant_key = planet1_key + planet2_key + aspect + house1_topic
-    if house2_topic != house1_topic:
-        variant_key += house2_topic
-    base_variant = sum(ord(char) for char in variant_key) % len(templates)
-    # Adjacent horizons use different reviewed phrasings for the same transit.
+    variant_key = planet1_key + planet2_key + aspect + house1_topic + house2_topic
+    base_variant = sum((index + 1) * ord(char) for index, char in enumerate(variant_key)) % len(templates)
     variant = (base_variant + period_offsets[period]) % len(templates)
-    return templates[variant].format(planets=planets, topics=topics)
+    template = templates[variant]
+    return template.format(
+        planets=planets,
+        topics=topics,
+    )

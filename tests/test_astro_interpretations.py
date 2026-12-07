@@ -3,6 +3,7 @@ import unittest
 
 from astro_interpretations import (
     ASPECT_INTERPRETATIONS,
+    HOUSE_TOPIC_GENITIVE,
     PLANET_THEMES,
     describe_planet_theme,
     format_house_topics,
@@ -55,6 +56,31 @@ class AstroInterpretationsTests(unittest.TestCase):
         self.assertIn("путешествий и мировоззрения", result)
         self.assertIn("дома и семьи", result)
         self.assertNotIn("«", result)
+
+
+    def test_aspect_copy_uses_a_broader_set_of_editorial_openings(self):
+        from astro_interpretations import build_aspect_forecast_interpretation
+        topics = [
+            "личность и инициативы", "деньги и личные ресурсы",
+            "общение и обучение", "дом и семья", "творчество и романтика",
+            "работа и повседневные привычки", "партнёрства и договорённости",
+            "общие ресурсы и глубокие перемены", "путешествия и мировоззрение",
+            "карьера и общественная роль", "друзья и долгосрочные планы",
+            "отдых и завершение дел",
+        ]
+        copies = [
+            build_aspect_forecast_interpretation(
+                "moon", "mercury", "соединение", topic, topic
+            )
+            for topic in topics
+        ]
+        openings = {
+            copy.split(HOUSE_TOPIC_GENITIVE[topic])[0]
+            for copy, topic in zip(copies, topics)
+        }
+        self.assertGreaterEqual(len(openings), 5)
+        self.assertTrue(all(len(copy) <= 145 for copy in copies))
+        self.assertFalse(any("не торопись с выводами" in copy for copy in copies))
 
 
 if __name__ == "__main__":

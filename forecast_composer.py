@@ -97,25 +97,25 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
 
 def _monthly_overview(events: list[dict], limit: int = 175) -> str:
     """Summarize dated event themes across the month within the production field limit."""
-    import re
+    from astro_interpretations import HOUSE_TOPIC_GENITIVE
 
+    known_topics = tuple(sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True))
     fragments = []
-    topic_patterns = (
-        r"(?:в вопросах|вопросами|вопросы)\s+(.+?)(?=;|\.|,| выходят| усиливает| обостряет| подчёркивает| требует| помогает|$)",
-        r"(?:вокруг тем|темы|в темах)\s+(.+?)(?=;|\.|,|$)",
-    )
     for event in events:
         event_day = date.fromisoformat(event["date"][:10])
         date_label = event_day.strftime("%d.%m")
         interpretation = event["interpretation"].strip()
-        topic = None
-        for pattern in topic_patterns:
-            match = re.search(pattern, interpretation, flags=re.IGNORECASE)
-            if match:
-                topic = match.group(1).strip().rstrip(" .;,:")
-                break
-        # Event interpretations normally carry a house-topic phrase. For a
-        # different event type, retain a short source title rather than clipping prose.
+
+        # Match the controlled solar-house vocabulary instead of parsing prose
+        # grammar. This works across all reviewed sentence structures and
+        # cannot accidentally include the advice that follows a topic.
+        topic_positions = [
+            (interpretation.find(topic), topic)
+            for topic in known_topics
+            if interpretation.find(topic) >= 0
+        ]
+        topic_positions.sort()
+        topic = ", ".join(topic for _, topic in topic_positions)
         summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
         fragments.append((date_label, summary))
 

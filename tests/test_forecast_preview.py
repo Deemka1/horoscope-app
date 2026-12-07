@@ -158,10 +158,10 @@ class ForecastPreviewTests(unittest.TestCase):
                 copy_overrides={"aries": {"today": {"do": " "}}},
             )
 
-    def test_checked_in_candidates_apply_only_to_their_fifteen_targets(self):
+    def test_checked_in_candidates_apply_only_to_their_nineteen_targets(self):
         candidate_path = Path(__file__).resolve().parents[1] / "forecast_copy_candidates.json"
         candidates = json.loads(candidate_path.read_text(encoding="utf-8"))
-        self.assertEqual(sum(len(periods) for periods in candidates.values()), 15)
+        self.assertEqual(sum(len(periods) for periods in candidates.values()), 19)
 
         with patch("forecast_preview.build_period_timeline", return_value={}):
             with patch("forecast_preview.get_cached_astro_data", return_value={}):
@@ -174,6 +174,7 @@ class ForecastPreviewTests(unittest.TestCase):
             "sagittarius": "Стрелец", "aquarius": "Водолей",
             "taurus": "Телец", "gemini": "Близнецы", "pisces": "Рыбы",
             "libra": "Весы", "capricorn": "Козерог",
+            "cancer": "Рак", "virgo": "Дева", "scorpio": "Скорпион",
         }
         period_names = {
             "today": "day", "this_week": "week", "this_month": "month",

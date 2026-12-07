@@ -189,7 +189,8 @@ jobs:
                   for field in ("overview", "recommendation", "caution"):
                       values = [item[field].strip() for item in group]
                       assert len(set(values)) == 12, (
-                          f"{target}: duplicate {field} in {period} forecasts"
+                          f"{target}: duplicate {field} in {period} forecasts: "
+                          f"{[(item['sign'], item[field]) for item in group]}"
                       )
 
               print(f"CROSS_DATE_OK: {target.isoformat()} / 36 forecasts")
