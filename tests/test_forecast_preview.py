@@ -131,6 +131,21 @@ class ForecastPreviewTests(unittest.TestCase):
         )
         self.assertEqual(FALLBACK["sagittarius"]["today"]["do"], original)
 
+    @patch("forecast_preview.build_period_timeline", return_value=TIMELINE)
+    @patch("forecast_preview.get_cached_astro_data", return_value={"fixture": True})
+    def test_copy_overrides_replace_transit_driven_fields_too(self, _astro, _timeline):
+        replacement = "Сделай один конкретный шаг и проверь результат."
+        result = build_forecast_preview(
+            date(2027, 1, 13), FALLBACK,
+            copy_overrides={"sagittarius": {"today": {"do": replacement}}},
+        )
+        daily = next(
+            item for item in result["forecasts"]
+            if item["sign"] == "Стрелец" and item["period"] == "day"
+        )
+        self.assertEqual(daily["composition"], "transit_driven")
+        self.assertEqual(daily["recommendation"], replacement)
+
     def test_copy_overrides_reject_unknown_fields_and_empty_copy(self):
         with self.assertRaisesRegex(ValueError, "Unsupported copy override field"):
             build_forecast_preview(
@@ -143,10 +158,10 @@ class ForecastPreviewTests(unittest.TestCase):
                 copy_overrides={"aries": {"today": {"do": " "}}},
             )
 
-    def test_checked_in_candidates_apply_only_to_their_thirteen_targets(self):
+    def test_checked_in_candidates_apply_only_to_their_fifteen_targets(self):
         candidate_path = Path(__file__).resolve().parents[1] / "forecast_copy_candidates.json"
         candidates = json.loads(candidate_path.read_text(encoding="utf-8"))
-        self.assertEqual(sum(len(periods) for periods in candidates.values()), 13)
+        self.assertEqual(sum(len(periods) for periods in candidates.values()), 15)
 
         with patch("forecast_preview.build_period_timeline", return_value={}):
             with patch("forecast_preview.get_cached_astro_data", return_value={}):

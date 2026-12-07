@@ -11,6 +11,7 @@ on:
       - "forecast_preview.py"
       - "forecast_review.py"
       - "horoscope.json"
+      - "forecast_copy_candidates.json"
       - "requirements.txt"
       - ".github/workflows/forecast_shadow_review.yml"
   schedule:
@@ -60,6 +61,53 @@ jobs:
             --input /tmp/forecast-preview.json \
             --report /tmp/forecast-review.md \
             --approval-template /tmp/forecast-approval.json
+
+      - name: Build candidate preview with editorial overrides
+        env:
+          AS_OF_DATE: ${{ inputs.as_of_date }}
+        run: |
+          if [ -n "$AS_OF_DATE" ]; then
+            python forecast_preview.py --as-of "$AS_OF_DATE" --copy-overrides forecast_copy_candidates.json --output /tmp/forecast-candidate-preview.json
+          else
+            python forecast_preview.py --copy-overrides forecast_copy_candidates.json --output /tmp/forecast-candidate-preview.json
+          fi
+          python forecast_review.py \
+            --input /tmp/forecast-candidate-preview.json \
+            --report /tmp/forecast-candidate-review.md \
+            --approval-template /tmp/forecast-candidate-approval.json
+
+      - name: Validate candidate pack and keep approval pending
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          preview = json.loads(Path("/tmp/forecast-candidate-preview.json").read_text(encoding="utf-8"))
+          approval = json.loads(Path("/tmp/forecast-candidate-approval.json").read_text(encoding="utf-8"))
+          overrides = json.loads(Path("forecast_copy_candidates.json").read_text(encoding="utf-8"))
+          assert preview["forecast_count"] == 36 and len(preview["forecasts"]) == 36
+          assert approval["status"] == "pending"
+          assert len(approval["forecasts"]) == 36
+          assert all(item["approved"] is False for item in approval["forecasts"].values())
+          sign_map = {
+              "aries": "Овен", "taurus": "Телец", "gemini": "Близнецы",
+              "cancer": "Рак", "leo": "Лев", "virgo": "Дева",
+              "libra": "Весы", "scorpio": "Скорпион", "sagittarius": "Стрелец",
+              "capricorn": "Козерог", "aquarius": "Водолей", "pisces": "Рыбы",
+          }
+          indexed = {(item["sign"], item["period"]): item for item in preview["forecasts"]}
+          applied = 0
+          for sign_key, periods in overrides.items():
+              sign_ru = sign_map[sign_key]
+              for period_key, fields in periods.items():
+                  if "do" in fields:
+                      period = {"today": "day", "this_week": "week", "this_month": "month"}[period_key]
+                      assert indexed[(sign_ru, period)]["recommendation"] == fields["do"]
+                      applied += 1
+          assert applied == 9, f"Expected 9 recommendation candidates, got {applied}"
+          assert Path("/tmp/forecast-candidate-review.md").stat().st_size > 1000
+          print(f"CANDIDATE_REVIEW_OK: 36 forecasts / {applied} recommendation edits / approval pending")
+          PY
 
       - name: Validate shadow run and production isolation
         run: |
@@ -144,5 +192,8 @@ jobs:
             /tmp/forecast-preview.json
             /tmp/forecast-review.md
             /tmp/forecast-approval.json
+            /tmp/forecast-candidate-preview.json
+            /tmp/forecast-candidate-review.md
+            /tmp/forecast-candidate-approval.json
           if-no-files-found: error
           retention-days: 14

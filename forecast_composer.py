@@ -95,6 +95,42 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
         return f'Около {display_date}, {position.lower()}: {interpretation}'
     return f'Около {display_date}: {interpretation}'
 
+def _monthly_overview(events: list[dict], limit: int = 175) -> str:
+    """Summarize dated event themes across the month within the production field limit."""
+    import re
+
+    fragments = []
+    topic_patterns = (
+        r"(?:в вопросах|вопросами|вопросы)\s+(.+?)(?=;|\.|,| выходят| усиливает| обостряет| подчёркивает| требует| помогает|$)",
+        r"(?:вокруг тем|темы|в темах)\s+(.+?)(?=;|\.|,|$)",
+    )
+    for event in events:
+        event_day = date.fromisoformat(event["date"][:10])
+        date_label = event_day.strftime("%d.%m")
+        interpretation = event["interpretation"].strip()
+        topic = None
+        for pattern in topic_patterns:
+            match = re.search(pattern, interpretation, flags=re.IGNORECASE)
+            if match:
+                topic = match.group(1).strip().rstrip(" .;,:")
+                break
+        # Event interpretations normally carry a house-topic phrase. For a
+        # different event type, retain a short source title rather than clipping prose.
+        summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
+        fragments.append((date_label, summary))
+
+    rendered = ""
+    for date_label, summary in fragments:
+        separator = "; " if rendered else ""
+        fragment = f"{date_label}: {summary}"
+        if len(rendered) + len(separator) + len(fragment) + 1 > limit:
+            break
+        rendered += separator + fragment
+    if rendered and rendered[-1] not in ".!?…":
+        rendered += "."
+    return compact_forecast_copy(rendered, limit)
+
+
 def compose_forecast(
     sign: str,
     period: str,
@@ -189,7 +225,11 @@ def compose_forecast(
     # The production horoscope schema has a strict 175-character focus field.
     # Keep one primary event in the compact overview; retain every selected
     # event in source_events for traceability and the separate event timeline.
-    overview = compact_forecast_copy(event_summaries[0], 175)
+    overview = (
+        _monthly_overview(selected)
+        if period == "month" and len(selected) > 1
+        else compact_forecast_copy(event_summaries[0], 175)
+    )
     recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
     caution = required_fallback["caution"]
 
