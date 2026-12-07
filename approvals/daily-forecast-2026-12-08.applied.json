@@ -1,0 +1,9 @@
+{
+  "package": "daily-forecast-2026-12-08",
+  "as_of_date": "2026-12-08",
+  "reviewer": "automated-daily-quality-gate-v1",
+  "preview_sha256": "1d7e59a05a2138f6c0e7da90736a737f6992f3ed8216b1eceb77e7b0b686f271",
+  "backup": "backups/horoscope-before-daily-forecast-2026-12-08.json",
+  "scope": "36 forecasts / 108 editorial fields",
+  "rollback": "Restore the dated backup to horoscope.json"
+}
