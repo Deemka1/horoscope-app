@@ -601,10 +601,10 @@ function renderDailyHomeForecast(data, place) {
         '</h3><p>' + escapeHtml(interpretation.meaning || 'Этот транзит выделяет одну из тем твоей натальной карты.') + '</p>' +
         (interpretation.advice ? '<p><strong>Практический ориентир:</strong> ' + escapeHtml(interpretation.advice) + '</p>' : '') +
         '</article>' : '<p class="daily-home-muted">На сегодня нет выделенных аспектов в заданных орбисах. Это не означает, что день будет пустым или лишённым возможностей.</p>';
-    const fullReading = '<details class="daily-home-reading-details"><summary>Полный разбор дня</summary>' + advice + eventHtml + '</details>';
+    const fullReading = '<details class="daily-home-reading-details"><summary>Читать прогноз дня</summary><p class="daily-home-overview">' + escapeHtml(overview) + '</p>' + focus + advice + eventHtml + '</details>';
     return '<section class="daily-home-personal"><div class="daily-home-topline"><span class="daily-home-kicker">ТВОЙ ЛИЧНЫЙ ПРОГНОЗ</span><span>' +
         escapeHtml(date) + '</span></div><p class="daily-home-chart">По натальной карте · ' + escapeHtml(place) + '</p><h2>' +
-        escapeHtml(headline) + '</h2><p class="daily-home-overview">' + escapeHtml(overview) + '</p>' + focus + fullReading + '<details class="daily-home-progressive"><summary>Ближайшее событие</summary>' + renderDailyHomeNextEvent(data) + '</details>' +
+        escapeHtml(headline) + '</h2>' + fullReading + '<details class="daily-home-progressive"><summary>Ближайшее событие</summary>' + renderDailyHomeNextEvent(data) + '</details>' +
         '<div class="daily-home-actions"><button type="button" class="primary-btn" id="dailyHomeSpheresBtn">Подробно по сферам</button>' +
         '<button type="button" class="daily-home-secondary" id="dailyHomeHistoryBtn">История прогнозов</button>' +
         '<button type="button" class="share-card-btn" id="dailyHomeShareBtn">Поделиться личным прогнозом</button></div>' +
