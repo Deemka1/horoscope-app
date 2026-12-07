@@ -89,11 +89,16 @@ jobs:
           assert approval["status"] == "pending"
           assert len(approval["forecasts"]) == 36
           assert all(item["approved"] is False for item in approval["forecasts"].values())
+          sign_map = {
+              "aries": "Овен", "taurus": "Телец", "gemini": "Близнецы",
+              "cancer": "Рак", "leo": "Лев", "virgo": "Дева",
+              "libra": "Весы", "scorpio": "Скорпион", "sagittarius": "Стрелец",
+              "capricorn": "Козерог", "aquarius": "Водолей", "pisces": "Рыбы",
+          }
           indexed = {(item["sign"], item["period"]): item for item in preview["forecasts"]}
           applied = 0
           for sign_key, periods in overrides.items():
-              sign_ru = next(item["sign"] for item in preview["forecasts"]
-                             if item["sign"].lower() == sign_key)
+              sign_ru = sign_map[sign_key]
               for period_key, fields in periods.items():
                   if "do" in fields:
                       period = {"today": "day", "this_week": "week", "this_month": "month"}[period_key]
