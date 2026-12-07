@@ -172,3 +172,136 @@ body {
   .daily-home-personal { padding:19px 16px 16px; }
   .tab-label { font-size:.57rem; }
 }
+
+
+/* Stage 2 — natal chart as the visual centre of "My chart" */
+#screen-ascendant .natal-result {
+  margin-top: 22px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(217,189,131,.2);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(22,29,43,.98), rgba(11,17,27,.98) 62%);
+}
+#screen-ascendant .natal-result-hero {
+  padding: 23px 19px 19px;
+  background: radial-gradient(ellipse at 92% 0%, rgba(215,197,255,.13), transparent 56%);
+}
+#screen-ascendant .natal-eyebrow,
+#screen-ascendant .natal-wheel-feature-heading > span {
+  color: var(--gold);
+  font-size: .59rem;
+  font-weight: 650;
+  letter-spacing: .18em;
+}
+#screen-ascendant .natal-result .result-title {
+  margin: 8px 0 7px;
+  color: var(--text);
+  font: 400 clamp(1.9rem,8vw,2.45rem)/1 'Cormorant Garamond',Georgia,serif;
+}
+#screen-ascendant .natal-reading-intro {
+  color: var(--text-dim);
+  font-size: .82rem;
+  line-height: 1.65;
+}
+#screen-ascendant .natal-core-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+#screen-ascendant .natal-core-placement {
+  min-width: 0;
+  padding: 12px 8px 11px;
+  border: 1px solid rgba(215,197,255,.14);
+  border-radius: 15px;
+  background: rgba(255,255,255,.035);
+  text-align: center;
+}
+#screen-ascendant .natal-core-placement > span {
+  display: block;
+  color: var(--text-muted);
+  font-size: .62rem;
+}
+#screen-ascendant .natal-core-placement strong {
+  display: block;
+  margin: 5px 0 2px;
+  color: var(--text);
+  font: 500 1.12rem/1.05 'Cormorant Garamond',Georgia,serif;
+}
+#screen-ascendant .natal-core-placement small {
+  color: var(--gold);
+  font-size: .58rem;
+}
+#screen-ascendant .natal-first-reading {
+  margin: 0 19px;
+  padding: 17px 0 16px;
+  border-top: 1px solid var(--border);
+}
+#screen-ascendant .natal-first-reading h4,
+#screen-ascendant .natal-wheel-feature-heading h4 {
+  margin: 0 0 7px;
+  color: var(--text);
+  font: 500 1.55rem/1.05 'Cormorant Garamond',Georgia,serif;
+}
+#screen-ascendant .natal-wheel-feature {
+  margin: 4px 0 8px;
+  padding: 21px 14px 16px;
+  border-top: 1px solid rgba(217,189,131,.22);
+  border-bottom: 1px solid rgba(217,189,131,.22);
+  background: radial-gradient(ellipse at 50% 43%, rgba(115,98,151,.14), transparent 67%);
+}
+#screen-ascendant .natal-wheel-feature-heading { text-align: center; }
+#screen-ascendant .natal-wheel-feature-heading h4 { margin-top: 7px; }
+#screen-ascendant .natal-wheel-feature-heading p {
+  color: var(--text-muted);
+  font-size: .7rem;
+}
+#screen-ascendant .natal-wheel-wrap {
+  max-width: 390px;
+  margin: 13px auto 7px;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(215,197,255,.09), rgba(12,18,29,.12) 68%, transparent 72%);
+}
+#screen-ascendant .natal-wheel-caption {
+  max-width: 27rem;
+  margin: 8px auto 0;
+  color: var(--text-muted);
+  font-size: .68rem;
+  line-height: 1.55;
+  text-align: center;
+}
+#screen-ascendant .natal-progressive {
+  margin: 0 19px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+#screen-ascendant .natal-progressive summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: var(--text-dim);
+  font: 500 .9rem Inter,sans-serif;
+  list-style: none;
+}
+#screen-ascendant .natal-progressive summary::-webkit-details-marker { display:none; }
+#screen-ascendant .natal-progressive summary::after {
+  content: "+";
+  color: var(--gold);
+  font-size: 1.15rem;
+}
+#screen-ascendant .natal-progressive[open] summary::after { content: "−"; }
+#screen-ascendant .natal-details-content { padding-top: 12px; }
+#screen-ascendant .save-natal-actions,
+#screen-ascendant .personal-transits-section { margin-left: 19px; margin-right: 19px; }
+@media (max-width:380px) {
+  #screen-ascendant .natal-result-hero { padding: 20px 14px 16px; }
+  #screen-ascendant .natal-core-grid { gap: 5px; }
+  #screen-ascendant .natal-core-placement { padding-left: 4px; padding-right: 4px; }
+  #screen-ascendant .natal-core-placement strong { font-size: 1rem; }
+  #screen-ascendant .natal-wheel-feature { padding-left: 8px; padding-right: 8px; }
+}
