@@ -95,6 +95,42 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
         return f'Около {display_date}, {position.lower()}: {interpretation}'
     return f'Около {display_date}: {interpretation}'
 
+def _shorten_phrase(value: str, limit: int) -> str:
+    """Shorten one event interpretation at a word boundary for compact month copy."""
+    text = " ".join(value.split())
+    if len(text) <= limit:
+        return text
+    if limit < 12:
+        return ""
+    shortened = text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return (shortened or text[:limit - 1]) + "…"
+
+
+def _monthly_overview(events: list[dict], period_start: str, period_end: str,
+                      limit: int = 175) -> str:
+    """Show the month's main event rhythm, not just its first transit."""
+    fragments = []
+    for event in events:
+        event_day = date.fromisoformat(event["date"][:10])
+        date_label = event_day.strftime("%d.%m")
+        interpretation = event["interpretation"].split(". ")[0].strip().rstrip(".")
+        fragments.append((date_label, interpretation))
+
+    rendered = ""
+    for index, (date_label, interpretation) in enumerate(fragments):
+        separator = "; " if rendered else ""
+        remaining = limit - len(rendered) - len(separator) - len(date_label) - 2
+        if remaining < 12:
+            break
+        phrase = _shorten_phrase(interpretation, remaining)
+        if not phrase:
+            continue
+        rendered += f"{separator}{date_label}: {phrase}"
+        if len(rendered) >= limit:
+            break
+    return compact_forecast_copy(rendered, limit)
+
+
 def compose_forecast(
     sign: str,
     period: str,
@@ -189,7 +225,11 @@ def compose_forecast(
     # The production horoscope schema has a strict 175-character focus field.
     # Keep one primary event in the compact overview; retain every selected
     # event in source_events for traceability and the separate event timeline.
-    overview = compact_forecast_copy(event_summaries[0], 175)
+    overview = (
+        _monthly_overview(selected, period_start, period_end)
+        if period == "month" and len(selected) > 1
+        else compact_forecast_copy(event_summaries[0], 175)
+    )
     recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
     caution = required_fallback["caution"]
 
