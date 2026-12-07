@@ -884,7 +884,7 @@ body {
   background: linear-gradient(105deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
 }
 #screen-history .history-entry {
-  padding: 18px 17px;
+  padding: 16px 15px;
   margin-bottom: 12px;
 }
 #screen-history .history-entry h3 {
