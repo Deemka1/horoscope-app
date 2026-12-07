@@ -1,0 +1,260 @@
+name: Daily Forecast Auto Publish
+
+on:
+  schedule:
+    - cron: "15 3 * * *"
+  workflow_dispatch:
+    inputs:
+      as_of_date:
+        description: "Optional Moscow reference date (YYYY-MM-DD)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: astro-daily-forecast-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${ steps.commit.outputs.published }
+      as_of_date: ${ steps.date.outputs.as_of_date }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Resolve Moscow date
+        id: date
+        env:
+          REQUESTED_DATE: ${ inputs.as_of_date }
+        run: |
+          set -euo pipefail
+          if [ -n "$REQUESTED_DATE" ]; then
+            python - "$REQUESTED_DATE" >> "$GITHUB_OUTPUT" <<'PY'
+          from datetime import date
+          import sys
+          value = date.fromisoformat(sys.argv[1])
+          if value.isoformat() != sys.argv[1]:
+              raise SystemExit("as_of_date must use YYYY-MM-DD")
+          print("as_of_date=" + value.isoformat())
+          PY
+          else
+            python - <<'PY' >> "$GITHUB_OUTPUT"
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          print("as_of_date=" + datetime.now(ZoneInfo("Europe/Moscow")).date().isoformat())
+          PY
+          fi
+
+      - name: Idempotency guard
+        id: guard
+        run: |
+          marker="approvals/daily-forecast-${ steps.date.outputs.as_of_date }.applied.json"
+          if [ -s "$marker" ]; then
+            echo "already_applied=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already_applied=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.guard.outputs.already_applied != 'true'
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned dependencies
+        if: steps.guard.outputs.already_applied != 'true'
+        run: python -m pip install -r requirements.txt
+
+      - name: Generate 36 forecasts
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python forecast_preview.py --as-of "${ steps.date.outputs.as_of_date }" \
+            --copy-overrides forecast_copy_candidates.json --output /tmp/forecast-preview.json
+          python forecast_review.py --input /tmp/forecast-preview.json \
+            --report /tmp/forecast-review.md --approval-template /tmp/forecast-approval.json
+
+      - name: Deterministic quality gate and hash-bound approval
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python - <<'PY'
+          import json, re
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from forecast_approval import build_approval_template, preview_digest, validate_approval_manifest
+          from forecast_archive_pipeline import validate_preview
+          from forecast_copy_promotion import build_promoted_dataset
+
+          raw = Path("/tmp/forecast-preview.json").read_bytes()
+          preview = json.loads(raw.decode("utf-8"))
+          forecasts = validate_preview(preview)
+          assert len(forecasts) == 36 and preview["forecast_count"] == 36
+          limits = {"overview": 175, "recommendation": 175, "caution": 145}
+          formal = re.compile(r"\\b(?:вы|ваш|ваша|ваше|ваши|вам|вас)\\b", re.IGNORECASE)
+          for item in forecasts:
+              values = []
+              for field, maximum in limits.items():
+                  value = item[field].strip()
+                  assert 40 <= len(value) <= maximum, f"{item['sign']}/{item['period']}/{field}: length {len(value)}"
+                  assert not formal.search(value), f"{item['sign']}/{item['period']}/{field}: formal address"
+                  values.append(value)
+              assert len(set(values)) == 3, f"{item['sign']}/{item['period']}: repeated copy fields"
+          for period in ("day", "week", "month"):
+              group = [item for item in forecasts if item["period"] == period]
+              for field in limits:
+                  assert len({item[field].strip() for item in group}) == 12, f"duplicate {field} in {period}"
+          production = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
+          updated, counts = build_promoted_dataset(production, preview)
+          assert counts == {"forecasts": 36, "fields": 108} and isinstance(updated, dict)
+          digest = preview_digest(raw)
+          manifest = build_approval_template(forecasts, digest)
+          manifest.update({
+              "status": "approved",
+              "reviewer": "automated-daily-quality-gate-v1",
+              "reviewed_at": datetime.now(timezone.utc).isoformat(),
+          })
+          for entry in manifest["forecasts"].values():
+              entry["approved"] = True
+              entry["notes"] = "Passed deterministic schema, coverage, length, tone, and duplicate checks."
+          validate_approval_manifest(manifest, digest=digest, forecasts=forecasts)
+          Path("/tmp/forecast-approval-approved.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+          )
+          print("AUTO_QUALITY_GATE_OK: 36 forecasts / 108 fields")
+          PY
+
+      - name: Dry-run promotion
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python forecast_copy_promotion.py --production horoscope.json --preview /tmp/forecast-preview.json
+
+      - name: Backup, promote, and verify exact scope
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          set -euo pipefail
+          DATE="${ steps.date.outputs.as_of_date }"
+          BACKUP="backups/horoscope-before-daily-forecast-$DATE.json"
+          test ! -e "$BACKUP"
+          mkdir -p backups
+          git show HEAD:horoscope.json > "$BACKUP"
+          python - "$BACKUP" <<'PY'
+          import json, sys
+          from pathlib import Path
+          assert json.loads(Path(sys.argv[1]).read_text()) == json.loads(Path("horoscope.json").read_text())
+          PY
+          python forecast_copy_promotion.py --production horoscope.json \
+            --preview /tmp/forecast-preview.json --approval /tmp/forecast-approval-approved.json --write
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astro_engine import SIGN_RU
+          from forecast_copy_promotion import PERIOD_KEY, COPY_FIELD_MAP
+          before = json.loads(next(Path("backups").glob(
+              "horoscope-before-daily-forecast-${ steps.date.outputs.as_of_date }.json"
+          )).read_text(encoding="utf-8"))
+          after = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
+          preview = json.loads(Path("/tmp/forecast-preview.json").read_text(encoding="utf-8"))
+          allowed = {(key.lower(), period, field) for key in SIGN_RU for period in PERIOD_KEY.values() for field in COPY_FIELD_MAP.values()}
+          changed = set()
+          def walk(a, b, path=()):
+              if isinstance(a, dict) and isinstance(b, dict):
+                  assert set(a) == set(b), f"keys changed at {path}"
+                  for key in a: walk(a[key], b[key], path + (key,))
+              elif isinstance(a, list) and isinstance(b, list):
+                  assert len(a) == len(b), f"array length changed at {path}"
+                  for i, (x, y) in enumerate(zip(a, b)): walk(x, y, path + (i,))
+              elif a != b:
+                  assert len(path) == 3, f"unexpected change at {path}"
+                  changed.add((path[0], path[1], path[2]))
+          walk(before, after)
+          assert changed <= allowed, f"out-of-scope changes: {changed - allowed}"
+          for item in preview["forecasts"]:
+              sign_key = next(k.lower() for k, ru in SIGN_RU.items() if ru == item["sign"])
+              target = after[sign_key][PERIOD_KEY[item["period"]]]
+              for source, dest in COPY_FIELD_MAP.items():
+                  assert target[dest] == item[source].strip()
+          assert json.loads(Path("monthly_forecasts.json").read_text(encoding="utf-8"))
+          print(f"DAILY_PROMOTION_DIFF_OK: {len(changed)} changed fields")
+          PY
+          git diff --exit-code -- monthly_forecasts.json
+
+      - name: Run regression suite
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          python -m py_compile forecast_preview.py forecast_review.py forecast_copy_promotion.py forecast_approval.py
+          python -m unittest discover -s tests -p 'test_*.py'
+
+      - name: Record idempotency marker
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          mkdir -p approvals
+          cat > "approvals/daily-forecast-${ steps.date.outputs.as_of_date }.applied.json" <<EOF
+          {
+            "package": "daily-forecast-${ steps.date.outputs.as_of_date }",
+            "as_of_date": "${ steps.date.outputs.as_of_date }",
+            "reviewer": "automated-daily-quality-gate-v1",
+            "preview_sha256": "$(sha256sum /tmp/forecast-preview.json | awk '{print $1}')",
+            "backup": "backups/horoscope-before-daily-forecast-${ steps.date.outputs.as_of_date }.json",
+            "scope": "36 forecasts / 108 editorial fields",
+            "rollback": "Restore the dated backup to horoscope.json"
+          }
+          EOF
+
+      - name: Commit and push
+        id: commit
+        if: steps.guard.outputs.already_applied != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add horoscope.json backups "approvals/daily-forecast-${ steps.date.outputs.as_of_date }.applied.json"
+          git commit -m "publish: daily new-engine forecasts for ${ steps.date.outputs.as_of_date }"
+          git push origin main
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Report skipped date
+        id: skipped
+        if: steps.guard.outputs.already_applied == 'true'
+        run: echo "published=false" >> "$GITHUB_OUTPUT"
+
+      - name: Upload review artifact
+        if: always() && steps.guard.outputs.already_applied != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-forecast-review-${ steps.date.outputs.as_of_date }
+          path: |
+            /tmp/forecast-preview.json
+            /tmp/forecast-review.md
+            /tmp/forecast-approval.json
+            /tmp/forecast-approval-approved.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  deploy:
+    needs: publish
+    if: needs.publish.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${ steps.deployment.outputs.page_url }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build Pages site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
