@@ -48,6 +48,13 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run production browser journey
         run: node .github/scripts/production-browser-e2e.mjs
+      - name: Upload mobile visual review pack
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-mobile-visual-review
+          path: visual-review/*.png
+          if-no-files-found: ignore
       - name: Upload failure screenshot
         if: failure()
         uses: actions/upload-artifact@v4
