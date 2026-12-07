@@ -197,6 +197,31 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertTrue(result["overview"].endswith("."))
         self.assertEqual(len(result["source_events"]), 3)
 
+    def test_monthly_overview_keeps_three_real_event_topics_inside_field_limit(self):
+        events = [
+            event("early", date="2027-01-03", priority=20),
+            event("middle", date="2027-01-16", priority=10),
+            event("late", date="2027-01-28", priority=8),
+        ]
+        events[0]["interpretation"] = (
+            "При соединении Луны и Меркурия вопросы путешествий и мировоззрения "
+            "выходят на первый план; не действуй только на импульсе."
+        )
+        events[1]["interpretation"] = (
+            "Секстиль Венеры и Марса помогает продвинуться в вопросах отношений "
+            "и инициативы, если проявить инициативу."
+        )
+        events[2]["interpretation"] = (
+            "Квадрат Луны и Марса обостряет противоречия в вопросах эмоций и "
+            "действий; проверь ожидания и возможности."
+        )
+        result = self.compose(events)
+        self.assertIn("03.01: темы путешествий и мировоззрения", result["overview"])
+        self.assertIn("16.01: темы отношений и инициативы", result["overview"])
+        self.assertIn("28.01: темы эмоций и действий", result["overview"])
+        self.assertLessEqual(len(result["overview"]), 175)
+        self.assertTrue(result["overview"].endswith("."))
+
     def test_invalid_period_range_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "must not be after"):
             compose_forecast("Телец", "month", "2027-02-01", "2027-01-01", [], FALLBACK)
