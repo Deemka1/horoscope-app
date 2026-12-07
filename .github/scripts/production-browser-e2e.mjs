@@ -347,13 +347,7 @@ try {
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
   await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
-  // Recalculate the personal daily forecast from the natal-chart screen after saving.
-  const dailyForecastResponse = page.waitForResponse(response =>
-    response.url().includes('/forecast') && response.request().method() === 'POST' && response.status() < 500
-  );
-  await page.locator('#screen-ascendant .forecast-period-buttons:not(.sphere-periods) .segment').filter({ hasText: /^День$/ }).click();
-  await dailyForecastResponse;
-  await page.locator('#personalTransitResult .transit-result').waitFor({ timeout: 45000 });
+  // The earlier natal journey already generated a personal forecast; verify its saved history.
   await page.locator('.tab-item[data-screen="history"]').tap();
   await page.locator('#savedHistoryContent [data-history-filter="all"]').waitFor();
   if (await page.locator('#savedHistoryContent .history-entry').count() < 1) {
