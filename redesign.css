@@ -974,3 +974,74 @@ body {
 @media (max-width:380px) {
   #screen-horoscope .daily-home-reading-details { padding: 0 12px; }
 }
+
+
+/* Navigation and page identity — refinement v2 */
+.screen-header:has(.screen-brand) {
+  margin-bottom: 20px;
+}
+.screen-header:has(.screen-brand) .screen-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.screen-header:has(.screen-brand) .screen-brand::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  background: var(--gold);
+  opacity: .8;
+}
+.screen-header:has(.screen-brand) .screen-subtitle {
+  max-width: 29rem;
+  font-size: .78rem;
+  line-height: 1.55;
+}
+.tab-bar {
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+  border-top-color: rgba(215,197,255,.13);
+  box-shadow: 0 -12px 30px rgba(0,0,0,.16);
+}
+.tab-item {
+  position: relative;
+  min-height: 54px;
+  justify-content: center;
+  padding: 8px 2px 6px;
+  border-radius: 12px;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+.tab-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity .18s ease;
+}
+.tab-item.active::before { opacity: .9; }
+.tab-item.active { background: rgba(215,197,255,.075); }
+.tab-icon {
+  display: block;
+  font-size: 1.18rem;
+  line-height: 1.1;
+}
+.tab-label {
+  font-size: .63rem;
+  line-height: 1.2;
+  font-weight: 550;
+}
+.tab-item:active { transform: scale(.96); }
+@media (max-width:380px) {
+  .screen-header:has(.screen-brand) { margin-bottom: 17px; }
+  .tab-bar { gap: 1px; padding-left: 6px; padding-right: 6px; }
+  .tab-label { font-size: .59rem; }
+}
