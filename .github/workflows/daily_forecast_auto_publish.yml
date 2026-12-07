@@ -3,6 +3,8 @@ name: Daily Forecast Auto Publish
 on:
   schedule:
     - cron: "15 3 * * *"
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -42,7 +44,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_*.py'
 
   publish:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       published: ${{ steps.commit.outputs.published }}
@@ -57,8 +59,12 @@ jobs:
         id: date
         env:
           REQUESTED_DATE: ${{ github.event.inputs.as_of_date }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
+          if [ -z "$REQUESTED_DATE" ] && [[ "$COMMIT_MESSAGE" =~ forecast-date=([0-9]{4}-[0-9]{2}-[0-9]{2}) ]]; then
+            REQUESTED_DATE="${BASH_REMATCH[1]}"
+          fi
           if [ -n "$REQUESTED_DATE" ]; then
             python - "$REQUESTED_DATE" >> "$GITHUB_OUTPUT" <<'PY'
           from datetime import date
@@ -141,7 +147,7 @@ jobs:
               "status": "approved",
               "reviewer": "automated-daily-quality-gate-v1",
               "reviewed_at": datetime.now(timezone.utc).isoformat(),
-          }})
+          })
           for entry in manifest["forecasts"].values():
               entry["approved"] = True
               entry["notes"] = "Passed deterministic schema, coverage, length, tone, and duplicate checks."
