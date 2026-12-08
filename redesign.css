@@ -1910,3 +1910,80 @@ body { background: #09090d; letter-spacing: -.018em; }
   .figma-home-card { border-radius:18px; }
   .figma-home-rhythm-row { min-height:55px; }
 }
+
+
+/* ASTRO Figma mobile pass — restrained palette and compact bottom navigation */
+:root {
+  --bg: #0A0A0F;
+  --bg-card: #15151D;
+  --bg-elevated: #20202A;
+  --border: rgba(242,240,245,.11);
+  --text: #F2F0F5;
+  --text-dim: #A7A3B0;
+  --text-muted: #777381;
+  --accent: #B9AED8;
+  --accent-dim: rgba(185,174,216,.12);
+  --gold: #C6A86A;
+}
+html, body { background-color: var(--bg); }
+body {
+  background:
+    radial-gradient(ellipse 75% 26% at 50% -12%, rgba(108,91,143,.16), transparent 75%),
+    var(--bg);
+}
+.tab-bar {
+  background: rgba(10,10,15,.96);
+  border-top: 1px solid rgba(242,240,245,.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+}
+.tab-item {
+  min-width: 0;
+  color: #85818e;
+  gap: 4px;
+  padding: 5px 2px 4px;
+  transition: color .18s ease, background .18s ease;
+}
+.tab-item.active { color: var(--accent); }
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 22px;
+  font: 400 1.15rem/1 Inter, sans-serif;
+  color: currentColor;
+}
+.tab-label {
+  font: 500 .59rem/1.2 Inter, sans-serif;
+  letter-spacing: .005em;
+}
+.screen-header { padding-top: 9px; }
+.screen-title { color: var(--text); }
+.screen-subtitle { color: var(--text-dim); }
+#screen-horoscope .figma-home-profile {
+  position: relative;
+  background: transparent;
+  border-color: rgba(198,168,106,.55);
+}
+#screen-horoscope .figma-home-profile::before {
+  content: "";
+  position: absolute;
+  width: 8px; height: 8px;
+  left: 9px; top: 6px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+}
+#screen-horoscope .figma-home-profile::after {
+  content: "";
+  position: absolute;
+  width: 14px; height: 7px;
+  left: 6px; bottom: 4px;
+  border: 1px solid var(--gold);
+  border-radius: 9px 9px 6px 6px;
+}
+@media (max-width: 600px) {
+  .content { padding-bottom: 18px; }
+  .tab-bar { min-height: 57px; }
+  .tab-item { min-height: 42px; }
+}
