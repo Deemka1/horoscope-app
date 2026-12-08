@@ -15,23 +15,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.12.08.8">
-    <link rel="stylesheet" href="redesign.css?v=2026.12.08.8">
+    <link rel="stylesheet" href="styles.css?v=2026.12.08.9">
+    <link rel="stylesheet" href="redesign.css?v=2026.12.08.9">
 </head>
 <body>
     <div class="app">
         <div class="content">
             
             <div class="screen active" id="screen-horoscope">
-                <div class="screen-header">
-                    <p class="screen-brand">ASTRO</p>
-                    <h1 class="screen-title">Главная</h1>
-                    <p class="screen-subtitle">Твой персональный гороскоп и ориентиры на день.</p>
-                </div>
-
-
-                
-                <div class="home-planet-scene" aria-hidden="true"><span class="home-planet"></span><span class="home-orbit home-orbit-one"></span><span class="home-orbit home-orbit-two"></span><span class="home-planet-caption">НЕБО СЕЙЧАС</span></div>
+                <header class="figma-home-header">
+  <div class="figma-home-brand"><strong>ASTRO</strong><span>ТВОЯ ЛИЧНАЯ АСТРОЛОГИЯ</span></div>
+  <button class="figma-home-profile" type="button" aria-label="Профиль" onclick="document.querySelector('[data-screen=more]')?.click()"></button>
+</header>
+<div class="figma-home-date"><span id="homeTodayDate">ТВОЙ ДЕНЬ</span><span class="figma-home-pill">ЛИЧНЫЙ ПРОГНОЗ</span></div>
+<div class="figma-home-art" aria-hidden="true"><img src="./assets/astro-hero-orbit.svg" alt=""></div>
                 <div id="dailyHomeBrief" aria-live="polite"></div>
 
                 <details class="general-forecast-panel" id="generalForecastPanel">
@@ -267,7 +264,8 @@
         </nav>
     </div>
 
-    <script src="app.js?v=2026.12.06.5"></script>
+    <script src="app.js?v=2026.12.08.9"></script>
     <script src="pwa-install.js?v=1"></script>
+<script>document.getElementById("homeTodayDate")?.replaceChildren(document.createTextNode(new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}).toLocaleUpperCase("ru-RU")));</script>
 </body>
 </html>
