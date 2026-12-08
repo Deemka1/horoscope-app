@@ -3,6 +3,8 @@ const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
 let currentNatalForTransits = null;
 let currentNatalData = null;
+let currentDailyForecastData = null;
+let currentDailyForecastPlace = '';
 let activeSavedChartId = null;
 const NATAL_STORAGE_KEY = 'astro.savedNatalCharts.v1';
 let horoscopeData = null;
@@ -587,6 +589,8 @@ function renderDailyHomeNextEvent(data) {
 }
 
 function renderDailyHomeForecast(data, place) {
+    currentDailyForecastData = data;
+    currentDailyForecastPlace = place || '';
     const narrative = data && data.narrative && typeof data.narrative === 'object' ? data.narrative : {};
     const events = data && Array.isArray(data.events) ? data.events : [];
     const first = events.find(event => event && event.interpretation) || events[0];
@@ -605,13 +609,58 @@ function renderDailyHomeForecast(data, place) {
     return '<section class="daily-home-personal"><div class="daily-home-topline"><span class="daily-home-kicker">ТВОЙ ЛИЧНЫЙ ПРОГНОЗ</span><span>' +
         escapeHtml(date) + '</span></div><p class="daily-home-chart">По натальной карте · ' + escapeHtml(place) + '</p><h2>' +
         escapeHtml(headline) + '</h2>' + fullReading + '<details class="daily-home-progressive"><summary>Ближайшее событие</summary>' + renderDailyHomeNextEvent(data) + '</details>' +
-        '<div class="daily-home-actions"><button type="button" class="primary-btn" id="dailyHomeSpheresBtn">Подробно по сферам</button>' +
+        '<div class="daily-home-actions"><button type="button" class="primary-btn" id="dailyHomeOpenForecastBtn">Открыть прогноз дня</button>' +
+        '<button type="button" class="daily-home-secondary" id="dailyHomeSpheresBtn">Подробно по сферам</button>' +
         '<button type="button" class="daily-home-secondary" id="dailyHomeHistoryBtn">История прогнозов</button>' +
         '<button type="button" class="share-card-btn" id="dailyHomeShareBtn">Поделиться личным прогнозом</button></div>' +
         '<p class="daily-home-disclaimer">Астрологическая интерпретация — символический ориентир, а не обещание конкретных событий.</p></section>';
 }
 
+function renderDailyForecastScreen(data, place) {
+    const narrative = data && data.narrative && typeof data.narrative === 'object' ? data.narrative : {};
+    const events = Array.isArray(data && data.events) ? data.events : [];
+    const date = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    const eventCards = events.filter(event => event && typeof event === 'object').slice(0, 8).map(event => {
+        const reading = event.interpretation || {};
+        const title = reading.title || [event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'Астрологическая тема';
+        const time = event.closestAt && Number.isFinite(Date.parse(event.closestAt))
+            ? new Date(event.closestAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+        return '<article class="daily-reading-event"><div class="daily-reading-event-top"><span>' +
+            escapeHtml([event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'ТРАНЗИТ') +
+            '</span>' + (time ? '<time>' + escapeHtml(time) + '</time>' : '') + '</div><h3>' +
+            escapeHtml(title) + '</h3><p>' + escapeHtml(reading.meaning || 'Аспект связывает темы планет и домов натальной карты.') +
+            '</p>' + (reading.advice ? '<p class="daily-reading-advice">' + escapeHtml(reading.advice) + '</p>' : '') + '</article>';
+    }).join('');
+    return '<div class="daily-reading-toolbar"><button type="button" class="daily-reading-back" id="dailyForecastBackBtn">← На главную</button><span>' +
+        escapeHtml(date) + '</span></div><section class="daily-reading-hero"><span class="daily-home-kicker">ТВОЙ ПЕРСОНАЛЬНЫЙ ПРОГНОЗ</span><p class="daily-reading-place">Натальная карта · ' +
+        escapeHtml(place || 'личные транзиты') + '</p><h2>' + escapeHtml(narrative.headline || 'Твой день в контексте натальной карты') +
+        '</h2><p class="daily-reading-overview">' + escapeHtml(narrative.overview || 'Сегодняшний прогноз рассчитан по транзитам к твоей натальной карте.') +
+        '</p>' + (narrative.focus ? '<div class="daily-reading-focus"><span>ГЛАВНАЯ ТЕМА ДНЯ</span><p>' + escapeHtml(narrative.focus) + '</p></div>' : '') +
+        (narrative.advice ? '<div class="daily-reading-tip"><span>ТВОЯ ПОДСКАЗКА</span><p>' + escapeHtml(narrative.advice) + '</p></div>' : '') +
+        '</section><section class="daily-reading-timeline"><div class="daily-reading-section-heading"><span>КАК ПРОЖИТЬ ДЕНЬ</span><h2>Астрологические акценты</h2></div>' +
+        (eventCards || '<p class="daily-reading-empty">На сегодня нет выделенных аспектов в заданных орбисах. Это не означает, что день будет пустым или лишённым возможностей.</p>') +
+        '</section><p class="daily-reading-disclaimer">Астрологическая интерпретация — символический ориентир, а не обещание конкретных событий.</p>';
+}
+
+function openDailyForecastScreen(data, place) {
+    const screen = document.getElementById('screen-daily');
+    if (!screen) return;
+    screen.innerHTML = renderDailyForecastScreen(data || currentDailyForecastData, place || currentDailyForecastPlace);
+    document.querySelectorAll('.screen').forEach(item => item.classList.toggle('active', item.id === 'screen-daily'));
+    document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'horoscope'));
+    const back = document.getElementById('dailyForecastBackBtn');
+    if (back) back.addEventListener('click', () => {
+        document.querySelectorAll('.screen').forEach(item => item.classList.toggle('active', item.id === 'screen-horoscope'));
+        const content = document.querySelector('.content');
+        if (content) content.scrollTop = 0;
+    });
+    const content = document.querySelector('.content');
+    if (content) content.scrollTop = 0;
+}
+
 function bindDailyHomeActions(data) {
+    const openForecastButton = document.getElementById('dailyHomeOpenForecastBtn');
+    if (openForecastButton) openForecastButton.addEventListener('click', () => openDailyForecastScreen(data, currentDailyForecastPlace));
     const shareButton = document.getElementById('dailyHomeShareBtn');
     if (shareButton) shareButton.addEventListener('click', async () => {
         shareButton.disabled = true;

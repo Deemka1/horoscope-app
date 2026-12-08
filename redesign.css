@@ -1707,3 +1707,59 @@ body { background: #09090d; letter-spacing: -.018em; }
   .home-planet { width: 72px; height: 72px; }
   .daily-home-personal { padding: 15px 14px 13px; }
 }
+
+
+/* Dedicated daily forecast screen from the Figma middle frame */
+#screen-daily { max-width: 680px; }
+.daily-reading-toolbar {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin:2px 0 20px; color:var(--text-muted); font-size:.66rem;
+  text-transform:capitalize;
+}
+.daily-reading-back {
+  padding:7px 0; border:0; background:transparent; color:var(--accent);
+  font:500 .72rem Inter,sans-serif;
+}
+.daily-reading-hero {
+  padding:20px 17px 17px; border:1px solid var(--border); border-radius:17px;
+  background:#141319;
+}
+.daily-reading-place { margin:8px 0 13px; color:var(--text-muted); font-size:.66rem; }
+.daily-reading-hero h2 {
+  margin:0 0 10px; color:var(--text);
+  font:400 clamp(2rem,8vw,2.55rem)/1.02 'Cormorant Garamond',Georgia,serif;
+}
+.daily-reading-overview { color:var(--text-dim); font-size:.8rem; line-height:1.65; }
+.daily-reading-focus, .daily-reading-tip {
+  margin-top:15px; padding:12px 13px; border-left:2px solid var(--gold);
+  border-radius:0 11px 11px 0; background:rgba(198,173,131,.07);
+}
+.daily-reading-focus span, .daily-reading-tip span,
+.daily-reading-section-heading > span {
+  color:var(--gold); font-size:.56rem; font-weight:650; letter-spacing:.16em;
+}
+.daily-reading-focus p, .daily-reading-tip p {
+  margin-top:6px; color:var(--text); font-size:.77rem; line-height:1.6;
+}
+.daily-reading-tip { border-left-color:var(--accent); background:rgba(203,184,232,.07); }
+.daily-reading-timeline { margin-top:25px; }
+.daily-reading-section-heading { margin:0 2px 13px; }
+.daily-reading-section-heading h2 {
+  margin-top:5px; font:400 1.8rem/1.05 'Cormorant Garamond',Georgia,serif;
+}
+.daily-reading-event {
+  margin:9px 0; padding:14px 14px 13px; border:1px solid var(--border);
+  border-radius:13px; background:#121117;
+}
+.daily-reading-event-top { display:flex; justify-content:space-between; gap:10px; }
+.daily-reading-event-top span { color:var(--gold); font-size:.56rem; letter-spacing:.08em; }
+.daily-reading-event-top time { color:var(--text-muted); font-size:.65rem; }
+.daily-reading-event h3 {
+  margin:7px 0 5px; font:500 1.3rem/1.1 'Cormorant Garamond',Georgia,serif;
+}
+.daily-reading-event p { color:var(--text-dim); font-size:.75rem; line-height:1.58; }
+.daily-reading-event .daily-reading-advice { margin-top:8px; color:var(--accent); }
+.daily-reading-empty, .daily-reading-disclaimer {
+  color:var(--text-muted); font-size:.68rem; line-height:1.55;
+}
+.daily-reading-disclaimer { margin:17px 2px 0; }
