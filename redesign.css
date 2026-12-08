@@ -1987,3 +1987,62 @@ body {
   .tab-bar { min-height: 57px; }
   .tab-item { min-height: 42px; }
 }
+
+
+/* Dedicated transit screen — connected to the existing personal forecast API */
+#screen-transits .transits-intro-card {
+  margin: 18px 0 16px;
+  padding: 19px 18px 17px;
+  border: 1px solid rgba(185,174,216,.2);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(42,36,55,.78), rgba(20,19,25,.96) 68%);
+}
+#screen-transits .transits-eyebrow {
+  color: var(--gold); font-size: .58rem; letter-spacing: .12em;
+}
+#screen-transits .transits-intro-card h2 {
+  margin: 11px 0 7px;
+  color: var(--text);
+  font: 400 1.8rem/1.05 'Cormorant Garamond', Georgia, serif;
+}
+#screen-transits .transits-intro-card p {
+  margin: 0; color: var(--text-dim); font-size: .78rem; line-height: 1.6;
+}
+#screen-transits .transits-chart-picker {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #141319;
+}
+#screen-transits .transits-chart-picker label {
+  display:block; margin-bottom:8px; color:var(--text); font-size:.72rem; font-weight:600;
+}
+#screen-transits .transits-chart-picker .synastry-input { width:100%; }
+#screen-transits .transits-chart-picker .text-btn { margin-top:8px; }
+#screen-transits .transits-result-section { margin-top:22px; }
+#screen-transits .transits-period-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;
+}
+#screen-transits .transits-period-heading h3 { margin:0; color:var(--text); font-size:.8rem; }
+#screen-transits .transits-period-heading span { color:var(--text-muted); font-size:.62rem; }
+#screen-transits .forecast-period-buttons { margin-bottom:14px; }
+#screen-transits .forecast-period-buttons .segment:disabled { opacity:.4; cursor:not-allowed; }
+#screen-transits .transit-result { margin-top:12px; }
+#screen-transits .transit-planet-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#screen-transits .transit-planet-row {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  padding:11px 10px; border:1px solid var(--border); border-radius:12px; background:#141319;
+}
+#screen-transits .transit-planet-row strong { display:block; color:var(--text); font-size:.7rem; font-weight:600; }
+#screen-transits .transit-planet-row small { display:block; margin-top:4px; color:var(--text-dim); font-size:.62rem; }
+#screen-transits .transit-house { color:var(--accent); font-size:.6rem; white-space:nowrap; }
+#screen-transits .transit-aspect-card {
+  margin:8px 0; padding:13px; border:1px solid var(--border); border-radius:13px; background:#141319;
+}
+#screen-transits .transit-aspect-title { display:flex; justify-content:space-between; gap:8px; }
+#screen-transits .transit-aspect-title strong { color:var(--text); font-size:.7rem; }
+#screen-transits .transit-aspect-title span { color:var(--text-muted); font-size:.6rem; white-space:nowrap; }
+#screen-transits .transit-aspect-card p { margin:8px 0 0; color:var(--text-dim); font-size:.73rem; line-height:1.55; }
+@media(max-width:390px) {
+  #screen-transits .transit-planet-grid { grid-template-columns:1fr; }
+}
