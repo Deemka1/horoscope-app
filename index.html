@@ -15,8 +15,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.12.08.9">
-    <link rel="stylesheet" href="redesign.css?v=2026.12.08.9">
+    <link rel="stylesheet" href="styles.css?v=2026.12.08.10">
+    <link rel="stylesheet" href="redesign.css?v=2026.12.08.10">
 </head>
 <body>
     <div class="app">
@@ -241,30 +241,30 @@
         </div>
     </aside>
 <nav class="tab-bar" aria-label="Основная навигация">
-            <button class="tab-item active" data-screen="horoscope" aria-label="Сегодня">
-                <span class="tab-icon" aria-hidden="true">✦</span>
+            <button class="tab-item active" data-screen="horoscope" aria-label="Главная">
+                <span class="tab-icon" aria-hidden="true">⌂</span>
                 <span class="tab-label">Главная</span>
             </button>
+            <button class="tab-item" data-screen="ascendant" aria-label="Моя карта">
+                <span class="tab-icon" aria-hidden="true">◌</span>
+                <span class="tab-label">Карта</span>
+            </button>
             <button class="tab-item" data-screen="spheres" aria-label="Сферы">
-                <span class="tab-icon" aria-hidden="true">✧</span>
+                <span class="tab-icon" aria-hidden="true">◫</span>
                 <span class="tab-label">Сферы</span>
             </button>
             <button class="tab-item" data-screen="history" aria-label="История">
                 <span class="tab-icon" aria-hidden="true">◷</span>
                 <span class="tab-label">История</span>
             </button>
-            <button class="tab-item" data-screen="ascendant" aria-label="Моя карта">
-                <span class="tab-icon" aria-hidden="true">◐</span>
-                <span class="tab-label">Карта</span>
-            </button>
-            <button class="tab-item" data-screen="about" aria-label="Ещё">
-                <span class="tab-icon" aria-hidden="true">···</span>
-                <span class="tab-label">Ещё</span>
+            <button class="tab-item" data-screen="about" aria-label="Профиль">
+                <span class="tab-icon" aria-hidden="true">○</span>
+                <span class="tab-label">Профиль</span>
             </button>
         </nav>
     </div>
 
-    <script src="app.js?v=2026.12.08.9"></script>
+    <script src="app.js?v=2026.12.08.10"></script>
     <script src="pwa-install.js?v=1"></script>
 <script>document.getElementById("homeTodayDate")?.replaceChildren(document.createTextNode(new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}).toLocaleUpperCase("ru-RU")));</script>
 </body>
