@@ -131,7 +131,9 @@ function getCurrentAnalyticsPage() {
     const active = document.querySelector('.screen.active');
     return active && active.id === 'screen-ascendant' ? 'natal' :
         active && active.id === 'screen-spheres' ? 'spheres' :
-        active && active.id === 'screen-about' ? 'about' : 'horoscope';
+        active && active.id === 'screen-transits' ? 'transits' :
+        active && active.id === 'screen-history' ? 'history' :
+        active && active.id === 'screen-about' ? 'profile' : 'horoscope';
 }
 
 
