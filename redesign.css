@@ -2046,3 +2046,19 @@ body {
 @media(max-width:390px) {
   #screen-transits .transit-planet-grid { grid-template-columns:1fr; }
 }
+
+
+.figma-home-transits-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 500 .65rem/1.2 Inter, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.figma-home-transits-link:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
