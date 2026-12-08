@@ -485,10 +485,13 @@ try {
       throw new Error('Saved natal chart should enable the ' + period + ' transit period');
     }
   }
-  await page.locator('#screen-transits [data-transit-period="day"]').click();
-  await page.locator('#transitsForecastResult .transit-result').waitFor({ timeout: 45000 });
-  await page.locator('#transitsForecastResult .personal-forecast-hero').waitFor();
-  console.log('BROWSER_DEDICATED_TRANSITS_SCREEN_OK');
+  for (const period of ['day', 'week', 'month']) {
+    await page.locator('#screen-transits [data-transit-period="' + period + '"]').click();
+    await page.locator('#transitsForecastResult .transit-result').waitFor({ timeout: 45000 });
+    await page.locator('#transitsForecastResult .personal-forecast-hero').waitFor();
+  }
+  await page.screenshot({ path: 'visual-review/11-transits-populated.png', fullPage: true });
+  console.log('BROWSER_DEDICATED_TRANSITS_DAY_WEEK_MONTH_OK');
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#screen-horoscope.active').waitFor();
   await page.locator('#dailyHomeSpheresBtn').click();
