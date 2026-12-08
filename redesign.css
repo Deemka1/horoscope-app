@@ -1594,3 +1594,116 @@ body {
   #screen-ascendant .natal-core-placement > strong { font-size: .93rem; }
   #screen-spheres .sphere-choice { min-height: 54px; padding-left: 37px; }
 }
+
+
+/* Figma transfer — ASTRO premium mobile composition */
+:root {
+  --bg: #09090d;
+  --bg-card: #141319;
+  --bg-elevated: #1b1921;
+  --border: rgba(224, 214, 235, .12);
+  --text: #f3eff4;
+  --text-dim: #c1bac8;
+  --text-muted: #85808d;
+  --accent: #cbb8e8;
+  --accent-dim: rgba(203,184,232,.12);
+  --gold: #c6ad83;
+}
+html, body { background: #09090d; }
+body { background: #09090d; letter-spacing: -.018em; }
+.content { padding-top: max(17px, env(safe-area-inset-top)); }
+#screen-horoscope .screen-header { margin: 0 0 2px; padding: 2px 2px 0; }
+#screen-horoscope .screen-brand {
+  margin: 0 0 3px; color: #f0edf2; font-size: .72rem;
+  font-weight: 600; letter-spacing: .13em;
+}
+#screen-horoscope .screen-title {
+  margin: 0; font: 400 1.65rem/1.05 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -.02em;
+}
+#screen-horoscope .screen-subtitle { margin-top: 5px; font-size: .68rem; line-height: 1.35; }
+.home-planet-scene {
+  position: relative; display: grid; place-items: center;
+  height: 190px; margin: 0 -3px 4px; overflow: hidden;
+  isolation: isolate;
+}
+.home-planet {
+  position: relative; z-index: 2; display: block; width: 82px; height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #d7c7e9 0, #9b83b4 34%, #5a4a70 67%, #26202e 100%);
+  box-shadow: -13px 10px 35px rgba(170,139,203,.18), 12px -8px 26px rgba(0,0,0,.65), inset -10px -8px 18px rgba(10,8,15,.55);
+}
+.home-orbit {
+  position: absolute; z-index: 1; width: 76%; height: 47%;
+  border: 1px solid rgba(198,173,131,.42); border-radius: 50%;
+  transform: rotate(-17deg);
+}
+.home-orbit-one { box-shadow: 0 0 18px rgba(203,184,232,.08); }
+.home-orbit-two { width: 67%; height: 37%; transform: rotate(22deg); border-color: rgba(203,184,232,.19); }
+.home-planet-caption {
+  position: absolute; bottom: 4px; left: 3px;
+  color: var(--text-muted); font-size: .54rem; letter-spacing: .19em;
+}
+#dailyHomeBrief { min-width: 0; }
+.daily-home-personal, .daily-home-loading, .daily-home-empty {
+  margin: 0 0 15px; padding: 17px 16px 15px;
+  border: 1px solid rgba(203,184,232,.15); border-radius: 17px;
+  background: #141319; box-shadow: none;
+}
+.daily-home-personal::before { content: none; }
+.daily-home-topline > span:first-child { color: var(--gold); }
+.daily-home-chart { margin: 8px 0 11px; }
+.daily-home-personal h2 {
+  max-width: 100%; margin-bottom: 10px;
+  font-size: clamp(1.75rem, 8vw, 2.15rem); line-height: 1.02;
+}
+.daily-home-reading-details { margin-top: 9px; }
+.daily-home-reading-details > summary,
+.daily-home-progressive > summary {
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: 38px; padding: 8px 0;
+  border-top: 1px solid var(--border); color: var(--accent);
+  font-size: .69rem; list-style: none;
+}
+.daily-home-reading-details > summary::-webkit-details-marker,
+.daily-home-progressive > summary::-webkit-details-marker { display:none; }
+.daily-home-reading-details > summary::after,
+.daily-home-progressive > summary::after { content: "+"; color: var(--gold); font-size: 1rem; }
+.daily-home-reading-details[open] > summary::after,
+.daily-home-progressive[open] > summary::after { content: "−"; }
+.daily-home-actions { margin-top: 12px; gap: 7px; }
+.daily-home-actions .primary-btn { min-height: 43px; border-radius: 11px; }
+.daily-home-secondary, .daily-home-actions .share-card-btn { min-height: 39px; border-radius: 11px; }
+#screen-spheres .screen-header { margin-bottom: 17px; }
+#screen-spheres .screen-brand { margin-bottom: 5px; }
+#screen-spheres .screen-title { font-size: 2.35rem; }
+#screen-spheres .screen-subtitle { font-size: .75rem; line-height: 1.5; }
+#screen-spheres .sphere-choice { padding-left: 13px; min-height: 48px; }
+#screen-spheres .sphere-choice::before { content: none !important; display: none; }
+#screen-spheres .sphere-choice.active {
+  border-color: rgba(203,184,232,.48);
+  background: rgba(203,184,232,.1); box-shadow: none;
+}
+#screen-spheres .sphere-summary {
+  padding: 17px 15px 15px; border-radius: 16px;
+  border-color: rgba(198,173,131,.2); background: #141319; box-shadow: none;
+}
+#screen-spheres .sphere-summary h3 { font-size: 1.8rem; }
+#screen-spheres .sphere-summary .sphere-overview { font-size: .78rem; line-height: 1.58; }
+#screen-spheres .sphere-summary .sphere-focus,
+#screen-spheres .sphere-summary .sphere-advice {
+  padding: 10px 11px; font-size: .74rem;
+}
+#screen-spheres .sphere-event {
+  margin: 7px 0; padding: 12px 13px;
+  border-left-color: rgba(203,184,232,.3); background: #121117;
+}
+.tab-bar { background: rgba(9,9,13,.97); border-top-color: rgba(224,214,235,.1); }
+.tab-item { border-radius: 10px; }
+.tab-item.active { background: rgba(203,184,232,.08); color: #d7c7ed; }
+.tab-icon { font-size: .95rem; }
+@media (max-width: 380px) {
+  .home-planet-scene { height: 165px; }
+  .home-planet { width: 72px; height: 72px; }
+  .daily-home-personal { padding: 15px 14px 13px; }
+}
