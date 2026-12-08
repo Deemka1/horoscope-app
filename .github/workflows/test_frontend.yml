@@ -170,7 +170,7 @@ jobs:
           assert "calc(28px + env(safe-area-inset-bottom))" not in css, "Content adds a redundant safe-area inset"
           assert "calc(22px + env(safe-area-inset-bottom))" not in css, "Small-screen content adds a redundant safe-area inset"
           assert 'syncHomeProgressiveSections()' in js, "Daily home must use the current progressive-disclosure controller"
-assert 'id="generalForecastPanel"' in html, "General forecast must remain progressively disclosed on the Today screen"
+          assert 'id="generalForecastPanel"' in Path("index.html").read_text(encoding="utf-8"), "General forecast must remain progressively disclosed on the Today screen"
           html = Path("index.html").read_text(encoding="utf-8")
           home = html.split('id="screen-horoscope">', 1)[1].split('id="screen-ascendant">', 1)[0]
           assert 'telegram-entry-link' in home, "Telegram entry must remain available on the home screen"
