@@ -34,6 +34,12 @@ await page.route('**/redesign.css*', route => route.fulfill({
   contentType: 'text/css',
   body: candidateRedesignStyles
 }));
+const candidateHeroArt = await readFile(new URL('../../assets/astro-hero-orbit.svg', import.meta.url), 'utf8');
+await page.route('**/assets/astro-hero-orbit.svg', route => route.fulfill({
+  status: 200,
+  contentType: 'image/svg+xml',
+  body: candidateHeroArt
+}));
 // Load the candidate application logic too; production HTML remains the stable shell.
 const candidateApp = await readFile(new URL('../../app.js', import.meta.url), 'utf8');
 await page.route('**/app.js*', route => route.fulfill({
@@ -129,15 +135,20 @@ try {
   await mkdir('visual-review', { recursive: true });
   await page.screenshot({ path: 'visual-review/01-home.png', fullPage: true });
   for (const [screen, file] of [
-    ['spheres', '02-forecasts.png'],
+    ['spheres', '02-spheres.png'],
     ['ascendant', '03-natal-chart.png'],
-    ['history', '04-history.png'],
-    ['about', '05-more.png']
+    ['transits', '04-transits.png'],
+    ['about', '05-profile.png']
   ]) {
     await page.locator('.tab-item[data-screen="' + screen + '"]').click();
     await page.waitForTimeout(250);
     await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
   }
+  await page.locator('.tab-item[data-screen="about"]').click();
+  await page.locator('#profileHistoryBtn').click();
+  await page.locator('#screen-history.active').waitFor();
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: 'visual-review/06-history.png', fullPage: true });
   await page.locator('.tab-item[data-screen="spheres"]').click();
   await page.waitForTimeout(150);
   console.log('BROWSER_VISUAL_REVIEW_PACK_CAPTURED');
@@ -354,7 +365,10 @@ try {
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
   await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
   // The earlier natal journey already generated a personal forecast; verify its saved history.
-  await page.locator('.tab-item[data-screen="history"]').tap();
+  await page.locator('.tab-item[data-screen="about"]').tap();
+  await page.locator('#screen-about.active').waitFor();
+  await page.locator('#profileHistoryBtn').tap();
+  await page.locator('#screen-history.active').waitFor();
   await page.locator('#savedHistoryContent [data-history-filter="all"]').waitFor();
   if (await page.locator('#savedHistoryContent .history-entry').count() < 1) {
     throw new Error('A saved daily personal forecast must appear in local history');
@@ -465,13 +479,27 @@ try {
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#screen-horoscope.active').waitFor();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
-  const sphereDetails = page.locator('#dailyHomeBrief details.daily-home-progressive');
-  if (await sphereDetails.locator('summary').textContent() !== 'Ближайшее событие') {
-    throw new Error('Today screen should keep only the nearest-event disclosure, not repeat the four detailed life spheres');
-  }
   if (await page.locator('#dailyHomeBrief .daily-home-sphere').count() !== 0) {
     throw new Error('Detailed life-sphere cards must live only in the dedicated Spheres screen');
   }
+  await page.locator('#dailyHomeOpenTransitsBtn').click();
+  await page.locator('#screen-transits.active').waitFor();
+  const selectedTransitChart = await page.locator('#transitsNatalSelect').inputValue();
+  if (!selectedTransitChart) throw new Error('Transits screen should preselect the saved natal chart');
+  for (const period of ['day', 'week', 'month']) {
+    if (!(await page.locator('#screen-transits [data-transit-period="' + period + '"]').isEnabled())) {
+      throw new Error('Saved natal chart should enable the ' + period + ' transit period');
+    }
+  }
+  for (const period of ['day', 'week', 'month']) {
+    await page.locator('#screen-transits [data-transit-period="' + period + '"]').click();
+    await page.locator('#transitsForecastResult .transit-result').waitFor({ timeout: 45000 });
+    await page.locator('#transitsForecastResult .personal-forecast-hero').waitFor();
+  }
+  await page.screenshot({ path: 'visual-review/11-transits-populated.png', fullPage: true });
+  console.log('BROWSER_DEDICATED_TRANSITS_DAY_WEEK_MONTH_OK');
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#screen-horoscope.active').waitFor();
   await page.locator('#dailyHomeSpheresBtn').click();
   await page.locator('#screen-spheres.active').waitFor();
   await page.locator('#lifeSpheresContent .sphere-switcher .sphere-choice').first().waitFor();
@@ -503,13 +531,7 @@ try {
     throw new Error('Shared personal forecast must include its PNG and a direct ASTRO return link: ' + JSON.stringify(sharedForecast));
   }
   console.log('BROWSER_SHARE_CARD_RETURN_LINK_OK');
-  const nextEventDisclosure = page.locator('#dailyHomeBrief .daily-home-progressive');
-  await nextEventDisclosure.waitFor({ state: 'attached' });
-  if (await nextEventDisclosure.locator('summary').innerText() !== 'Ближайшее событие') {
-    throw new Error('Personal forecast must expose the progressive next-event disclosure');
-  }
-  await nextEventDisclosure.locator('summary').tap();
-  await page.locator('#dailyHomeBrief .daily-home-next').waitFor({ state: 'visible' });
+  await page.locator('#dailyHomeOpenTransitsBtn').waitFor({ state: 'visible' });
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(120);
@@ -532,7 +554,7 @@ try {
   // Exercise every primary screen at phone widths, not only the Today dashboard.
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const screen of ['horoscope', 'spheres', 'history', 'ascendant', 'about']) {
+    for (const screen of ['horoscope', 'spheres', 'transits', 'ascendant', 'about']) {
       await page.locator('.tab-item[data-screen="' + screen + '"]').tap();
       await page.locator('#screen-' + screen + '.active').waitFor();
       const layout = await page.evaluate(() => {

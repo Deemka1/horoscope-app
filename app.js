@@ -131,7 +131,9 @@ function getCurrentAnalyticsPage() {
     const active = document.querySelector('.screen.active');
     return active && active.id === 'screen-ascendant' ? 'natal' :
         active && active.id === 'screen-spheres' ? 'spheres' :
-        active && active.id === 'screen-about' ? 'about' : 'horoscope';
+        active && active.id === 'screen-transits' ? 'transits' :
+        active && active.id === 'screen-history' ? 'history' :
+        active && active.id === 'screen-about' ? 'profile' : 'horoscope';
 }
 
 
@@ -604,7 +606,9 @@ function renderDailyHomeForecast(data, place) {
     ].filter(Boolean);
     const rhythm = rows.length ? '<section class="figma-home-rhythm"><div class="figma-home-section-title"><h3>РИТМ ДНЯ</h3><span>' + rows.length + ' ориентира</span></div>' +
       rows.map(row => '<div class="figma-home-rhythm-row"><i class="' + row.tone + '"></i><div><span>' + row.label + '</span><p>' + escapeHtml(row.value) + '</p></div><b>↗</b></div>').join('') + '</section>' : '';
-    const sky = first ? '<section class="figma-home-sky"><div class="figma-home-section-title"><h3>НЕБО СЕЙЧАС</h3><span>Все транзиты →</span></div><article><i></i><div><span>' + escapeHtml([first.transitPlanet, first.aspect, first.natalPlanet].filter(Boolean).join(' · ') || 'АСТРОЛОГИЧЕСКИЙ АКЦЕНТ') + '</span><p>' + escapeHtml(interpretation.meaning || 'Текущий транзит затрагивает темы твоей натальной карты.') + '</p></div></article></section>' : '';
+    const sky = '<section class="figma-home-sky"><div class="figma-home-section-title"><h3>НЕБО СЕЙЧАС</h3><button type="button" class="figma-home-transits-link" id="dailyHomeOpenTransitsBtn">Все транзиты →</button></div>' +
+      (first ? '<article><i></i><div><span>' + escapeHtml([first.transitPlanet, first.aspect, first.natalPlanet].filter(Boolean).join(' · ') || 'АСТРОЛОГИЧЕСКИЙ АКЦЕНТ') + '</span><p>' + escapeHtml(interpretation.meaning || 'Текущий транзит затрагивает темы твоей натальной карты.') + '</p></div></article>' :
+      '<p class="figma-home-sky-empty">Пока нет ближайшего точного аспекта. Открой транзиты, чтобы посмотреть текущие положения планет.</p>') + '</section>';
     return '<section class="daily-home-personal figma-home-card"><span class="daily-home-kicker">СЕГОДНЯ ДЛЯ ТЕБЯ</span><h2>' + escapeHtml(headline) + '</h2><p class="figma-home-overview">' + escapeHtml(overview) + '</p><div class="figma-home-card-footer"><div><span>ПО НАТАЛЬНОЙ КАРТЕ</span><strong>' + escapeHtml(place || 'Твоя карта') + '</strong></div><button type="button" id="dailyHomeOpenForecastBtn">Подробнее ↗</button></div></section>' +
       rhythm + sky +
       '<div class="figma-home-quick-actions"><button type="button" id="dailyHomeSpheresBtn">Сферы</button><button type="button" id="dailyHomeHistoryBtn">История</button><button type="button" id="dailyHomeShareBtn">Поделиться</button></div>' +
@@ -691,10 +695,15 @@ function bindDailyHomeActions(data) {
     });
     const historyButton = document.getElementById('dailyHomeHistoryBtn');
     if (historyButton) historyButton.addEventListener('click', openSavedForecastHistory);
+    const transitsButton = document.getElementById('dailyHomeOpenTransitsBtn');
+    if (transitsButton) transitsButton.addEventListener('click', () => {
+        document.querySelector('.tab-item[data-screen="transits"]')?.click();
+    });
 }
 
 function openSavedForecastHistory() {
-    document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'history'));
+    // History is a profile subview now, so keep the Profile destination selected.
+    document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'about'));
     document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-history'));
     renderSavedHistory();
     const content = document.querySelector('.content');
@@ -847,8 +856,79 @@ document.querySelectorAll('.tab-item').forEach(tab => {
         document.querySelector('.content').scrollTop = 0;
         if (screenId === 'spheres') renderLifeSpheres();
         if (screenId === 'history') renderSavedHistory();
+        if (screenId === 'transits') openTransitsScreen();
     });
 });
+document.getElementById('profileHistoryBtn')?.addEventListener('click', openSavedForecastHistory);
+document.getElementById('transitsOpenNatalBtn')?.addEventListener('click', () => {
+    const tab = document.querySelector('.tab-item[data-screen="ascendant"]');
+    if (tab) tab.click();
+});
+document.getElementById('transitsNatalSelect')?.addEventListener('change', event => {
+    const chart = readSavedNatalCharts().find(item => item.id === event.target.value);
+    const hint = document.getElementById('transitsNatalHint');
+    const result = document.getElementById('transitsForecastResult');
+    const buttons = document.querySelectorAll('#screen-transits [data-transit-period]');
+    buttons.forEach(button => { button.disabled = !chart; button.classList.toggle('active', button.dataset.transitPeriod === 'day'); });
+    if (!chart) {
+        activeSavedChartId = null;
+        currentNatalData = null;
+        currentNatalForTransits = null;
+        if (hint) hint.textContent = 'Карта хранится только на этом устройстве. Сначала рассчитай и сохрани её в разделе «Карта».';
+        if (result) result.innerHTML = '<p class="natal-muted">Выбери карту, чтобы рассчитать персональные транзиты.</p>';
+        return;
+    }
+    activeSavedChartId = chart.id;
+    currentNatalData = chart.natalData;
+    currentNatalForTransits = {
+        planets: chart.natalData.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
+        ascendant: { longitude: chart.natalData.ascendant.longitude }
+    };
+    if (hint) hint.textContent = 'Выбрана карта: ' + (chart.natalData.place?.name || 'Моя карта') + '. Расчёт использует сохранённые положения планет.';
+    if (result) result.innerHTML = '<p class="natal-muted">Карта выбрана. Нажми «День», «Неделя» или «Месяц».</p>';
+});
+document.querySelectorAll('#screen-transits [data-transit-period]').forEach(button => button.addEventListener('click', () => {
+    if (!currentNatalForTransits) return;
+    document.querySelectorAll('#screen-transits [data-transit-period]').forEach(item => item.classList.toggle('active', item === button));
+    const result = document.getElementById('transitsForecastResult');
+    const buttons = document.querySelectorAll('#screen-transits [data-transit-period]');
+    buttons.forEach(item => item.disabled = true);
+    result.innerHTML = '<p class="natal-muted">Рассчитываем транзиты…</p>';
+    const period = button.dataset.transitPeriod;
+    fetch(`${ASTRO_API}/forecast`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ natal: currentNatalForTransits, period })
+    }).then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Не удалось рассчитать прогноз');
+        result.innerHTML = renderPersonalForecast(data);
+        bindForecastShareButtons(result, data);
+        trackEvent('personal_forecast_succeeded', 'transits');
+        saveForecastToHistory(period, data);
+    }).catch(error => {
+        result.innerHTML = '<p class="error-msg">' + escapeHtml(error.message || 'Ошибка соединения. Попробуй позже.') + '</p>';
+    }).finally(() => buttons.forEach(item => item.disabled = false));
+}));
+function openTransitsScreen() {
+    const select = document.getElementById('transitsNatalSelect');
+    if (!select) return;
+    const charts = readSavedNatalCharts();
+    const previous = activeSavedChartId;
+    select.innerHTML = '<option value="">Выбери сохранённую карту</option>' + charts.map(chart => {
+        const label = (chart.natalData.place?.name || 'Моя карта') + ' · ' + (chart.natalData.calculation?.localTime || 'дата рождения');
+        return '<option value="' + escapeHtml(chart.id) + '">' + escapeHtml(label) + '</option>';
+    }).join('');
+    if (previous && charts.some(chart => chart.id === previous)) {
+        select.value = previous;
+        select.dispatchEvent(new Event('change'));
+    } else {
+        const hint = document.getElementById('transitsNatalHint');
+        if (hint) hint.textContent = charts.length
+            ? 'Выбери карту из списка, чтобы рассчитать персональные транзиты.'
+            : 'Сохранённых карт пока нет. Сначала рассчитай и сохрани натальную карту в разделе «Карта».';
+    }
+}
 
 document.querySelectorAll('.sign-card').forEach(card => {
     card.addEventListener('click', () => {

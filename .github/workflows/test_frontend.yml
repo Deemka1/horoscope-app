@@ -169,13 +169,21 @@ jobs:
           assert "safe-area-inset-bottom" in css, "Tab bar safe-area spacing is missing"
           assert "calc(28px + env(safe-area-inset-bottom))" not in css, "Content adds a redundant safe-area inset"
           assert "calc(22px + env(safe-area-inset-bottom))" not in css, "Small-screen content adds a redundant safe-area inset"
-          assert 'daily-home-progressive' in js, "Daily life-area preview must stay behind progressive disclosure"
+          assert 'syncHomeProgressiveSections()' in js, "Daily home must use the current progressive-disclosure controller"
+          assert 'id="generalForecastPanel"' in Path("index.html").read_text(encoding="utf-8"), "General forecast must remain progressively disclosed on the Today screen"
           html = Path("index.html").read_text(encoding="utf-8")
           home = html.split('id="screen-horoscope">', 1)[1].split('id="screen-ascendant">', 1)[0]
           assert 'telegram-entry-link' in home, "Telegram entry must remain available on the home screen"
           assert '<a class="primary-btn" href="https://t.me/astro_facts_bot"' not in home, "Telegram must not compete with the primary horoscope action"
-          assert '<summary>Ближайшее событие</summary>' in js, "Nearest event must stay progressively disclosed on the Today screen"
-          assert 'renderDailyHomeNextEvent(data)' in js, "Today screen must retain the nearest-event preview"
+          assert 'figma-home-card' in js, "Today screen must render the compact personal forecast card"
+          assert 'dailyHomeOpenForecastBtn' in js, "Today screen must provide a clear path to the full personal forecast"
+          assert 'РИТМ ДНЯ' in js and 'НЕБО СЕЙЧАС' in js, "Today screen must retain its rhythm and current-sky previews"
+          assert 'id="screen-transits"' in html, "Dedicated transits screen must exist"
+          assert 'data-screen="transits"' in html, "Transits must be reachable from the bottom navigation"
+          assert 'data-transit-period="day"' in html and 'data-transit-period="week"' in html and 'data-transit-period="month"' in html, "Transits must offer day, week, and month periods"
+          assert 'dailyHomeOpenTransitsBtn' in js, "The home current-sky link must open the transits screen"
+          assert 'function openTransitsScreen()' in js, "Transits screen must load saved natal charts"
+          assert 'renderPersonalForecast(data)' in js and '${ASTRO_API}/forecast' in js, "Transits must use the existing personal forecast API and renderer"
           assert 'renderDailyHomeSpherePreview' not in js, "Detailed life spheres must have a single source on the dedicated Spheres screen"
           assert 'saved-chart-history-btn' in js, "Saved charts must link to the single forecast history screen"
           sphere_deeplink = js.split("function openNatalScreenFromHash()", 1)[1].split("document.addEventListener('DOMContentLoaded'", 1)[0]
@@ -515,8 +523,8 @@ jobs:
           grep -q "natal-wheel" styles.css
           grep -q "natal-wheel-feature" redesign.css
           grep -Fq 'app.js?v=' index.html
-          grep -q "styles.css?v=2026.12.06.2" index.html
-          grep -q "redesign.css?v=2026.12.07.7" index.html
+          grep -q "styles.css?v=2026.12.08.15" index.html
+          grep -q "redesign.css?v=2026.12.08.15" index.html
           grep -q "Например, Москва" index.html
           grep -q "https://t.me/astro_facts_bot" index.html
           ! grep -q 'id="cityInput"[^>]*value=' index.html
@@ -594,8 +602,8 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v29" sw.js
-          grep -q "redesign.css?v=2026.12.07.7" sw.js
+          grep -q "astro-shell-v54" sw.js
+          grep -q "redesign.css?v=2026.12.08.15" sw.js
           grep -q "horoscope.json?v=2026.12.06.1" sw.js
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html

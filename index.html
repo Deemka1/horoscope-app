@@ -15,8 +15,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.12.08.9">
-    <link rel="stylesheet" href="redesign.css?v=2026.12.08.9">
+    <link rel="stylesheet" href="styles.css?v=2026.12.08.15">
+    <link rel="stylesheet" href="redesign.css?v=2026.12.08.15">
 </head>
 <body>
     <div class="app">
@@ -25,7 +25,7 @@
             <div class="screen active" id="screen-horoscope">
                 <header class="figma-home-header">
   <div class="figma-home-brand"><strong>ASTRO</strong><span>ТВОЯ ЛИЧНАЯ АСТРОЛОГИЯ</span></div>
-  <button class="figma-home-profile" type="button" aria-label="Профиль" onclick="document.querySelector('[data-screen=more]')?.click()"></button>
+  <button class="figma-home-profile" type="button" aria-label="Профиль" onclick="document.querySelector('[data-screen=about]')?.click()"></button>
 </header>
 <div class="figma-home-date"><span id="homeTodayDate">ТВОЙ ДЕНЬ</span><span class="figma-home-pill">ЛИЧНЫЙ ПРОГНОЗ</span></div>
 <div class="figma-home-art" aria-hidden="true"><img src="./assets/astro-hero-orbit.svg" alt=""></div>
@@ -177,10 +177,11 @@
 
             <div class="screen" id="screen-about">
 <div class="screen-header">
-                    <h1 class="screen-title">Ещё</h1>
-                    <p class="screen-subtitle">Дополнительные возможности ASTRO</p>
+                    <h1 class="screen-title">Профиль</h1>
+                    <p class="screen-subtitle">Твои карты, история прогнозов и настройки ASTRO</p>
                 </div>
                 
+                <section class="about-section profile-history-entry"><h2 class="about-title">История прогнозов</h2><p class="about-text">Возвращайся к сохранённым прогнозам и сравнивай, как меняются астрологические акценты.</p><button type="button" class="secondary-btn" id="profileHistoryBtn">Открыть историю →</button></section>
                 <section class="about-section synastry-entry"><h2 class="about-title">Совместимость</h2><p class="about-text">Сравни две натальные карты: увидь темы притяжения, общения, эмоциональной близости и возможных различий.</p><button type="button" class="primary-btn" onclick="openCompatibilityScreen()">Рассчитать совместимость</button></section>
                 
                 <details class="about-details">
@@ -225,6 +226,35 @@
             </div>
             
             
+            <div class="screen" id="screen-transits">
+                <div class="screen-header">
+                    <p class="screen-brand">ASTRO · НЕБО СЕЙЧАС</p>
+                    <h1 class="screen-title">Транзиты</h1>
+                    <p class="screen-subtitle">Как текущие положения планет взаимодействуют с твоей натальной картой.</p>
+                </div>
+                <section class="transits-intro-card">
+                    <span class="transits-eyebrow">ПЕРСОНАЛЬНАЯ АСТРОЛОГИЯ</span>
+                    <h2>Текущий ритм неба</h2>
+                    <p>Выбери сохранённую натальную карту — ASTRO сопоставит её с актуальными положениями планет и покажет главные темы периода.</p>
+                </section>
+                <section class="transits-chart-picker">
+                    <label for="transitsNatalSelect">Натальная карта</label>
+                    <select id="transitsNatalSelect" class="synastry-input">
+                        <option value="">Выбери сохранённую карту</option>
+                    </select>
+                    <p id="transitsNatalHint" class="natal-muted">Карта хранится только на этом устройстве. Сначала рассчитай и сохрани её в разделе «Карта».</p>
+                    <button type="button" class="text-btn" id="transitsOpenNatalBtn">Открыть натальную карту ↗</button>
+                </section>
+                <section class="personal-transits-section transits-result-section">
+                    <div class="transits-period-heading"><h3>Период прогноза</h3><span>По твоей карте</span></div>
+                    <div class="forecast-period-buttons">
+                        <button type="button" class="segment active" data-transit-period="day" disabled>День</button>
+                        <button type="button" class="segment" data-transit-period="week" disabled>Неделя</button>
+                        <button type="button" class="segment" data-transit-period="month" disabled>Месяц</button>
+                    </div>
+                    <div id="transitsForecastResult" aria-live="polite"><p class="natal-muted">Выбери карту, чтобы рассчитать персональные транзиты.</p></div>
+                </section>
+            </div>
             <div class="screen" id="screen-compatibility">
             <div class="screen-header"><p class="screen-brand">ASTRO · ДВЕ НАТАЛЬНЫЕ КАРТЫ</p><h1 class="screen-title">Совместимость</h1><p class="screen-subtitle">Астрологические взаимодействия — не оценка отношений и не прогноз их судьбы. Это способ увидеть разные ритмы, сильные стороны и темы для диалога.</p></div>
             <section class="synastry-panel"><h2>1. Твоя карта</h2><label for="synastryOwnChart">Выбери сохранённую натальную карту</label><select id="synastryOwnChart" class="synastry-input"></select><p id="synastryOwnHint" class="natal-muted"></p><button type="button" class="text-btn" onclick="openNatalCalculator()">Создать или сохранить свою карту</button></section>
@@ -241,30 +271,30 @@
         </div>
     </aside>
 <nav class="tab-bar" aria-label="Основная навигация">
-            <button class="tab-item active" data-screen="horoscope" aria-label="Сегодня">
-                <span class="tab-icon" aria-hidden="true">✦</span>
+            <button class="tab-item active" data-screen="horoscope" aria-label="Главная">
+                <span class="tab-icon" aria-hidden="true">⌂</span>
                 <span class="tab-label">Главная</span>
             </button>
-            <button class="tab-item" data-screen="spheres" aria-label="Сферы">
-                <span class="tab-icon" aria-hidden="true">✧</span>
-                <span class="tab-label">Сферы</span>
-            </button>
-            <button class="tab-item" data-screen="history" aria-label="История">
-                <span class="tab-icon" aria-hidden="true">◷</span>
-                <span class="tab-label">История</span>
-            </button>
             <button class="tab-item" data-screen="ascendant" aria-label="Моя карта">
-                <span class="tab-icon" aria-hidden="true">◐</span>
+                <span class="tab-icon" aria-hidden="true">◌</span>
                 <span class="tab-label">Карта</span>
             </button>
-            <button class="tab-item" data-screen="about" aria-label="Ещё">
-                <span class="tab-icon" aria-hidden="true">···</span>
-                <span class="tab-label">Ещё</span>
+            <button class="tab-item" data-screen="spheres" aria-label="Сферы">
+                <span class="tab-icon" aria-hidden="true">◫</span>
+                <span class="tab-label">Сферы</span>
+            </button>
+            <button class="tab-item" data-screen="transits" aria-label="Транзиты">
+                <span class="tab-icon" aria-hidden="true">◌</span>
+                <span class="tab-label">Транзиты</span>
+            </button>
+            <button class="tab-item" data-screen="about" aria-label="Профиль">
+                <span class="tab-icon" aria-hidden="true">○</span>
+                <span class="tab-label">Профиль</span>
             </button>
         </nav>
     </div>
 
-    <script src="app.js?v=2026.12.08.9"></script>
+    <script src="app.js?v=2026.12.08.15"></script>
     <script src="pwa-install.js?v=1"></script>
 <script>document.getElementById("homeTodayDate")?.replaceChildren(document.createTextNode(new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}).toLocaleUpperCase("ru-RU")));</script>
 </body>
