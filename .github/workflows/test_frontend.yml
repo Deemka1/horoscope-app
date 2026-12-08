@@ -596,7 +596,7 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v29" sw.js
+          grep -q "astro-shell-v49" sw.js
           grep -q "redesign.css?v=2026.12.07.7" sw.js
           grep -q "horoscope.json?v=2026.12.06.1" sw.js
           grep -q "offline.html" sw.js
