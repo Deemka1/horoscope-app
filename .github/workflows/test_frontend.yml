@@ -175,8 +175,9 @@ jobs:
           home = html.split('id="screen-horoscope">', 1)[1].split('id="screen-ascendant">', 1)[0]
           assert 'telegram-entry-link' in home, "Telegram entry must remain available on the home screen"
           assert '<a class="primary-btn" href="https://t.me/astro_facts_bot"' not in home, "Telegram must not compete with the primary horoscope action"
-          assert '<summary>Ближайшее событие</summary>' in js, "Nearest event must stay progressively disclosed on the Today screen"
-          assert 'renderDailyHomeNextEvent(data)' in js, "Today screen must retain the nearest-event preview"
+          assert 'figma-home-card' in js, "Today screen must render the compact personal forecast card"
+          assert 'dailyHomeOpenForecastBtn' in js, "Today screen must provide a clear path to the full personal forecast"
+          assert 'РИТМ ДНЯ' in js and 'НЕБО СЕЙЧАС' in js, "Today screen must retain its rhythm and current-sky previews"
           assert 'renderDailyHomeSpherePreview' not in js, "Detailed life spheres must have a single source on the dedicated Spheres screen"
           assert 'saved-chart-history-btn' in js, "Saved charts must link to the single forecast history screen"
           sphere_deeplink = js.split("function openNatalScreenFromHash()", 1)[1].split("document.addEventListener('DOMContentLoaded'", 1)[0]
