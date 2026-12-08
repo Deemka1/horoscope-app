@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './pwa-install.js?v=1',
   './manifest.webmanifest',
   './icon.svg',
+  './assets/astro-hero-orbit.svg',
   './horoscope.json?v=2026.12.06.1',
   './monthly_forecasts.json?v=2026.12.06.1'
 ];
