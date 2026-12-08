@@ -1,12 +1,12 @@
-const CACHE_NAME = 'astro-shell-v51';
+const CACHE_NAME = 'astro-shell-v52';
 const BASE_URL = new URL('./', self.location);
 const CORE_ASSETS = [
   './',
   './index.html',
   './offline.html',
-  './styles.css?v=2026.12.08.12',
-  './redesign.css?v=2026.12.08.12',
-  './app.js?v=2026.12.08.12',
+  './styles.css?v=2026.12.08.13',
+  './redesign.css?v=2026.12.08.13',
+  './app.js?v=2026.12.08.13',
   './pwa-install.js?v=1',
   './manifest.webmanifest',
   './icon.svg',
