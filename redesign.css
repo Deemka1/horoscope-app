@@ -1822,3 +1822,39 @@ body { background: #09090d; letter-spacing: -.018em; }
 @media (max-width: 380px) {
   #generalForecastPanel .signs-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+
+
+/* Home composition correction — reduce decoration and remove competing actions */
+@media (max-width: 600px) {
+  #screen-horoscope .screen-header { margin-bottom: 0; }
+  .home-planet-scene {
+    height: 118px;
+    margin: 3px 0 0;
+  }
+  .home-planet { width: 66px; height: 66px; }
+  .home-orbit { width: 68%; height: 43%; }
+  .home-orbit-two { width: 59%; height: 34%; }
+  .home-planet-caption { bottom: 0; left: 2px; }
+  .daily-home-personal {
+    margin-top: 8px;
+    padding: 15px 15px 13px;
+    border-radius: 15px;
+  }
+  .daily-home-personal h2 {
+    max-width: 22ch;
+    margin: 7px 0 8px;
+    font-size: clamp(1.55rem, 6.4vw, 1.9rem);
+    line-height: 1.08;
+  }
+  .daily-home-chart { margin: 5px 0 8px; font-size: .72rem; }
+  .daily-home-reading-details { margin-top: 7px; }
+  .daily-home-reading-details > summary { min-height: 35px; }
+  .daily-home-progressive > summary { min-height: 36px; }
+  .daily-home-actions { margin-top: 9px; gap: 5px; }
+  .daily-home-actions .primary-btn { min-height: 44px; }
+  .daily-home-disclaimer { margin-top: 7px; }
+  .tab-bar { padding: 5px 0 calc(5px + env(safe-area-inset-bottom)); }
+  .tab-item { padding: 6px 3px; gap: 3px; }
+  .tab-icon { font-size: 1rem; }
+  .tab-label { font-size: .62rem; }
+}
