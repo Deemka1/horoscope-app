@@ -6,7 +6,7 @@ const CORE_ASSETS = [
   './offline.html',
   './styles.css?v=2026.12.08.8',
   './redesign.css?v=2026.12.08.8',
-  './app.js?v=2026.12.08.6',
+  './app.js?v=2026.12.08.7',
   './pwa-install.js?v=1',
   './manifest.webmanifest',
   './icon.svg',
