@@ -34,6 +34,12 @@ await page.route('**/redesign.css*', route => route.fulfill({
   contentType: 'text/css',
   body: candidateRedesignStyles
 }));
+const candidateHeroArt = await readFile(new URL('../../assets/astro-hero-orbit.svg', import.meta.url), 'utf8');
+await page.route('**/assets/astro-hero-orbit.svg', route => route.fulfill({
+  status: 200,
+  contentType: 'image/svg+xml',
+  body: candidateHeroArt
+}));
 // Load the candidate application logic too; production HTML remains the stable shell.
 const candidateApp = await readFile(new URL('../../app.js', import.meta.url), 'utf8');
 await page.route('**/app.js*', route => route.fulfill({
