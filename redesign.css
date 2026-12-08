@@ -1237,3 +1237,114 @@ body {
   .daily-home-personal { padding: 17px 15px 15px; }
   .tab-label { font-size: .56rem; }
 }
+
+
+/* Stage 4 — tighten the mobile reading hierarchy */
+@media (max-width: 600px) {
+  #screen-horoscope .screen-header {
+    margin-bottom: 16px;
+    padding-top: 5px;
+    padding-bottom: 14px;
+  }
+  #screen-horoscope .screen-header .screen-title {
+    max-width: 12ch;
+    margin-top: 7px;
+    margin-bottom: 7px;
+    font-size: clamp(2.15rem, 8.4vw, 2.7rem);
+    line-height: .99;
+    letter-spacing: -.04em;
+  }
+  #screen-horoscope .screen-header .screen-subtitle {
+    max-width: 31rem;
+    font-size: .75rem;
+    line-height: 1.5;
+  }
+  #screen-horoscope .daily-home-personal {
+    margin-bottom: 17px;
+    padding: 18px 16px 15px;
+    border-radius: 17px;
+  }
+  #screen-horoscope .daily-home-topline {
+    align-items: baseline;
+  }
+  #screen-horoscope .daily-home-kicker {
+    font-size: .56rem;
+    letter-spacing: .14em;
+  }
+  #screen-horoscope .daily-home-topline > span:last-child {
+    font-size: .65rem;
+    white-space: nowrap;
+  }
+  #screen-horoscope .daily-home-chart {
+    margin: 9px 0 12px;
+    font-size: .67rem;
+  }
+  #screen-horoscope .daily-home-personal > h2 {
+    max-width: 17ch;
+    margin: 0 0 11px;
+    font-size: clamp(1.85rem, 7.1vw, 2.2rem);
+    line-height: 1.04;
+    letter-spacing: -.03em;
+  }
+  #screen-horoscope .daily-home-reading-details {
+    margin: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  #screen-horoscope .daily-home-reading-details > summary {
+    min-height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1px;
+    color: var(--accent);
+    font-size: .78rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  #screen-horoscope .daily-home-reading-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  #screen-horoscope .daily-home-reading-details > summary::after {
+    content: "+";
+    color: var(--gold);
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  #screen-horoscope .daily-home-reading-details[open] > summary::after {
+    content: "−";
+  }
+  #screen-horoscope .daily-home-progressive {
+    margin-top: 0;
+    padding: 0;
+    border-top: 0;
+  }
+  #screen-horoscope .daily-home-progressive > summary {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    padding: 0 1px;
+    font-size: .75rem;
+  }
+  #screen-horoscope .daily-home-actions {
+    gap: 7px;
+    margin-top: 13px;
+  }
+  #screen-horoscope .daily-home-actions .primary-btn {
+    min-height: 50px;
+    padding: 11px 14px;
+    border-radius: 13px;
+    font-size: .78rem;
+  }
+  #screen-horoscope .daily-home-actions .daily-home-secondary,
+  #screen-horoscope .daily-home-actions .share-card-btn {
+    min-height: 43px;
+    padding: 9px 12px;
+    font-size: .72rem;
+  }
+  #screen-horoscope .daily-home-disclaimer {
+    margin-top: 10px;
+    font-size: .58rem;
+  }
+}
