@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=2026.12.06.2">
-    <link rel="stylesheet" href="redesign.css?v=2026.12.08.4">
+    <link rel="stylesheet" href="redesign.css?v=2026.12.08.5">
 </head>
 <body>
     <div class="app">
@@ -24,13 +24,14 @@
             
             <div class="screen active" id="screen-horoscope">
                 <div class="screen-header">
-                    <p class="screen-brand">ASTRO · ТВОЙ ЛИЧНЫЙ КОСМОС</p>
-                    <h1 class="screen-title">Прогноз на сегодня</h1>
-                    <p class="screen-subtitle">Общий прогноз по солнечному знаку и личный разбор по натальной карте.</p>
+                    <p class="screen-brand">ASTRO</p>
+                    <h1 class="screen-title">Главная</h1>
+                    <p class="screen-subtitle">Твой персональный гороскоп и ориентиры на день.</p>
                 </div>
 
 
                 
+                <div class="home-planet-scene" aria-hidden="true"><span class="home-planet"></span><span class="home-orbit home-orbit-one"></span><span class="home-orbit home-orbit-two"></span><span class="home-planet-caption">НЕБО СЕЙЧАС</span></div>
                 <div id="dailyHomeBrief" aria-live="polite"></div>
 
                 <details class="general-forecast-panel" id="generalForecastPanel">
@@ -243,7 +244,7 @@
 <nav class="tab-bar" aria-label="Основная навигация">
             <button class="tab-item active" data-screen="horoscope" aria-label="Сегодня">
                 <span class="tab-icon" aria-hidden="true">✦</span>
-                <span class="tab-label">Сегодня</span>
+                <span class="tab-label">Главная</span>
             </button>
             <button class="tab-item" data-screen="spheres" aria-label="Сферы">
                 <span class="tab-icon" aria-hidden="true">✧</span>
