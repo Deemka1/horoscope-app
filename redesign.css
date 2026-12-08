@@ -1045,3 +1045,195 @@ body {
   .tab-bar { gap: 1px; padding-left: 6px; padding-right: 6px; }
   .tab-label { font-size: .59rem; }
 }
+
+
+/* ASTRO UI v2 — product-first editorial interface */
+:root {
+  --bg: #090c12;
+  --bg-card: #111720;
+  --bg-elevated: #171f2b;
+  --border: rgba(222, 226, 236, .10);
+  --text: #f3f2ef;
+  --text-dim: #b6bac4;
+  --text-muted: #858d9a;
+  --accent: #c9b9ee;
+  --accent-dim: rgba(201,185,238,.10);
+  --gold: #c7a978;
+}
+html, body { background: #090c12; }
+body {
+  background: #090c12;
+  color: var(--text);
+  letter-spacing: -.018em;
+}
+.content {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding-top: max(26px, env(safe-area-inset-top));
+}
+.screen { width: 100%; }
+.screen-header {
+  margin-bottom: 22px;
+  padding: 8px 1px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.screen-brand, .natal-entry-kicker, .daily-home-kicker {
+  color: var(--gold);
+  font-size: .59rem;
+  font-weight: 650;
+  letter-spacing: .16em;
+}
+.screen-title {
+  margin: 8px 0 8px;
+  font: 400 clamp(2.35rem, 9vw, 3.05rem)/.98 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -.035em;
+}
+.screen-subtitle {
+  max-width: 34rem;
+  color: var(--text-muted);
+  font-size: .79rem;
+  line-height: 1.58;
+}
+
+/* Remove decorative astrology tropes; keep emphasis in typography and data. */
+.daily-home-personal,
+.daily-home-loading,
+.daily-home-empty,
+#screen-spheres .sphere-summary,
+#screen-ascendant .personal-forecast-hero,
+#forecastContainer .year-month-story {
+  background: #121a25;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.daily-home-personal::before,
+.natal-entry-card::after { content: none; }
+.daily-home-personal {
+  padding: 20px 18px 17px;
+  border-radius: 18px;
+}
+.daily-home-personal h2 {
+  max-width: 100%;
+  margin: 12px 0 10px;
+  font-size: clamp(2rem, 8vw, 2.45rem);
+}
+.daily-home-overview, #screen-spheres .sphere-summary .sphere-overview {
+  color: #d3d5dc;
+  font-size: .84rem;
+  line-height: 1.68;
+}
+.daily-home-focus,
+#screen-spheres .sphere-summary .sphere-focus,
+#screen-ascendant .personal-forecast-hero .personal-forecast-focus {
+  background: rgba(199,169,120,.075);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 9px 9px 0;
+}
+.daily-home-event { border-top-color: var(--border); }
+.daily-home-event h3 { font-size: 1.5rem; }
+.daily-home-actions .primary-btn,
+.primary-btn {
+  background: #eeeae2;
+  color: #151922;
+  border: 0;
+  box-shadow: none;
+  font-weight: 650;
+}
+.daily-home-secondary, .daily-home-actions .share-card-btn {
+  background: transparent;
+  border-color: rgba(222,226,236,.16);
+}
+.general-forecast-summary {
+  min-height: 54px;
+  border-radius: 13px;
+  background: #101721;
+  border-color: var(--border);
+}
+.natal-entry-card {
+  margin-top: 20px;
+  padding: 17px;
+  border-radius: 17px;
+  border-color: var(--border);
+  background: #111923;
+}
+.natal-entry-copy h2 {
+  max-width: 100%;
+  font-size: 1.7rem;
+}
+.natal-entry-btn {
+  border: 0;
+  border-radius: 12px;
+  background: #e8e2d7;
+  color: #171922;
+}
+.natal-entry-note { margin-bottom: 0; }
+
+/* Navigation is a quiet utility, not a decorative dock. */
+.tab-bar {
+  border-top: 1px solid rgba(222,226,236,.09);
+  background: rgba(9,12,18,.97);
+  box-shadow: 0 -8px 28px rgba(0,0,0,.18);
+}
+.tab-item { border-radius: 10px; }
+.tab-item.active {
+  background: transparent;
+  color: var(--text);
+}
+.tab-item.active .tab-label { color: var(--accent); }
+.tab-icon { font-size: 1.05rem; }
+
+/* Consistent surface language across all product areas. */
+.forecast-card, .result-card, .saved-library, .sphere-summary,
+.synastry-panel, .natal-form-step, .about-details, .history-entry,
+#screen-ascendant .natal-result {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #111923;
+  box-shadow: none;
+}
+#screen-ascendant .natal-result-hero {
+  background: #151e2a;
+}
+#screen-ascendant .natal-wheel-feature {
+  background: transparent;
+  border-color: var(--border);
+}
+#screen-ascendant .natal-wheel-wrap {
+  background: transparent;
+}
+#screen-spheres .sphere-choice {
+  border-radius: 12px;
+  background: #111923;
+}
+#screen-spheres .sphere-choice.active {
+  border-color: rgba(201,185,238,.5);
+  background: rgba(201,185,238,.09);
+  box-shadow: none;
+}
+#screen-spheres .sphere-event,
+#screen-ascendant .astro-event-card {
+  background: #111923;
+  border-left-color: rgba(201,185,238,.4);
+}
+.form-input, .form-select, .synastry-input {
+  background: #0e141d;
+  border-color: rgba(222,226,236,.14);
+}
+.segmented { background: #101721; }
+.segment.active {
+  background: rgba(201,185,238,.12);
+  color: #ded2f6;
+}
+:focus-visible {
+  outline: 2px solid #c9b9ee;
+  outline-offset: 3px;
+}
+@media (min-width: 700px) {
+  .content { padding-inline: 30px; }
+  .screen-header { padding-bottom: 21px; }
+}
+@media (max-width: 380px) {
+  .content { padding-inline: 14px; }
+  .daily-home-personal { padding: 17px 15px 15px; }
+  .tab-label { font-size: .56rem; }
+}
