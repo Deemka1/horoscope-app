@@ -696,7 +696,8 @@ function bindDailyHomeActions(data) {
 }
 
 function openSavedForecastHistory() {
-    document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'history'));
+    // History is a profile subview now, so keep the Profile destination selected.
+    document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'about'));
     document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-history'));
     renderSavedHistory();
     const content = document.querySelector('.content');
