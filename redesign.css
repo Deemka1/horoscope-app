@@ -1858,3 +1858,55 @@ body { background: #09090d; letter-spacing: -.018em; }
   .tab-icon { font-size: 1rem; }
   .tab-label { font-size: .62rem; }
 }
+
+
+/* Figma reference — rebuild the home composition around the original artwork */
+#screen-horoscope > .screen-header { display:none; }
+.figma-home-header { display:flex; align-items:center; justify-content:space-between; padding:7px 0 0; }
+.figma-home-brand { display:flex; flex-direction:column; gap:3px; }
+.figma-home-brand strong { font:600 1.05rem Inter,sans-serif; letter-spacing:.08em; color:#f1eef4; }
+.figma-home-brand span { font-size:.55rem; letter-spacing:.1em; color:#9b96a4; }
+.figma-home-profile { width:29px; height:29px; border-radius:50%; border:1px solid rgba(201,185,238,.5); background:#211d2b; }
+.figma-home-date { display:flex; justify-content:space-between; align-items:center; margin:22px 0 0; gap:8px; }
+.figma-home-date > span:first-child { font-size:.63rem; color:#aaa5b1; letter-spacing:.04em; }
+.figma-home-pill { padding:8px 13px; border-radius:30px; background:#211d2b; color:#cbb9e8; font-size:.58rem; letter-spacing:.04em; white-space:nowrap; }
+.figma-home-art { height:auto; aspect-ratio:370/210; margin:0 -4px 5px; overflow:hidden; }
+.figma-home-art img { display:block; width:100%; height:100%; object-fit:contain; }
+.figma-home-card { padding:17px 17px 14px; margin:0 0 22px; border:1px solid rgba(255,255,255,.13); border-radius:19px; background:#141319; }
+.figma-home-card .daily-home-kicker { color:#c9ad78; font-size:.61rem; letter-spacing:.04em; }
+.figma-home-card h2 { max-width:none; margin:13px 0 9px; font:400 clamp(1.9rem,7vw,2.25rem)/1.13 'Cormorant Garamond',Georgia,serif; letter-spacing:-.02em; }
+.figma-home-overview { margin:0; color:#a9a4b0; font-size:.84rem; line-height:1.55; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.figma-home-card-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid rgba(255,255,255,.12); margin-top:12px; padding-top:11px; }
+.figma-home-card-footer div { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.figma-home-card-footer span { font-size:.54rem; color:#96919e; letter-spacing:.06em; }
+.figma-home-card-footer strong { color:#eeeaf2; font-size:.78rem; font-weight:500; }
+.figma-home-card-footer button { background:none; border:0; color:#cbb9e8; font:500 .78rem Inter,sans-serif; white-space:nowrap; }
+.figma-home-section-title { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; }
+.figma-home-section-title h3 { margin:0; color:#eeeaf2; font-size:.72rem; font-weight:600; letter-spacing:.02em; }
+.figma-home-section-title span { color:#96919e; font-size:.67rem; }
+.figma-home-rhythm { margin:0 0 23px; }
+.figma-home-rhythm-row { display:flex; align-items:center; gap:10px; min-height:59px; border-bottom:1px solid rgba(255,255,255,.13); }
+.figma-home-rhythm-row i { width:8px; height:8px; border-radius:50%; flex:none; }
+.figma-home-rhythm-row i.lavender { background:#cbb9e8; }
+.figma-home-rhythm-row i.gold { background:#c9ad78; }
+.figma-home-rhythm-row i.sage { background:#8eb2a7; }
+.figma-home-rhythm-row div { flex:1; min-width:0; }
+.figma-home-rhythm-row span { color:#9994a0; font-size:.56rem; letter-spacing:.04em; }
+.figma-home-rhythm-row p { margin:3px 0 0; color:#eeeaf2; font-size:.83rem; line-height:1.3; }
+.figma-home-rhythm-row b { color:#cbb9e8; font-size:1rem; font-weight:400; }
+.figma-home-sky { margin-bottom:18px; }
+.figma-home-sky .figma-home-section-title span { color:#cbb9e8; }
+.figma-home-sky article { display:flex; align-items:center; gap:12px; padding:13px 14px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:#141319; }
+.figma-home-sky article > i { width:38px; height:38px; flex:none; border-radius:50%; background:radial-gradient(circle at 30% 28%,#75678c,#302a3d 72%); }
+.figma-home-sky article div { min-width:0; }
+.figma-home-sky article span { color:#cbb9e8; font-size:.58rem; }
+.figma-home-sky article p { margin:3px 0 0; color:#a9a4b0; font-size:.72rem; line-height:1.4; }
+.figma-home-quick-actions { display:flex; gap:16px; padding:3px 0 12px; }
+.figma-home-quick-actions button { padding:0; border:0; background:none; color:#a9a4b0; font:500 .7rem Inter,sans-serif; }
+#screen-horoscope .daily-home-disclaimer { margin:0 0 10px; font-size:.58rem; }
+@media(max-width:600px) {
+  #screen-horoscope .content { padding-top:14px; }
+  .figma-home-date { margin-top:19px; }
+  .figma-home-card { border-radius:18px; }
+  .figma-home-rhythm-row { min-height:55px; }
+}
