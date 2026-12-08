@@ -2062,3 +2062,11 @@ body {
   outline-offset: 4px;
   border-radius: 2px;
 }
+
+
+.figma-home-sky-empty {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: .73rem;
+  line-height: 1.5;
+}
