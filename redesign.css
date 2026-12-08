@@ -1983,7 +1983,6 @@ body {
   border-radius: 9px 9px 6px 6px;
 }
 @media (max-width: 600px) {
-  .content { padding-bottom: 18px; }
   .tab-bar { min-height: 57px; }
   .tab-item { min-height: 42px; }
 }
