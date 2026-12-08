@@ -1395,6 +1395,14 @@ document.getElementById('cityInput')?.addEventListener('input', () => {
     document.getElementById('citySuggestions').innerHTML = '';
 });
 
+document.getElementById('cityInput')?.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        const button = document.getElementById('citySearchBtn');
+        if (button && !button.disabled) searchBirthCity();
+    }
+});
+
 async function searchBirthCity() {
     const input = document.getElementById('cityInput');
     const status = document.getElementById('citySearchStatus');
