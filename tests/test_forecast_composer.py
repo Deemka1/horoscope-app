@@ -32,8 +32,10 @@ class ForecastComposerTests(unittest.TestCase):
     def test_overlong_source_sentence_is_rejected_instead_of_truncated(self):
         long_event = event("long-copy")
         long_event["interpretation"] = (
-            "Аспект связывает темы отношений и инициативы, помогает увидеть "
-            "важные обстоятельства и проверить первые выводы на практике без спешки."
+            "Аспект связывает темы отношений и инициативы, помогает увидеть важные "
+            "обстоятельства и проверить первые выводы на практике, сопоставить "
+            "несколько вариантов, учесть интересы участников и заранее оценить "
+            "последствия каждого решения без поспешных выводов."
         )
         with self.assertRaisesRegex(ValueError, "exceeds the 175-character limit"):
             self.compose([long_event])
