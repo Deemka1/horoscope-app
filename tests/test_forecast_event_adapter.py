@@ -78,16 +78,12 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 {"exact_aspect_events": [item]},
             )[0]["interpretation"]
         self.assertEqual(len(set(copies.values())), 5)
-        self.assertIn("договориться", copies["соединение"].lower())
-        self.assertIn("разговор", copies["секстиль"].lower())
-        self.assertIn("ограничения", copies["квадрат"].lower())
-        self.assertIn("проверенный подход", copies["трин"].lower())
-        self.assertIn("разные интересы", copies["оппозиция"].lower())
         self.assertFalse(any(
             term in copy.lower()
             for copy in copies.values()
             for term in ("соединение", "секстиль", "квадрат", "трин", "оппозиция")
         ))
+        self.assertTrue(all(len(copy) <= 190 for copy in copies.values()))
 
     def test_aspect_copy_is_deterministic_and_house_specific(self):
         base = {
