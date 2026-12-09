@@ -13,7 +13,9 @@ function cleanText(value, field, maxLength = 500) {
   if (typeof value !== "string" || !value.trim()) {
     throw new TypeError(`Некорректное поле прогноза: ${field}`);
   }
-  return value.trim().slice(0, maxLength);
+  const normalized = value.trim();
+  if (normalized.length > maxLength) throw new RangeError(field + " exceeds " + maxLength + " characters");
+  return normalized;
 }
 
 export function buildAiForecastInput(forecast) {
@@ -30,12 +32,13 @@ export function buildAiForecastInput(forecast) {
     .map((event, index) => {
       if (!event || !PLANETS.includes(event.transitPlanet) ||
           !PLANETS.includes(event.natalPlanet) ||
-          typeof event.aspect !== "string" ||
+          !["соединение", "секстиль", "квадрат", "трин", "оппозиция"].includes(event.aspect) ||
           !Number.isInteger(event.natalHouse) ||
           event.natalHouse < 1 || event.natalHouse > 12) {
         throw new TypeError("В прогнозе есть некорректное транзитное событие");
       }
       const date = cleanText(event.closestAt, `events[${index}].closestAt`, 40);
+      if (Number.isNaN(Date.parse(date))) throw new TypeError("В событии указана некорректная дата");
       const meaning = cleanText(event.interpretation?.meaning, `events[${index}].meaning`, 240);
       const advice = cleanText(event.interpretation?.advice, `events[${index}].advice`, 180);
       return {
@@ -85,6 +88,9 @@ function validateAiCopy(copy, allowedPlanets) {
     if (/\b\d{1,2}[- ]?(?:го|й)?\s+дома\b/i.test(result[field])) {
       throw new Error("ИИ добавил неподтверждённое утверждение о доме");
     }
+  }
+  if (result.recommendation.toLocaleLowerCase("ru") === result.caution.toLocaleLowerCase("ru")) {
+    throw new Error("ИИ повторил рекомендацию в поле осторожности");
   }
   return result;
 }
