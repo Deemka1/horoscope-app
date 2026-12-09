@@ -47,6 +47,65 @@ await page.route('**/app.js*', route => route.fulfill({
   contentType: 'application/javascript',
   body: candidateApp
 }));
+// Use a deterministic personal-forecast fixture so this candidate-branch UI review
+// validates the revised narrative layout instead of silently screenshotting old production copy.
+// Backend composition itself is covered by workers/astro-calc tests on this branch.
+await page.route('https://astro-calc.fit-for.workers.dev/forecast', async route => {
+  const now = new Date();
+  const future = new Date(now.getTime() + 6 * 60 * 60 * 1000).toISOString();
+  await route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      calculation: {
+        start: now.toISOString(),
+        end: new Date(now.getTime() + 18 * 60 * 60 * 1000).toISOString(),
+        period: 'day',
+        label: 'день',
+        sampleStepHours: 6,
+        sampleCount: 4,
+        method: 'Тестовый сценарий для проверки отображения.'
+      },
+      snapshots: [{ moment: now.toISOString(), activeAspects: 2, moonSign: 'Весы' }],
+      narrative: {
+        headline: 'Меркурий задаёт главный акцент периода',
+        overview: 'На день выделяются 2 аспектные связи. Главный акцент — Меркурий и ваша натальная Венера; дополнительные связи — Марс — Луна.',
+        focus: 'Меркурий помогает прояснить разговоры и договорённости.',
+        advice: 'Сформулируй важную мысль прямо и спокойно.'
+      },
+      events: [
+        {
+          transitPlanet: 'Меркурий',
+          aspect: 'соединение',
+          natalPlanet: 'Венера',
+          natalHouse: 7,
+          closestAt: future,
+          closestOrb: 0.4,
+          phase: 'applying',
+          interpretation: {
+            title: 'Меркурий — Венера: соединение',
+            meaning: 'Меркурий помогает прояснить разговоры и договорённости.',
+            advice: 'Сформулируй важную мысль прямо и спокойно.'
+          }
+        },
+        {
+          transitPlanet: 'Марс',
+          aspect: 'трин',
+          natalPlanet: 'Луна',
+          natalHouse: 4,
+          closestAt: new Date(now.getTime() + 12 * 60 * 60 * 1000).toISOString(),
+          closestOrb: 1.2,
+          phase: 'separating',
+          interpretation: {
+            title: 'Марс — Луна: трин',
+            meaning: 'SECOND_EVENT_MUST_NOT_BE_JOINED',
+            advice: 'Сохрани спокойный темп.'
+          }
+        }
+      ]
+    })
+  });
+});
 await page.route('https://astro-calc.fit-for.workers.dev/geocode?*', async route => {
   // Keep the browser journey deterministic; the real calculation and forecast APIs remain live.
   await route.fulfill({
