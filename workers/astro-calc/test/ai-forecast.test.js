@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  AI_FORECAST_MODEL,
+  AI_FORECAST_MODELS,
   buildAiForecastInput,
   buildWhyFromEvents,
   interpretForecastWithAI
@@ -45,7 +45,7 @@ test("AI interpretation uses a fixed model and returns deterministic why from so
       }) };
     }
   });
-  assert.equal(requestedModel, AI_FORECAST_MODEL);
+  assert.equal(requestedModel, AI_FORECAST_MODELS[0]);
   assert.match(result.why, /Меркурий/);
   assert.match(result.why, /Венера/);
   assert.match(result.why, /7-го дома/);
