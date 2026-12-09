@@ -162,6 +162,37 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         fragments.append(phrase)
 
     rendered = "; ".join(fragments)
+    if len(rendered) + (0 if rendered.endswith((".", "!", "?", "…")) else 1) > limit:
+        # A compact editorial fallback keeps every selected event visible when
+        # several sampled transits cluster in one period. It shortens wording,
+        # never truncates a sentence or changes an event's meaning.
+        compact_labels = {
+            "соединение": "связь тем",
+            "секстиль": "шанс в сфере",
+            "квадрат": "напряжение в сфере",
+            "трин": "поддержка в сфере",
+            "оппозиция": "баланс в сфере",
+        }
+        compact_fragments = []
+        for event, original in zip(events, fragments):
+            aspect = event["title"].rsplit(":", 1)[-1].strip().lower()
+            interpretation = event["interpretation"].strip()
+            topic_positions = [
+                (interpretation.find(topic), topic)
+                for topic in known_topics
+                if interpretation.find(topic) >= 0
+            ]
+            topic_positions.sort()
+            topic = compact_topics.get(topic_positions[0][1]) if topic_positions else None
+            if topic and aspect in compact_labels and event["event_type"] in ("exact_aspect", "sampled_aspect_window"):
+                date_label = date.fromisoformat(event["date"][:10]).strftime("%d.%m")
+                approximate = "ок. " if event["event_type"] == "sampled_aspect_window" else ""
+                compact_fragments.append(
+                    f"{approximate}{date_label} {aspect}: {compact_labels[aspect]} — {topic}"
+                )
+            else:
+                compact_fragments.append(original)
+        rendered = "; ".join(compact_fragments)
     if rendered and rendered[-1] not in ".!?…":
         rendered += "."
     return compact_forecast_copy(rendered, limit, strict=True)
