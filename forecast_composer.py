@@ -263,16 +263,16 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
     last_action, last_caution = actions[last_topic]
 
     if period == "day":
-        recommendation = f"{sign}, сегодня {first_action} по теме {first_topic}."
+        recommendation = f"{sign}, сегодня {first_action}."
         if first_aspect == "оппозиция":
-            caution = f"{sign}, сначала уточни позицию другой стороны по теме {first_topic}."
+            caution = f"{sign}, сначала уточни позицию другой стороны, прежде чем принимать решение."
         else:
-            caution = f"{sign}, {first_caution} по теме {first_topic}."
+            caution = f"{sign}, {first_caution}."
         return recommendation, caution
 
     if period == "week":
-        recommendation = f"На этой неделе: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
-        caution = f"{sign}, на этой неделе {last_caution} по теме {last_topic}."
+        recommendation = f"На этой неделе начни с простого: {first_action}; ближе к {day_label(last)} перейди к следующему шагу — {last_action}."
+        caution = f"{sign}, на этой неделе {last_caution}."
         return recommendation, caution
 
     if period == "month":
@@ -282,11 +282,11 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
             challenge_topic = last_topic
         _, challenge_caution = actions[challenge_topic]
         if challenge_aspect == "оппозиция":
-            caution = f"{sign}, {day_label(challenging)} уточни чужую позицию по теме {challenge_topic} до решения."
+            caution = f"{sign}, {day_label(challenging)} сначала уточни позицию другой стороны, затем принимай решение."
         else:
             approximate = "примерно " if challenging.get("event_type") == "sampled_aspect_window" else ""
-            caution = f"{sign}, {approximate}{day_label(challenging)} {challenge_caution} по теме {challenge_topic}."
-        recommendation = f"В этом месяце: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
+            caution = f"{sign}, {approximate}{day_label(challenging)} {challenge_caution}."
+        recommendation = f"В течение месяца сначала {first_action}, а к {day_label(last)} — {last_action}."
         return recommendation, caution
 
     return None, None
