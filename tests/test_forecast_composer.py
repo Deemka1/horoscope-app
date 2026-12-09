@@ -29,14 +29,14 @@ class ForecastComposerTests(unittest.TestCase):
             "Телец", "month", "2027-01-01", "2027-01-31", events, FALLBACK
         )
 
-    def test_composed_overview_fits_production_focus_limit(self):
+    def test_overlong_source_sentence_is_rejected_instead_of_truncated(self):
         long_event = event("long-copy")
         long_event["interpretation"] = (
             "Аспект связывает темы отношений и инициативы, помогает увидеть "
-            "важные обстоятельства и проверить первые выводы на практике. "
-        ) * 3
-        result = self.compose([long_event])
-        self.assertLessEqual(len(result["overview"]), 175)
+            "важные обстоятельства и проверить первые выводы на практике без спешки."
+        )
+        with self.assertRaisesRegex(ValueError, "exceeds the 175-character limit"):
+            self.compose([long_event])
 
     def test_exact_events_are_composed_with_traceable_sources(self):
         result = self.compose([event("venus-mars-2027-01-12")])
@@ -220,6 +220,12 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertIn("16.01: темы партнёрства и договорённостей", result["overview"])
         self.assertIn("28.01: темы дома и семьи", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
+        self.assertTrue(result["overview"].endswith("."))
+
+    def test_station_overview_ends_with_sentence_punctuation(self):
+        station = event("mercury-station", "exact_station")
+        station["title"] = "Меркурий переходит к прямому движению"
+        result = self.compose([station])
         self.assertTrue(result["overview"].endswith("."))
 
     def test_invalid_period_range_is_rejected(self):
