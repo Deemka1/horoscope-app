@@ -825,7 +825,11 @@ export default {
         if (suppliedToken !== configuredToken) {
           return json({ error: "Доступ к AI preview запрещён" }, 401, headers);
         }
-        const forecast = await request.json();
+        const rawBody = await request.text();
+        if (new TextEncoder().encode(rawBody).length > 16000) {
+          return json({ error: "Пакет расчётов слишком большой" }, 413, headers);
+        }
+        const forecast = JSON.parse(rawBody);
         const aiInterpretation = await interpretForecastWithAI(forecast, env.AI);
         return json({ aiInterpretation }, 200, headers);
       }
