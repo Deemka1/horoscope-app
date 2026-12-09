@@ -96,38 +96,60 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
     return f'Около {display_date}: {interpretation}'
 
 def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month") -> str:
-    """Summarize dated event themes in chronological order within the production field limit."""
+    """Turn selected dated transits into a short, readable progression."""
     from astro_interpretations import HOUSE_TOPIC_GENITIVE
 
+    compact_topics = {
+        "самовыражения и личных инициатив": "личных инициатив",
+        "денег и личных ресурсов": "личных ресурсов",
+        "общения и обучения": "общения",
+        "дома и семьи": "дома и семьи",
+        "творчества и романтики": "творчества",
+        "работы и повседневных привычек": "работы и быта",
+        "партнёрства и договорённостей": "партнёрства",
+        "общих ресурсов и глубоких перемен": "общих ресурсов",
+        "путешествий и мировоззрения": "путешествий",
+        "карьеры и общественной роли": "карьеры",
+        "друзей и долгосрочных планов": "друзей и планов",
+        "отдыха и завершения дел": "отдыха",
+    }
+    aspect_actions = {
+        "соединение": "акцентирует сферу",
+        "секстиль": "поддержит сферу",
+        "квадрат": "потребует гибкости в сфере",
+        "трин": "облегчит продвижение в сфере",
+        "оппозиция": "потребует баланса в сфере",
+    }
     known_topics = tuple(sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True))
     fragments = []
     for event in events:
         event_day = date.fromisoformat(event["date"][:10])
         date_label = event_day.strftime("%d.%m")
         interpretation = event["interpretation"].strip()
-
-        # Match the controlled solar-house vocabulary instead of parsing prose
-        # grammar. This works across all reviewed sentence structures and
-        # cannot accidentally include the advice that follows a topic.
         topic_positions = [
             (interpretation.find(topic), topic)
             for topic in known_topics
             if interpretation.find(topic) >= 0
         ]
         topic_positions.sort()
-        topic = ", ".join(topic for _, topic in topic_positions)
-        summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
+        aspect = event["title"].rsplit(":", 1)[-1].strip().lower()
+        topic = compact_topics.get(topic_positions[0][1]) if topic_positions else None
+        action = aspect_actions.get(aspect)
+        if topic and action and event["event_type"] in ("exact_aspect", "sampled_aspect_window"):
+            phrase = f"{date_label} {aspect} {action} {topic}"
+            if event["event_type"] == "sampled_aspect_window":
+                phrase = f"около {phrase}"
+        else:
+            # Preserve the source interpretation for ingresses, stations, and
+            # unfamiliar vocabulary; never manufacture an aspect meaning.
+            phrase = f"{date_label}: {interpretation}"
         position = event.get("_period_position", "") if period == "week" else ""
-        fragments.append((date_label, summary, position))
+        if position:
+            position = position[:1].lower() + position[1:]
+            phrase = f"{position}, {phrase}"
+        fragments.append(phrase)
 
-    rendered = ""
-    for date_label, summary, position in fragments:
-        separator = "; " if rendered else ""
-        temporal = f"{position}, " if position else ""
-        fragment = f"{temporal}{date_label}: {summary}"
-        if len(rendered) + len(separator) + len(fragment) + 1 > limit:
-            break
-        rendered += separator + fragment
+    rendered = "; ".join(fragments)
     if rendered and rendered[-1] not in ".!?…":
         rendered += "."
     return compact_forecast_copy(rendered, limit, strict=True)
