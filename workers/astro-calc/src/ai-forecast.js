@@ -6,7 +6,7 @@ export const AI_FORECAST_MODELS = [
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
   "@cf/meta/llama-3.1-8b-instruct-fast"
 ];
-export const AI_FORECAST_TIMEOUT_MS = 6000;
+export const AI_FORECAST_TIMEOUT_MS = 20000;
 
 const PLANETS = [
   "Солнце", "Луна", "Меркурий", "Венера", "Марс",

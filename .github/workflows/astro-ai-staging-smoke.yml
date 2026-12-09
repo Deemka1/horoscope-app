@@ -55,7 +55,7 @@ jobs:
           # Retry transient 404s before declaring the staging route unavailable.
           status=""
           for attempt in $(seq 1 18); do
-            status=$(curl --silent --show-error --max-time 35 \
+            status=$(curl --silent --show-error --max-time 75 \
               --output /tmp/astro-ai-smoke-response.json \
               --write-out "%{http_code}" \
               --request POST "${ASTRO_AI_STAGING_URL}" \

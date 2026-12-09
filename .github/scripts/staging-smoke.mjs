@@ -100,6 +100,7 @@ const aiResponse = await fetch(`${base}/forecast/ai`, {
     "Content-Type": "application/json",
     "X-Astro-AI-Preview": aiToken
   },
+  signal: AbortSignal.timeout(75000),
   body: JSON.stringify({
     calculation: { period: "day", label: "сегодня" },
     events: [{
