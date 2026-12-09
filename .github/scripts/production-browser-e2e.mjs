@@ -363,6 +363,18 @@ try {
   }
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
+  await page.waitForTimeout(350);
+  const personalHomeVisualState = await page.evaluate(() => ({
+    activeScreens: [...document.querySelectorAll('.screen.active')].map(node => node.id),
+    activeTabs: [...document.querySelectorAll('.tab-item.active')].map(node => node.dataset.screen),
+    openDialogs: [...document.querySelectorAll('dialog[open]')].map(node => node.className || node.id || 'dialog'),
+    ariaModals: [...document.querySelectorAll('[aria-modal="true"]')].map(node => node.className || node.id || node.tagName),
+    bodyClass: document.body.className,
+    screenOpacity: getComputedStyle(document.querySelector('#screen-horoscope')).opacity,
+    screenFilter: getComputedStyle(document.querySelector('#screen-horoscope')).filter,
+    consentHidden: document.querySelector('#analyticsConsentBanner')?.hidden
+  }));
+  console.log('BROWSER_PERSONAL_HOME_VISUAL_STATE ' + JSON.stringify(personalHomeVisualState));
   await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
   // The earlier natal journey already generated a personal forecast; verify its saved history.
   await page.locator('.tab-item[data-screen="about"]').tap();
