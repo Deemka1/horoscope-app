@@ -75,3 +75,22 @@ test("why is derived only from event data", () => {
   assert.match(why, /соединение/);
   assert.match(why, /10 декабря/);
 });
+
+
+test("AI input preserves Russian transit phase labels from the calculator", () => {
+  const applying = buildAiForecastInput({
+    ...forecast,
+    events: [{ ...forecast.events[0], phase: "сходящийся" }]
+  });
+  const exact = buildAiForecastInput({
+    ...forecast,
+    events: [{ ...forecast.events[0], phase: "точный" }]
+  });
+  const separating = buildAiForecastInput({
+    ...forecast,
+    events: [{ ...forecast.events[0], phase: "расходящийся" }]
+  });
+  assert.equal(applying.events[0].phase, "сходящийся");
+  assert.equal(exact.events[0].phase, "точный");
+  assert.equal(separating.events[0].phase, "расходящийся");
+});
