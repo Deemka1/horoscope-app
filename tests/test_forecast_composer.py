@@ -446,5 +446,24 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertIn("не форсируй тему общения и обучения", monthly["caution"])
         self.assertNotIn("карьеры и общественной роли", monthly["caution"])
 
+
+    def test_guidance_gives_concrete_actions_for_distinct_house_topics(self):
+        money = event("money-guidance")
+        money["title"] = "Венера — Марс: квадрат"
+        money["interpretation"] = "Квадрат Венеры и Марса обостряет вопросы денег и личных ресурсов."
+        communication = event("communication-guidance")
+        communication["title"] = "Меркурий — Марс: секстиль"
+        communication["interpretation"] = "Секстиль Меркурия и Марса помогает в вопросах общения и обучения."
+
+        money_copy = self.compose([money])
+        communication_copy = self.compose([communication])
+
+        self.assertIn("сверь суммы, сроки и обязательства", money_copy["recommendation"])
+        self.assertIn("задай один точный вопрос", communication_copy["recommendation"])
+        self.assertNotEqual(money_copy["recommendation"], communication_copy["recommendation"])
+        self.assertIn("итоговая сумма", money_copy["caution"])
+        self.assertIn("следующий шаг", communication_copy["caution"])
+
+
 if __name__ == "__main__":
     unittest.main()

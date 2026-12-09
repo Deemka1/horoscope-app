@@ -218,104 +218,78 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
 
 
 def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | None, str | None]:
-    """Build period-aware advice from the actual sequence of selected transits."""
+    """Create practical, topic-specific guidance from verified transit events."""
     from astro_interpretations import HOUSE_TOPIC_GENITIVE
 
     if not events:
         return None, None
 
     known_topics = sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True)
+    actions = {
+        "самовыражения и личных инициатив": ("покажи черновик и сформулируй, какой отклик тебе нужен", "не подменяй собственную цель чужими ожиданиями"),
+        "денег и личных ресурсов": ("сверь суммы, сроки и обязательства", "не подтверждай расходы, пока не ясна итоговая сумма"),
+        "общения и обучения": ("задай один точный вопрос и запиши ответ", "проверь формулировку важного сообщения до отправки"),
+        "дома и семьи": ("распредели домашние дела и согласуй сроки", "не бери на себя чужую часть обязанностей"),
+        "творчества и романтики": ("выдели время на черновик или личную встречу", "не обещай больше времени, чем у тебя есть"),
+        "работы и повседневных привычек": ("выбери главную задачу и убери один отвлекающий пункт", "не заполняй день задачами без приоритета"),
+        "партнёрства и договорённостей": ("уточни роли, сроки и следующий шаг", "не считай устное согласие окончательной договорённостью"),
+        "общих ресурсов и глубоких перемен": ("сверь общие платежи и распределение ответственности", "не принимай финансовых обязательств без полной картины"),
+        "путешествий и мировоззрения": ("проверь маршрут, документы и расходы", "не откладывай проверку бронирования и сроков"),
+        "карьеры и общественной роли": ("подготовь результат, который можно показать", "не соглашайся на новые сроки без оценки нагрузки"),
+        "друзей и долгосрочных планов": ("напиши участнику проекта и согласуй ближайший шаг", "не рассчитывай на чужое участие без прямого подтверждения"),
+        "отдыха и завершения дел": ("закрой одно зависшее дело и оставь время на восстановление", "не заполняй свободное время новыми обязательствами"),
+    }
 
     def details(event: dict) -> tuple[str | None, str]:
         interpretation = event.get("interpretation", "")
-        # Match the topic that appears first in the actual interpretation.
-        # Sorting only by phrase length can select the second house topic and
-        # make advice contradict the overview for the same transit.
-        topic_positions = [
-            (interpretation.find(value), value)
-            for value in known_topics
-            if interpretation.find(value) >= 0
-        ]
-        topic_positions.sort(key=lambda item: item[0])
-        topic = topic_positions[0][1] if topic_positions else None
+        positions = [(interpretation.find(topic), topic) for topic in known_topics if interpretation.find(topic) >= 0]
+        positions.sort(key=lambda item: item[0])
+        topic = positions[0][1] if positions else None
         aspect = event.get("title", "").rsplit(":", 1)[-1].strip().lower()
-        day = date.fromisoformat(event["date"][:10]).strftime("%d.%m")
-        return topic, aspect if aspect else day
+        return topic, aspect
 
-    first = events[0]
-    last = events[-1]
+    def day_label(event: dict) -> str:
+        return date.fromisoformat(event["date"][:10]).strftime("%d.%m")
+
+    first, last = events[0], events[-1]
     first_topic, first_aspect = details(first)
-    last_topic, last_aspect = details(last)
-    if not first_topic:
+    last_topic, _ = details(last)
+    if first_topic not in actions:
         return None, None
 
-    if period == "day":
-        guidance = {
-            "соединение": (
-                f"{sign}, сегодня свяжи два вопроса в теме {first_topic}: "
-                "выбери общий результат и первый шаг.",
-                f"{sign}, сегодня не торопи решение в вопросах {first_topic}: "
-                "сначала проверь факты и условия.",
-            ),
-            "секстиль": (
-                f"{sign}, сегодня сделай один практический шаг в теме {first_topic}: "
-                "напиши человеку или предложи вариант.",
-                f"{sign}, сегодня зафиксируй договорённость по теме {first_topic}, "
-                "чтобы не потерять удобный момент.",
-            ),
-            "квадрат": (
-                f"{sign}, сегодня раздели задачу в теме {first_topic} на части "
-                "и начни с того, что зависит от тебя.",
-                f"{sign}, сегодня не торопи решение в вопросах {first_topic}: "
-                "сначала проверь факты и условия.",
-            ),
-            "трин": (
-                f"{sign}, сегодня закрепи результат в теме {first_topic} "
-                "конкретной договорённостью или делом.",
-                f"{sign}, сегодня не откладывай полезный шаг по теме {first_topic}.",
-            ),
-            "оппозиция": (
-                f"{sign}, сегодня сопоставь две позиции по теме {first_topic} "
-                "и найди общее условие.",
-                f"{sign}, сегодня не принимай решение за другую сторону в вопросах {first_topic}.",
-            ),
-        }
-        return guidance.get(first_aspect, (None, None))
-
-    if not last_topic:
+    first_action, first_caution = actions[first_topic]
+    if last_topic not in actions:
         last_topic = first_topic
-    last_day = date.fromisoformat(last["date"][:10]).strftime("%d.%m")
-    first_day = date.fromisoformat(first["date"][:10]).strftime("%d.%m")
+    last_action, last_caution = actions[last_topic]
+
+    if period == "day":
+        recommendation = f"{sign}, сегодня {first_action} по теме {first_topic}."
+        if first_aspect == "оппозиция":
+            caution = f"{sign}, сначала уточни позицию другой стороны по теме {first_topic}."
+        elif first_aspect == "квадрат":
+            caution = f"{sign}, не торопись: {first_caution}."
+        elif first_aspect == "соединение":
+            caution = f"{sign}, не распыляйся — выбери один результат по теме {first_topic}."
+        else:
+            caution = f"{sign}, не ограничивайся обсуждением: зафиксируй следующий шаг по теме {first_topic}."
+        return recommendation, caution
 
     if period == "week":
-        recommendation = (
-            f"{sign}, на этой неделе начни с темы {first_topic}; "
-            f"к {last_day} проверь договорённости по теме {last_topic}."
-        )
-        caution = (
-            f"{sign}, на этой неделе перед {last_day} "
-            f"перепроверь условия по теме {last_topic}."
-        )
+        recommendation = f"{sign}, на неделе {first_action} по теме {first_topic}; к {day_label(last)} {last_action} по теме {last_topic}."
+        caution = f"{sign}, не упускай детали: {last_caution} по теме {last_topic}."
         return recommendation, caution
 
     if period == "month":
-        challenging = next(
-            (event for event in reversed(events)
-             if event.get("title", "").rsplit(":", 1)[-1].strip().lower()
-             in ("квадрат", "оппозиция")),
-            last,
-        )
-        challenge_topic, _ = details(challenging)
-        challenge_day = date.fromisoformat(challenging["date"][:10]).strftime("%d.%m")
-        challenge_topic = challenge_topic or last_topic
-        recommendation = (
-            f"{sign}, в этом месяце начни с темы {first_topic}; "
-            f"к {last_day} подведи итог по теме {last_topic}."
-        )
-        caution = (
-            f"{sign}, в этом месяце не форсируй тему {challenge_topic} "
-            f"около {challenge_day}: проверь условия."
-        )
+        challenging = next((event for event in reversed(events) if details(event)[1] in ("квадрат", "оппозиция")), last)
+        challenge_topic, challenge_aspect = details(challenging)
+        if challenge_topic not in actions:
+            challenge_topic = last_topic
+        _, challenge_caution = actions[challenge_topic]
+        if challenge_aspect == "оппозиция":
+            caution = f"{sign}, около {day_label(challenging)} уточни чужую позицию по теме {challenge_topic} до решения."
+        else:
+            caution = f"{sign}, около {day_label(challenging)} {challenge_caution} по теме {challenge_topic}."
+        recommendation = f"{sign}, в этом месяце {first_action} по теме {first_topic}; к {day_label(last)} {last_action} по теме {last_topic}."
         return recommendation, caution
 
     return None, None
