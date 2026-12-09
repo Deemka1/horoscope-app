@@ -26,47 +26,48 @@ ASPECT_INTERPRETATIONS = {
     "оппозиция": "Важно учесть две разные потребности и найти компромисс.",
 }
 
-# Six concise editorial angles per aspect reduce repetitive sentence rhythms.
+# Short complete sentences: the date prefix is added later, so each template
+# must leave enough room for it inside the 175-character production field.
 ASPECT_FORECAST_TEMPLATES = {
     "соединение": (
-        "Соединение {planets} связывает темы {topics}: сопоставь факты, прежде чем выбирать направление.",
-        "В вопросах {topics} соединение {planets} делает детали заметнее — проверь, что осталось за рамками.",
-        "В вопросах {topics} аспект соединения {planets} делает детали заметнее; сверь их с фактами.",
-        "На первый план выходят темы {topics}: соединение {planets} помогает увидеть, где они пересекаются.",
-        "Связка {planets} усиливает тему {topics}; используй время, чтобы прояснить спорные моменты.",
-        "В делах по теме {topics} соединение {planets} подчёркивает взаимосвязи. Проверь их на практике.",
+        "Соединение {planets} связывает темы {topics}; уточни детали.",
+        "В теме {topics} соединение {planets} помогает увидеть взаимосвязи.",
+        "Связка {planets} усиливает тему {topics}; сверяй выводы с фактами.",
+        "Соединение {planets} выделяет тему {topics}; обсуди разные взгляды.",
+        "Вопросы {topics} теснее связаны под влиянием {planets}.",
+        "Соединение {planets} делает заметнее детали в сфере {topics}.",
     ),
     "секстиль": (
-        "Секстиль {planets} открывает возможности в темах {topics}; начни с конкретного шага.",
-        "В вопросах {topics} секстиль {planets} облегчает взаимодействие — предложи сотрудничество.",
-        "Секстиль {planets} создаёт удобные условия для темы {topics}. Проверь, кто готов подключиться.",
-        "Тема {topics} может продвинуться благодаря секстилю {planets}; не откладывай разговор.",
-        "Секстиль {planets} помогает согласовать интересы вокруг {topics}. Зафиксируй договорённость.",
-        "Секстиль {planets} даёт пространство для манёвра в теме {topics}.",
+        "Секстиль {planets} помогает продвинуться в теме {topics}; начни с шага.",
+        "Вопросы {topics} легче согласовать благодаря секстилю {planets}.",
+        "Секстиль {planets} открывает возможности в сфере {topics}; прояви инициативу.",
+        "В теме {topics} секстиль {planets} поддерживает сотрудничество.",
+        "Секстиль {planets} помогает договориться о вопросах {topics}.",
+        "Используй секстиль {planets}, чтобы сдвинуть с места тему {topics}.",
     ),
     "квадрат": (
-        "Квадрат {planets} выявляет напряжение вокруг {topics}; отдели препятствия от поспешных оценок.",
-        "В теме {topics} квадрат {planets} может обострить разногласия. Уточни условия.",
-        "Квадрат {planets} ставит вопрос {topics} ребром: проверь, где ожидания расходятся с возможностями.",
-        "Вопросы {topics} требуют корректировки планов, а не отказа от цели: квадрат {planets} помогает увидеть слабое место.",
-        "Квадрат {planets} осложняет вопросы {topics}; выбери участок, который можно исправить.",
-        "Тема {topics} потребует гибкости: квадрат {planets} показывает слабое место привычного подхода.",
+        "Квадрат {planets} обостряет вопросы {topics}; уточни условия.",
+        "В теме {topics} квадрат {planets} выявляет слабые места плана.",
+        "Квадрат {planets} требует гибкости в вопросах {topics}; не спеши.",
+        "Разногласия вокруг {topics} проще решить, если учесть влияние {planets}.",
+        "Квадрат {planets} осложняет тему {topics}; выбери, что можно изменить.",
+        "Вопросы {topics} потребуют пересмотра привычного подхода из-за {planets}.",
     ),
     "трин": (
-        "Трин {planets} облегчает продвижение в вопросах {topics}; закрепи возможность конкретным делом.",
-        "В теме {topics} трин {planets} помогает действовать согласованно — используй момент.",
-        "Трин {planets} поддерживает естественный ход дел в сфере {topics}; проверь, что можно улучшить.",
-        "Вопросы {topics} могут решаться легче под влиянием трина {planets}, если не бездействовать.",
-        "Трин {planets} помогает соединить ресурсы вокруг {topics}; договорись о следующем шаге.",
-        "Для темы {topics} трин {planets} создаёт благоприятный фон. Направь его на результат.",
+        "Трин {planets} облегчает продвижение в теме {topics}; закрепи результат.",
+        "Вопросы {topics} могут решаться легче благодаря тригону {planets}.",
+        "Трин {planets} помогает согласовать действия в сфере {topics}.",
+        "Используй поддержку трина {planets}, чтобы продвинуть тему {topics}.",
+        "В теме {topics} трин {planets} помогает действовать согласованно.",
+        "Трин {planets} создаёт благоприятный фон для вопросов {topics}.",
     ),
     "оппозиция": (
-        "Оппозиция {planets} показывает разные интересы в вопросах {topics}; выслушай обе стороны.",
-        "В теме {topics} оппозиция {planets} требует баланса: не принимай решение за остальных.",
-        "Оппозиция {planets} высвечивает противоречие вокруг {topics}. Сравни потребности и ищи общий вариант.",
-        "Оппозиция {planets} делает различия заметнее в теме {topics} — говори без ультиматумов.",
-        "Тема {topics} потребует учесть две позиции: оппозиция {planets} не делает одну из них неверной.",
-        "Оппозиция {planets} обостряет вопрос {topics}; договорись о приемлемых для всех правилах.",
+        "Оппозиция {planets} обостряет вопрос {topics}; выслушай обе стороны.",
+        "В теме {topics} оппозиция {planets} требует искать баланс интересов.",
+        "Оппозиция {planets} показывает разные позиции по вопросу {topics}.",
+        "Сравни потребности сторон: оппозиция {planets} подчёркивает различия в теме {topics}.",
+        "Вопросы {topics} потребуют компромисса под влиянием {planets}.",
+        "Оппозиция {planets} делает заметнее противоречия вокруг {topics}.",
     ),
 }
 HOUSE_TOPIC_GENITIVE = {
@@ -84,15 +85,18 @@ HOUSE_TOPIC_GENITIVE = {
     "отдых и завершение дел": "отдыха и завершения дел",
 }
 
+
 def describe_planet_theme(planet_name, planet_key):
     """Pair a planet name with its theme without flattening two compound themes together."""
     return f"{planet_name} ({PLANET_THEMES[planet_key]})"
+
 
 def format_house_topics(first_topic, second_topic):
     """Avoid repeating a house topic when both planets activate the same house."""
     if first_topic == second_topic:
         return first_topic
     return f"{first_topic}; {second_topic}"
+
 
 def format_forecast_house_topics(first_topic, second_topic):
     """Return solar-house topics in grammatical genitive case for Russian prose."""
@@ -103,10 +107,11 @@ def format_forecast_house_topics(first_topic, second_topic):
         raise ValueError(f"Unsupported solar-house topic: {exc}") from exc
     return first if first == second else f"{first}, {second}"
 
+
 def build_aspect_forecast_interpretation(
     planet1_key, planet2_key, aspect, house1_topic, house2_topic, period="day"
 ):
-    """Build concise, aspect- and period-specific Russian copy deterministically."""
+    """Build concise, period-specific Russian copy that fits the dated focus field."""
     period_offsets = {"day": 0, "week": 2, "month": 4}
     if period not in period_offsets:
         raise ValueError(f"Unsupported forecast period: {period}")
@@ -119,8 +124,4 @@ def build_aspect_forecast_interpretation(
     variant_key = planet1_key + planet2_key + aspect + house1_topic + house2_topic
     base_variant = sum((index + 1) * ord(char) for index, char in enumerate(variant_key)) % len(templates)
     variant = (base_variant + period_offsets[period]) % len(templates)
-    template = templates[variant]
-    return template.format(
-        planets=planets,
-        topics=topics,
-    )
+    return templates[variant].format(planets=planets, topics=topics)
