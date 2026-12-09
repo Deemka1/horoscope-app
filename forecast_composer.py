@@ -244,24 +244,24 @@ def _event_guidance(event: dict, sign: str, period: str) -> tuple[str | None, st
 
     guidance = {
         "соединение": (
-            f"{sign}, {period_context} уточни детали по теме {topic} и выбери шаг с учётом «{title}».",
-            f"{sign}, {period_context} не смешивай вопросы по теме {topic}: «{title}» связывает их.",
+            f"{sign}, {period_context} найди общую цель в вопросах {topic} и запиши первый конкретный шаг.",
+            f"{sign}, {period_context} учитывай связь между вопросами {topic}: не рассматривай их изолированно.",
         ),
         "секстиль": (
-            f"{sign}, {period_context} предложи следующий шаг по теме {topic}, которую поддерживает «{title}».",
-            f"{sign}, {period_context} не упускай шанс договориться по теме {topic}: «{title}» помогает диалогу.",
+            f"{sign}, {period_context} используй возможность в теме {topic}: предложи один конкретный следующий шаг.",
+            f"{sign}, {period_context} не откладывай шаг по теме {topic}, ожидая идеального момента.",
         ),
         "квадрат": (
-            f"{sign}, {period_context} проверь слабое место в теме {topic}, на которое указывает «{title}».",
-            f"{sign}, {period_context} не отвечай резко по теме {topic}: «{title}» усиливает напряжение.",
+            f"{sign}, {period_context} найди слабое место в теме {topic} и реши, что можно изменить первым.",
+            f"{sign}, {period_context} не отвечай резко по теме {topic}: квадрат усиливает напряжение.",
         ),
         "трин": (
-            f"{sign}, {period_context} закрепи прогресс по теме {topic} конкретным действием под влиянием «{title}».",
-            f"{sign}, {period_context} не откладывай дела по теме {topic}, даже если «{title}» облегчает ход событий.",
+            f"{sign}, {period_context} закрепи удачный момент в теме {topic} конкретным действием.",
+            f"{sign}, {period_context} не полагайся только на лёгкий ход событий: закрепи результат в теме {topic}.",
         ),
         "оппозиция": (
-            f"{sign}, {period_context} сопоставь интересы сторон по теме {topic} с учётом «{title}».",
-            f"{sign}, {period_context} не настаивай на своём по теме {topic}: «{title}» требует учесть обе стороны.",
+            f"{sign}, {period_context} сопоставь ожидания сторон по теме {topic} и найди точку для компромисса.",
+            f"{sign}, {period_context} не настаивай только на своём по теме {topic}: оппозиция требует учесть обе стороны.",
         ),
     }
     return guidance.get(aspect, (None, None))
