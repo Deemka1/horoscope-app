@@ -30,7 +30,7 @@ ASPECT_INTERPRETATIONS = {
 # must leave enough room for it inside the 175-character production field.
 ASPECT_FORECAST_TEMPLATES = {
     "соединение": (
-        "Соединение {planets} связывает темы {topics}; уточни детали.",
+        "В теме {topics} соединение {planets} помогает уточнить детали.",
         "В теме {topics} соединение {planets} помогает увидеть взаимосвязи.",
         "Связка {planets} усиливает тему {topics}; сверяй выводы с фактами.",
         "Соединение {planets} выделяет тему {topics}; обсуди разные взгляды.",
@@ -55,7 +55,7 @@ ASPECT_FORECAST_TEMPLATES = {
     ),
     "трин": (
         "Трин {planets} облегчает продвижение в теме {topics}; закрепи результат.",
-        "Вопросы {topics} могут решаться легче благодаря тригону {planets}.",
+        "Трин {planets} помогает продвинуться в вопросах {topics}.",
         "Трин {planets} помогает согласовать действия в сфере {topics}.",
         "Используй поддержку трина {planets}, чтобы продвинуть тему {topics}.",
         "В теме {topics} трин {planets} помогает действовать согласованно.",
