@@ -3,9 +3,8 @@
  * No birth data or natal chart is sent to the model.
  */
 export const AI_FORECAST_MODELS = [
-  "@cf/meta/llama-3.1-8b-instruct-fast",
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-  "@cf/google/gemma-4-26b-a4b-it"
+  "@cf/meta/llama-3.1-8b-instruct-fast"
 ];
 export const AI_FORECAST_TIMEOUT_MS = 6000;
 
