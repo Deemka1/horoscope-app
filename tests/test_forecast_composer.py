@@ -47,6 +47,29 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertEqual(result["source_events"][0]["source_id"], "venus-mars-2027-01-12")
         self.assertEqual(result["recommendation"], event("x")["recommendation"])
 
+    def test_recommendation_and_caution_follow_primary_transit(self):
+        item = event("square", date="2027-01-12")
+        item["title"] = "Луна — Марс: квадрат"
+        item["interpretation"] = (
+            "Квадрат Луны и Марса обостряет вопросы денег и личных ресурсов; "
+            "проверь ожидания и возможности."
+        )
+        result = self.compose([item])
+        self.assertIn("по теме денег и личных ресурсов", result["recommendation"])
+        self.assertIn("по теме денег и личных ресурсов", result["caution"])
+        self.assertNotEqual(result["recommendation"], FALLBACK["recommendation"])
+        self.assertNotEqual(result["caution"], FALLBACK["caution"])
+
+    def test_custom_event_guidance_overrides_generated_guidance(self):
+        item = event("custom", date="2027-01-12")
+        item["title"] = "Луна — Марс: квадрат"
+        item["interpretation"] = "Квадрат Луны и Марса затрагивает тему общения и обучения."
+        item["recommendation"] = "Сначала согласуй время разговора."
+        item["caution"] = "Не отправляй сообщение в раздражении."
+        result = self.compose([item])
+        self.assertEqual(result["recommendation"], item["recommendation"])
+        self.assertEqual(result["caution"], item["caution"])
+
     def test_events_outside_period_are_not_used(self):
         result = self.compose([event("outside", date="2027-02-01")])
         self.assertEqual(result["composition"], "reviewed_fallback")
