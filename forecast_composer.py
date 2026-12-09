@@ -155,7 +155,7 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
             else:
                 phrase = f"{date_label} {aspect} {action} {topic}"
             if event.get("event_type", "exact_aspect") == "sampled_aspect_window":
-                phrase = f"ок. {phrase}"
+                phrase = f"примерно {phrase}"
         elif event.get("event_type") == "exact_ingress" and ":" in event["title"] and "→" in event["title"]:
             planet, signs = event["title"].split(":", 1)
             destination = signs.split("→", 1)[1].strip()
@@ -205,7 +205,7 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
             topic = compact_topics.get(topic_positions[0][1]) if topic_positions else None
             if topic and aspect in compact_labels and event["event_type"] in ("exact_aspect", "sampled_aspect_window"):
                 date_label = date.fromisoformat(event["date"][:10]).strftime("%d.%m")
-                approximate = "ок. " if event["event_type"] == "sampled_aspect_window" else ""
+                approximate = "примерно " if event["event_type"] == "sampled_aspect_window" else ""
                 compact_fragments.append(
                     f"{approximate}{date_label} {aspect}: {compact_labels[aspect]} {topic}"
                 )
@@ -266,17 +266,13 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
         recommendation = f"{sign}, сегодня {first_action} по теме {first_topic}."
         if first_aspect == "оппозиция":
             caution = f"{sign}, сначала уточни позицию другой стороны по теме {first_topic}."
-        elif first_aspect == "квадрат":
-            caution = f"{sign}, не торопись: {first_caution}."
-        elif first_aspect == "соединение":
-            caution = f"{sign}, не распыляйся — выбери один результат по теме {first_topic}."
         else:
-            caution = f"{sign}, не ограничивайся обсуждением: зафиксируй следующий шаг по теме {first_topic}."
+            caution = f"{sign}, {first_caution}."
         return recommendation, caution
 
     if period == "week":
         recommendation = f"На этой неделе: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
-        caution = f"{sign}, не упускай детали: {last_caution} по теме {last_topic}."
+        caution = f"{sign}, {last_caution}."
         return recommendation, caution
 
     if period == "month":
@@ -286,9 +282,9 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
             challenge_topic = last_topic
         _, challenge_caution = actions[challenge_topic]
         if challenge_aspect == "оппозиция":
-            caution = f"{sign}, около {day_label(challenging)} уточни чужую позицию по теме {challenge_topic} до решения."
+            caution = f"{sign}, {day_label(challenging)} уточни чужую позицию по теме {challenge_topic} до решения."
         else:
-            caution = f"{sign}, около {day_label(challenging)} {challenge_caution} по теме {challenge_topic}."
+            approximate = "примерно " if challenging.get("event_type") == "sampled_aspect_window" else ""\n            caution = f"{sign}, {approximate}{day_label(challenging)} {challenge_caution}."
         recommendation = f"В этом месяце: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
         return recommendation, caution
 
