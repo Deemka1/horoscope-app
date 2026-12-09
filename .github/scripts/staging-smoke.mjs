@@ -89,3 +89,43 @@ if (compatibility.summary?.aspectCount !== compatibility.aspects?.length ||
 }
 if (compatibilityResponse.headers.get("access-control-allow-origin") !== origin) throw new Error("STAGING compatibility CORS mismatch");
 console.log("STAGING_COMPATIBILITY_OK", JSON.stringify({ aspects: compatibility.aspects.length, houseOverlays: compatibility.houseOverlays.length }));
+
+
+const aiToken = process.env.ASTRO_AI_PREVIEW_TOKEN;
+if (!aiToken || aiToken.length < 24) throw new Error("Missing ASTRO_AI_PREVIEW_TOKEN secret");
+const aiResponse = await fetch(`${base}/forecast/ai`, {
+  method: "POST",
+  headers: {
+    Origin: origin,
+    "Content-Type": "application/json",
+    "X-Astro-AI-Preview": aiToken
+  },
+  body: JSON.stringify({
+    calculation: { period: "day", label: "сегодня" },
+    events: [{
+      transitPlanet: "Меркурий",
+      natalPlanet: "Венера",
+      aspect: "соединение",
+      natalHouse: 7,
+      closestAt: "2026-12-10T12:00:00.000Z",
+      phase: "applying",
+      priorityScore: 1.8,
+      interpretation: {
+        meaning: "Разговоры и договорённости становятся заметной темой.",
+        advice: "Сформулируй важную мысль прямо."
+      }
+    }]
+  })
+});
+if (!aiResponse.ok) throw new Error(`STAGING AI HTTP ${aiResponse.status}: ${await aiResponse.text()}`);
+const aiBody = await aiResponse.json();
+const ai = aiBody.aiInterpretation;
+if (!ai || !["forecast", "recommendation", "caution", "why"].every(key => typeof ai[key] === "string" && ai[key].trim().length >= 12)) {
+  throw new Error("STAGING AI returned incomplete interpretation fields");
+}
+if (!["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"].includes(ai.model)) {
+  throw new Error("STAGING AI returned unexpected model identifier");
+}
+if (ai.sourceEventCount !== 1) throw new Error("STAGING AI source event count mismatch");
+if (aiResponse.headers.get("access-control-allow-origin") !== origin) throw new Error("STAGING AI CORS mismatch");
+console.log("STAGING_AI_OK", JSON.stringify({ model: ai.model, sourceEventCount: ai.sourceEventCount }));
