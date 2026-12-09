@@ -68,5 +68,5 @@ test("AI shadow route returns an interpretation only after authorized inference"
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.match(body.aiInterpretation.why, /7-го дома/);
-  assert.equal(body.aiInterpretation.model, "@cf/google/gemma-4-26b-a4b-it");
+  assert.equal(body.aiInterpretation.model, "@cf/meta/llama-3.1-8b-instruct");
 });
