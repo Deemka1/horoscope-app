@@ -30,12 +30,12 @@ ASPECT_INTERPRETATIONS = {
 # must leave enough room for it inside the 175-character production field.
 ASPECT_FORECAST_TEMPLATES = {
     "соединение": (
-        "В теме {topics} соединение {planets} усиливает взаимосвязи.",
-        "В теме {topics} заметнее влияние соединения {planets}.",
-        "В теме {topics} связка {planets} помогает уточнить детали.",
-        "В теме {topics} соединение {planets} выявляет общие интересы.",
-        "В теме {topics} соединение {planets} помогает увидеть связи.",
-        "В теме {topics} соединение {planets} объединяет разные вопросы.",
+        "Соединение {planets} связывает темы {topics}.",
+        "В вопросах {topics} соединение {planets} делает детали заметнее.",
+        "На первый план выходит тема {topics}: соединение {planets}.",
+        "Связка {planets} усиливает тему {topics}; уточни детали.",
+        "Вопросы {topics} теснее связаны под влиянием {planets}.",
+        "В делах по теме {topics} соединение {planets} помогает увидеть связи.",
     ),
     "секстиль": (
         "Секстиль {planets} помогает договориться в теме {topics}.",
