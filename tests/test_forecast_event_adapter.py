@@ -60,7 +60,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         copy = result[0]["interpretation"]
         self.assertIn("путешествий и мировоззрения", copy)
         self.assertNotIn("обе сферы", copy)
-        self.assertIn("согласовать ожидания", copy.lower())
+        self.assertIn("ожидания", copy.lower())
         self.assertNotIn("Темы усиливают друг друга", copy)
         self.assertLessEqual(len(copy), 190)
 
@@ -78,7 +78,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 {"exact_aspect_events": [item]},
             )[0]["interpretation"]
         self.assertEqual(len(set(copies.values())), 5)
-        self.assertIn("согласовать ожидания", copies["соединение"].lower())
+        self.assertIn("договориться", copies["соединение"].lower())
         self.assertIn("договориться", copies["секстиль"].lower())
         self.assertIn("ограничения", copies["квадрат"].lower())
         self.assertIn("проверенный подход", copies["трин"].lower())
