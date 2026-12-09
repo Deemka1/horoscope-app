@@ -172,7 +172,7 @@ class ForecastComposerTests(unittest.TestCase):
                 event("late", date="2027-01-28", priority=9),
             ], FALLBACK,
         )
-        self.assertIn("03.01:", result["overview"])
+        self.assertIn("03.01 Венера — Марс: секстиль", result["overview"])
         self.assertIn("28.01", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertEqual(len(result["source_events"]), 2)
@@ -282,7 +282,7 @@ class ForecastComposerTests(unittest.TestCase):
         })
         result = self.compose(events)
         self.assertIn("03.01 Юпитер входит в Рак", result["overview"])
-        self.assertIn("16.01 Меркурий возвращается к прямому движению", result["overview"])
+        self.assertIn("16.01 Меркурий: прямое движение", result["overview"])
         self.assertIn("28.01 Солнце — Луна: соединение", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertNotIn("оценивай перемены", result["overview"])
