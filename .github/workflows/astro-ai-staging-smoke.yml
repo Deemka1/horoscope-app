@@ -1,0 +1,100 @@
+name: Astro AI Staging Smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feat/independent-natal-engine"
+    paths:
+      - ".github/workflows/astro-ai-staging-smoke.yml"
+      - "workers/astro-calc/src/ai-forecast.js"
+      - "workers/astro-calc/src/index.js"
+
+permissions:
+  contents: read
+
+jobs:
+  live-ai-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call protected staging AI endpoint
+        env:
+          ASTRO_AI_PREVIEW_TOKEN: ${{ secrets.ASTRO_AI_PREVIEW_TOKEN }}
+          ASTRO_AI_STAGING_URL: https://astro-calc-staging.fit-for.workers.dev/forecast/ai
+        run: |
+          set -euo pipefail
+
+          if [ -z "${ASTRO_AI_PREVIEW_TOKEN}" ]; then
+            echo "::error::GitHub Actions secret ASTRO_AI_PREVIEW_TOKEN is not configured."
+            exit 1
+          fi
+
+          cat > /tmp/astro-ai-smoke-request.json <<'JSON'
+          {
+            "calculation": { "period": "day", "label": "сегодня" },
+            "events": [
+              {
+                "transitPlanet": "Меркурий",
+                "natalPlanet": "Венера",
+                "aspect": "соединение",
+                "natalHouse": 7,
+                "closestAt": "2026-12-10T12:00:00.000Z",
+                "phase": "applying",
+                "priorityScore": 1.8,
+                "interpretation": {
+                  "meaning": "Разговоры и договорённости становятся заметной темой.",
+                  "advice": "Сформулируй важную мысль прямо."
+                }
+              }
+            ]
+          }
+          JSON
+
+          # Cloudflare Workers Builds may still be publishing the pushed branch.
+          # Retry transient 404s before declaring the staging route unavailable.
+          status=""
+          for attempt in $(seq 1 18); do
+            status=$(curl --silent --show-error --max-time 35 \
+              --output /tmp/astro-ai-smoke-response.json \
+              --write-out "%{http_code}" \
+              --request POST "${ASTRO_AI_STAGING_URL}" \
+              --header "Content-Type: application/json" \
+              --header "X-Astro-AI-Preview: ${ASTRO_AI_PREVIEW_TOKEN}" \
+              --data-binary @/tmp/astro-ai-smoke-request.json)
+            if [ "${status}" = "200" ]; then
+              break
+            fi
+            if [ "${status}" != "404" ]; then
+              break
+            fi
+            echo "Staging route not published yet (attempt ${attempt}/18); waiting 10 seconds."
+            sleep 10
+          done
+
+          if [ "${status}" != "200" ]; then
+            echo "::error::Staging AI endpoint returned HTTP ${status} after publication retries."
+            node -e 'const fs=require("fs");let s=fs.readFileSync("/tmp/astro-ai-smoke-response.json","utf8");try{const x=JSON.parse(s);console.error("Response error:",x.error||x.message||"unexpected response")}catch{console.error("Non-JSON response received")}'
+            exit 1
+          fi
+
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const body = JSON.parse(fs.readFileSync("/tmp/astro-ai-smoke-response.json", "utf8"));
+          const result = body.aiInterpretation;
+          if (!result || typeof result !== "object") throw new Error("Missing aiInterpretation");
+          for (const field of ["forecast", "recommendation", "caution", "why"]) {
+            if (typeof result[field] !== "string" || result[field].trim().length < 12) {
+              throw new Error("Invalid or empty field: " + field);
+            }
+          }
+          const allowed = [
+            "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+            "@cf/meta/llama-3.1-8b-instruct-fast"
+          ];
+          if (!allowed.includes(result.model)) throw new Error("Unexpected model identifier");
+          if (result.sourceEventCount !== 1) throw new Error("Unexpected source event count");
+          console.log("Live AI smoke test passed.");
+          console.log("Model:", result.model);
+          console.log("Forecast fields: forecast, recommendation, caution, why — valid.");
+          NODE
