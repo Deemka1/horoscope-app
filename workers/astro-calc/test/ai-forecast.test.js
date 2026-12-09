@@ -45,7 +45,7 @@ test("AI interpretation uses a fixed model and returns deterministic why from so
       }) };
     }
   });
-  assert.equal(requestedModel, AI_FORECAST_MODELS[0]);
+  assert.equal(requestedModel, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.match(result.why, /Меркурий/);
   assert.match(result.why, /Венера/);
   assert.match(result.why, /7-го дома/);
