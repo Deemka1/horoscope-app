@@ -107,7 +107,7 @@ class ForecastComposerTests(unittest.TestCase):
         )
         self.assertIn("путешествий и мировоззрения", weekly["recommendation"])
         self.assertIn("денег и личных ресурсов", weekly["recommendation"])
-        self.assertIn("в этом месяце", monthly["recommendation"])
+        self.assertIn("В этом месяце:", monthly["recommendation"])
         self.assertIn("денег и личных ресурсов", monthly["caution"])
         self.assertLessEqual(len(weekly["caution"]), 145)
         self.assertLessEqual(len(monthly["caution"]), 145)
@@ -433,7 +433,7 @@ class ForecastComposerTests(unittest.TestCase):
             [first, second], FALLBACK,
         )
         self.assertIn("распредели домашние дела", weekly["recommendation"])
-        self.assertIn("по теме общения и обучения", weekly["recommendation"])
+        self.assertIn("(общения и обучения)", weekly["recommendation"])
         self.assertIn("по теме общения и обучения", weekly["caution"])
         self.assertNotIn("самовыражения и личных инициатив", weekly["recommendation"])
         self.assertNotIn("карьеры и общественной роли", weekly["caution"])
@@ -443,7 +443,7 @@ class ForecastComposerTests(unittest.TestCase):
             [first, second], FALLBACK,
         )
         self.assertIn("распредели домашние дела", monthly["recommendation"])
-        self.assertIn("не форсируй тему общения и обучения", monthly["caution"])
+        self.assertIn("не перегружай день второстепенным по теме общения и обучения", monthly["caution"])
         self.assertNotIn("карьеры и общественной роли", monthly["caution"])
 
 
@@ -458,7 +458,7 @@ class ForecastComposerTests(unittest.TestCase):
         money_copy = self.compose([money])
         communication_copy = self.compose([communication])
 
-        self.assertIn("сверь суммы, сроки и обязательства", money_copy["recommendation"])
+        self.assertIn("сверь суммы и сроки", money_copy["recommendation"])
         self.assertIn("задай один точный вопрос", communication_copy["recommendation"])
         self.assertNotEqual(money_copy["recommendation"], communication_copy["recommendation"])
         self.assertIn("итоговая сумма", money_copy["caution"])
