@@ -217,7 +217,7 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
     return compact_forecast_copy(rendered, limit, strict=True)
 
 
-def _event_guidance(event: dict) -> tuple[str | None, str | None]:
+def _event_guidance(event: dict, sign: str) -> tuple[str | None, str | None]:
     """Create practical guidance tied to both the activated topic and named transit."""
     from astro_interpretations import HOUSE_TOPIC_GENITIVE
 
@@ -237,24 +237,24 @@ def _event_guidance(event: dict) -> tuple[str | None, str | None]:
 
     guidance = {
         "соединение": (
-            f"Уточни детали по теме {topic}, затронутой {transit}, и выбери один ближайший шаг.",
-            f"Не объединяй разные вопросы по теме {topic}: {transit} усиливает их взаимосвязь.",
+            f"{sign}, уточни детали по теме {topic}, затронутой {transit}, и выбери один ближайший шаг.",
+            f"{sign}, не объединяй разные вопросы по теме {topic}: {transit} усиливает их взаимосвязь.",
         ),
         "секстиль": (
-            f"Предложи конкретный следующий шаг по теме {topic}, где проявляется {transit}.",
-            f"Не упускай возможность договориться по теме {topic}: {transit} создаёт для этого условия.",
+            f"{sign}, предложи конкретный следующий шаг по теме {topic}, где проявляется {transit}.",
+            f"{sign}, не упускай возможность договориться по теме {topic}: {transit} создаёт для этого условия.",
         ),
         "квадрат": (
-            f"Проверь слабое место в теме {topic}, затронутой {transit}, и раздели вопрос на части.",
-            f"Не отвечай резко по теме {topic}: {transit} может обострить разногласия.",
+            f"{sign}, проверь слабое место в теме {topic}, затронутой {transit}, и раздели вопрос на части.",
+            f"{sign}, не отвечай резко по теме {topic}: {transit} может обострить разногласия.",
         ),
         "трин": (
-            f"Закрепи прогресс по теме {topic} одним практическим действием, пока помогает {transit}.",
-            f"Не откладывай дела по теме {topic}, полагаясь только на благоприятный фон от {transit}.",
+            f"{sign}, закрепи прогресс по теме {topic} одним практическим действием, пока помогает {transit}.",
+            f"{sign}, не откладывай дела по теме {topic}, полагаясь только на благоприятный фон от {transit}.",
         ),
         "оппозиция": (
-            f"Сопоставь интересы сторон по теме {topic} и заранее обозначь условия с учётом {transit}.",
-            f"Не настаивай на одном варианте по теме {topic}, пока не учтены обе стороны конфликта, обозначенного {transit}.",
+            f"{sign}, сопоставь интересы сторон по теме {topic} и заранее обозначь условия с учётом {transit}.",
+            f"{sign}, не настаивай на одном варианте по теме {topic}, пока не учтены обе стороны конфликта, обозначенного {transit}.",
         ),
     }
     return guidance.get(aspect, (None, None))
@@ -368,7 +368,7 @@ def compose_forecast(
         overview = _monthly_overview(weekly_events, period="week")
     else:
         overview = compact_forecast_copy(event_summaries[0], 175, strict=True)
-    event_recommendation, event_caution = _event_guidance(selected[0])
+    event_recommendation, event_caution = _event_guidance(selected[0], sign)
     recommendation = (
         selected[0].get("recommendation")
         or event_recommendation
