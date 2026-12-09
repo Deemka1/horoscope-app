@@ -1,6 +1,12 @@
 name: Astro Worker Tests
 
 on:
+  push:
+    branches:
+      - "feat/astro-ai-interpretation-v2"
+    paths:
+      - "workers/astro-calc/**"
+      - ".github/workflows/astro-worker-tests.yml"
   pull_request:
     paths:
       - "workers/astro-calc/**"
