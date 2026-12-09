@@ -223,7 +223,7 @@ class ForecastComposerTests(unittest.TestCase):
         result = self.compose(events)
         self.assertIn("03.01 соединение усилит тему путешествий", result["overview"])
         self.assertIn("16.01 секстиль поддержит сферу партнёрства", result["overview"])
-        self.assertIn("28.01 квадрат потребует гибкости в сфере дома и семьи", result["overview"])
+        self.assertIn("28.01 квадрат обострит вопросы дома и семьи", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertTrue(result["overview"].endswith("."))
 
@@ -329,7 +329,7 @@ class ForecastComposerTests(unittest.TestCase):
             [second, first], FALLBACK,
         )
         overview = result["overview"]
-        self.assertIn("В начале недели, 11.01 соединение акцентирует сферу путешествий", overview)
+        self.assertIn("В начале недели, 11.01 соединение усилит тему путешествий", overview)
         self.assertIn("к концу недели, 16.01 секстиль поддержит сферу партнёрства", overview)
         self.assertNotIn("; К концу", overview)
         self.assertLess(overview.index("11.01"), overview.index("16.01"))
