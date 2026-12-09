@@ -450,10 +450,12 @@ class ForecastComposerTests(unittest.TestCase):
     def test_guidance_gives_concrete_actions_for_distinct_house_topics(self):
         money = event("money-guidance")
         money["title"] = "Венера — Марс: квадрат"
-        money["interpretation"] = "Квадрат Венеры и Марса обостряет вопросы денег и личных ресурсов."\n        money.pop("recommendation", None)
+        money["interpretation"] = "Квадрат Венеры и Марса обостряет вопросы денег и личных ресурсов."
+        money.pop("recommendation", None)
         communication = event("communication-guidance")
         communication["title"] = "Меркурий — Марс: секстиль"
-        communication["interpretation"] = "Секстиль Меркурия и Марса помогает в вопросах общения и обучения."\n        communication.pop("recommendation", None)
+        communication["interpretation"] = "Секстиль Меркурия и Марса помогает в вопросах общения и обучения."
+        communication.pop("recommendation", None)
 
         money_copy = self.compose([money])
         communication_copy = self.compose([communication])
