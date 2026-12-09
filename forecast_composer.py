@@ -117,12 +117,12 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         topic_positions.sort()
         topic = ", ".join(topic for _, topic in topic_positions)
         summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
-        fragments.append((date_label, summary))
+        position = event.get("_period_position", "") if period == "week" else ""
+        fragments.append((date_label, summary, position))
 
     rendered = ""
-    for date_label, summary in fragments:
+    for date_label, summary, position in fragments:
         separator = "; " if rendered else ""
-        position = event.get("_period_position", "") if period == "week" else ""
         temporal = f"{position}, " if position else ""
         fragment = f"{temporal}{date_label}: {summary}"
         if len(rendered) + len(separator) + len(fragment) + 1 > limit:
