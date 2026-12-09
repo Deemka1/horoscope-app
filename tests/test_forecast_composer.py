@@ -56,9 +56,9 @@ class ForecastComposerTests(unittest.TestCase):
         )
         item.pop("recommendation", None)
         result = self.compose([item])
-        self.assertIn("(денег и личных ресурсов)", result["recommendation"])
-        self.assertIn("В этом месяце:", result["recommendation"])
-        self.assertIn("по теме денег и личных ресурсов", result["caution"])
+        self.assertIn("сверь суммы и сроки", result["recommendation"])
+        self.assertIn("В течение месяца сначала", result["recommendation"])
+        self.assertIn("не соглашайся на расход без итоговой суммы", result["caution"])
         self.assertNotEqual(result["recommendation"], FALLBACK["recommendation"])
         self.assertNotEqual(result["caution"], FALLBACK["caution"])
 
@@ -105,10 +105,10 @@ class ForecastComposerTests(unittest.TestCase):
         monthly = compose_forecast(
             "Овен", "month", "2027-01-01", "2027-01-31", [first, second], FALLBACK
         )
-        self.assertIn("путешествий и мировоззрения", weekly["recommendation"])
-        self.assertIn("денег и личных ресурсов", weekly["recommendation"])
-        self.assertIn("В этом месяце:", monthly["recommendation"])
-        self.assertIn("денег и личных ресурсов", monthly["caution"])
+        self.assertIn("проверь маршрут и документы", weekly["recommendation"])
+        self.assertIn("сверь суммы и сроки", weekly["recommendation"])
+        self.assertIn("В течение месяца сначала", monthly["recommendation"])
+        self.assertIn("итоговой суммы", monthly["caution"])
         self.assertLessEqual(len(weekly["caution"]), 145)
         self.assertLessEqual(len(monthly["caution"]), 145)
 
@@ -433,8 +433,8 @@ class ForecastComposerTests(unittest.TestCase):
             [first, second], FALLBACK,
         )
         self.assertIn("распредели домашние дела", weekly["recommendation"])
-        self.assertIn("(общения и обучения)", weekly["recommendation"])
-        self.assertIn("по теме общения и обучения", weekly["caution"])
+        self.assertIn("задай точный вопрос", weekly["recommendation"])
+        self.assertIn("не перегружай день второстепенным", weekly["caution"])
         self.assertNotIn("самовыражения и личных инициатив", weekly["recommendation"])
         self.assertNotIn("карьеры и общественной роли", weekly["caution"])
 
@@ -443,7 +443,7 @@ class ForecastComposerTests(unittest.TestCase):
             [first, second], FALLBACK,
         )
         self.assertIn("распредели домашние дела", monthly["recommendation"])
-        self.assertIn("проверь сообщение перед отправкой по теме общения и обучения", monthly["caution"])
+        self.assertIn("проверь сообщение перед отправкой", monthly["caution"])
         self.assertNotIn("карьеры и общественной роли", monthly["caution"])
 
 
