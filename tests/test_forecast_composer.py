@@ -191,9 +191,9 @@ class ForecastComposerTests(unittest.TestCase):
         events[1]["interpretation"] = "Марс добавляет решительности для практического шага."
         events[2]["interpretation"] = "Меркурий помогает пересмотреть планы и сроки."
         result = self.compose(events)
-        self.assertIn("03.01:", result["overview"])
-        self.assertIn("16.01:", result["overview"])
-        self.assertIn("28.01:", result["overview"])
+        self.assertIn("03.01 Венера — Марс: секстиль", result["overview"])
+        self.assertIn("16.01 Венера — Марс: секстиль", result["overview"])
+        self.assertIn("28.01 Венера — Марс: секстиль", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertNotIn("…", result["overview"])
         self.assertTrue(result["overview"].endswith("."))
