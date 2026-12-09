@@ -2,6 +2,7 @@
 import * as Astronomy from "astronomy-engine";
 import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
+import { interpretForecastWithAI } from "./ai-forecast.js";
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -761,7 +762,7 @@ function corsHeaders(request, env) {
   return {
     "Access-Control-Allow-Origin": origin || allowed[0],
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Astro-AI-Preview",
     "Vary": "Origin"
   };
 }
@@ -813,6 +814,22 @@ export default {
         }
         const places = await geocode(query);
         return json({ places }, 200, headers);
+      }
+
+      if (request.method === "POST" && url.pathname.endsWith("/forecast/ai")) {
+        const contentLength = Number(request.headers.get("Content-Length") || 0);
+        if (contentLength > 16000) return json({ error: "Пакет расчётов слишком большой" }, 413, headers);
+        const configuredToken = env.AI_PREVIEW_TOKEN;
+        const suppliedToken = request.headers.get("X-Astro-AI-Preview");
+        if (typeof configuredToken !== "string" || configuredToken.length < 24) {
+          return json({ error: "AI preview не настроен: добавьте секрет AI_PREVIEW_TOKEN" }, 503, headers);
+        }
+        if (suppliedToken !== configuredToken) {
+          return json({ error: "Доступ к AI preview запрещён" }, 401, headers);
+        }
+        const forecast = await request.json();
+        const aiInterpretation = await interpretForecastWithAI(forecast, env.AI);
+        return json({ aiInterpretation }, 200, headers);
       }
 
       if (request.method === "POST" && url.pathname.endsWith("/forecast")) {
