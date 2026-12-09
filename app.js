@@ -2473,7 +2473,25 @@ function openNatalScreenFromHash() {
     if (content) content.scrollTop = 0;
 }
 
+function initializeTelegramMiniApp() {
+    const webApp = window.Telegram && window.Telegram.WebApp;
+    if (!webApp) return;
+
+    // Signal that the interface is ready so Telegram can dismiss its loading placeholder.
+    try {
+        if (typeof webApp.ready === 'function') webApp.ready();
+    } catch (error) {}
+
+    // Ask Telegram to use the expanded viewport; ordinary browsers are unaffected.
+    try {
+        if (typeof webApp.expand === 'function') webApp.expand();
+    } catch (error) {}
+
+    document.documentElement.classList.add('telegram-mini-app');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initializeTelegramMiniApp();
     renderAnalyticsConsent();
     syncHomeProgressiveSections();
     if (!renderSharedNatalChartFromHash()) {
