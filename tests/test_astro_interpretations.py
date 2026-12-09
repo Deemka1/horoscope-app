@@ -83,6 +83,13 @@ class AstroInterpretationsTests(unittest.TestCase):
         self.assertFalse(any("не торопись с выводами" in copy for copy in copies))
 
 
+    def test_conjunction_templates_avoid_empty_generic_promises(self):
+        from astro_interpretations import ASPECT_FORECAST_TEMPLATES
+        templates = ASPECT_FORECAST_TEMPLATES["соединение"]
+        self.assertFalse(any("сводит несколько задач к общей цели" in item for item in templates))
+        self.assertFalse(any("помогает увидеть связи" in item for item in templates))
+        self.assertTrue(any("согласовать ближайший шаг" in item for item in templates))
+
     def test_sign_salt_varies_wording_for_the_same_transit_and_house(self):
         from astro_interpretations import build_aspect_forecast_interpretation
         args = (
