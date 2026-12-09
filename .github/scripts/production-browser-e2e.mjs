@@ -422,6 +422,12 @@ try {
   }
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
+  const personalHomeFocus = await page.locator('#dailyHomeBrief .figma-home-rhythm-row').first().innerText();
+  if (!personalHomeFocus.includes('Меркурий помогает прояснить разговоры и договорённости.') ||
+      personalHomeFocus.includes('SECOND_EVENT_MUST_NOT_BE_JOINED')) {
+    throw new Error('Personal home must render one concise lead interpretation, not concatenated event copy: ' + personalHomeFocus);
+  }
+  console.log('BROWSER_PERSONAL_HOME_SINGLE_LEAD_NARRATIVE_OK');
   await page.waitForTimeout(350);
   const personalHomeVisualState = await page.evaluate(() => ({
     activeScreens: [...document.querySelectorAll('.screen.active')].map(node => node.id),
