@@ -63,7 +63,7 @@ def _aspect_interpretation(event, period="day"):
         second_topic,
         period=period,
     )
-    return compact_forecast_copy(interpretation, 145)
+    return compact_forecast_copy(interpretation, 145, strict=True)
 
 
 def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"):
@@ -104,8 +104,8 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
         date_value = _iso_event_datetime(item["exact_at"])
         house_topic = item.get("house_topic") or "новые обстоятельства и направления"
         interpretation = (
-            f'{item["planet"]} меняет знак {item["from_sign"]} на {item["to_sign"]}, '
-            f'выделяя для {sign} тему «{house_topic}»; оценивай перемены по фактам.'
+            f'Переход {item["planet"]} в {item["to_sign"]} выделяет тему '
+            f'«{house_topic}»; оценивай перемены по фактам.'
         )
         events.append({
             "source_id": f'exact-ingress:{item["planet_key"]}:{date_value}',
@@ -114,7 +114,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "title": (
                 f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
             ),
-            "interpretation": compact_forecast_copy(interpretation, 190),
+            "interpretation": compact_forecast_copy(interpretation, 145, strict=True),
             "priority": _priority((item["planet_key"],), "exact_ingress"),
         })
 
@@ -149,10 +149,10 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "date": date_value,
             "title": f'{item["planet"]}: {direction_ru}',
             "interpretation": compact_forecast_copy(
-                f'Изменение направления движения {item["planet"]} обращает внимание '
-                f'на тему «{house_topic}». Это астрономический поворот цикла, '
-                f'а практический эффект зависит от твоих решений и обстоятельств.',
-                190,
+                f'Смена направления {item["planet"]} обращает внимание на тему '
+                f'«{house_topic}»; оценивай перемены без спешки.',
+                145,
+                strict=True,
             ),
             "priority": _priority((planet_key,), "exact_station"),
         })
