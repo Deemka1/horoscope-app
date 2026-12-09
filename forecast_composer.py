@@ -127,12 +127,32 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         "друзей и долгосрочных планов": "друзьях и планах",
         "отдыха и завершения дел": "отдыхе",
     }
-    aspect_actions = {
-        "соединение": "усилит тему",
-        "секстиль": "поддержит сферу",
-        "квадрат": "обострит вопросы",
-        "трин": "облегчит дела в сфере",
-        "оппозиция": "потребует баланса в",
+    aspect_phrases = {
+        "соединение": (
+            "соединение связывает вопросы {topic}",
+            "планеты сходятся в вопросах {topic}",
+            "соединение объединяет разные стороны темы {topic}",
+        ),
+        "секстиль": (
+            "секстиль открывает путь к диалогу в теме {topic}",
+            "в теме {topic} проще договориться о следующем шаге",
+            "секстиль помогает сдвинуть с места дела по теме {topic}",
+        ),
+        "квадрат": (
+            "квадрат выявляет слабые места в теме {topic}",
+            "планы по теме {topic} потребуют корректировки",
+            "в вопросах {topic} возможны трения",
+        ),
+        "трин": (
+            "трин облегчает продвижение в теме {topic}",
+            "дела по теме {topic} могут пойти ровнее",
+            "проще найти рабочий подход к теме {topic}",
+        ),
+        "оппозиция": (
+            "оппозиция обнажает разницу интересов в теме {topic}",
+            "по теме {topic} придётся учитывать разные позиции",
+            "ожидания по теме {topic} могут разойтись",
+        ),
     }
     known_topics = tuple(sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True))
     fragments = []
@@ -148,12 +168,11 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         topic_positions.sort()
         aspect = event["title"].rsplit(":", 1)[-1].strip().lower()
         topic = compact_topics.get(topic_positions[0][1]) if topic_positions else None
-        action = aspect_actions.get(aspect)
-        if topic and action and event.get("event_type", "exact_aspect") in ("exact_aspect", "sampled_aspect_window"):
-            if aspect == "оппозиция" and topic_positions:
-                phrase = f"{date_label} {aspect} {action} {opposition_topics[topic_positions[0][1]]}"
-            else:
-                phrase = f"{date_label} {aspect} {action} {topic}"
+        variants = aspect_phrases.get(aspect)
+        if topic and variants and event.get("event_type", "exact_aspect") in ("exact_aspect", "sampled_aspect_window"):
+            variant_key = event.get("source_id", "") + interpretation
+            variant_index = sum(ord(char) for char in variant_key) % len(variants)
+            phrase = f"{date_label} {variants[variant_index].format(topic=topic)}"
             if event.get("event_type", "exact_aspect") == "sampled_aspect_window":
                 phrase = f"примерно {phrase}"
         elif event.get("event_type") == "exact_ingress" and ":" in event["title"] and "→" in event["title"]:
