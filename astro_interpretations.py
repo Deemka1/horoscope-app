@@ -109,7 +109,7 @@ def format_forecast_house_topics(first_topic, second_topic):
 
 
 def build_aspect_forecast_interpretation(
-    planet1_key, planet2_key, aspect, house1_topic, house2_topic, period="day"
+    planet1_key, planet2_key, aspect, house1_topic, house2_topic, period="day", variant_salt=""
 ):
     """Build concise, period-specific Russian copy that fits the dated focus field."""
     period_offsets = {"day": 0, "week": 2, "month": 4}
@@ -121,7 +121,7 @@ def build_aspect_forecast_interpretation(
     except KeyError as exc:
         raise ValueError(f"Unsupported aspect interpretation input: {exc}") from exc
     topics = format_forecast_house_topics(house1_topic, house2_topic)
-    variant_key = planet1_key + planet2_key + aspect + house1_topic + house2_topic
+    variant_key = variant_salt + planet1_key + planet2_key + aspect + house1_topic + house2_topic
     base_variant = sum((index + 1) * ord(char) for index, char in enumerate(variant_key)) % len(templates)
     variant = (base_variant + period_offsets[period]) % len(templates)
     return templates[variant].format(planets=planets, topics=topics)

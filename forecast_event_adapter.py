@@ -52,7 +52,7 @@ def _priority(planet_keys, event_type):
     return weight * 10 + exact_bonus
 
 
-def _aspect_interpretation(event, period="day"):
+def _aspect_interpretation(event, period="day", sign=""):
     first_topic = SIGN_HOUSE_TOPICS[event["house1"] - 1]
     second_topic = SIGN_HOUSE_TOPICS[event["house2"] - 1]
     interpretation = build_aspect_forecast_interpretation(
@@ -62,6 +62,7 @@ def _aspect_interpretation(event, period="day"):
         first_topic,
         second_topic,
         period=period,
+        variant_salt=sign,
     )
     return compact_forecast_copy(interpretation, 145, strict=True)
 
@@ -94,7 +95,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "exact_aspect",
             "date": date_value,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
-            "interpretation": _aspect_interpretation(item, period),
+            "interpretation": _aspect_interpretation(item, period, sign),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]), "exact_aspect"
             ),

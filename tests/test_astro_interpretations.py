@@ -83,5 +83,19 @@ class AstroInterpretationsTests(unittest.TestCase):
         self.assertFalse(any("не торопись с выводами" in copy for copy in copies))
 
 
+    def test_sign_salt_varies_wording_for_the_same_transit_and_house(self):
+        from astro_interpretations import build_aspect_forecast_interpretation
+        args = (
+            "moon", "mercury", "соединение",
+            "путешествия и мировоззрение", "путешествия и мировоззрение",
+        )
+        copies = {
+            sign: build_aspect_forecast_interpretation(*args, variant_salt=sign)
+            for sign in ("Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева")
+        }
+        self.assertGreaterEqual(len(set(copies.values())), 4)
+
+
+
 if __name__ == "__main__":
     unittest.main()
