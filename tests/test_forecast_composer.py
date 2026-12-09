@@ -54,6 +54,7 @@ class ForecastComposerTests(unittest.TestCase):
             "Квадрат Луны и Марса обостряет вопросы денег и личных ресурсов; "
             "проверь ожидания и возможности."
         )
+        item.pop("recommendation", None)
         result = self.compose([item])
         self.assertIn("по теме денег и личных ресурсов", result["recommendation"])
         self.assertIn("по теме денег и личных ресурсов", result["caution"])
