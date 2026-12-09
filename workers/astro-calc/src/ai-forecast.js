@@ -52,7 +52,8 @@ export function buildAiForecastInput(forecast) {
         natalPlanet: event.natalPlanet,
         natalHouse: event.natalHouse,
         closestAt: date,
-        phase: event.phase === "applying" ? "сходящийся" : "расходящийся",
+        phase: ["applying", "сходящийся"].includes(event.phase) ? "сходящийся" :
+          ["exact", "точный"].includes(event.phase) ? "точный" : "расходящийся",
         transitRetrograde: event.transitRetrograde === true,
         meaning,
         existingAdvice: advice
