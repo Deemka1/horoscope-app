@@ -218,7 +218,7 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
 
 
 def _event_guidance(event: dict) -> tuple[str | None, str | None]:
-    """Create practical, transit-linked guidance from a recognized aspect and house topic."""
+    """Create practical guidance tied to both the activated topic and named transit."""
     from astro_interpretations import HOUSE_TOPIC_GENITIVE
 
     interpretation = event.get("interpretation", "")
@@ -229,30 +229,32 @@ def _event_guidance(event: dict) -> tuple[str | None, str | None]:
         ),
         None,
     )
-    aspect = event.get("title", "").rsplit(":", 1)[-1].strip().lower()
-    if not topic:
+    title = event.get("title", "").strip()
+    aspect = title.rsplit(":", 1)[-1].strip().lower()
+    if not topic or not title:
         return None, None
+    transit = f"аспектом «{title}»"
 
     guidance = {
         "соединение": (
-            f"Собери факты по теме {topic} и выбери один ближайший шаг.",
-            f"Не смешивай разные вопросы по теме {topic} в одно решение.",
+            f"Уточни детали по теме {topic}, затронутой {transit}, и выбери один ближайший шаг.",
+            f"Не объединяй разные вопросы по теме {topic}: {transit} усиливает их взаимосвязь.",
         ),
         "секстиль": (
-            f"Используй возможность по теме {topic}: предложи конкретный следующий шаг.",
-            f"Не жди, что вопрос по теме {topic} решится сам собой.",
+            f"Предложи конкретный следующий шаг по теме {topic}, где проявляется {transit}.",
+            f"Не упускай возможность договориться по теме {topic}: {transit} создаёт для этого условия.",
         ),
         "квадрат": (
-            f"Раздели вопрос по теме {topic} на части и проверь слабое место.",
-            f"Не отвечай резко, если обсуждение затронет тему {topic}.",
+            f"Проверь слабое место в теме {topic}, затронутой {transit}, и раздели вопрос на части.",
+            f"Не отвечай резко по теме {topic}: {transit} может обострить разногласия.",
         ),
         "трин": (
-            f"Закрепи прогресс по теме {topic} одним практическим действием.",
-            f"Не откладывай дела по теме {topic}, полагаясь только на лёгкий ход событий.",
+            f"Закрепи прогресс по теме {topic} одним практическим действием, пока помогает {transit}.",
+            f"Не откладывай дела по теме {topic}, полагаясь только на благоприятный фон от {transit}.",
         ),
         "оппозиция": (
-            f"Сопоставь интересы сторон по теме {topic} и заранее обозначь условия.",
-            f"Не настаивай на одном варианте, пока не учтены обе стороны темы {topic}.",
+            f"Сопоставь интересы сторон по теме {topic} и заранее обозначь условия с учётом {transit}.",
+            f"Не настаивай на одном варианте по теме {topic}, пока не учтены обе стороны конфликта, обозначенного {transit}.",
         ),
     }
     return guidance.get(aspect, (None, None))
