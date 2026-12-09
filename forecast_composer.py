@@ -95,8 +95,8 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
         return f'Около {display_date}, {position.lower()}: {interpretation}'
     return f'Около {display_date}: {interpretation}'
 
-def _monthly_overview(events: list[dict], limit: int = 175) -> str:
-    """Summarize dated event themes across the month within the production field limit."""
+def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month") -> str:
+    """Summarize dated event themes in chronological order within the production field limit."""
     from astro_interpretations import HOUSE_TOPIC_GENITIVE
 
     known_topics = tuple(sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True))
@@ -122,7 +122,9 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
     rendered = ""
     for date_label, summary in fragments:
         separator = "; " if rendered else ""
-        fragment = f"{date_label}: {summary}"
+        position = event.get("_period_position", "") if period == "week" else ""
+        temporal = f"{position}, " if position else ""
+        fragment = f"{temporal}{date_label}: {summary}"
         if len(rendered) + len(separator) + len(fragment) + 1 > limit:
             break
         rendered += separator + fragment
@@ -225,11 +227,21 @@ def compose_forecast(
     # The production horoscope schema has a strict 175-character focus field.
     # Keep one primary event in the compact overview; retain every selected
     # event in source_events for traceability and the separate event timeline.
-    overview = (
-        _monthly_overview(selected)
-        if period == "month" and len(selected) > 1
-        else compact_forecast_copy(event_summaries[0], 175, strict=True)
-    )
+    if period == "month" and len(selected) > 1:
+        overview = _monthly_overview(selected)
+    elif period == "week" and len(selected) > 1:
+        weekly_events = [
+            {
+                **event,
+                "_period_position": _period_position(
+                    date.fromisoformat(event["date"][:10]), period_start, period_end, period
+                ),
+            }
+            for event in selected
+        ]
+        overview = _monthly_overview(weekly_events, period="week")
+    else:
+        overview = compact_forecast_copy(event_summaries[0], 175, strict=True)
     recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
     caution = required_fallback["caution"]
 
