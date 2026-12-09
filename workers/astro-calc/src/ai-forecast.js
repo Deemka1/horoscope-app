@@ -3,9 +3,9 @@
  * No birth data or natal chart is sent to the model.
  */
 export const AI_FORECAST_MODELS = [
-  "@cf/meta/llama-3.1-8b-instruct-fp8",
-  "@cf/meta/llama-3.2-3b-instruct",
-  "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+  "@cf/meta/llama-3.1-8b-instruct-fast",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/google/gemma-4-26b-a4b-it"
 ];
 export const AI_FORECAST_TIMEOUT_MS = 6000;
 
@@ -153,13 +153,16 @@ export async function interpretForecastWithAI(forecast, ai) {
   let lastError;
   for (const model of AI_FORECAST_MODELS) {
     try {
-      const response = await Promise.race([
-        ai.run(model, payload),
-        new Promise((_, reject) => setTimeout(
+      const response = await new Promise((resolve, reject) => {
+        const timeout = setTimeout(
           () => reject(new Error("Workers AI timeout after 6 seconds")),
           AI_FORECAST_TIMEOUT_MS
-        ))
-      ]);
+        );
+        ai.run(model, payload).then(
+          (value) => { clearTimeout(timeout); resolve(value); },
+          (error) => { clearTimeout(timeout); reject(error); }
+        );
+      });
       const copy = validateAiCopy(parseModelResponse(response), allowedPlanets);
       return {
         ...copy,
