@@ -128,7 +128,7 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
         rendered += separator + fragment
     if rendered and rendered[-1] not in ".!?…":
         rendered += "."
-    return compact_forecast_copy(rendered, limit)
+    return compact_forecast_copy(rendered, limit, strict=True)
 
 
 def compose_forecast(
@@ -228,7 +228,7 @@ def compose_forecast(
     overview = (
         _monthly_overview(selected)
         if period == "month" and len(selected) > 1
-        else compact_forecast_copy(event_summaries[0], 175)
+        else compact_forecast_copy(event_summaries[0], 175, strict=True)
     )
     recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
     caution = required_fallback["caution"]
