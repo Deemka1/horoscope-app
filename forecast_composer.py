@@ -139,10 +139,20 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
             phrase = f"{date_label} {aspect} {action} {topic}"
             if event["event_type"] == "sampled_aspect_window":
                 phrase = f"около {phrase}"
+        elif event["event_type"] == "exact_ingress" and ":" in event["title"] and "→" in event["title"]:
+            planet, signs = event["title"].split(":", 1)
+            destination = signs.split("→", 1)[1].strip()
+            phrase = f"{date_label} {planet.strip()} входит в {destination}"
+        elif event["event_type"] == "exact_station":
+            planet = event["title"].split(":", 1)[0].strip()
+            direction = "возвращается к прямому движению" if "прямому" in event["title"] else "начинает ретроградное движение"
+            phrase = f"{date_label} {planet} {direction}"
         else:
-            # Preserve the source interpretation for ingresses, stations, and
-            # unfamiliar vocabulary; never manufacture an aspect meaning.
-            phrase = f"{date_label}: {interpretation}"
+            # Keep source planet/aspect labels when the interpretation does
+            # not contain a recognized house topic; avoid verbose prose lists.
+            phrase = f"{date_label} {event['title']}"
+            if event["event_type"] == "sampled_aspect_window":
+                phrase = f"около {phrase}"
         position = event.get("_period_position", "") if period == "week" else ""
         if position:
             position = position[:1].lower() + position[1:]
