@@ -287,5 +287,29 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertNotIn("оценивай перемены", result["overview"])
 
+
+    def test_dense_sampled_transits_use_compact_complete_copy(self):
+        events = [
+            event("sample-1", "sampled_aspect_window", "2027-01-03", 20),
+            event("sample-2", "sampled_aspect_window", "2027-01-16", 10),
+            event("sample-3", "sampled_aspect_window", "2027-01-28", 8),
+        ]
+        for item, topic in zip(events, (
+            "друзей и долгосрочных планов",
+            "друзей и долгосрочных планов",
+            "друзей и долгосрочных планов",
+        )):
+            item["title"] = "Луна — Марс: оппозиция"
+            item["interpretation"] = (
+                f"Оппозиция Луны и Марса требует баланса в вопросах {topic}; "
+                "не принимай решения на эмоциях."
+            )
+        result = self.compose(events)
+        self.assertIn("ок. 03.01 оппозиция: баланс в сфере — друзей и планов", result["overview"])
+        self.assertIn("ок. 16.01", result["overview"])
+        self.assertIn("ок. 28.01", result["overview"])
+        self.assertLessEqual(len(result["overview"]), 175)
+        self.assertTrue(result["overview"].endswith("."))
+
 if __name__ == "__main__":
     unittest.main()
