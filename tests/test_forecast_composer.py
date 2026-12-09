@@ -63,6 +63,31 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertNotEqual(result["recommendation"], FALLBACK["recommendation"])
         self.assertNotEqual(result["caution"], FALLBACK["caution"])
 
+    def test_generated_guidance_is_distinct_for_day_week_and_month(self):
+        item = event("period-guidance", date="2027-01-12")
+        item["title"] = "Солнце — Луна: соединение"
+        item["interpretation"] = (
+            "Соединение Солнца и Луны затрагивает темы путешествий и мировоззрения."
+        )
+        item.pop("recommendation", None)
+        periods = [
+            ("day", "2027-01-12", "2027-01-12"),
+            ("week", "2027-01-11", "2027-01-17"),
+            ("month", "2027-01-01", "2027-01-31"),
+        ]
+        results = [
+            compose_forecast("Овен", period, start, end, [item], FALLBACK)
+            for period, start, end in periods
+        ]
+        recommendations = [result["recommendation"] for result in results]
+        cautions = [result["caution"] for result in results]
+        self.assertEqual(len(set(recommendations)), 3)
+        self.assertEqual(len(set(cautions)), 3)
+        self.assertIn("сегодня", recommendations[0])
+        self.assertIn("на этой неделе", recommendations[1])
+        self.assertIn("в этом месяце", recommendations[2])
+        self.assertTrue(all(len(value) <= 145 for value in cautions))
+
     def test_custom_event_guidance_overrides_generated_guidance(self):
         item = event("custom", date="2027-01-12")
         item["title"] = "Луна — Марс: квадрат"
