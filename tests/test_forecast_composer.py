@@ -296,9 +296,15 @@ class ForecastComposerTests(unittest.TestCase):
             "семьи; проверь ожидания и возможности."
         )
         result = self.compose(events)
-        self.assertIn("03.01 соединение усилит тему путешествий", result["overview"])
-        self.assertIn("16.01 секстиль поддержит сферу партнёрства", result["overview"])
-        self.assertIn("28.01 квадрат обострит вопросы дома и семьи", result["overview"])
+        self.assertIn("03.01", result["overview"])
+        self.assertIn("путешествий", result["overview"])
+        self.assertNotIn("усилит тему", result["overview"])
+        self.assertIn("16.01", result["overview"])
+        self.assertIn("партнёрства", result["overview"])
+        self.assertNotIn("поддержит сферу", result["overview"])
+        self.assertIn("28.01", result["overview"])
+        self.assertIn("дома и семьи", result["overview"])
+        self.assertNotIn("обострит вопросы", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertTrue(result["overview"].endswith("."))
 
@@ -331,7 +337,9 @@ class ForecastComposerTests(unittest.TestCase):
                     "interpretation": interpretation,
                     "title": "Луна — Меркурий: соединение",
                 }])
-                self.assertIn(f"соединение усилит тему {topic}", summary)
+                self.assertIn(topic, summary)
+                self.assertIn("соединение", summary)
+                self.assertNotIn("усилит тему", summary)
                 self.assertNotIn("проверь", summary)
 
 
@@ -404,8 +412,12 @@ class ForecastComposerTests(unittest.TestCase):
             [second, first], FALLBACK,
         )
         overview = result["overview"]
-        self.assertIn("В начале недели, 11.01 соединение усилит тему путешествий", overview)
-        self.assertIn("к концу недели, 16.01 секстиль поддержит сферу партнёрства", overview)
+        self.assertIn("В начале недели, 11.01", overview)
+        self.assertIn("путешествий", overview)
+        self.assertNotIn("усилит тему", overview)
+        self.assertIn("к концу недели, 16.01", overview)
+        self.assertIn("партнёрства", overview)
+        self.assertNotIn("поддержит сферу", overview)
         self.assertNotIn("; К концу", overview)
         self.assertLess(overview.index("11.01"), overview.index("16.01"))
         self.assertLessEqual(len(overview), 175)
