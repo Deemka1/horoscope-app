@@ -56,9 +56,9 @@ class ForecastComposerTests(unittest.TestCase):
         )
         item.pop("recommendation", None)
         result = self.compose([item])
-        self.assertIn("теме денег и личных ресурсов", result["recommendation"])
-        self.assertIn("в этом месяце начни", result["recommendation"])
-        self.assertIn("не форсируй тему денег и личных ресурсов", result["caution"])
+        self.assertIn("(денег и личных ресурсов)", result["recommendation"])
+        self.assertIn("В этом месяце:", result["recommendation"])
+        self.assertIn("по теме денег и личных ресурсов", result["caution"])
         self.assertNotEqual(result["recommendation"], FALLBACK["recommendation"])
         self.assertNotEqual(result["caution"], FALLBACK["caution"])
 
@@ -83,10 +83,10 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertEqual(len(set(recommendations)), 3)
         self.assertEqual(len(set(cautions)), 3)
         self.assertTrue(all("не смешивай вопросы" not in value for value in cautions))
-        self.assertIn("свяжи два вопроса", recommendations[0])
+        self.assertIn("проверь маршрут и документы", recommendations[0])
         self.assertIn("сегодня", recommendations[0])
-        self.assertIn("на этой неделе", recommendations[1])
-        self.assertIn("в этом месяце", recommendations[2])
+        self.assertIn("На этой неделе:", recommendations[1])
+        self.assertIn("В этом месяце:", recommendations[2])
         self.assertTrue(all(len(value) <= 145 for value in cautions))
 
     def test_week_and_month_guidance_use_the_transit_sequence(self):
@@ -432,7 +432,7 @@ class ForecastComposerTests(unittest.TestCase):
             "Дева", "week", "2027-01-01", "2027-01-31",
             [first, second], FALLBACK,
         )
-        self.assertIn("начни с темы дома и семьи", weekly["recommendation"])
+        self.assertIn("распредели домашние дела", weekly["recommendation"])
         self.assertIn("по теме общения и обучения", weekly["recommendation"])
         self.assertIn("по теме общения и обучения", weekly["caution"])
         self.assertNotIn("самовыражения и личных инициатив", weekly["recommendation"])
@@ -442,7 +442,7 @@ class ForecastComposerTests(unittest.TestCase):
             "Дева", "month", "2027-01-01", "2027-01-31",
             [first, second], FALLBACK,
         )
-        self.assertIn("начни с темы дома и семьи", monthly["recommendation"])
+        self.assertIn("распредели домашние дела", monthly["recommendation"])
         self.assertIn("не форсируй тему общения и обучения", monthly["caution"])
         self.assertNotIn("карьеры и общественной роли", monthly["caution"])
 
@@ -450,10 +450,10 @@ class ForecastComposerTests(unittest.TestCase):
     def test_guidance_gives_concrete_actions_for_distinct_house_topics(self):
         money = event("money-guidance")
         money["title"] = "Венера — Марс: квадрат"
-        money["interpretation"] = "Квадрат Венеры и Марса обостряет вопросы денег и личных ресурсов."
+        money["interpretation"] = "Квадрат Венеры и Марса обостряет вопросы денег и личных ресурсов."\n        money.pop("recommendation", None)
         communication = event("communication-guidance")
         communication["title"] = "Меркурий — Марс: секстиль"
-        communication["interpretation"] = "Секстиль Меркурия и Марса помогает в вопросах общения и обучения."
+        communication["interpretation"] = "Секстиль Меркурия и Марса помогает в вопросах общения и обучения."\n        communication.pop("recommendation", None)
 
         money_copy = self.compose([money])
         communication_copy = self.compose([communication])
@@ -462,7 +462,7 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertIn("задай один точный вопрос", communication_copy["recommendation"])
         self.assertNotEqual(money_copy["recommendation"], communication_copy["recommendation"])
         self.assertIn("итоговая сумма", money_copy["caution"])
-        self.assertIn("следующий шаг", communication_copy["caution"])
+        self.assertIn("проверь сообщение", communication_copy["caution"])
 
 
 if __name__ == "__main__":

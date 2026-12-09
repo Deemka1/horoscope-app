@@ -275,7 +275,7 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
         return recommendation, caution
 
     if period == "week":
-        recommendation = f"Неделя: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
+        recommendation = f"На этой неделе: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
         caution = f"{sign}, не упускай детали: {last_caution} по теме {last_topic}."
         return recommendation, caution
 
@@ -289,7 +289,7 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
             caution = f"{sign}, около {day_label(challenging)} уточни чужую позицию по теме {challenge_topic} до решения."
         else:
             caution = f"{sign}, около {day_label(challenging)} {challenge_caution} по теме {challenge_topic}."
-        recommendation = f"Месяц: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
+        recommendation = f"В этом месяце: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
         return recommendation, caution
 
     return None, None
