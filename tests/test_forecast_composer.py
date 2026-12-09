@@ -443,7 +443,7 @@ class ForecastComposerTests(unittest.TestCase):
             [first, second], FALLBACK,
         )
         self.assertIn("распредели домашние дела", monthly["recommendation"])
-        self.assertIn("не перегружай день второстепенным по теме общения и обучения", monthly["caution"])
+        self.assertIn("проверь сообщение перед отправкой по теме общения и обучения", monthly["caution"])
         self.assertNotIn("карьеры и общественной роли", monthly["caution"])
 
 
@@ -461,7 +461,7 @@ class ForecastComposerTests(unittest.TestCase):
         communication_copy = self.compose([communication])
 
         self.assertIn("сверь суммы и сроки", money_copy["recommendation"])
-        self.assertIn("задай один точный вопрос", communication_copy["recommendation"])
+        self.assertIn("задай точный вопрос", communication_copy["recommendation"])
         self.assertNotEqual(money_copy["recommendation"], communication_copy["recommendation"])
         self.assertIn("итоговая сумма", money_copy["caution"])
         self.assertIn("проверь сообщение", communication_copy["caution"])
