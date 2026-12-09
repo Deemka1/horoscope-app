@@ -2,7 +2,12 @@
  * AI editorial layer for already-calculated personal transits.
  * No birth data or natal chart is sent to the model.
  */
-export const AI_FORECAST_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+export const AI_FORECAST_MODELS = [
+  "@cf/meta/llama-3.1-8b-instruct-fp8",
+  "@cf/meta/llama-3.2-3b-instruct",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+];
+export const AI_FORECAST_TIMEOUT_MS = 6000;
 
 const PLANETS = [
   "Солнце", "Луна", "Меркурий", "Венера", "Марс",
@@ -124,12 +129,12 @@ export async function interpretForecastWithAI(forecast, ai) {
   ].join(" ");
   const user = "Период: " + input.periodLabel + ". Расчётные транзитные события (это факты; не расширяй их):\n" +
     JSON.stringify(input.events);
-  const response = await ai.run(AI_FORECAST_MODEL, {
+  const payload = {
     messages: [
       { role: "system", content: system },
       { role: "user", content: user }
     ],
-    temperature: 0.35,
+    temperature: 0.5,
     max_tokens: 500,
     response_format: {
       type: "json_schema",
@@ -143,12 +148,28 @@ export async function interpretForecastWithAI(forecast, ai) {
         required: ["forecast", "recommendation", "caution"]
       }
     }
-  });
-  const copy = validateAiCopy(parseModelResponse(response), allowedPlanets);
-  return {
-    ...copy,
-    why: buildWhyFromEvents(input),
-    model: AI_FORECAST_MODEL,
-    sourceEventCount: input.events.length
   };
+
+  let lastError;
+  for (const model of AI_FORECAST_MODELS) {
+    try {
+      const response = await Promise.race([
+        ai.run(model, payload),
+        new Promise((_, reject) => setTimeout(
+          () => reject(new Error("Workers AI timeout after 6 seconds")),
+          AI_FORECAST_TIMEOUT_MS
+        ))
+      ]);
+      const copy = validateAiCopy(parseModelResponse(response), allowedPlanets);
+      return {
+        ...copy,
+        why: buildWhyFromEvents(input),
+        model,
+        sourceEventCount: input.events.length
+      };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error("Все модели Workers AI недоступны: " + (lastError?.message || "unknown error"));
 }
