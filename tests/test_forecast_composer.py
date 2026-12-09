@@ -84,7 +84,7 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertEqual(len(set(recommendations)), 3)
         self.assertEqual(len(set(cautions)), 3)
         self.assertTrue(all("не смешивай вопросы" not in value for value in cautions))
-        self.assertIn("найди общую цель", recommendations[0])
+        self.assertIn("свяжи два текущих вопроса", recommendations[0])
         self.assertIn("сегодня", recommendations[0])
         self.assertIn("на этой неделе", recommendations[1])
         self.assertIn("в этом месяце", recommendations[2])
