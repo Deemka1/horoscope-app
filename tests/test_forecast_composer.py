@@ -86,7 +86,7 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertIn("проверь маршрут и документы", recommendations[0])
         self.assertIn("сегодня", recommendations[0])
         self.assertIn("На этой неделе:", recommendations[1])
-        self.assertIn("В этом месяце:", recommendations[2])
+        self.assertIn("В течение месяца сначала", recommendations[2])
         self.assertTrue(all(len(value) <= 145 for value in cautions))
 
     def test_week_and_month_guidance_use_the_transit_sequence(self):
