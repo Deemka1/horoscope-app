@@ -267,12 +267,12 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
         if first_aspect == "оппозиция":
             caution = f"{sign}, сначала уточни позицию другой стороны по теме {first_topic}."
         else:
-            caution = f"{sign}, {first_caution}."
+            caution = f"{sign}, {first_caution} по теме {first_topic}."
         return recommendation, caution
 
     if period == "week":
         recommendation = f"На этой неделе: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
-        caution = f"{sign}, {last_caution}."
+        caution = f"{sign}, на этой неделе {last_caution} по теме {last_topic}."
         return recommendation, caution
 
     if period == "month":
@@ -285,7 +285,7 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
             caution = f"{sign}, {day_label(challenging)} уточни чужую позицию по теме {challenge_topic} до решения."
         else:
             approximate = "примерно " if challenging.get("event_type") == "sampled_aspect_window" else ""
-            caution = f"{sign}, {approximate}{day_label(challenging)} {challenge_caution}."
+            caution = f"{sign}, {approximate}{day_label(challenging)} {challenge_caution} по теме {challenge_topic}."
         recommendation = f"В этом месяце: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
         return recommendation, caution
 
