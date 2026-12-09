@@ -57,9 +57,9 @@ class ForecastComposerTests(unittest.TestCase):
         item.pop("recommendation", None)
         result = self.compose([item])
         self.assertIn("теме денег и личных ресурсов", result["recommendation"])
-        self.assertIn("Луна — Марс: квадрат", result["recommendation"])
+        self.assertIn("найди слабое место", result["recommendation"])
         self.assertIn("по теме денег и личных ресурсов", result["caution"])
-        self.assertIn("Луна — Марс: квадрат", result["caution"])
+        self.assertIn("квадрат усиливает напряжение", result["caution"])
         self.assertNotEqual(result["recommendation"], FALLBACK["recommendation"])
         self.assertNotEqual(result["caution"], FALLBACK["caution"])
 
@@ -83,6 +83,8 @@ class ForecastComposerTests(unittest.TestCase):
         cautions = [result["caution"] for result in results]
         self.assertEqual(len(set(recommendations)), 3)
         self.assertEqual(len(set(cautions)), 3)
+        self.assertTrue(all("не смешивай вопросы" not in value for value in cautions))
+        self.assertIn("найди общую цель", recommendations[0])
         self.assertIn("сегодня", recommendations[0])
         self.assertIn("на этой неделе", recommendations[1])
         self.assertIn("в этом месяце", recommendations[2])
