@@ -463,7 +463,7 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertIn("сверь суммы и сроки", money_copy["recommendation"])
         self.assertIn("задай точный вопрос", communication_copy["recommendation"])
         self.assertNotEqual(money_copy["recommendation"], communication_copy["recommendation"])
-        self.assertIn("итоговая сумма", money_copy["caution"])
+        self.assertIn("итоговой суммы", money_copy["caution"])
         self.assertIn("проверь сообщение", communication_copy["caution"])
 
 
