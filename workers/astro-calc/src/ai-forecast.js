@@ -70,10 +70,19 @@ export function buildAiForecastInput(forecast) {
 }
 
 function parseModelResponse(result) {
+  // Workers AI JSON Mode returns { response: { ...schema fields... } }.
+  // Some model/binding versions return the same payload as a JSON string.
+  const structured = result?.response && typeof result.response === "object"
+    ? result.response
+    : result?.result && typeof result.result === "object"
+      ? result.result
+      : null;
+  if (structured && !Array.isArray(structured)) return structured;
+
   const raw = typeof result === "string" ? result :
     (typeof result?.response === "string" ? result.response :
       (typeof result?.result === "string" ? result.result : ""));
-  if (!raw) throw new Error("ИИ вернул пустой ответ");
+  if (!raw) throw new Error("Workers AI вернул пустой или неподдерживаемый формат ответа");
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("ИИ вернул ответ не в формате JSON");
@@ -158,7 +167,7 @@ export async function interpretForecastWithAI(forecast, ai) {
     try {
       const response = await new Promise((resolve, reject) => {
         const timeout = setTimeout(
-          () => reject(new Error("Workers AI timeout after 6 seconds")),
+          () => reject(new Error("Workers AI timeout after " + (AI_FORECAST_TIMEOUT_MS / 1000) + " seconds")),
           AI_FORECAST_TIMEOUT_MS
         );
         ai.run(model, payload).then(
