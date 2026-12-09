@@ -260,7 +260,7 @@ def _event_guidance(event: dict, sign: str, period: str) -> tuple[str | None, st
         "квадрат": (
             f"{sign}, {period_context} раздели проблему в теме {topic} на части "
             "и начни с той, что зависит от тебя.",
-            f"{sign}, {period_context} не обостряй спор о {topic}: "
+            f"{sign}, {period_context} не обостряй спор в теме {topic}: "
             "сначала уточни факты и условия.",
         ),
         "трин": (
