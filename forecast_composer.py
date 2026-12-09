@@ -113,12 +113,26 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         "друзей и долгосрочных планов": "друзей и планов",
         "отдыха и завершения дел": "отдыха",
     }
+    opposition_topics = {
+        "самовыражения и личных инициатив": "личных инициативах",
+        "денег и личных ресурсов": "личных ресурсах",
+        "общения и обучения": "общении",
+        "дома и семьи": "доме и семье",
+        "творчества и романтики": "творчестве",
+        "работы и повседневных привычек": "работе и быте",
+        "партнёрства и договорённостей": "партнёрстве",
+        "общих ресурсов и глубоких перемен": "общих ресурсах",
+        "путешествий и мировоззрения": "поездках",
+        "карьеры и общественной роли": "карьере",
+        "друзей и долгосрочных планов": "друзьях и планах",
+        "отдыха и завершения дел": "отдыхе",
+    }
     aspect_actions = {
         "соединение": "усилит тему",
         "секстиль": "поддержит сферу",
         "квадрат": "обострит вопросы",
         "трин": "облегчит дела в сфере",
-        "оппозиция": "обозначит разницу в",
+        "оппозиция": "потребует баланса в",
     }
     known_topics = tuple(sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True))
     fragments = []
@@ -136,7 +150,10 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         topic = compact_topics.get(topic_positions[0][1]) if topic_positions else None
         action = aspect_actions.get(aspect)
         if topic and action and event.get("event_type", "exact_aspect") in ("exact_aspect", "sampled_aspect_window"):
-            phrase = f"{date_label} {aspect} {action} {topic}"
+            if aspect == "оппозиция" and topic_positions:
+                phrase = f"{date_label} {aspect} {action} {opposition_topics[topic_positions[0][1]]}"
+            else:
+                phrase = f"{date_label} {aspect} {action} {topic}"
             if event.get("event_type", "exact_aspect") == "sampled_aspect_window":
                 phrase = f"ок. {phrase}"
         elif event.get("event_type") == "exact_ingress" and ":" in event["title"] and "→" in event["title"]:
