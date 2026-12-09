@@ -52,7 +52,10 @@ export function buildAiForecastInput(forecast) {
         natalHouse: event.natalHouse,
         closestAt: date,
         phase: ["applying", "сходящийся"].includes(event.phase) ? "сходящийся" :
-          ["exact", "точный"].includes(event.phase) ? "точный" : "расходящийся",
+          ["exact", "точный"].includes(event.phase) ? "точный" :
+          ["almost_stationary", "почти неподвижный"].includes(event.phase) ? "почти неподвижный" :
+          ["separating", "расходящийся"].includes(event.phase) ? "расходящийся" :
+          (() => { throw new TypeError("В событии указана неизвестная фаза аспекта"); })(),
         transitRetrograde: event.transitRetrograde === true,
         meaning,
         existingAdvice: advice
