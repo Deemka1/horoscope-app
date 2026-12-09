@@ -175,6 +175,10 @@ jobs:
           home = html.split('id="screen-horoscope">', 1)[1].split('id="screen-ascendant">', 1)[0]
           assert 'telegram-entry-link' in home, "Telegram entry must remain available on the home screen"
           assert '<a class="primary-btn" href="https://t.me/astro_facts_bot"' not in home, "Telegram must not compete with the primary horoscope action"
+          assert 'function initializeTelegramMiniApp()' in js, "Telegram Mini App must initialize its WebApp bridge"
+          assert 'webApp.ready()' in js and 'webApp.expand()' in js, "Telegram must dismiss its loading placeholder and request the expanded viewport"
+          dom_ready = js.split("document.addEventListener('DOMContentLoaded', () => {", 1)[1].split("});", 1)[0]
+          assert 'initializeTelegramMiniApp();' in dom_ready, "Telegram WebApp initialization must run when the app DOM is ready"
           assert 'figma-home-card' in js, "Today screen must render the compact personal forecast card"
           assert 'dailyHomeOpenForecastBtn' in js, "Today screen must provide a clear path to the full personal forecast"
           assert 'РИТМ ДНЯ' in js and 'НЕБО СЕЙЧАС' in js, "Today screen must retain its rhythm and current-sky previews"
@@ -523,8 +527,8 @@ jobs:
           grep -q "natal-wheel" styles.css
           grep -q "natal-wheel-feature" redesign.css
           grep -Fq 'app.js?v=' index.html
-          grep -q "styles.css?v=2026.12.08.15" index.html
-          grep -q "redesign.css?v=2026.12.08.15" index.html
+          grep -q "styles.css?v=2026.12.08.16" index.html
+          grep -q "redesign.css?v=2026.12.08.16" index.html
           grep -q "Например, Москва" index.html
           grep -q "https://t.me/astro_facts_bot" index.html
           ! grep -q 'id="cityInput"[^>]*value=' index.html
@@ -602,8 +606,8 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "astro-shell-v54" sw.js
-          grep -q "redesign.css?v=2026.12.08.15" sw.js
+          grep -q "astro-shell-v55" sw.js
+          grep -q "redesign.css?v=2026.12.08.16" sw.js
           grep -q "horoscope.json?v=2026.12.06.1" sw.js
           grep -q "offline.html" sw.js
           grep -q "ASTRO без интернета" offline.html
