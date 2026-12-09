@@ -10,8 +10,18 @@ on:
   workflow_dispatch:
     inputs:
       as_of_date:
-        description: "Optional Moscow reference date (YYYY-MM-DD)"
+        description: "Moscow reference date (YYYY-MM-DD)"
         required: false
+        type: string
+      confirm_production_publish:
+        description: "Explicitly authorize production promotion after editorial approval"
+        required: true
+        default: false
+        type: boolean
+      approval_manifest_path:
+        description: "Repository path to the manually approved, hash-bound manifest"
+        required: true
+        default: "approvals/forecast-approval.json"
         type: string
 
 permissions:
@@ -44,7 +54,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_*.py'
 
   publish:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'forecast-date='))
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_production_publish == true
     runs-on: ubuntu-latest
     outputs:
       published: ${{ steps.commit.outputs.published }}
@@ -58,13 +68,9 @@ jobs:
       - name: Resolve Moscow date
         id: date
         env:
-          REQUESTED_DATE: ${{ github.event.inputs.as_of_date }}
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          REQUESTED_DATE: ${{ inputs.as_of_date }}
         run: |
           set -euo pipefail
-          if [ -z "$REQUESTED_DATE" ] && [[ "$COMMIT_MESSAGE" =~ forecast-date=([0-9]{4}-[0-9]{2}-[0-9]{2}) ]]; then
-            REQUESTED_DATE="${BASH_REMATCH[1]}"
-          fi
           if [ -n "$REQUESTED_DATE" ]; then
             python - "$REQUESTED_DATE" >> "$GITHUB_OUTPUT" <<'PY'
           from datetime import date
@@ -109,14 +115,15 @@ jobs:
           python forecast_review.py --input /tmp/forecast-preview.json \
             --report /tmp/forecast-review.md --approval-template /tmp/forecast-approval.json
 
-      - name: Deterministic quality gate and hash-bound approval
+      - name: Deterministic quality gate and explicit editorial approval
         if: steps.guard.outputs.already_applied != 'true'
+        env:
+          APPROVAL_MANIFEST_PATH: ${{ inputs.approval_manifest_path }}
         run: |
           python - <<'PY'
-          import json, re
-          from datetime import datetime, timezone
+          import json, os, re
           from pathlib import Path
-          from forecast_approval import build_approval_template, preview_digest, validate_approval_manifest
+          from forecast_approval import preview_digest, validate_approval_manifest
           from forecast_archive_pipeline import validate_preview
           from forecast_copy_promotion import build_promoted_dataset
 
@@ -125,7 +132,7 @@ jobs:
           forecasts = validate_preview(preview)
           assert len(forecasts) == 36 and preview["forecast_count"] == 36
           limits = {"overview": 175, "recommendation": 175, "caution": 145}
-          formal = re.compile(r"\b(?:вы|ваш|ваша|ваше|ваши|вам|вас)\b", re.IGNORECASE)
+          formal = re.compile(r"\\b(?:вы|ваш|ваша|ваше|ваши|вам|вас)\\b", re.IGNORECASE)
           for item in forecasts:
               values = []
               for field, maximum in limits.items():
@@ -141,21 +148,21 @@ jobs:
           production = json.loads(Path("horoscope.json").read_text(encoding="utf-8"))
           updated, counts = build_promoted_dataset(production, preview)
           assert counts == {"forecasts": 36, "fields": 108} and isinstance(updated, dict)
+
+          approval_path = Path(os.environ["APPROVAL_MANIFEST_PATH"])
+          if not approval_path.is_file():
+              raise SystemExit(f"Explicit editorial approval manifest not found: {approval_path}")
+          manifest = json.loads(approval_path.read_text(encoding="utf-8"))
           digest = preview_digest(raw)
-          manifest = build_approval_template(forecasts, digest)
-          manifest.update({
-              "status": "approved",
-              "reviewer": "automated-daily-quality-gate-v1",
-              "reviewed_at": datetime.now(timezone.utc).isoformat(),
-          })
-          for entry in manifest["forecasts"].values():
-              entry["approved"] = True
-              entry["notes"] = "Passed deterministic schema, coverage, length, tone, and duplicate checks."
-          validate_approval_manifest(manifest, digest=digest, forecasts=forecasts)
+          result = validate_approval_manifest(manifest, digest=digest, forecasts=forecasts)
           Path("/tmp/forecast-approval-approved.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
           )
-          print("AUTO_QUALITY_GATE_OK: 36 forecasts / 108 fields")
+          print(
+              "EXPLICIT_EDITORIAL_APPROVAL_OK: "
+              f"{result['approved_forecasts']} forecasts / reviewer={result['reviewer']} / "
+              f"preview_sha256={result['preview_sha256']}"
+          )
           PY
 
       - name: Dry-run promotion
@@ -227,7 +234,7 @@ jobs:
           {
             "package": "daily-forecast-${{ steps.date.outputs.as_of_date }}",
             "as_of_date": "${{ steps.date.outputs.as_of_date }}",
-            "reviewer": "automated-daily-quality-gate-v1",
+            "reviewer": "$(python -c 'import json; print(json.load(open("/tmp/forecast-approval-approved.json", encoding="utf-8"))["reviewer"])')",
             "preview_sha256": "$(sha256sum /tmp/forecast-preview.json | awk '{print $1}')",
             "backup": "backups/horoscope-before-daily-forecast-${{ steps.date.outputs.as_of_date }}.json",
             "scope": "36 forecasts / 108 editorial fields",
