@@ -212,7 +212,7 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
                 date_label = date.fromisoformat(event["date"][:10]).strftime("%d.%m")
                 approximate = "примерно " if event["event_type"] == "sampled_aspect_window" else ""
                 compact_fragments.append(
-                    f"{approximate}{date_label}: {compact_labels[aspect]} в теме {topic}"
+                    f"{approximate}{date_label}: {compact_labels[aspect]}"
                 )
             else:
                 compact_fragments.append(original)
