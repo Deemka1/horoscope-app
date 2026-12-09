@@ -599,10 +599,9 @@ function buildForecastNarrative(events, periodLabel) {
   const top = events.slice(0, 3);
   const lead = top[0];
   const focusNames = top.slice(1).map((event) => event.transitPlanet + " — " + event.natalPlanet).join("; ");
-  const overview = "На " + periodLabel + " выделяются " + events.length +
-    " аспектных связей. Главный акцент — " + lead.transitPlanet +
-    " и ваша натальная " + lead.natalPlanet +
-    (focusNames ? "; дополнительные связи — " + focusNames : "") + ".";
+  const overview = "На " + periodLabel + " — " + events.length +
+    " аспектных связей. Главная: " + lead.transitPlanet +
+    " и ваша натальная " + lead.natalPlanet + ".";
   // Keep the home-screen narrative concise: concatenating several full
   // interpretations creates a long, repetitive paragraph on small screens.
   // The detailed event list remains available on the forecast screen.
