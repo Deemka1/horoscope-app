@@ -98,7 +98,7 @@ class ForecastCopyPromotionTests(unittest.TestCase):
 
     def test_dry_run_rejects_copy_that_exceeds_production_field_limit(self):
         self.preview["forecasts"][0]["overview"] = "Слишком длинный фокус. " * 12
-        with self.assertRaisesRegex(ValueError, "exceeds production limit of 175"):
+        with self.assertRaisesRegex(ValueError, "exceeds the 175-character production limit"):
             build_promoted_dataset(self.production, self.preview)
 
     def test_write_requires_approval_manifest(self):
