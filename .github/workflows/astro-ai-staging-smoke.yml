@@ -51,16 +51,29 @@ jobs:
           }
           JSON
 
-          status=$(curl --silent --show-error --max-time 35 \
-            --output /tmp/astro-ai-smoke-response.json \
-            --write-out "%{http_code}" \
-            --request POST "${ASTRO_AI_STAGING_URL}" \
-            --header "Content-Type: application/json" \
-            --header "X-Astro-AI-Preview: ${ASTRO_AI_PREVIEW_TOKEN}" \
-            --data-binary @/tmp/astro-ai-smoke-request.json)
+          # Cloudflare Workers Builds may still be publishing the pushed branch.
+          # Retry transient 404s before declaring the staging route unavailable.
+          status=""
+          for attempt in $(seq 1 18); do
+            status=$(curl --silent --show-error --max-time 35 \
+              --output /tmp/astro-ai-smoke-response.json \
+              --write-out "%{http_code}" \
+              --request POST "\${ASTRO_AI_STAGING_URL}" \
+              --header "Content-Type: application/json" \
+              --header "X-Astro-AI-Preview: \${ASTRO_AI_PREVIEW_TOKEN}" \
+              --data-binary @/tmp/astro-ai-smoke-request.json)
+            if [ "\${status}" = "200" ]; then
+              break
+            fi
+            if [ "\${status}" != "404" ]; then
+              break
+            fi
+            echo "Staging route not published yet (attempt \${attempt}/18); waiting 10 seconds."
+            sleep 10
+          done
 
-          if [ "${status}" != "200" ]; then
-            echo "::error::Staging AI endpoint returned HTTP ${status}."
+          if [ "\${status}" != "200" ]; then
+            echo "::error::Staging AI endpoint returned HTTP \${status} after publication retries."
             node -e 'const fs=require("fs");let s=fs.readFileSync("/tmp/astro-ai-smoke-response.json","utf8");try{const x=JSON.parse(s);console.error("Response error:",x.error||x.message||"unexpected response")}catch{console.error("Non-JSON response received")}'
             exit 1
           fi
