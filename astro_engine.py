@@ -752,8 +752,8 @@ def normalize_forecast_voice(text):
         text = re.sub(r"\b" + re.escape(source) + r"\b", target, text, flags=re.IGNORECASE)
     return text
 
-def compact_forecast_copy(value, limit):
-    """Keep generated forecast copy concise, consistent, and free of obsolete upsell fragments."""
+def compact_forecast_copy(value, limit, *, strict=False):
+    """Keep forecast copy concise; strict mode rejects sentence-breaking truncation."""
     text = re.sub(r"\s+", " ", str(value or "")).strip()
     text = normalize_forecast_voice(text)
     text = text.replace("sooner than you think", "в непредвиденной ситуации")
@@ -773,6 +773,11 @@ def compact_forecast_copy(value, limit):
 
     if kept:
         return kept
+    if strict:
+        raise ValueError(
+            f"Forecast sentence exceeds the {limit}-character limit; "
+            "rewrite the source copy instead of truncating it"
+        )
     shortened = text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:")
     return (shortened or text[:limit - 1]) + "…"
 
