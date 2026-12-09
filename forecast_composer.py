@@ -280,12 +280,12 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
 
     if period == "week":
         recommendation = (
-            f"{sign}, начни неделю с главного в теме {first_topic}; "
+            f"{sign}, на этой неделе начни с темы {first_topic}; "
             f"к {last_day} проверь договорённости по теме {last_topic}."
         )
         caution = (
-            f"{sign}, не переноси спешку на конец недели: "
-            f"перед {last_day} перепроверь условия по теме {last_topic}."
+            f"{sign}, на этой неделе перед {last_day} "
+            f"перепроверь условия по теме {last_topic}."
         )
         return recommendation, caution
 
@@ -300,12 +300,12 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
         challenge_day = date.fromisoformat(challenging["date"][:10]).strftime("%d.%m")
         challenge_topic = challenge_topic or last_topic
         recommendation = (
-            f"{sign}, распредели силы на месяц: начни с темы {first_topic}, "
-            f"а к {last_day} подведи итог по теме {last_topic}."
+            f"{sign}, в этом месяце начни с темы {first_topic}; "
+            f"к {last_day} подведи итог по теме {last_topic}."
         )
         caution = (
-            f"{sign}, не форсируй решения по теме {challenge_topic} "
-            f"около {challenge_day}: оставь время на проверку условий."
+            f"{sign}, в этом месяце не форсируй тему {challenge_topic} "
+            f"около {challenge_day}: проверь условия."
         )
         return recommendation, caution
 
