@@ -284,7 +284,8 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
         if challenge_aspect == "оппозиция":
             caution = f"{sign}, {day_label(challenging)} уточни чужую позицию по теме {challenge_topic} до решения."
         else:
-            approximate = "примерно " if challenging.get("event_type") == "sampled_aspect_window" else ""\n            caution = f"{sign}, {approximate}{day_label(challenging)} {challenge_caution}."
+            approximate = "примерно " if challenging.get("event_type") == "sampled_aspect_window" else ""
+            caution = f"{sign}, {approximate}{day_label(challenging)} {challenge_caution}."
         recommendation = f"В этом месяце: {first_action} ({first_topic}); к {day_label(last)} — {last_action} ({last_topic})."
         return recommendation, caution
 
