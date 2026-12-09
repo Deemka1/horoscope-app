@@ -145,6 +145,8 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
             phrase = f"{date_label} {planet.strip()} входит в {destination}"
         elif event.get("event_type") == "exact_station":
             planet = event["title"].split(":", 1)[0].strip()
+            if ":" not in event["title"]:
+                planet = planet.split()[0]
             direction = "прямое движение" if "прямому" in event["title"] else "ретроградное движение"
             phrase = f"{date_label} {planet}: {direction}"
         else:
