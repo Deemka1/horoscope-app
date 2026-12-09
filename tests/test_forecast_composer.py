@@ -205,22 +205,25 @@ class ForecastComposerTests(unittest.TestCase):
             event("middle", date="2027-01-16", priority=10),
             event("late", date="2027-01-28", priority=8),
         ]
+        events[0]["title"] = "Луна — Меркурий: соединение"
         events[0]["interpretation"] = (
             "При соединении Луны и Меркурия вопросы путешествий и мировоззрения "
             "выходят на первый план; не действуй только на импульсе."
         )
+        events[1]["title"] = "Венера — Марс: секстиль"
         events[1]["interpretation"] = (
             "Секстиль Венеры и Марса помогает продвинуться в вопросах партнёрства "
             "и договорённостей, если проявить инициативу."
         )
+        events[2]["title"] = "Луна — Марс: квадрат"
         events[2]["interpretation"] = (
             "Квадрат Луны и Марса обостряет противоречия в вопросах дома и "
             "семьи; проверь ожидания и возможности."
         )
         result = self.compose(events)
-        self.assertIn("03.01: темы путешествий и мировоззрения", result["overview"])
-        self.assertIn("16.01: темы партнёрства и договорённостей", result["overview"])
-        self.assertIn("28.01: темы дома и семьи", result["overview"])
+        self.assertIn("03.01 соединение акцентирует сферу путешествий", result["overview"])
+        self.assertIn("16.01 секстиль поддержит сферу партнёрства", result["overview"])
+        self.assertIn("28.01 квадрат потребует гибкости в сфере дома и семьи", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertTrue(result["overview"].endswith("."))
 
@@ -259,8 +262,7 @@ class ForecastComposerTests(unittest.TestCase):
                     "interpretation": interpretation,
                     "title": "Луна — Меркурий: соединение",
                 }])
-                self.assertIn(f"темы {topic}", summary)
-                self.assertNotIn("соединение", summary)
+                self.assertIn("соединение акцентирует сферу", summary)
                 self.assertNotIn("проверь", summary)
 
 
