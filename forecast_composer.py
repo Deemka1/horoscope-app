@@ -217,6 +217,46 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
     return compact_forecast_copy(rendered, limit, strict=True)
 
 
+def _event_guidance(event: dict) -> tuple[str | None, str | None]:
+    """Create practical, transit-linked guidance from a recognized aspect and house topic."""
+    from astro_interpretations import HOUSE_TOPIC_GENITIVE
+
+    interpretation = event.get("interpretation", "")
+    topic = next(
+        (
+            value for value in sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True)
+            if value in interpretation
+        ),
+        None,
+    )
+    aspect = event.get("title", "").rsplit(":", 1)[-1].strip().lower()
+    if not topic:
+        return None, None
+
+    guidance = {
+        "соединение": (
+            f"Собери факты по теме {topic} и выбери один ближайший шаг.",
+            f"Не смешивай разные вопросы по теме {topic} в одно решение.",
+        ),
+        "секстиль": (
+            f"Используй возможность по теме {topic}: предложи конкретный следующий шаг.",
+            f"Не жди, что вопрос по теме {topic} решится сам собой.",
+        ),
+        "квадрат": (
+            f"Раздели вопрос по теме {topic} на части и проверь слабое место.",
+            f"Не отвечай резко, если обсуждение затронет тему {topic}.",
+        ),
+        "трин": (
+            f"Закрепи прогресс по теме {topic} одним практическим действием.",
+            f"Не откладывай дела по теме {topic}, полагаясь только на лёгкий ход событий.",
+        ),
+        "оппозиция": (
+            f"Сопоставь интересы сторон по теме {topic} и заранее обозначь условия.",
+            f"Не настаивай на одном варианте, пока не учтены обе стороны темы {topic}.",
+        ),
+    }
+    return guidance.get(aspect, (None, None))
+
 def compose_forecast(
     sign: str,
     period: str,
@@ -326,8 +366,17 @@ def compose_forecast(
         overview = _monthly_overview(weekly_events, period="week")
     else:
         overview = compact_forecast_copy(event_summaries[0], 175, strict=True)
-    recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
-    caution = required_fallback["caution"]
+    event_recommendation, event_caution = _event_guidance(selected[0])
+    recommendation = (
+        selected[0].get("recommendation")
+        or event_recommendation
+        or required_fallback["recommendation"]
+    )
+    caution = (
+        selected[0].get("caution")
+        or event_caution
+        or required_fallback["caution"]
+    )
 
     return {
         "sign": sign,
