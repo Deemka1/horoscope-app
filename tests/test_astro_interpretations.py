@@ -88,7 +88,8 @@ class AstroInterpretationsTests(unittest.TestCase):
         templates = ASPECT_FORECAST_TEMPLATES["соединение"]
         self.assertFalse(any("сводит несколько задач к общей цели" in item for item in templates))
         self.assertFalse(any("помогает увидеть связи" in item for item in templates))
-        self.assertTrue(any("согласовать ближайший шаг" in item for item in templates))
+        self.assertTrue(any("согласовать ожидания" in item for item in templates))
+        self.assertFalse(any("соединение" in item.lower() for item in templates))
 
     def test_sign_salt_varies_wording_for_the_same_transit_and_house(self):
         from astro_interpretations import build_aspect_forecast_interpretation
