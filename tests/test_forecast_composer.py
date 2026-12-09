@@ -411,5 +411,40 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertLessEqual(len(overview), 175)
         self.assertTrue(overview.endswith("."))
 
+    def test_guidance_uses_the_first_topic_in_the_transit_interpretation(self):
+        first = event("first-topic", date="2027-01-03")
+        first["title"] = "Солнце — Луна: соединение"
+        first["interpretation"] = (
+            "Соединение затрагивает темы дома и семьи, а также "
+            "самовыражения и личных инициатив."
+        )
+        first.pop("recommendation", None)
+
+        second = event("second-topic", date="2027-01-24")
+        second["title"] = "Марс — Юпитер: квадрат"
+        second["interpretation"] = (
+            "Квадрат затрагивает темы общения и обучения, а также "
+            "карьеры и общественной роли."
+        )
+        second.pop("recommendation", None)
+
+        weekly = compose_forecast(
+            "Дева", "week", "2027-01-01", "2027-01-31",
+            [first, second], FALLBACK,
+        )
+        self.assertIn("начни с темы дома и семьи", weekly["recommendation"])
+        self.assertIn("по теме общения и обучения", weekly["recommendation"])
+        self.assertIn("по теме общения и обучения", weekly["caution"])
+        self.assertNotIn("самовыражения и личных инициатив", weekly["recommendation"])
+        self.assertNotIn("карьеры и общественной роли", weekly["caution"])
+
+        monthly = compose_forecast(
+            "Дева", "month", "2027-01-01", "2027-01-31",
+            [first, second], FALLBACK,
+        )
+        self.assertIn("начни с темы дома и семьи", monthly["recommendation"])
+        self.assertIn("не форсируй тему общения и обучения", monthly["caution"])
+        self.assertNotIn("карьеры и общественной роли", monthly["caution"])
+
 if __name__ == "__main__":
     unittest.main()
