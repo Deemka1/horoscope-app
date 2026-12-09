@@ -151,7 +151,7 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
             # Keep source planet/aspect labels when the interpretation does
             # not contain a recognized house topic; avoid verbose prose lists.
             phrase = f"{date_label} {event['title']}"
-            if event["event_type"] == "sampled_aspect_window":
+            if event.get("event_type", "exact_aspect") == "sampled_aspect_window":
                 phrase = f"ок. {phrase}"
         position = event.get("_period_position", "") if period == "week" else ""
         if position:
