@@ -49,8 +49,6 @@ jobs:
           node --check ../../.github/scripts/production-smoke.mjs
 
       - name: Smoke-test deployed Cloudflare staging Worker
-        env:
-          ASTRO_AI_PREVIEW_TOKEN: ${{ secrets.ASTRO_AI_PREVIEW_TOKEN }}
         run: |
           for attempt in $(seq 1 6); do
             node ../../.github/scripts/staging-smoke.mjs && exit 0
