@@ -311,5 +311,30 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertLessEqual(len(result["overview"]), 175)
         self.assertTrue(result["overview"].endswith("."))
 
+
+    def test_weekly_overview_synthesizes_two_transits_in_date_order(self):
+        first = event("early-week", date="2027-01-11", priority=20)
+        first["title"] = "Луна — Меркурий: соединение"
+        first["interpretation"] = (
+            "Соединение Луны и Меркурия связывает темы путешествий и мировоззрения."
+        )
+        second = event("late-week", date="2027-01-16", priority=10)
+        second["title"] = "Венера — Марс: секстиль"
+        second["interpretation"] = (
+            "Секстиль Венеры и Марса помогает продвинуться в вопросах партнёрства "
+            "и договорённостей."
+        )
+        result = compose_forecast(
+            "Телец", "week", "2027-01-11", "2027-01-17",
+            [second, first], FALLBACK,
+        )
+        overview = result["overview"]
+        self.assertIn("В начале недели, 11.01 соединение акцентирует сферу путешествий", overview)
+        self.assertIn("к концу недели, 16.01 секстиль поддержит сферу партнёрства", overview)
+        self.assertNotIn("; К концу", overview)
+        self.assertLess(overview.index("11.01"), overview.index("16.01"))
+        self.assertLessEqual(len(overview), 175)
+        self.assertTrue(overview.endswith("."))
+
 if __name__ == "__main__":
     unittest.main()
