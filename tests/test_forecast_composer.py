@@ -288,7 +288,7 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertNotIn("оценивай перемены", result["overview"])
 
 
-    def test_dense_sampled_transits_use_compact_complete_copy(self):
+    def test_dense_sampled_transits_keep_approximate_dates_and_fit(self):
         events = [
             event("sample-1", "sampled_aspect_window", "2027-01-03", 20),
             event("sample-2", "sampled_aspect_window", "2027-01-16", 10),
@@ -305,7 +305,7 @@ class ForecastComposerTests(unittest.TestCase):
                 "не принимай решения на эмоциях."
             )
         result = self.compose(events)
-        self.assertIn("ок. 03.01 оппозиция: баланс в сфере — друзей и планов", result["overview"])
+        self.assertIn("ок. 03.01 оппозиция потребует баланса в друзьях и планах", result["overview"])
         self.assertIn("ок. 16.01", result["overview"])
         self.assertIn("ок. 28.01", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
