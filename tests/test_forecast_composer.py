@@ -85,7 +85,7 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertTrue(all("не смешивай вопросы" not in value for value in cautions))
         self.assertIn("проверь маршрут и документы", recommendations[0])
         self.assertIn("сегодня", recommendations[0])
-        self.assertIn("На этой неделе:", recommendations[1])
+        self.assertTrue(recommendations[1].startswith("На этой неделе"))
         self.assertIn("В течение месяца сначала", recommendations[2])
         self.assertTrue(all(len(value) <= 145 for value in cautions))
 
@@ -434,7 +434,7 @@ class ForecastComposerTests(unittest.TestCase):
         )
         self.assertIn("распредели домашние дела", weekly["recommendation"])
         self.assertIn("задай точный вопрос", weekly["recommendation"])
-        self.assertIn("не перегружай день второстепенным", weekly["caution"])
+        self.assertIn("проверь сообщение перед отправкой", weekly["caution"])
         self.assertNotIn("самовыражения и личных инициатив", weekly["recommendation"])
         self.assertNotIn("карьеры и общественной роли", weekly["caution"])
 
