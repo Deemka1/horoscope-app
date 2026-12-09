@@ -147,6 +147,8 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         if position:
             position = position[:1].lower() + position[1:]
             phrase = f"{position}, {phrase}"
+            if not fragments:
+                phrase = phrase[:1].upper() + phrase[1:]
         fragments.append(phrase)
 
     rendered = "; ".join(fragments)
