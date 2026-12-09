@@ -60,7 +60,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         copy = result[0]["interpretation"]
         self.assertIn("путешествий и мировоззрения", copy)
         self.assertNotIn("обе сферы", copy)
-        self.assertIn("соединен", copy.lower())
+        self.assertIn("согласовать ожидания", copy.lower())
         self.assertNotIn("Темы усиливают друг друга", copy)
         self.assertLessEqual(len(copy), 190)
 
@@ -78,11 +78,16 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 {"exact_aspect_events": [item]},
             )[0]["interpretation"]
         self.assertEqual(len(set(copies.values())), 5)
-        self.assertIn("соединени", copies["соединение"].lower())
-        self.assertIn("секстил", copies["секстиль"].lower())
-        self.assertIn("квадрат", copies["квадрат"].lower())
-        self.assertIn("трин", copies["трин"].lower())
-        self.assertIn("оппозиц", copies["оппозиция"].lower())
+        self.assertIn("согласовать ожидания", copies["соединение"].lower())
+        self.assertIn("договориться", copies["секстиль"].lower())
+        self.assertIn("ограничения", copies["квадрат"].lower())
+        self.assertIn("проверенный подход", copies["трин"].lower())
+        self.assertIn("разные интересы", copies["оппозиция"].lower())
+        self.assertFalse(any(
+            term in copy.lower()
+            for copy in copies.values()
+            for term in ("соединение", "секстиль", "квадрат", "трин", "оппозиция")
+        ))
 
     def test_aspect_copy_is_deterministic_and_house_specific(self):
         base = {
