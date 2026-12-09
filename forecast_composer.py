@@ -217,66 +217,99 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
     return compact_forecast_copy(rendered, limit, strict=True)
 
 
-def _event_guidance(event: dict, sign: str, period: str) -> tuple[str | None, str | None]:
-    """Create practical guidance tied to the activated topic, transit and forecast period."""
+def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | None, str | None]:
+    """Build period-aware advice from the actual sequence of selected transits."""
     from astro_interpretations import HOUSE_TOPIC_GENITIVE
 
-    interpretation = event.get("interpretation", "")
-    topic = next(
-        (
-            value for value in sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True)
-            if value in interpretation
-        ),
-        None,
-    )
-    title = event.get("title", "").strip()
-    aspect = title.rsplit(":", 1)[-1].strip().lower()
-    if not topic or not title:
+    if not events:
         return None, None
 
-    period_context = {
-        "day": "сегодня",
-        "week": "на этой неделе",
-        "month": "в этом месяце",
-    }.get(period)
-    if not period_context:
+    known_topics = sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True)
+
+    def details(event: dict) -> tuple[str | None, str]:
+        interpretation = event.get("interpretation", "")
+        topic = next((value for value in known_topics if value in interpretation), None)
+        aspect = event.get("title", "").rsplit(":", 1)[-1].strip().lower()
+        day = date.fromisoformat(event["date"][:10]).strftime("%d.%m")
+        return topic, aspect if aspect else day
+
+    first = events[0]
+    last = events[-1]
+    first_topic, first_aspect = details(first)
+    last_topic, last_aspect = details(last)
+    if not first_topic:
         return None, None
 
-    # Guidance should translate the aspect into a concrete action, not merely
-    # repeat the transit label. Keep the same topic anchor but vary the task.
-    guidance = {
-        "соединение": (
-            f"{sign}, {period_context} объедини два связанных вопроса: "
-            f"определи общий результат в теме {topic} и первый шаг.",
-            f"{sign}, {period_context} проверь, как решения по теме {topic} "
-            "влияют друг на друга, прежде чем действовать.",
-        ),
-        "секстиль": (
-            f"{sign}, {period_context} сделай один практический шаг в теме {topic}: "
-            "напиши человеку или предложи вариант.",
-            f"{sign}, {period_context} обозначь следующий шаг по теме {topic} "
-            "и срок, не откладывая возможность.",
-        ),
-        "квадрат": (
-            f"{sign}, {period_context} раздели проблему в теме {topic} на части "
-            "и начни с той, что зависит от тебя.",
-            f"{sign}, {period_context} не обостряй спор в теме {topic}: "
-            "сначала уточни факты и условия.",
-        ),
-        "трин": (
-            f"{sign}, {period_context} закрепи удачный результат в теме {topic} "
-            "договорённостью или завершённым делом.",
-            f"{sign}, {period_context} доведи возможность в теме {topic} "
-            "до конкретного результата.",
-        ),
-        "оппозиция": (
-            f"{sign}, {period_context} сопоставь две позиции по теме {topic} "
-            "и найди общее условие.",
-            f"{sign}, {period_context} учти интересы обеих сторон в теме {topic}, "
-            "не своди решение к одной позиции.",
-        ),
-    }
-    return guidance.get(aspect, (None, None))
+    if period == "day":
+        guidance = {
+            "соединение": (
+                f"{sign}, сегодня свяжи два вопроса в теме {first_topic}: "
+                "выбери общий результат и первый шаг.",
+                f"{sign}, сегодня не торопи решение в вопросах {first_topic}: "
+                "сначала проверь факты и условия.",
+            ),
+            "секстиль": (
+                f"{sign}, сегодня сделай один практический шаг в теме {first_topic}: "
+                "напиши человеку или предложи вариант.",
+                f"{sign}, сегодня зафиксируй договорённость по теме {first_topic}, "
+                "чтобы не потерять удобный момент.",
+            ),
+            "квадрат": (
+                f"{sign}, сегодня раздели задачу в теме {first_topic} на части "
+                "и начни с того, что зависит от тебя.",
+                f"{sign}, сегодня не торопи решение в вопросах {first_topic}: "
+                "сначала проверь факты и условия.",
+            ),
+            "трин": (
+                f"{sign}, сегодня закрепи результат в теме {first_topic} "
+                "конкретной договорённостью или делом.",
+                f"{sign}, сегодня не откладывай полезный шаг по теме {first_topic}.",
+            ),
+            "оппозиция": (
+                f"{sign}, сегодня сопоставь две позиции по теме {first_topic} "
+                "и найди общее условие.",
+                f"{sign}, сегодня не принимай решение за другую сторону в вопросах {first_topic}.",
+            ),
+        }
+        return guidance.get(first_aspect, (None, None))
+
+    if not last_topic:
+        last_topic = first_topic
+    last_day = date.fromisoformat(last["date"][:10]).strftime("%d.%m")
+    first_day = date.fromisoformat(first["date"][:10]).strftime("%d.%m")
+
+    if period == "week":
+        recommendation = (
+            f"{sign}, начни неделю с главного в теме {first_topic}; "
+            f"к {last_day} проверь договорённости по теме {last_topic}."
+        )
+        caution = (
+            f"{sign}, не переноси спешку на конец недели: "
+            f"перед {last_day} перепроверь условия по теме {last_topic}."
+        )
+        return recommendation, caution
+
+    if period == "month":
+        challenging = next(
+            (event for event in reversed(events)
+             if event.get("title", "").rsplit(":", 1)[-1].strip().lower()
+             in ("квадрат", "оппозиция")),
+            last,
+        )
+        challenge_topic, _ = details(challenging)
+        challenge_day = date.fromisoformat(challenging["date"][:10]).strftime("%d.%m")
+        challenge_topic = challenge_topic or last_topic
+        recommendation = (
+            f"{sign}, распредели силы на месяц: начни с темы {first_topic}, "
+            f"а к {last_day} подведи итог по теме {last_topic}."
+        )
+        caution = (
+            f"{sign}, не форсируй решения по теме {challenge_topic} "
+            f"около {challenge_day}: оставь время на проверку условий."
+        )
+        return recommendation, caution
+
+    return None, None
 
 def compose_forecast(
     sign: str,
@@ -387,7 +420,7 @@ def compose_forecast(
         overview = _monthly_overview(weekly_events, period="week")
     else:
         overview = compact_forecast_copy(event_summaries[0], 175, strict=True)
-    event_recommendation, event_caution = _event_guidance(selected[0], sign, period)
+    event_recommendation, event_caution = _event_guidance(selected, sign, period)
     recommendation = (
         selected[0].get("recommendation")
         or event_recommendation
