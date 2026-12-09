@@ -79,7 +79,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
             )[0]["interpretation"]
         self.assertEqual(len(set(copies.values())), 5)
         self.assertIn("договориться", copies["соединение"].lower())
-        self.assertIn("договориться", copies["секстиль"].lower())
+        self.assertIn("разговор", copies["секстиль"].lower())
         self.assertIn("ограничения", copies["квадрат"].lower())
         self.assertIn("проверенный подход", copies["трин"].lower())
         self.assertIn("разные интересы", copies["оппозиция"].lower())
