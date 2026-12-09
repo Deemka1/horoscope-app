@@ -191,11 +191,25 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         # several sampled transits cluster in one period. It shortens wording,
         # never truncates a sentence or changes an event's meaning.
         compact_labels = {
-            "соединение": "согласование планов",
-            "секстиль": "возможность договориться",
-            "квадрат": "необходимость пересмотреть планы",
-            "трин": "плавное продвижение",
-            "оппозиция": "разные интересы сторон",
+            "соединение": "согласуй планы",
+            "секстиль": "договорись о следующем шаге",
+            "квадрат": "пересмотри условия",
+            "трин": "закрепи результат",
+            "оппозиция": "сверь интересы сторон",
+        }
+        compact_topic_labels = {
+            "личных делах": "личные дела",
+            "деньгах": "деньги",
+            "общении": "общение",
+            "доме и семье": "дом и семья",
+            "творчестве": "творчество",
+            "работе и быту": "работа",
+            "отношениях и договорённостях": "отношения",
+            "общих деньгах и обязательствах": "общие деньги",
+            "поездках и обучении": "поездки",
+            "карьере": "карьера",
+            "друзьях и планах": "друзья и планы",
+            "отдыхе и завершении дел": "отдых",
         }
         compact_fragments = []
         for event, original in zip(events, fragments):
@@ -211,8 +225,9 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
             if topic and aspect in compact_labels and event["event_type"] in ("exact_aspect", "sampled_aspect_window"):
                 date_label = date.fromisoformat(event["date"][:10]).strftime("%d.%m")
                 approximate = "примерно " if event["event_type"] == "sampled_aspect_window" else ""
+                topic_label = compact_topic_labels.get(topic, "важные дела")
                 compact_fragments.append(
-                    f"{approximate}{date_label}: {compact_labels[aspect]}"
+                    f"{approximate}{date_label} {topic_label}: {compact_labels[aspect]}"
                 )
             else:
                 compact_fragments.append(original)
