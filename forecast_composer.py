@@ -135,18 +135,18 @@ def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month
         aspect = event["title"].rsplit(":", 1)[-1].strip().lower()
         topic = compact_topics.get(topic_positions[0][1]) if topic_positions else None
         action = aspect_actions.get(aspect)
-        if topic and action and event["event_type"] in ("exact_aspect", "sampled_aspect_window"):
+        if topic and action and event.get("event_type", "exact_aspect") in ("exact_aspect", "sampled_aspect_window"):
             phrase = f"{date_label} {aspect} {action} {topic}"
-            if event["event_type"] == "sampled_aspect_window":
+            if event.get("event_type", "exact_aspect") == "sampled_aspect_window":
                 phrase = f"ок. {phrase}"
-        elif event["event_type"] == "exact_ingress" and ":" in event["title"] and "→" in event["title"]:
+        elif event.get("event_type") == "exact_ingress" and ":" in event["title"] and "→" in event["title"]:
             planet, signs = event["title"].split(":", 1)
             destination = signs.split("→", 1)[1].strip()
             phrase = f"{date_label} {planet.strip()} входит в {destination}"
-        elif event["event_type"] == "exact_station":
+        elif event.get("event_type") == "exact_station":
             planet = event["title"].split(":", 1)[0].strip()
-            direction = "возвращается к прямому движению" if "прямому" in event["title"] else "начинает ретроградное движение"
-            phrase = f"{date_label} {planet} {direction}"
+            direction = "прямое движение" if "прямому" in event["title"] else "ретроградное движение"
+            phrase = f"{date_label} {planet}: {direction}"
         else:
             # Keep source planet/aspect labels when the interpretation does
             # not contain a recognized house topic; avoid verbose prose lists.
