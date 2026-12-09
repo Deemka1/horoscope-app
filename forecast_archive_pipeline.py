@@ -67,6 +67,21 @@ def validate_preview(preview: dict[str, Any]) -> list[dict[str, Any]]:
     keys = set()
     for item in forecasts:
         forecast = validate_forecast(item)
+        for field in ("overview", "recommendation", "caution"):
+            copy = forecast[field].strip()
+            if copy.endswith(("…", "...")):
+                raise ValueError(
+                    f"{forecast_key(forecast)}: {field} ends with an ellipsis; "
+                    "incomplete forecast copy is not publishable"
+                )
+            if not copy.endswith((".", "!", "?", "»", '"', "”", ")")):
+                raise ValueError(
+                    f"{forecast_key(forecast)}: {field} must end with completed sentence punctuation"
+                )
+        if len(forecast["overview"]) > 175:
+            raise ValueError(
+                f"{forecast_key(forecast)}: overview exceeds the 175-character production limit"
+            )
         sign, period = forecast["sign"], forecast["period"]
         pair = (sign, period)
         if pair not in expected or pair in actual:
