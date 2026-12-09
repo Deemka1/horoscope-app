@@ -90,6 +90,29 @@ class ForecastComposerTests(unittest.TestCase):
         self.assertIn("в этом месяце", recommendations[2])
         self.assertTrue(all(len(value) <= 145 for value in cautions))
 
+    def test_week_and_month_guidance_use_the_transit_sequence(self):
+        first = event("first", date="2027-01-03")
+        first["title"] = "Солнце — Луна: соединение"
+        first["interpretation"] = "Соединение затрагивает темы путешествий и мировоззрения."
+        first.pop("recommendation", None)
+        second = event("second", date="2027-01-24")
+        second["title"] = "Марс — Юпитер: квадрат"
+        second["interpretation"] = "Квадрат затрагивает темы денег и личных ресурсов."
+        second.pop("recommendation", None)
+
+        weekly = compose_forecast(
+            "Овен", "week", "2027-01-01", "2027-01-31", [first, second], FALLBACK
+        )
+        monthly = compose_forecast(
+            "Овен", "month", "2027-01-01", "2027-01-31", [first, second], FALLBACK
+        )
+        self.assertIn("путешествий и мировоззрения", weekly["recommendation"])
+        self.assertIn("денег и личных ресурсов", weekly["recommendation"])
+        self.assertIn("в этом месяце", monthly["recommendation"])
+        self.assertIn("денег и личных ресурсов", monthly["caution"])
+        self.assertLessEqual(len(weekly["caution"]), 145)
+        self.assertLessEqual(len(monthly["caution"]), 145)
+
     def test_custom_event_guidance_overrides_generated_guidance(self):
         item = event("custom", date="2027-01-12")
         item["title"] = "Луна — Марс: квадрат"
