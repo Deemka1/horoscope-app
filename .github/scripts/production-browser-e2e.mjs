@@ -69,7 +69,7 @@ await page.route('https://astro-calc.fit-for.workers.dev/forecast', async route 
       snapshots: [{ moment: now.toISOString(), activeAspects: 2, moonSign: 'Весы' }],
       narrative: {
         headline: 'Меркурий задаёт главный акцент периода',
-        overview: 'На день выделяются 2 аспектные связи. Главный акцент — Меркурий и ваша натальная Венера; дополнительные связи — Марс — Луна.',
+        overview: 'На день — 2 аспектные связи. Главная: Меркурий и ваша натальная Венера.',
         focus: 'Меркурий помогает прояснить разговоры и договорённости.',
         advice: 'Сформулируй важную мысль прямо и спокойно.'
       },
