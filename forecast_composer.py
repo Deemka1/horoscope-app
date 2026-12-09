@@ -271,7 +271,10 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
         return recommendation, caution
 
     if period == "week":
-        recommendation = f"На этой неделе начни с простого: {first_action}; ближе к {day_label(last)} перейди к следующему шагу — {last_action}."
+        if first_action == last_action:
+            recommendation = f"На этой неделе сосредоточься на одном: {first_action}."
+        else:
+            recommendation = f"На этой неделе начни с простого: {first_action}; ближе к {day_label(last)} перейди к следующему шагу — {last_action}."
         caution = f"{sign}, на этой неделе {last_caution}."
         return recommendation, caution
 
