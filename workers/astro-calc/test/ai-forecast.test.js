@@ -90,7 +90,16 @@ test("AI input preserves Russian transit phase labels from the calculator", () =
     ...forecast,
     events: [{ ...forecast.events[0], phase: "расходящийся" }]
   });
+  const stationary = buildAiForecastInput({
+    ...forecast,
+    events: [{ ...forecast.events[0], phase: "почти неподвижный" }]
+  });
   assert.equal(applying.events[0].phase, "сходящийся");
   assert.equal(exact.events[0].phase, "точный");
   assert.equal(separating.events[0].phase, "расходящийся");
+  assert.equal(stationary.events[0].phase, "почти неподвижный");
+  assert.throws(() => buildAiForecastInput({
+    ...forecast,
+    events: [{ ...forecast.events[0], phase: "invented" }]
+  }), /неизвестная фаза/);
 });
