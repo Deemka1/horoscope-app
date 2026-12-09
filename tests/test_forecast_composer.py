@@ -388,7 +388,7 @@ class ForecastComposerTests(unittest.TestCase):
                 "не принимай решения на эмоциях."
             )
         result = self.compose(events)
-        self.assertIn("примерно 03.01: разные интересы сторон", result["overview"])
+        self.assertIn("примерно 03.01 друзья и планы: сверь интересы сторон", result["overview"])
         self.assertIn("примерно 16.01", result["overview"])
         self.assertIn("примерно 28.01", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
