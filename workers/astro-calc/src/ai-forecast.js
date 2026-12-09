@@ -70,23 +70,47 @@ export function buildAiForecastInput(forecast) {
 }
 
 function parseModelResponse(result) {
-  // Workers AI JSON Mode returns { response: { ...schema fields... } }.
-  // Some model/binding versions return the same payload as a JSON string.
-  const structured = result?.response && typeof result.response === "object"
-    ? result.response
-    : result?.result && typeof result.result === "object"
-      ? result.result
-      : null;
-  if (structured && !Array.isArray(structured)) return structured;
+  // Workers AI bindings have returned several envelope shapes across models.
+  // Accept structured JSON and common text-generation wrappers without
+  // logging or exposing generated user-facing content.
+  const candidates = [
+    result,
+    result?.response,
+    result?.result,
+    result?.output,
+    result?.generated_text,
+    result?.output_text,
+    result?.text,
+    result?.content
+  ];
+  for (const candidate of candidates) {
+    if (candidate && typeof candidate === "object" && !Array.isArray(candidate) &&
+        ["forecast", "recommendation", "caution"].some((key) => key in candidate)) {
+      return candidate;
+    }
+    if (Array.isArray(candidate)) {
+      for (const item of candidate) {
+        if (item && typeof item === "object") {
+          const nested = item.generated_text ?? item.text ?? item.content ?? item.response;
+          if (typeof nested === "string") {
+            const start = nested.indexOf("{");
+            const end = nested.lastIndexOf("}");
+            if (start >= 0 && end > start) return JSON.parse(nested.slice(start, end + 1));
+          }
+        }
+      }
+    }
+    if (typeof candidate === "string") {
+      const start = candidate.indexOf("{");
+      const end = candidate.lastIndexOf("}");
+      if (start >= 0 && end > start) return JSON.parse(candidate.slice(start, end + 1));
+    }
+  }
 
-  const raw = typeof result === "string" ? result :
-    (typeof result?.response === "string" ? result.response :
-      (typeof result?.result === "string" ? result.result : ""));
-  if (!raw) throw new Error("Workers AI вернул пустой или неподдерживаемый формат ответа");
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("ИИ вернул ответ не в формате JSON");
-  return JSON.parse(raw.slice(start, end + 1));
+  const shape = result && typeof result === "object"
+    ? Object.entries(result).map(([key, value]) => key + ":" + (Array.isArray(value) ? "array" : typeof value)).join(",")
+    : typeof result;
+  throw new Error("Workers AI вернул неподдерживаемую структуру ответа (" + shape.slice(0, 240) + ")");
 }
 
 function validateAiCopy(copy, allowedPlanets) {
