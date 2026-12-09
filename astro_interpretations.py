@@ -151,7 +151,21 @@ def build_aspect_forecast_interpretation(
     except KeyError as exc:
         raise ValueError(f"Unsupported aspect interpretation input: {exc}") from exc
     topics = format_forecast_house_topics(house1_topic, house2_topic)
+    rendered = [
+        template.format(planets=planets, topics=topics)
+        for template in templates
+    ]
+    fitting = [copy for copy in rendered if len(copy) <= 145]
+    if not fitting:
+        concise = {
+            "соединение": "Соединение {planets} связывает темы {topics}.",
+            "секстиль": "Секстиль {planets} помогает в вопросах {topics}.",
+            "квадрат": "Квадрат {planets} осложняет вопросы {topics}.",
+            "трин": "Трин {planets} поддерживает дела по теме {topics}.",
+            "оппозиция": "Оппозиция {planets} выявляет расхождения по теме {topics}.",
+        }
+        fitting = [concise[aspect].format(planets=planets, topics=topics)]
     variant_key = variant_salt + planet1_key + planet2_key + aspect + house1_topic + house2_topic
-    base_variant = sum((index + 1) * ord(char) for index, char in enumerate(variant_key)) % len(templates)
-    variant = (base_variant + period_offsets[period]) % len(templates)
-    return templates[variant].format(planets=planets, topics=topics)
+    base_variant = sum((index + 1) * ord(char) for index, char in enumerate(variant_key)) % len(fitting)
+    variant = (base_variant + period_offsets[period]) % len(fitting)
+    return fitting[variant]
