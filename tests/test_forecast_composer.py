@@ -221,7 +221,7 @@ class ForecastComposerTests(unittest.TestCase):
             "семьи; проверь ожидания и возможности."
         )
         result = self.compose(events)
-        self.assertIn("03.01 соединение акцентирует сферу путешествий", result["overview"])
+        self.assertIn("03.01 соединение усилит тему путешествий", result["overview"])
         self.assertIn("16.01 секстиль поддержит сферу партнёрства", result["overview"])
         self.assertIn("28.01 квадрат потребует гибкости в сфере дома и семьи", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
@@ -256,7 +256,7 @@ class ForecastComposerTests(unittest.TestCase):
                     "interpretation": interpretation,
                     "title": "Луна — Меркурий: соединение",
                 }])
-                self.assertIn(f"соединение акцентирует сферу {topic}", summary)
+                self.assertIn(f"соединение усилит тему {topic}", summary)
                 self.assertNotIn("проверь", summary)
 
 
