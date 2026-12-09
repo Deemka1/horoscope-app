@@ -104,7 +104,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
         date_value = _iso_event_datetime(item["exact_at"])
         house_topic = item.get("house_topic") or "новые обстоятельства и направления"
         interpretation = (
-            f'Переход {item["planet"]} в {item["to_sign"]} выделяет тему '
+            f'{item["planet"]} меняет знак на {item["to_sign"]}, выделяя тему '
             f'«{house_topic}»; оценивай перемены по фактам.'
         )
         events.append({
