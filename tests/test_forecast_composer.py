@@ -260,5 +260,32 @@ class ForecastComposerTests(unittest.TestCase):
                 self.assertNotIn("проверь", summary)
 
 
+
+    def test_multi_event_copy_stays_compact_for_ingresses_and_stations(self):
+        events = [
+            event("ingress", date="2027-01-03", priority=20),
+            event("station", "exact_station", date="2027-01-16", priority=10),
+            event("aspect", date="2027-01-28", priority=8),
+        ]
+        events[0].update({
+            "event_type": "exact_ingress",
+            "title": "Юпитер: Близнецы → Рак",
+            "interpretation": "Юпитер меняет знак, выделяя новые обстоятельства и направления; оценивай перемены по фактам.",
+        })
+        events[1].update({
+            "title": "Меркурий переходит к прямому движению",
+            "interpretation": "Смена направления Меркурия обращает внимание на тему общения и обучения; оценивай перемены без спешки.",
+        })
+        events[2].update({
+            "title": "Солнце — Луна: соединение",
+            "interpretation": "Соединение Солнца и Луны усиливает новые обстоятельства и направления, поэтому стоит пересмотреть планы и ожидания.",
+        })
+        result = self.compose(events)
+        self.assertIn("03.01 Юпитер входит в Рак", result["overview"])
+        self.assertIn("16.01 Меркурий возвращается к прямому движению", result["overview"])
+        self.assertIn("28.01 Солнце — Луна: соединение", result["overview"])
+        self.assertLessEqual(len(result["overview"]), 175)
+        self.assertNotIn("оценивай перемены", result["overview"])
+
 if __name__ == "__main__":
     unittest.main()
