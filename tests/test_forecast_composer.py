@@ -58,7 +58,7 @@ class ForecastComposerTests(unittest.TestCase):
         result = self.compose([item])
         self.assertIn("теме денег и личных ресурсов", result["recommendation"])
         self.assertIn("раздели проблему", result["recommendation"])
-        self.assertIn("по теме денег и личных ресурсов", result["caution"])
+        self.assertIn("в теме денег и личных ресурсов", result["caution"])
         self.assertIn("квадрат усиливает напряжение", result["caution"])
         self.assertNotEqual(result["recommendation"], FALLBACK["recommendation"])
         self.assertNotEqual(result["caution"], FALLBACK["caution"])
