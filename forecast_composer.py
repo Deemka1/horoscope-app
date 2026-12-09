@@ -228,7 +228,16 @@ def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | N
 
     def details(event: dict) -> tuple[str | None, str]:
         interpretation = event.get("interpretation", "")
-        topic = next((value for value in known_topics if value in interpretation), None)
+        # Match the topic that appears first in the actual interpretation.
+        # Sorting only by phrase length can select the second house topic and
+        # make advice contradict the overview for the same transit.
+        topic_positions = [
+            (interpretation.find(value), value)
+            for value in known_topics
+            if interpretation.find(value) >= 0
+        ]
+        topic_positions.sort(key=lambda item: item[0])
+        topic = topic_positions[0][1] if topic_positions else None
         aspect = event.get("title", "").rsplit(":", 1)[-1].strip().lower()
         day = date.fromisoformat(event["date"][:10]).strftime("%d.%m")
         return topic, aspect if aspect else day
