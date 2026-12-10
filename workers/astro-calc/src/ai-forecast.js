@@ -17,7 +17,7 @@ function cleanText(value, field, maxLength = 500) {
   if (typeof value !== "string" || !value.trim()) {
     throw new TypeError(`Некорректное поле прогноза: ${field}`);
   }
-  const normalized = value.trim();
+  const normalized = value.normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/[’‘]/g, "'").replace(/\s+/gu, " ").trim();
   if (normalized.length > maxLength) throw new RangeError(field + " exceeds " + maxLength + " characters");
   return normalized;
 }
