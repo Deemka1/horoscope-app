@@ -296,6 +296,8 @@ export async function interpretForecastWithAI(forecast, ai) {
       };
     } catch (error) {
       lastError = error;
+      // Keep model fallback observable without logging prompts or generated user copy.
+      console.warn("[Astro AI] Model fallback:", model, error?.message || String(error));
     }
   }
   throw new Error("Все модели Workers AI недоступны: " + (lastError?.message || "unknown error"));
