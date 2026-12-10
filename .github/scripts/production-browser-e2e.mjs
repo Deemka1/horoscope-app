@@ -331,7 +331,7 @@ try {
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#dailyHomeSpheresBtn').click();
   await page.locator('#screen-spheres.active').waitFor();
-  await page.locator('#sphereLoadBtn').click();
+  // Opening the Spheres subview starts its calculation automatically; wait for that request instead of clicking the disabled loading button.
   await page.locator('#lifeSpheresContent .sphere-summary').waitFor({ timeout: 45000 });
   await page.locator('#lifeSpheresContent .sphere-results-heading, #lifeSpheresContent .sphere-empty').waitFor();
   if (await page.locator('#lifeSpheresContent [data-sphere][aria-pressed="true"]').count() !== 1) {
