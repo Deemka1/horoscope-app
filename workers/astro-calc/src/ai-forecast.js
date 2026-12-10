@@ -123,11 +123,14 @@ function parseModelResponse(result) {
   throw new Error("Workers AI вернул неподдерживаемую структуру ответа (" + shape.slice(0, 240) + ")");
 }
 
-function validateAiCopy(copy, allowedPlanets) {
+function validateAiCopy(copy, allowedPlanets, dateLabel = null) {
   if (!copy || typeof copy !== "object") throw new Error("ИИ вернул некорректную структуру");
   const result = {};
   for (const [field, limit] of [["forecast", 420], ["recommendation", 220]]) {
     result[field] = cleanText(copy[field], field, limit);
+    if (dateLabel) {
+      result[field] = result[field].replace(/в ближайшее время/giu, dateLabel);
+    }
     if (result[field].length < 12) throw new Error(`ИИ вернул слишком короткое поле: ${field}`);
   }
   if (copy.caution == null || copy.caution === "") {
@@ -249,7 +252,7 @@ export async function interpretForecastWithAI(forecast, ai) {
           (error) => { clearTimeout(timeout); reject(error); }
         );
       });
-      const copy = validateAiCopy(parseModelResponse(response), allowedPlanets);
+      const copy = validateAiCopy(parseModelResponse(response), allowedPlanets, input.events[0]?.dateLabel);
       // Keep the exact calculated date visible even if the language model omits it.
       const closestAt = input.events[0]?.closestAt;
       const closestDate = closestAt ? new Date(closestAt) : null;
