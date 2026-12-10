@@ -78,7 +78,8 @@ try {
     signPickerLabel: document.querySelector('#signPickerSummaryLabel')?.textContent?.trim()
   }));
   if (!firstVisitState.firstVisit || !firstVisitState.pickerOpen ||
-      firstVisitState.redundantHeadingVisible || !firstVisitState.signChoicesVisible) {
+      firstVisitState.redundantHeadingVisible || !firstVisitState.signChoicesVisible ||
+      firstVisitState.signPickerLabel !== 'Солнечный знак') {
     throw new Error('First-time visitors should see the zodiac choices immediately without a redundant accordion heading: ' + JSON.stringify(firstVisitState));
   }
   console.log('BROWSER_FIRST_VISIT_SIGN_ENTRY_OK');
@@ -144,6 +145,16 @@ try {
     await page.locator('#screen-' + screen + '.active').waitFor();
     await page.waitForTimeout(200);
     await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
+    if (screen === 'dictionary') {
+      await page.locator('#termSearch').fill('Асцендент');
+      const matches = await page.locator('#termList .term-card:not([hidden])').count();
+      if (matches !== 1) throw new Error('Dictionary search should return only the Ascendant term');
+      await page.locator('[data-tab="method"]').click();
+      await page.locator('#panel-method:not([hidden])').waitFor();
+      await page.locator('[data-tab="disclaimer"]').click();
+      await page.locator('#panel-disclaimer:not([hidden])').waitFor();
+      await page.locator('[data-tab="terms"]').click();
+    }
   }
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('.figma-home-profile').click();
