@@ -145,3 +145,18 @@ test("AI prompt passes a curated risk and allows no caution when no risk exists"
   assert.match(payload.messages[1].content, /"risk":null/);
   assert.match(payload.messages[0].content, /caution как null/);
 });
+
+
+test("AI caution is copied only from the reviewed event risk, never invented by the model", async () => {
+  const ai = {
+    async run() {
+      return { response: {
+        forecast: "Разговоры и договорённости могут стать заметной темой этого периода.",
+        recommendation: "Сформулируй свою позицию до начала разговора.",
+        caution: "Не доверяй никому и жди обмана."
+      }};
+    }
+  };
+  const result = await interpretForecastWithAI(forecast, ai);
+  assert.equal(result.caution, "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности или согласию вместо честного обозначения своей позиции.");
+});
