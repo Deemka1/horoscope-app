@@ -145,3 +145,29 @@ All work below remains on `feat/independent-natal-engine`. No production deploym
 4. Run exactly one protected staging smoke request first. Inspect `modelAttempts`. If Qwen still fails, use the new nested `choice0/message/contentType` diagnostics to implement the exact observed response shape.
 5. Only after Qwen is accepted in the smoke test, run the ten-scenario batch once. Avoid overlapping batch workflows.
 6. Keep production untouched and never weaken editorial limits to bypass failures.
+
+
+## Update — 2026-12-10: quota protection and offline verification
+
+### Changes committed after the previous handoff
+- `b465b12091899e6b007c1ba977c5cd40a8b3554d` — stop model fallback immediately when Cloudflare reports daily Workers AI quota exhaustion (including error 4006 / daily allocation wording).
+- `52fe67f6b99b8732a64d04a964d4defa7efdcce2` — unit test proves quota exhaustion stops after the first Qwen attempt; it does not call Llama fallbacks.
+- `1149980b945263c381eab2eac98c169223c17bb4` — editorial batch is manual-only, requires explicit `confirm_live_ai=true`, shares a concurrency group with smoke, and makes one HTTP request per scenario (no five-attempt retry loop).
+- `954ac48b19ec9ba693057c956976c75944f566eb` — live AI smoke is manual-only, requires explicit `confirm_live_ai=true`, and shares the same concurrency group as editorial batch.
+
+### Verified offline / non-AI checks
+GitHub Actions run `48563244992` completed successfully on commit `52fe67f6b99b8732a64d04a964d4defa7efdcce2`:
+- npm install and production dependency audit passed.
+- Full `npm test` passed, including the 540-combination Mercury editorial dictionary test and the new quota-stop test.
+- Cloudflare Worker dry-run bundle passed; no deployment was performed.
+- Staging and production non-AI smoke tests passed.
+
+### Important one-time transition caveat
+The source-code commit `b465b120...` was pushed before the live-AI workflow triggers had been removed. That push started one old editorial batch run (`48563222574`) and one old smoke run (`48563222608`). The smoke run subsequently failed on exhausted quota. At the last status check, the old editorial batch was still in progress. These were already-started runs and could not be cancelled through the available GitHub connection. Do not start another live-AI run while checking their final status.
+
+### Current policy
+- Do not call the live AI endpoint until the free allocation resets.
+- No production deploys.
+- No additional branches.
+- Future AI smoke/batch runs require an explicit manual confirmation input and are serialized by the shared `astro-ai-staging-live` concurrency group.
+- Editorial batch makes at most one HTTP request per scenario. The Worker stops model fallback immediately on quota exhaustion.
