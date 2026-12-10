@@ -83,6 +83,14 @@ try {
     throw new Error('First-time visitors should see the zodiac choices immediately without a redundant accordion heading: ' + JSON.stringify(firstVisitState));
   }
   console.log('BROWSER_FIRST_VISIT_SIGN_ENTRY_OK');
+  const homeVisualContract = await page.locator('.natal-entry-card').evaluate(node => ({
+    decorativeGlyph: getComputedStyle(node, '::after').content,
+    decorativeDisplay: getComputedStyle(node, '::after').display,
+    heroArtPresent: Boolean(document.querySelector('.figma-home-art'))
+  }));
+  if (homeVisualContract.decorativeGlyph !== 'none' || homeVisualContract.decorativeDisplay !== 'none' || homeVisualContract.heroArtPresent) {
+    throw new Error('Home must keep the restrained, non-decorative visual direction: ' + JSON.stringify(homeVisualContract));
+  }
 
   const pwaStatus = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
@@ -93,7 +101,7 @@ try {
     const offlineUrl = new URL("./offline.html", location.href).href;
     return {
       deployed: true,
-      manifestOk: manifest.name === "ASTRO — твой личный космос" && manifest.display === "standalone",
+      manifestOk: manifest.name === "ASTRO — астрология на основе расчётов" && manifest.display === "standalone",
       scope: registration.scope,
       active: Boolean(registration.active),
       hasOfflinePage: await caches.keys().then(async keys => { for (const key of keys.filter(name => name.startsWith("astro-shell-"))) { const cached = await caches.open(key).then(cache => cache.match(offlineUrl)); if (cached) return true; } return false; })
