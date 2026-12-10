@@ -354,6 +354,14 @@ export async function interpretForecastWithAI(forecast, ai) {
       lastError = error;
       const reason = error?.message || String(error);
       modelAttempts.push({ model, status: "rejected", reason });
+      // Cloudflare daily quota is shared across models. Trying fallback models
+      // after a quota response only burns more requests and cannot recover today.
+      const quotaExhausted = /(?:4006|daily free allocation|used up your daily|quota (?:is )?exhausted|neurons? allocation)/iu
+        .test(reason);
+      if (quotaExhausted) {
+        console.warn("[Astro AI] Daily Workers AI quota exhausted; stopping model fallback.");
+        break;
+      }
       // Keep model fallback observable without logging prompts or generated user copy.
       console.warn("[Astro AI] Model fallback:", model, reason);
     }
