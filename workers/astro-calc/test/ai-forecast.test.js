@@ -48,7 +48,7 @@ test("AI forecast retries when Russian copy contains English fragments", async (
 
   const result = await interpretForecastWithAI(forecast, ai);
   assert.equal(calls.length, 2);
-  assert.equal(result.forecast.startsWith("Разговоры"), true);
+  assert.equal(result.forecast.startsWith("10 декабря 2026 г.: Разговоры"), true);
   assert.equal(result.model, "@cf/meta/llama-3.1-8b-instruct-fast");
   assert.match(calls[0].payload.messages[0].content, /исключительно на грамотном естественном русском языке/);
   assert.match(calls[0].payload.messages[0].content, /Не переходи на вежливое или множественное «вы»/);
