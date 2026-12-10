@@ -167,3 +167,8 @@ button { touch-action:manipulation; }
   content:none !important;
   display:none !important;
 }
+
+.tab-icon { display:grid; place-items:center; width:20px; height:20px; font-size:1rem; }
+.tab-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; }
+.tab-item.active .tab-icon svg { stroke-width:1.8; }
+@media (max-width:380px) { .tab-icon { width:18px; height:18px; } .tab-icon svg { width:18px; height:18px; } }
