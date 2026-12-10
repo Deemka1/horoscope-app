@@ -63,7 +63,20 @@ def _aspect_interpretation(event, period="day"):
         second_topic,
         period=period,
     )
-    return compact_forecast_copy(interpretation, 145)
+    try:
+        # Keep enough room for the exact date or weekly/monthly position that
+        # the composer adds later. Never turn a sentence into an ellipsis.
+        return compact_forecast_copy(interpretation, 145, strict=True)
+    except ValueError:
+        # Long combinations of two house topics can exceed the compact field.
+        # Fall back to a complete, factual sentence that retains the first
+        # activated house; both houses remain available in the event timeline.
+        concise = (
+            f'Аспект {event["aspect"]} между {event["planet1"]} и '
+            f'{event["planet2"]} выделяет тему «{first_topic}»; '
+            "проверь детали перед решением."
+        )
+        return compact_forecast_copy(concise, 145, strict=True)
 
 
 def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"):
