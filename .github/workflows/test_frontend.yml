@@ -179,7 +179,10 @@ jobs:
           assert 'dailyHomeOpenForecastBtn' in js, "Today screen must provide a clear path to the full personal forecast"
           assert 'РИТМ ДНЯ' in js and 'НЕБО СЕЙЧАС' in js, "Today screen must retain its rhythm and current-sky previews"
           assert 'id="screen-transits"' in html, "Dedicated transits screen must exist"
-          assert 'data-screen="transits"' in html, "Transits must be reachable from the bottom navigation"
+          assert 'data-screen="transits"' not in html, "Transits must remain a Today subview, not a fifth bottom-navigation item"
+          assert 'data-screen="horoscope"' in html and 'data-screen="ascendant"' in html and 'data-screen="compatibility"' in html and 'data-screen="dictionary"' in html, "The four agreed primary navigation items must be present"
+          assert 'class="figma-home-profile"' in html, "Profile must be reachable from the Today header"
+          assert 'id="dailyHomeSpheresBtn"' in js and 'id="dailyHomeOpenTransitsBtn"' in js, "Spheres and transits must be reachable from Today"
           assert 'data-transit-period="day"' in html and 'data-transit-period="week"' in html and 'data-transit-period="month"' in html, "Transits must offer day, week, and month periods"
           assert 'dailyHomeOpenTransitsBtn' in js, "The home current-sky link must open the transits screen"
           assert 'function openTransitsScreen()' in js, "Transits screen must load saved natal charts"
@@ -573,7 +576,11 @@ jobs:
           grep -Fq "allowedAspects.includes(aspect.aspect)" app.js
 
           grep -q 'id="screen-spheres"' index.html
-          grep -q 'data-screen="spheres"' index.html
+          ! grep -q 'data-screen="spheres"' index.html
+          grep -q 'id="dailyHomeSpheresBtn"' app.js
+          grep -q 'id="dailyHomeOpenTransitsBtn"' app.js
+          grep -q 'data-screen="compatibility"' index.html
+          grep -q 'data-screen="dictionary"' index.html
           grep -q "const LIFE_SPHERES" app.js
           grep -q "function calculateLifeSpheres()" app.js
           grep -q "lifeSpheresContent" app.js
