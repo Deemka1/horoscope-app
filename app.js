@@ -2057,9 +2057,15 @@ function renderPersonalForecast(data) {
     const activeDays = snapshots.map(sample => sample && Number(sample.activeAspects) > 0
         ? '<span class="forecast-sample-chip">' + escapeHtml(formatDate(sample.moment)) +
           ': ' + escapeHtml(Number(sample.activeAspects)) + '</span>' : '').filter(Boolean).join('');
-    const overview = narrative.overview ? '<p>' + escapeHtml(narrative.overview) + '</p>' : '';
-    const focus = narrative.focus ? '<p class="personal-forecast-focus">' + escapeHtml(narrative.focus) + '</p>' : '';
-    const advice = narrative.advice ? '<p class="personal-forecast-advice"><strong>Практический ориентир:</strong> ' + escapeHtml(narrative.advice) + '</p>' : '';
+    const overview = narrative.overview
+        ? '<div class="personal-forecast-reading-block personal-forecast-overview"><span class="personal-forecast-reading-label">ОБЩАЯ КАРТИНА</span><p>' + escapeHtml(narrative.overview) + '</p></div>'
+        : '';
+    const focus = narrative.focus
+        ? '<div class="personal-forecast-reading-block personal-forecast-focus"><span class="personal-forecast-reading-label">ГЛАВНЫЙ ФОКУС</span><p>' + escapeHtml(narrative.focus) + '</p></div>'
+        : '';
+    const advice = narrative.advice
+        ? '<div class="personal-forecast-reading-block personal-forecast-advice"><span class="personal-forecast-reading-label">ПРАКТИЧЕСКИЙ ОРИЕНТИР</span><p>' + escapeHtml(narrative.advice) + '</p></div>'
+        : '';
     const primaryEvents = events.slice(0, 2);
     const additionalEvents = events.slice(2);
     const timeline = events.length

@@ -2151,3 +2151,39 @@ body {
  #screen-ascendant .personal-forecast-stats > span { flex-basis:100px; }
  #screen-ascendant .natal-core-placement { min-height:88px; }
 }
+
+
+/* Personal forecast: separate the reading into clear, scannable layers */
+#screen-ascendant .personal-forecast-reading-block {
+  max-width:38rem;
+  margin:13px 0 0;
+}
+#screen-ascendant .personal-forecast-reading-label {
+  display:block;
+  margin:0 0 6px;
+  color:var(--gold);
+  font-size:.58rem;
+  font-weight:600;
+  letter-spacing:.14em;
+}
+#screen-ascendant .personal-forecast-reading-block p {
+  margin:0;
+  color:#d5cfdb;
+  font-size:.88rem;
+  line-height:1.72;
+}
+#screen-ascendant .personal-forecast-reading-block.personal-forecast-focus {
+  padding:13px 15px;
+  border-left:2px solid var(--gold);
+  border-radius:0 11px 11px 0;
+  background:rgba(217,189,131,.065);
+}
+#screen-ascendant .personal-forecast-reading-block.personal-forecast-advice {
+  padding:13px 15px;
+  border-left:2px solid var(--accent);
+  border-radius:0 11px 11px 0;
+  background:rgba(201,185,238,.065);
+}
+#screen-ascendant .personal-forecast-reading-block.personal-forecast-advice .personal-forecast-reading-label {
+  color:var(--accent);
+}
