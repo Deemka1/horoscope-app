@@ -1,0 +1,67 @@
+name: Deploy Astro Staging Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feat/independent-natal-engine"
+    paths:
+      - "workers/astro-calc/**"
+      - ".github/workflows/deploy-astro-staging.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/astro-calc
+    steps:
+      - name: Checkout staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/independent-natal-engine
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Deploy ONLY the default staging environment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN."
+            exit 1
+          fi
+          # No --env production: wrangler.toml default name is astro-calc-staging.
+          npx --yes wrangler@latest deploy
+
+      - name: Verify staging Worker responds
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            status=$(curl --silent --show-error --max-time 15 --output /tmp/staging-health.json --write-out "%{http_code}" https://astro-calc-staging.fit-for.workers.dev/health || true)
+            if [ "$status" = "200" ]; then
+              echo "Staging Worker health check passed."
+              cat /tmp/staging-health.json
+              exit 0
+            fi
+            echo "Waiting for staging Worker (attempt $attempt/12; HTTP ${status:-unknown})."
+            sleep 5
+          done
+          echo "::error::Staging Worker health check did not return HTTP 200."
+          exit 1
