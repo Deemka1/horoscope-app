@@ -158,5 +158,5 @@ test("AI caution is copied only from the reviewed event risk, never invented by 
     }
   };
   const result = await interpretForecastWithAI(forecast, ai);
-  assert.equal(result.caution, "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности или согласию вместо честного обозначения своей позиции.");
+  assert.equal(result.caution, "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности.");
 });
