@@ -11,6 +11,9 @@ ALLOWED_ORIGINS = "https://deemka1.github.io,http://localhost:8000,http://127.0.
 [env.production]
 name = "astro-calc"
 
+[env.production.ai]
+binding = "AI"
+
 [env.production.vars]
 ALLOWED_ORIGINS = "https://deemka1.github.io"
 
