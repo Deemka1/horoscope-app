@@ -74,7 +74,8 @@ try {
     firstVisit: document.querySelector('#generalForecastPanel')?.classList.contains('first-visit'),
     pickerOpen: document.querySelector('#signPickerPanel')?.open,
     redundantHeadingVisible: document.querySelector('#generalForecastPanel > .general-forecast-summary')?.checkVisibility(),
-    signChoicesVisible: Boolean(document.querySelector('#signPickerPanel .signs-grid')?.checkVisibility())
+    signChoicesVisible: Boolean(document.querySelector('#signPickerPanel .signs-grid')?.checkVisibility()),
+    signPickerLabel: document.querySelector('#signPickerSummaryLabel')?.textContent?.trim()
   }));
   if (!firstVisitState.firstVisit || !firstVisitState.pickerOpen ||
       firstVisitState.redundantHeadingVisible || !firstVisitState.signChoicesVisible) {
@@ -147,6 +148,7 @@ try {
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('.figma-home-profile').click();
   await page.locator('#screen-about.active').waitFor();
+  await page.waitForTimeout(400);
   await page.screenshot({ path: 'visual-review/05-profile.png', fullPage: true });
   console.log('BROWSER_FOUR_TAB_AND_PROFILE_VISUAL_REVIEW_CAPTURED');
 
@@ -364,6 +366,7 @@ try {
   // Return to Today after the life-sphere checks and capture the personal dashboard.
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
+  await page.waitForTimeout(400);
   await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
   // The earlier natal journey already generated a personal forecast; verify its saved history.
   await page.locator('.tab-item[data-screen="horoscope"]').click();
