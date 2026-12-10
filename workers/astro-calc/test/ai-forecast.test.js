@@ -134,7 +134,7 @@ test("AI prompt passes a curated risk and allows no caution when no risk exists"
     async run(_model, value) {
       payload = value;
       return { response: {
-        forecast: "10 декабря разговор о близких отношениях может пройти мягче и помочь найти общий язык.",
+        forecast: "Десятого декабря разговор о близких отношениях может пройти мягче и помочь найти общий язык.",
         recommendation: "Скажи прямо, чего ты ждёшь от этого разговора.",
         caution: null
       }};
