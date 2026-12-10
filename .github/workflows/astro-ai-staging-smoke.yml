@@ -44,7 +44,9 @@ jobs:
                 "priorityScore": 1.8,
                 "interpretation": {
                   "meaning": "Разговоры и договорённости становятся заметной темой.",
-                  "advice": "Сформулируй важную мысль прямо."
+                  "advice": "Сформулируй важную мысль прямо.",
+                  "opportunity": "Обсуждать отношения и договариваться может быть проще: слова, такт и взаимная симпатия становятся особенно значимыми.",
+                  "risk": "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности."
                 }
               }
             ]
@@ -82,8 +84,9 @@ jobs:
               throw new Error("Invalid or empty field: " + field);
             }
           }
-          if (result.caution !== null && (typeof result.caution !== "string" || result.caution.trim().length < 12)) {
-            throw new Error("Invalid caution field");
+          const expectedRisk = "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности.";
+          if (result.caution !== expectedRisk) {
+            throw new Error("Caution does not match the reviewed transit risk");
           }
           const allowed = [
             "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
