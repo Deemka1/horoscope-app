@@ -2115,3 +2115,39 @@ body {
 @media (min-width: 601px) {
   #screen-horoscope > .figma-home-art { max-height: 145px; }
 }
+
+/* 2026-12-10 — usability polish after the mobile review */
+#screen-horoscope .signs-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+#screen-horoscope .sign-card { min-height:56px; padding:8px 4px; border-radius:12px; }
+#screen-horoscope .sign-card .sign-name { font-size:.76rem; }
+#screen-horoscope .sign-picker-heading h2 { margin-bottom:4px; }
+#screen-horoscope .sign-picker-heading p { max-width:29rem; line-height:1.45; }
+#screen-ascendant .personal-forecast-hero { padding:22px 19px 19px; }
+#screen-ascendant .personal-forecast-hero > p:not(.personal-forecast-focus):not(.personal-forecast-advice) {
+ max-width:38rem; margin:0 0 13px; color:#d3d5dc; font-size:.91rem; line-height:1.78;
+}
+#screen-ascendant .personal-forecast-hero .personal-forecast-focus,
+#screen-ascendant .personal-forecast-hero .personal-forecast-advice {
+ max-width:38rem; margin:13px 0 0; padding:13px 15px; border-radius:0 11px 11px 0; font-size:.87rem; line-height:1.68;
+}
+#screen-ascendant .personal-forecast-hero .personal-forecast-advice { border-left:2px solid var(--accent); background:rgba(201,185,238,.065); }
+#screen-ascendant .personal-forecast-stats { display:flex; flex-wrap:wrap; gap:8px; margin-top:17px; }
+#screen-ascendant .personal-forecast-stats > span {
+ flex:1 1 120px; min-height:48px; padding:9px 11px; border:1px solid var(--border); border-radius:11px;
+ background:rgba(255,255,255,.025); color:var(--text-muted); font-size:.68rem; line-height:1.35;
+}
+#screen-ascendant .personal-forecast-stats strong { display:block; margin-bottom:2px; color:var(--gold); font:500 1.2rem/1 'Cormorant Garamond',Georgia,serif; }
+#screen-ascendant .natal-core-placement {
+ min-height:104px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+ border-color:rgba(199,169,120,.2); background:linear-gradient(155deg,rgba(199,169,120,.075),rgba(255,255,255,.025));
+}
+#screen-ascendant .natal-core-placement strong { font-size:1.2rem; }
+#screen-ascendant .natal-reading-intro { max-width:39rem; font-size:.88rem; line-height:1.72; }
+@media(max-width:380px) {
+ #screen-horoscope .signs-grid { gap:5px; }
+ #screen-horoscope .sign-card { min-height:52px; }
+ #screen-horoscope .sign-card .sign-name { font-size:.69rem; }
+ #screen-ascendant .personal-forecast-hero { padding:19px 14px 16px; }
+ #screen-ascendant .personal-forecast-stats > span { flex-basis:100px; }
+ #screen-ascendant .natal-core-placement { min-height:88px; }
+}
