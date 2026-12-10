@@ -244,7 +244,16 @@ export async function interpretForecastWithAI(forecast, ai) {
       });
       const copy = validateAiCopy(parseModelResponse(response), allowedPlanets);
       // Keep the exact calculated date visible even if the language model omits it.
-      const eventDate = input.events[0]?.dateLabel;
+      const closestAt = input.events[0]?.closestAt;
+      const closestDate = closestAt ? new Date(closestAt) : null;
+      const eventDate = closestDate && !Number.isNaN(closestDate.getTime())
+        ? new Intl.DateTimeFormat("ru-RU", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC"
+          }).format(closestDate)
+        : null;
       const datedForecast = eventDate && !copy.forecast.toLocaleLowerCase("ru").includes(eventDate.toLocaleLowerCase("ru"))
         ? eventDate + ": " + copy.forecast
         : copy.forecast;
