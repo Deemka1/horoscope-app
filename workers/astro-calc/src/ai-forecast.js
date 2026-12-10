@@ -8,6 +8,7 @@ export const AI_FORECAST_MODELS = [
   "@cf/meta/llama-3.1-8b-instruct-fast"
 ];
 export const AI_FORECAST_TIMEOUT_MS = 45000;
+export const AI_GENERATOR_SAFETY_REVISION = "2026-12-10-qwen-parser-quota-guard-v1";
 
 const PLANETS = [
   "Солнце", "Луна", "Меркурий", "Венера", "Марс",
