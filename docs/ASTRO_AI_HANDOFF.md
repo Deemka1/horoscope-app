@@ -205,4 +205,4 @@ Important boundaries:
 - The current `workers/astro-calc/src/ai-forecast.js` is the personal transit interpretation path; it is not the public 12-sign batch generator.
 - No live Workers AI requests while free daily quota is exhausted.
 - Continue on `feat/independent-natal-engine`; do not create branches or deploy production.
-- Next implementation work: inspect and document the exact Python-produced input schema for each of day/week/month/year; build a separate offline-tested adapter and candidate-output pipeline that cannot overwrite approved content. Only then connect the batch runner to Workers AI after quota recovery.
+- Python output schema has now been inspected and recorded in `docs/AI_PUBLIC_HOROSCOPE_BATCH.md`: seven period keys (`today`, `tomorrow`, `this_week`, `next_week`, `this_month`, `next_month`, `this_year`) and the current editorial fields (`focus`, `do`, `avoid`). Next implementation work: build a separate offline-tested adapter and candidate-output pipeline that preserves all calculated facts and cannot overwrite approved content. Only then connect the batch runner to Workers AI after quota recovery.
