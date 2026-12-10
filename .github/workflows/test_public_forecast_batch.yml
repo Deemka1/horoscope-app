@@ -1,0 +1,31 @@
+name: Public Horoscope Batch Offline Checks
+
+on:
+  pull_request:
+    paths:
+      - "tools/public_forecast_batch.py"
+      - "tests/test_public_forecast_batch.py"
+      - ".github/workflows/test_public_forecast_batch.yml"
+  push:
+    branches:
+      - feat/independent-natal-engine
+    paths:
+      - "tools/public_forecast_batch.py"
+      - "tests/test_public_forecast_batch.py"
+      - ".github/workflows/test_public_forecast_batch.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline batch pipeline tests
+        run: |
+          PYTHONPATH=tools python -m unittest discover -s tests -p "test_public_forecast_batch.py" -v
