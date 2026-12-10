@@ -686,7 +686,8 @@ function bindDailyHomeActions(data) {
     if (spheresButton) spheresButton.addEventListener('click', () => {
         currentLifePeriod = 'day';
         lifeSpheresData = null;
-        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'spheres'));
+        // Spheres are a Today subview; keep the four-item primary navigation intact.
+        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'horoscope'));
         document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-spheres'));
         renderLifeSpheres();
         calculateLifeSpheres();
@@ -697,7 +698,12 @@ function bindDailyHomeActions(data) {
     if (historyButton) historyButton.addEventListener('click', openSavedForecastHistory);
     const transitsButton = document.getElementById('dailyHomeOpenTransitsBtn');
     if (transitsButton) transitsButton.addEventListener('click', () => {
-        document.querySelector('.tab-item[data-screen="transits"]')?.click();
+        // Transits are opened from Today without adding a fifth bottom-nav item.
+        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'horoscope'));
+        document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-transits'));
+        openTransitsScreen();
+        const content = document.querySelector('.content');
+        if (content) content.scrollTop = 0;
     });
 }
 
