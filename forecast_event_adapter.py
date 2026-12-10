@@ -7,7 +7,10 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
-from astro_interpretations import (\n    build_aspect_forecast_interpretation,\n    format_forecast_house_topics,\n)
+from astro_interpretations import (
+    build_aspect_forecast_interpretation,
+    format_forecast_house_topics,
+)
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
 PLANET_PRIORITY = {
