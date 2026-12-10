@@ -92,13 +92,19 @@ jobs:
             throw new Error("Forecast omitted the exact transit date");
           }
           const allowed = [
+            "@cf/qwen/qwen3.8-27b",
             "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
             "@cf/meta/llama-3.1-8b-instruct-fast"
           ];
           if (!allowed.includes(result.model)) throw new Error("Unexpected model identifier");
           if (result.sourceEventCount !== 1) throw new Error("Unexpected source event count");
+          if (!result.why.includes("партнёрства, договорённостей и взаимных ожиданий") ||
+              !result.why.includes("Венера проявляется через симпатию")) {
+            throw new Error("Why does not explain the house and natal planet");
+          }
           console.log("Live AI smoke test passed.");
           console.log("Model:", result.model);
+          console.log("Model attempts:", JSON.stringify(result.modelAttempts || []));
           console.log("Forecast:", result.forecast);
           console.log("Recommendation:", result.recommendation);
           console.log("Caution:", result.caution);
