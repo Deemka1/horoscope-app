@@ -245,7 +245,7 @@ export function buildWhyFromEvents(input) {
     if (!houseTheme || !planetQuality || !aspectTone) {
       throw new TypeError("Неизвестная комбинация дома, планеты или аспекта в обосновании");
     }
-    return "Событие затрагивает " + houseTheme + ". Натальная планета " +
+    return "Событие затрагивает сферу " + houseTheme + ". Натальная планета " +
       event.natalPlanet + " проявляется через " + planetQuality + ". " + aspectTone;
   }).join(" ");
 }
