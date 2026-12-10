@@ -201,16 +201,52 @@ const PLANET_INSTRUMENTAL = {
   "Плутон": "Плутоном"
 };
 
+const HOUSE_THEMES = {
+  1: "самопрезентации, личной инициативы и того, как ты заявляешь о себе",
+  2: "личных денег, ресурсов и ощущения устойчивости",
+  3: "повседневного общения, обучения и обмена информацией",
+  4: "дома, семьи и личного пространства",
+  5: "романтики, творчества и удовольствия",
+  6: "рабочих задач, привычек и повседневного порядка",
+  7: "партнёрства, договорённостей и взаимных ожиданий",
+  8: "общих финансов, обязательств и вопросов доверия",
+  9: "обучения, дальних поездок и расширения кругозора",
+  10: "карьеры, профессиональных целей и репутации",
+  11: "дружбы, командных проектов и планов на будущее",
+  12: "уединения, внутренней работы и процессов за кулисами"
+};
+
+const PLANET_QUALITIES = {
+  "Солнце": "потребность проявить себя и отстоять собственные ориентиры",
+  "Луна": "эмоциональная реакция и потребность в безопасности",
+  "Меркурий": "способ думать, задавать вопросы и обмениваться информацией",
+  "Венера": "симпатия, личные ценности и стремление к согласию",
+  "Марс": "инициатива, напор и умение обозначать границы",
+  "Юпитер": "стремление к росту, новым возможностям и широкому взгляду",
+  "Сатурн": "ответственность, ограничения и проверка договорённостей на прочность",
+  "Уран": "потребность в свободе, независимости и переменах",
+  "Нептун": "воображение, идеалы и чувствительность к подтексту",
+  "Плутон": "стремление докопаться до сути, влияние и контроль"
+};
+
+const ASPECT_TONES = {
+  "соединение": "Соединение сводит эти темы в одну точку и усиливает их влияние.",
+  "секстиль": "Секстиль открывает возможность сдвинуть ситуацию через инициативу.",
+  "квадрат": "Квадрат создаёт напряжение: противоречие потребует конкретного решения.",
+  "трин": "Трин облегчает взаимодействие и помогает использовать уже доступные ресурсы.",
+  "оппозиция": "Оппозиция сталкивает разные потребности — важно увидеть обе стороны ситуации."
+};
+
 export function buildWhyFromEvents(input) {
   return input.events.slice(0, 3).map((event) => {
-    const date = new Date(event.closestAt);
-    const dateLabel = Number.isNaN(date.getTime()) ? event.closestAt :
-      new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "UTC" }).format(date);
-    const natalPlanet = PLANET_INSTRUMENTAL[event.natalPlanet];
-    if (!natalPlanet) throw new TypeError("Неизвестная натальная планета в обосновании");
-    return event.transitPlanet + " образует аспект «" + event.aspect +
-      "» с натальной планетой — " + natalPlanet + " в " +
-      event.natalHouse + "-м доме.";
+    const houseTheme = HOUSE_THEMES[event.natalHouse];
+    const planetQuality = PLANET_QUALITIES[event.natalPlanet];
+    const aspectTone = ASPECT_TONES[event.aspect];
+    if (!houseTheme || !planetQuality || !aspectTone) {
+      throw new TypeError("Неизвестная комбинация дома, планеты или аспекта в обосновании");
+    }
+    return "Событие затрагивает " + houseTheme + ". Натальная планета " +
+      event.natalPlanet + " добавляет сюда " + planetQuality + ". " + aspectTone;
   }).join(" ");
 }
 
@@ -284,6 +320,10 @@ export async function interpretForecastWithAI(forecast, ai) {
       const datedForecast = eventDate && !copy.forecast.toLocaleLowerCase("ru").includes(eventDate.toLocaleLowerCase("ru"))
         ? eventDate + ": " + copy.forecast
         : copy.forecast;
+      const finalForecastWords = datedForecast.trim().split(/\\s+/u).filter(Boolean).length;
+      if (finalForecastWords > 22) {
+        throw new Error("Превышен лимит слов в итоговом прогнозе с датой: " + finalForecastWords + "/22");
+      }
       // Caution is editorial data, not a model invention: use only the reviewed risk from the event dictionary.
       const derivedCaution = input.events.find((event) => event.risk)?.risk ?? null;
       return {
