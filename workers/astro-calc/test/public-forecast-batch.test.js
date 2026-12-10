@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { generatePublicForecastCandidate, PUBLIC_FORECAST_AI_MODEL } from "../src/public-forecast-batch.js";
 
 const signs=["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"];
-const snapshot={schemaVersion:1,status:"ready_for_generation",period:"today",cadence:"daily",periodRange:"2026-12-11",source:{sha256:"fixture"},items:signs.map(sign=>({sign,facts:{date_ref:"2026-12-11",astro_fact:"Проверенный расчётный факт",planet_positions:[],solar_houses:[],major_aspects:[],transit_interpretations:[],period_timeline:null}}))};
+const snapshot={schemaVersion:1,status:"ready_for_generation",period:"today",cadence:"daily",periodRange:"2026-12-11",source:{sha256:"fixture"},items:signs.map(sign=>({sign,facts:{date_ref:"2026-12-11",sky_snapshot:{sun:{planet:"Солнце",sign:"Стрелец",retrograde:false},moon:{planet:"Луна",sign:"Весы",retrograde:false},mercury:{planet:"Меркурий",sign:"Стрелец",retrograde:true},venus:{planet:"Венера",sign:"Скорпион",retrograde:false},mars:{planet:"Марс",sign:"Лев",retrograde:false}},key_aspects:[],key_event:null}}))};
 const valid={focus:"Сегодня полезно спокойно распределить задачи, проверить договорённости и оставить время для вопросов, которые требуют внимания. Последовательные действия помогут увидеть практический результат и не распыляться на второстепенные дела.",do:"Составь короткий список приоритетов и начни с самого важного дела.",avoid:"Не соглашайся на новые обязательства, пока не оценишь свободное время."};
 
 test("public batch requires explicit live confirmation and never calls AI otherwise",async()=>{
@@ -21,7 +21,7 @@ test("public batch makes 12 sequential calls and returns review-only candidate",
  assert.equal(candidate.status,"needs_editorial_review");
  assert.equal(candidate.publication.approved,false);
  assert.equal(candidate.publication.published,false);
- assert.equal(candidate.items[0].copy.focus,valid.focus);
+ assert.equal(candidate.items[0].copy.focus,valid.focus);\n assert.ok(calls[0].payload.messages[1].content.includes("Компактные расчётные факты"));
 });
 
 test("public batch aborts on first provider error without retries",async()=>{
