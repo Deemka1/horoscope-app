@@ -109,3 +109,39 @@ Reject:
 4. Retrieve and show the exact model outputs verbatim for the user to review.
 5. Do not call the generator complete until all ten actual outputs are received and pass the agreed editorial checks.
 6. Do not ask the user to repeat or re-add credentials. If a new deployment is truly needed, first determine which existing workflow and credentials were used for the successful staging deploy; prefer the already-working deployment path.
+
+
+## Update — 2026-12-10, afternoon: Qwen integration and quota status
+
+All work below remains on `feat/independent-natal-engine`. No production deployment was made.
+
+### Changes committed
+- `b44cb75f7dd2db44184f2878c10399814ce9f118` — Qwen 3.8 27B added as first model; stricter copy limits and stop phrases.
+- `b56db25eeab2e37a5a7b4745d8d884a2fea952d3` — tests updated for model order and word limits.
+- `9527f126c6d04044f47877d5f2ebc1b31cd1fd0f` — model fallback warning diagnostics.
+- `abe53429bd1e147a21d73c5bde855cfb5e2ed38f`, `c8dfc6f6e31907178bbd4b95ca410ffa3dffe73f`, `423514b04592e23c76016858493db32396de9a5b`, `c84ecea2ed6e489d82df56e618bbaa5077071551`, `ede0031da3062fcee0ecfe90536a6047d0013a07`, `0d3ad36b61cdf85c694e8eac70fe432a66714124` — deterministic semantic rationale from house theme + natal planet quality + aspect tone; final forecast word count includes the injected exact date; rationale tests and grammar refinements.
+- `06ca2b45ac4f499223d2cd5e0598ac37f390b2a8` — print model attempts in editorial batch logs.
+- `70aec6e089a534480bffca98e24d28dab1ecf5e6` — target word-count ranges tightened to leave room under hard limits; all-model rejection reasons returned in protected preview errors.
+- `afe7bce9e659c310f5bb29537f397101901f3dea` — smoke test now checks Qwen as an allowed model and checks semantic rationale.
+- `4d80476f0e8a2ba29609e5e4c244953625551706` — initial support for OpenAI-compatible `choices[0].message.content` Qwen envelope; unit test added.
+- `e46996e9d9a4f70d9a73486bf022bcaa1f50d7b4` — broadened Qwen choices parsing and added nested shape diagnostics.
+- `9ff5d75aa100e1300b8d95e81bb637d442e54e6e` — staging smoke waits 60 seconds for the Cloudflare branch build before calling the endpoint.
+
+### Verified checks and actual findings
+- Worker tests passed on commit `e46996e9d9a4f70d9a73486bf022bcaa1f50d7b4` (run 48560954984).
+- The Qwen response envelope observed from Workers AI is OpenAI-compatible at the top level: keys include `id`, `object`, `created`, `model`, `choices`, `usage`, etc. The original parser rejected it as unsupported and silently fell back to Llama.
+- The parser now checks `choices[0].message.content`, `choices[0].delta.content`, `choices[0].content`, `choices[0].text`, and nested message content in array entries. A unit test verifies a standard `choices[0].message.content` JSON string is accepted as Qwen. The live deployed Worker has NOT yet been verified to contain this parser change; an earlier smoke request ran against a stale Worker version and still reported the old top-level shape error.
+- Semantic `why` is no longer the same generic sentence for every event. It combines the house theme, natal planet quality, and aspect tone. Example for Mercury conjunct Venus in the 7th: partnership/agreements theme + Venus values/affection + conjunction intensification.
+- The 10-sample run before the parser fix still used Llama 3.1 8B for all ten samples. Its copy remained inconsistent; some outputs were generic or awkward. The deterministic rationale was materially improved.
+- A smoke test initially failed because recommendations exceeded 18 words (19/18). Prompt target ranges were tightened (forecast 14–18, recommendation 10–14, caution 7–11) while retaining hard maxima (22/18/14). A later staging smoke passed on Llama 8B with this change.
+- The latest staging smoke attempt then failed with Cloudflare error 4006: the free daily allocation of 10,000 neurons had been exhausted. This occurred after repeated overlapping staging batches/smoke requests during debugging. Do NOT upgrade, enable paid usage, or spend money. Do NOT run further live AI requests until the free allocation resets or the user explicitly authorizes a paid alternative.
+- Because of the quota exhaustion, Qwen parsing changes have not been confirmed against a fresh live staging response. Do not claim Qwen is working yet.
+- Some concurrent old editorial batch jobs were still running at the last check; inspect their statuses/logs before starting any new runs.
+
+### Next safe steps
+1. Continue only on `feat/independent-natal-engine`.
+2. Wait for Cloudflare's free daily Workers AI allocation to reset; no more live AI calls until then.
+3. Before the next live call, verify the staging Worker is running the latest commit (not just that the endpoint returns HTTP 200). The 60-second wait alone did not guarantee freshness during the overlapping build queue.
+4. Run exactly one protected staging smoke request first. Inspect `modelAttempts`. If Qwen still fails, use the new nested `choice0/message/contentType` diagnostics to implement the exact observed response shape.
+5. Only after Qwen is accepted in the smoke test, run the ten-scenario batch once. Avoid overlapping batch workflows.
+6. Keep production untouched and never weaken editorial limits to bypass failures.
