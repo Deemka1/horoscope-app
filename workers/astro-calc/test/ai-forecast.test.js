@@ -160,3 +160,18 @@ test("AI caution is copied only from the reviewed event risk, never invented by 
   const result = await interpretForecastWithAI(forecast, ai);
   assert.equal(result.caution, "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности.");
 });
+
+
+test("AI forecast always includes the exact calculated event date", async () => {
+  const ai = {
+    async run() {
+      return { response: {
+        forecast: "Разговор о совместных планах может пройти мягче обычного.",
+        recommendation: "Обозначь свою позицию спокойно и ясно.",
+        caution: null
+      }};
+    }
+  };
+  const result = await interpretForecastWithAI(forecast, ai);
+  assert.match(result.forecast, /10 декабря 2026 г\./);
+});
