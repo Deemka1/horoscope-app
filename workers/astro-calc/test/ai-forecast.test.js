@@ -135,7 +135,7 @@ test("deterministic why text uses grammatically correct Russian planet cases", (
     }]
   });
   assert.match(result, /партнёрства, договорённостей и взаимных ожиданий/);
-  assert.match(result, /Венера добавляет сюда симпатия, личные ценности и стремление к согласию/);
+  assert.match(result, /Венера проявляется через симпатию, личные ценности и стремление к согласию/);
   assert.match(result, /Соединение сводит эти темы в одну точку/);
   assert.doesNotMatch(result, /расчётное окно|10 декабря/);
 });
@@ -204,6 +204,6 @@ test("why rationale combines house theme, natal planet character and aspect tone
     }]
   });
   assert.match(result, /повседневного общения, обучения и обмена информацией/);
-  assert.match(result, /Марс добавляет сюда инициатива, напор и умение обозначать границы/);
+  assert.match(result, /Марс проявляется через инициативу, напор и умение обозначать границы/);
   assert.match(result, /Квадрат создаёт напряжение/);
 });
