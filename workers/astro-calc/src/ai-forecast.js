@@ -143,7 +143,7 @@ function validateAiCopy(copy, allowedPlanets, dateLabel = null) {
     if (result[field] == null) continue;
     // Strict allowlist: Russian Cyrillic letters, whitespace and editorial punctuation only.
     // This blocks Latin fragments, CJK ideographs, other scripts, emoji and invisible controls.
-    const russianCopyAllowlist = /^[А-Яа-яЁё\\p{White_Space}\\p{Punctuation}]+$/u;
+    const russianCopyAllowlist = /^[А-Яа-яЁё\p{White_Space}\p{Punctuation}]+$/u;
     if (!russianCopyAllowlist.test(result[field])) {
       throw new Error(`ИИ использовал символы вне русского белого списка в поле: ${field}`);
     }
