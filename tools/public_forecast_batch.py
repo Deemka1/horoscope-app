@@ -96,7 +96,7 @@ def _validate_copy(sign: str, copy: dict[str, Any]) -> list[str]:
 
 
 def compact_facts(source_item: dict[str, Any]) -> dict[str, Any]:
-    """Select a bounded, deterministic set of already-calculated facts for the AI."""
+    """Select one sky snapshot, up to two ranked aspects and one timeline event."""
     positions = source_item.get("planet_positions")
     if not isinstance(positions, list):
         raise BatchError("planet_positions должен быть массивом")
