@@ -145,7 +145,8 @@ function validateAiCopy(copy, allowedPlanets, dateLabel = null) {
     // This blocks Latin fragments, CJK ideographs, other scripts, emoji and invisible controls.
     const russianCopyAllowlist = /^[А-Яа-яЁё\p{White_Space}\p{Punctuation}]+$/u;
     if (!russianCopyAllowlist.test(result[field])) {
-      const unexpected = [...result[field]].filter((char) => !/[А-Яа-яЁё\\p{White_Space}\\p{Punctuation}]/u.test(char)).map((char) => "U+" + char.codePointAt(0).toString(16).toUpperCase());\n      throw new Error(`ИИ использовал символы вне русского белого списка в поле: ${field} (${[...new Set(unexpected)].join(",")})`);
+      const unexpected = [...result[field]].filter((char) => !/[А-Яа-яЁё\\p{White_Space}\\p{Punctuation}]/u.test(char)).map((char) => "U+" + char.codePointAt(0).toString(16).toUpperCase());
+      throw new Error(`ИИ использовал символы вне русского белого списка в поле: ${field} (${[...new Set(unexpected)].join(",")})`);
     }
     const genericPhrases = [
       "всё будет хорошо", "прислушайся к себе", "будь осторожен",
