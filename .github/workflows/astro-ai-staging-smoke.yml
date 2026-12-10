@@ -53,6 +53,8 @@ jobs:
           }
           JSON
 
+          # Wait for the branch-connected Cloudflare build to publish the new Worker.
+          sleep 60
           status=""
           for attempt in $(seq 1 18); do
             status=$(curl --silent --show-error --max-time 75 \
