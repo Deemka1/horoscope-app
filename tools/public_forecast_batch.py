@@ -95,6 +95,70 @@ def _validate_copy(sign: str, copy: dict[str, Any]) -> list[str]:
     return errors
 
 
+def compact_facts(source_item: dict[str, Any]) -> dict[str, Any]:
+    """Select a bounded, deterministic set of already-calculated facts for the AI."""
+    positions = source_item.get("planet_positions")
+    if not isinstance(positions, list):
+        raise BatchError("planet_positions должен быть массивом")
+
+    # A single compact sky snapshot; never send raw longitudes or unrelated planets.
+    wanted = ("sun", "moon", "mercury", "venus", "mars")
+    by_key = {
+        item.get("key"): item for item in positions
+        if isinstance(item, dict) and item.get("key") in wanted
+    }
+    missing = [key for key in wanted if key not in by_key]
+    if missing:
+        raise BatchError("Нет расчётных положений планет: " + ", ".join(missing))
+    sky = {
+        key: {
+            "planet": by_key[key].get("name"),
+            "sign": by_key[key].get("sign"),
+            "retrograde": bool(by_key[key].get("retrograde", False)),
+        }
+        for key in wanted
+    }
+
+    # The source builder already ranks interpretations by relevance and orb.
+    interpretations = source_item.get("transit_interpretations")
+    if not isinstance(interpretations, list):
+        raise BatchError("transit_interpretations должен быть массивом")
+    key_aspects = []
+    for item in interpretations[:2]:
+        if isinstance(item, dict):
+            key_aspects.append({
+                "title": item.get("title"),
+                "aspect": item.get("aspect"),
+                "orb": item.get("orb"),
+                "houses": item.get("houses"),
+                "interpretation": item.get("interpretation"),
+            })
+
+    # One strongest timeline event, if the period has a timeline.
+    timeline = source_item.get("period_timeline")
+    key_event = None
+    if isinstance(timeline, dict):
+        for field in ("exact_aspect_events", "aspect_events", "exact_planet_ingresses", "planet_changes"):
+            events = timeline.get(field)
+            if isinstance(events, list) and events:
+                event = events[0]
+                if isinstance(event, dict):
+                    allowed = (
+                        "planet1", "planet2", "aspect", "exact_at", "closest_date",
+                        "closest_orb", "phase", "house1_topic", "house2_topic",
+                        "planet", "from_sign", "to_sign", "observed_on", "house_topic",
+                    )
+                    key_event = {key: event[key] for key in allowed if key in event}
+                    break
+
+    return {
+        "date_ref": source_item["date_ref"],
+        "sky_snapshot": sky,
+        "key_aspects": key_aspects,
+        "key_event": key_event,
+    }
+
+
 def prepare(source: Path, period: str, output: Path, force: bool = False) -> Path:
     if period not in PERIODS:
         raise BatchError(f"Неподдерживаемый период: {period}")
@@ -129,7 +193,7 @@ def prepare(source: Path, period: str, output: Path, force: bool = False) -> Pat
         items.append({
             "sign": sign,
             "period": period,
-            "facts": {field: source_item[field] for field in FACT_FIELDS},
+            "facts": compact_facts(source_item),
         })
 
     if len(period_dates) != 1:
