@@ -1,0 +1,36 @@
+name: Public Forecast Offline Validation
+
+on:
+  push:
+    branches:
+      - feat/independent-natal-engine
+    paths:
+      - "tools/public_forecast_batch.py"
+      - "tests/test_public_forecast_batch.py"
+      - "workers/astro-calc/src/public-forecast-batch.js"
+      - "workers/astro-calc/test/public-forecast-batch.test.js"
+      - ".github/workflows/public-forecast-offline-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Python snapshot and candidate tests
+        run: PYTHONPATH=tools python -m unittest discover -s tests -p "test_public_forecast_batch.py" -v
+      - name: Install Worker dependencies
+        working-directory: workers/astro-calc
+        run: npm install
+      - name: Run Worker unit tests (no deploy or live AI)
+        working-directory: workers/astro-calc
+        run: npm test
