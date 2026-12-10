@@ -80,7 +80,7 @@ def validate_preview(preview: dict[str, Any]) -> list[dict[str, Any]]:
                 )
         if len(forecast["overview"]) > 175:
             raise ValueError(
-                f"{forecast_key(forecast)}: overview exceeds the 175-character production limit"
+                f"{forecast_key(forecast)}: overview exceeds production limit of 175 characters"
             )
         sign, period = forecast["sign"], forecast["period"]
         pair = (sign, period)
