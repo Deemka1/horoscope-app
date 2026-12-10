@@ -149,12 +149,23 @@ function validateAiCopy(copy, allowedPlanets) {
   return result;
 }
 
+const PLANET_INSTRUMENTAL = {
+  "Солнце": "Солнцем", "Луна": "Луной", "Меркурий": "Меркурием",
+  "Венера": "Венерой", "Марс": "Марсом", "Юпитер": "Юпитером",
+  "Сатурн": "Сатурном", "Уран": "Ураном", "Нептун": "Нептуном",
+  "Плутон": "Плутоном"
+};
+
 export function buildWhyFromEvents(input) {
   return input.events.slice(0, 3).map((event) => {
     const date = new Date(event.closestAt);
     const dateLabel = Number.isNaN(date.getTime()) ? event.closestAt :
       new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "UTC" }).format(date);
-    return `${event.transitPlanet} образует аспект «${event.aspect}» к натальной ${event.natalPlanet}; задействована тема ${event.natalHouse}-го дома. Ближайшее расчётное окно — ${dateLabel}.`;
+    const natalPlanet = PLANET_INSTRUMENTAL[event.natalPlanet];
+    if (!natalPlanet) throw new TypeError("Неизвестная натальная планета в обосновании");
+    return event.transitPlanet + " образует аспект «" + event.aspect +
+      "» с натальной планетой — " + natalPlanet + "; затрагивается тема " +
+      event.natalHouse + "-го дома. Ближайшее расчётное окно — " + dateLabel + ".";
   }).join(" ");
 }
 
