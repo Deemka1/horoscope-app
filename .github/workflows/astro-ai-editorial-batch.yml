@@ -7,6 +7,7 @@ on:
       - "feat/independent-natal-engine"
     paths:
       - ".github/workflows/astro-ai-editorial-batch.yml"
+      - "workers/astro-calc/src/ai-forecast.js"
 
 permissions:
   contents: read
