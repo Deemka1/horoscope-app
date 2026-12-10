@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { interpretForecastWithAI } from "../src/ai-forecast.js";
+import { buildWhyFromEvents, interpretForecastWithAI } from "../src/ai-forecast.js";
 
 const forecast = {
   calculation: { period: "day", label: "на сегодня" },
@@ -105,4 +105,18 @@ test("AI forecast accepts Russian letters and standard editorial punctuation", a
 
   const result = await interpretForecastWithAI(forecast, ai);
   assert.match(result.forecast, /Разговоры/);
+});
+
+test("deterministic why text uses grammatically correct Russian planet cases", () => {
+  const result = buildWhyFromEvents({
+    events: [{
+      transitPlanet: "Меркурий",
+      aspect: "соединение",
+      natalPlanet: "Венера",
+      natalHouse: 7,
+      closestAt: "2026-12-10T12:00:00.000Z"
+    }]
+  });
+  assert.match(result, /с натальной планетой — Венерой/);
+  assert.doesNotMatch(result, /к натальной Венера/);
 });
