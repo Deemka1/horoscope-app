@@ -816,7 +816,7 @@ function updateSignPickerSummary() {
     if (!signPickerSummaryLabel) return;
     signPickerSummaryLabel.textContent = currentSign
         ? 'Солнечный знак: ' + SIGN_NAMES[currentSign]
-        : 'Выбери солнечный знак';
+        : 'Солнечный знак';
     const action = signPickerPanel && signPickerPanel.querySelector('.sign-picker-summary-action');
     if (action) action.innerHTML = currentSign
         ? 'Изменить <span aria-hidden="true">⌄</span>'
