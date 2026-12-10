@@ -2,6 +2,7 @@
 import * as Astronomy from "astronomy-engine";
 import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
+import { interpretForecastWithAI } from "./ai-forecast.js";
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -558,7 +559,77 @@ const ASPECT_TONES = {
   "оппозиция": "ситуация просит увидеть вторую сторону вопроса и найти баланс между собственными желаниями и внешними обстоятельствами"
 };
 
-function interpretForecastEvent(event) {
+// Curated, explicit editorial rules. No generic caution is invented when a combination has no reviewed rule.
+const MERCURY_EDITORIAL_LAYERS = {
+  mercury: {
+    keywords: ["речь", "разговоры", "переговоры", "документы", "сообщения", "вопросы", "поездки", "обучение", "договорённости", "ясность"],
+    verbs: ["сказать", "уточнить", "спросить", "обсудить", "сформулировать", "проверить", "перечитать", "назвать"],
+    toneByElement: {
+      fire: "говори прямо и быстро, не размазывай",
+      earth: "проверь формулировку, назови конкретику",
+      air: "задай вопрос, уточни смысл",
+      water: "сформулируй то, что чувствуешь, словами"
+    }
+  },
+  houses: {
+    1: { theme: "самопредъявление и первое впечатление", actions: ["сформулируй, что хочешь сказать о себе", "проверь, как звучит твоя позиция со стороны"] },
+    2: { theme: "личные деньги и ресурсы", actions: ["сверь суммы и сроки", "назови цену, которую считаешь справедливой"] },
+    3: { theme: "близкое окружение, переписка и короткие поездки", actions: ["уточни детали в переписке", "задай прямой вопрос тому, кто рядом"] },
+    4: { theme: "дом и семья", actions: ["обсуди домашние обязанности", "назови вслух, что тебе нужно от близких"] },
+    5: { theme: "творчество, романтика и самовыражение", actions: ["покажи черновик", "скажи о симпатии прямо"] },
+    6: { theme: "работа, рутина и здоровье", actions: ["уточни задачу до того, как начнёшь", "пересмотри список дел"] },
+    7: { theme: "партнёрство и отношения один на один", actions: ["определи, о чём именно хочешь договориться", "обозначь позицию, оставив место для ответа"] },
+    8: { theme: "общие деньги и глубокие обязательства", actions: ["сверь общие платежи", "назови условия, которые важны именно тебе"] },
+    9: { theme: "поездки, обучение и мировоззрение", actions: ["проверь маршрут и документы", "перечитай условия до подтверждения"] },
+    10: { theme: "карьера и общественная роль", actions: ["подготовь результат для показа", "сформулируй, чего хочешь от работы"] },
+    11: { theme: "друзья, планы и единомышленники", actions: ["предложи конкретный следующий шаг", "уточни, кто на что рассчитывает"] },
+    12: { theme: "отдых, завершение и скрытые темы", actions: ["разбери то, что давно висит", "оставь время на восстановление"] }
+  },
+  aspects: {
+    "соединение": { valence: "opportunity", dynamic: "слияние двух функций", risk: "потерять дистанцию и не заметить, где заканчиваешься ты" },
+    "трин": { valence: "opportunity", dynamic: "лёгкий поток, всё идёт само", risk: "расслабиться и не использовать момент" },
+    "секстиль": { valence: "opportunity", dynamic: "открытая возможность, шанс", risk: "не заметить шанс, потому что он не громкий" },
+    "квадрат": { valence: "caution", dynamic: "трение, требующее действия", risk: "поспешность или лишний конфликт" },
+    "оппозиция": { valence: "mixed", dynamic: "два полюса тянут в разные стороны", risk: "перекос в одну сторону вместо баланса" }
+  },
+  planets: {
+    sun: { flavor: "проявиться и быть замеченным", risk: "свести разговор к своей точке зрения" },
+    moon: { flavor: "эмоции и потребность в безопасности", risk: "принять эмоцию за факт" },
+    venus: { flavor: "контакт, приятные слова и гармония", risk: "желание сохранить приятную атмосферу подтолкнёт к недосказанности" },
+    mars: { flavor: "напор, инициатива и прямота", risk: "сказать резче, чем хотел" },
+    jupiter: { flavor: "расширение, оптимизм и масштаб", risk: "пообещать больше, чем реально успеешь" },
+    saturn: { flavor: "структура, границы и ответственность", risk: "уйти в формальность и потерять живой смысл" },
+    uranus: { flavor: "неожиданность, свобода и новизна", risk: "сказать неожиданное, что не успел обдумать" },
+    neptune: { flavor: "воображение, размытость и вдохновение", risk: "туман в деталях — кажется яснее, чем есть" },
+    pluto: { flavor: "глубина, власть и трансформация", risk: "давить на собеседника сильнее, чем осознаёшь" }
+  }
+};
+
+// Mercury editorial copy is composed from three reviewed layers: house (where), natal planet (how), aspect (tone).
+function getPairEditorial(event) {
+  if (event.transitKey !== "mercury") return { opportunity: null, risk: null, advice: null };
+  const house = MERCURY_EDITORIAL_LAYERS.houses[event.natalHouse];
+  const aspect = MERCURY_EDITORIAL_LAYERS.aspects[event.aspect];
+  const planet = MERCURY_EDITORIAL_LAYERS.planets[event.natalKey];
+  if (!house || !aspect || !planet) return { opportunity: null, risk: null, advice: null, valence: null };
+  const risk = planet.risk || aspect.risk;
+  const opportunity = aspect.valence === "caution"
+    ? "В сфере «" + house.theme + "» разговор о том, что для тебя важно, потребует точности: трение можно превратить в конкретную задачу."
+    : aspect.valence === "mixed"
+      ? "В сфере «" + house.theme + "» придётся учитывать две стороны вопроса: ясный разговор поможет найти более устойчивый баланс."
+      : "В сфере «" + house.theme + "» разговоры о том, что связано с темой «" + planet.flavor + "», могут пройти легче и помочь сдвинуть дело.";
+  return {
+    opportunity,
+    risk,
+    advice: house.actions[0] + "; " + house.actions[1] + ".",
+    valence: aspect.valence,
+    dynamic: aspect.dynamic,
+    houseTheme: house.theme,
+    planetFlavor: planet.flavor
+  };
+}
+
+export function interpretForecastEvent(event) {
   const transitTheme = PLANET_THEMES[event.transitKey] || "текущие обстоятельства";
   const natalTheme = PLANET_THEMES[event.natalKey] || "ваши личные установки";
   const houseTheme = HOUSE_THEMES[event.natalHouse] || "важная сфера жизни";
@@ -573,17 +644,24 @@ function interpretForecastEvent(event) {
   const retrogradeText = event.transitRetrograde
     ? " Ретроградное движение добавляет мотив пересмотра, возврата к незавершённому или корректировки прежнего подхода."
     : "";
-  const advice = event.aspect === "квадрат" || event.aspect === "оппозиция"
+  const editorial = getPairEditorial(event);
+  const advice = editorial.advice || (event.aspect === "квадрат" || event.aspect === "оппозиция"
     ? "Практический ориентир: отделите факты от ожиданий, обозначьте границы и выберите один посильный следующий шаг."
     : event.aspect === "секстиль" || event.aspect === "трин"
       ? "Практический ориентир: используйте благоприятный момент осознанно — инициатива поможет превратить потенциал в результат."
-      : "Практический ориентир: не торопитесь с выводами; соедините обе темы и проверьте, какое решение поддерживает ваши долгосрочные цели.";
+      : "Практический ориентир: не торопитесь с выводами; соедините обе темы и проверьте, какое решение поддерживает ваши долгосрочные цели.");
   return {
     title: event.transitPlanet + " затрагивает тему «" + event.natalPlanet + "»",
-    meaning: event.transitPlanet + " символически активирует " + natalTheme + ". Связь с темой " +
-      transitTheme + " проявляется через " + tone + ". В вашей карте это относится к сфере: " + houseTheme + ".",
+    meaning: editorial.houseTheme
+      ? "В центре внимания — " + editorial.houseTheme + ". Меркурий затрагивает тему «" +
+        editorial.planetFlavor + "»; аспект описывает " + editorial.dynamic + "."
+      : event.transitPlanet + " символически активирует " + natalTheme + ". Связь с темой " +
+        transitTheme + " проявляется через " + tone + ". В вашей карте это относится к сфере: " + houseTheme + ".",
     phase: phaseText + retrogradeText,
-    advice
+    advice,
+    opportunity: editorial.opportunity,
+    risk: editorial.risk,
+    editorialValence: editorial.valence ?? null
   };
 }
 
@@ -759,7 +837,7 @@ function corsHeaders(request, env) {
   return {
     "Access-Control-Allow-Origin": origin || allowed[0],
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Astro-AI-Preview",
     "Vary": "Origin"
   };
 }
@@ -811,6 +889,26 @@ export default {
         }
         const places = await geocode(query);
         return json({ places }, 200, headers);
+      }
+
+      if (request.method === "POST" && url.pathname.endsWith("/forecast/ai")) {
+        const contentLength = Number(request.headers.get("Content-Length") || 0);
+        if (contentLength > 16000) return json({ error: "Пакет расчётов слишком большой" }, 413, headers);
+        const configuredToken = env.AI_PREVIEW_TOKEN;
+        const suppliedToken = request.headers.get("X-Astro-AI-Preview");
+        if (typeof configuredToken !== "string" || configuredToken.length < 24) {
+          return json({ error: "AI preview не настроен: добавьте секрет AI_PREVIEW_TOKEN" }, 503, headers);
+        }
+        if (suppliedToken !== configuredToken) {
+          return json({ error: "Доступ к AI preview запрещён" }, 401, headers);
+        }
+        const rawBody = await request.text();
+        if (new TextEncoder().encode(rawBody).length > 16000) {
+          return json({ error: "Пакет расчётов слишком большой" }, 413, headers);
+        }
+        const forecast = JSON.parse(rawBody);
+        const aiInterpretation = await interpretForecastWithAI(forecast, env.AI);
+        return json({ aiInterpretation }, 200, headers);
       }
 
       if (request.method === "POST" && url.pathname.endsWith("/forecast")) {
