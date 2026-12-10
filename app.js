@@ -686,7 +686,8 @@ function bindDailyHomeActions(data) {
     if (spheresButton) spheresButton.addEventListener('click', () => {
         currentLifePeriod = 'day';
         lifeSpheresData = null;
-        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'spheres'));
+        // Spheres are a Today subview; keep the four-item primary navigation intact.
+        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'horoscope'));
         document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-spheres'));
         renderLifeSpheres();
         calculateLifeSpheres();
@@ -697,7 +698,12 @@ function bindDailyHomeActions(data) {
     if (historyButton) historyButton.addEventListener('click', openSavedForecastHistory);
     const transitsButton = document.getElementById('dailyHomeOpenTransitsBtn');
     if (transitsButton) transitsButton.addEventListener('click', () => {
-        document.querySelector('.tab-item[data-screen="transits"]')?.click();
+        // Transits are opened from Today without adding a fifth bottom-nav item.
+        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'horoscope'));
+        document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-transits'));
+        openTransitsScreen();
+        const content = document.querySelector('.content');
+        if (content) content.scrollTop = 0;
     });
 }
 
@@ -810,7 +816,7 @@ function updateSignPickerSummary() {
     if (!signPickerSummaryLabel) return;
     signPickerSummaryLabel.textContent = currentSign
         ? 'Солнечный знак: ' + SIGN_NAMES[currentSign]
-        : 'Выбери солнечный знак';
+        : 'Солнечный знак';
     const action = signPickerPanel && signPickerPanel.querySelector('.sign-picker-summary-action');
     if (action) action.innerHTML = currentSign
         ? 'Изменить <span aria-hidden="true">⌄</span>'
@@ -849,14 +855,16 @@ fetch('monthly_forecasts.json?v=' + HOROSCOPE_DATA_VERSION)
 document.querySelectorAll('.tab-item').forEach(tab => {
     tab.addEventListener('click', () => {
         const screenId = tab.dataset.screen;
-        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById('screen-' + screenId).classList.add('active');
-        document.querySelector('.content').scrollTop = 0;
+        const targetScreen = document.getElementById('screen-' + screenId);
+        if (!targetScreen) return;
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.toggle('active', t === tab));
+        document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen === targetScreen));
+        const content = document.querySelector('.content');
+        if (content) content.scrollTop = 0;
         if (screenId === 'spheres') renderLifeSpheres();
         if (screenId === 'history') renderSavedHistory();
         if (screenId === 'transits') openTransitsScreen();
+        if (screenId === 'compatibility') renderSynastryChartOptions();
     });
 });
 document.getElementById('profileHistoryBtn')?.addEventListener('click', openSavedForecastHistory);
@@ -2376,7 +2384,7 @@ async function calculatePersonalTransits() {
 
 let selectedSynastryPlace = null;
 function openCompatibilityScreen() {
- document.querySelectorAll('.tab-item').forEach(tab=>tab.classList.toggle('active',tab.dataset.screen==='about'));
+ document.querySelectorAll('.tab-item').forEach(tab=>tab.classList.toggle('active',tab.dataset.screen==='compatibility'));
  document.querySelectorAll('.screen').forEach(screen=>screen.classList.toggle('active',screen.id==='screen-compatibility'));
  const content=document.querySelector('.content'); if(content) content.scrollTop=0;
  renderSynastryChartOptions();
