@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from public_forecast_batch import BatchError, COPY_FIELDS, FACT_FIELDS, PERIODS, SIGNS, prepare, validate_and_build
+from public_forecast_batch import BatchError, COPY_FIELDS, PERIODS, SIGNS, compact_facts, prepare, validate_and_build
 
 
 def sample_source():
@@ -14,10 +14,23 @@ def sample_source():
             result[sign][period] = {
                 "date_ref": "10.12.2026",
                 "astro_fact": "Солнце в Стрельце",
-                "planet_positions": [{"planet": "Sun", "sign": "Sagittarius"}],
+                "planet_positions": [
+                    {"key": key, "name": name, "sign": "Стрелец", "retrograde": key == "mercury", "longitude": 250.0}
+                    for key, name in [
+                        ("sun", "Солнце"), ("moon", "Луна"), ("mercury", "Меркурий"),
+                        ("venus", "Венера"), ("mars", "Марс"), ("jupiter", "Юпитер"),
+                    ]
+                ],
                 "solar_houses": [{"house": 1, "topic": "личные решения"}],
                 "major_aspects": [{"aspect": "trine"}],
-                "transit_interpretations": [{"event": "Mercury trine Venus"}],
+                "transit_interpretations": [
+                    {"title": "Меркурий — Марс: трин", "aspect": "трин", "orb": 0.4,
+                     "houses": [3, 5], "interpretation": "Проверенная интерпретация"},
+                    {"title": "Венера — Сатурн: секстиль", "aspect": "секстиль", "orb": 1.2,
+                     "houses": [2, 6], "interpretation": "Вторая интерпретация"},
+                    {"title": "Луна — Юпитер: квадрат", "aspect": "квадрат", "orb": 1.8,
+                     "houses": [4, 9], "interpretation": "Не должна попасть в компактный набор"},
+                ],
                 "period_timeline": None,
                 "focus": "Старый текст",
                 "do": "Старое действие",
@@ -60,8 +73,17 @@ class PublicForecastBatchTests(unittest.TestCase):
         self.assertEqual(package["itemCount"], 12)
         self.assertEqual(package["cadence"], "daily")
         self.assertEqual([item["sign"] for item in package["items"]], list(SIGNS))
-        self.assertEqual(set(package["items"][0]["facts"]), set(FACT_FIELDS))
+        self.assertEqual(set(package["items"][0]["facts"]), {"date_ref", "sky_snapshot", "key_aspects", "key_event"})
+        self.assertEqual(len(package["items"][0]["facts"]["sky_snapshot"]), 5)
+        self.assertEqual(len(package["items"][0]["facts"]["key_aspects"]), 2)
+        self.assertNotIn("longitude", json.dumps(package["items"][0]["facts"]))
         self.assertNotIn("focus", package["items"][0]["facts"])
+
+    def test_compact_facts_rejects_missing_planet(self):
+        facts = dict(sample_source()["aries"]["today"])
+        facts["planet_positions"] = facts["planet_positions"][:-1]
+        with self.assertRaises(BatchError):
+            compact_facts(facts)
 
     def test_prepare_refuses_overwrite_by_default(self):
         output = self.root / "today.input.json"
@@ -88,7 +110,7 @@ class PublicForecastBatchTests(unittest.TestCase):
         self.assertFalse(candidate["publication"]["approved"])
         self.assertFalse(candidate["publication"]["published"])
         self.assertEqual(candidate["itemCount"], 12)
-        self.assertEqual(candidate["items"][0]["facts"]["astro_fact"], "Солнце в Стрельце")
+        self.assertEqual(candidate["items"][0]["facts"]["sky_snapshot"]["sun"]["sign"], "Стрелец")
         self.assertEqual(set(candidate["items"][0]["copy"]), set(COPY_FIELDS))
 
     def test_validate_rejects_missing_sign(self):
