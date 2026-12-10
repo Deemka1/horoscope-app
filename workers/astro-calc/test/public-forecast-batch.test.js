@@ -21,7 +21,8 @@ test("public batch makes 12 sequential calls and returns review-only candidate",
  assert.equal(candidate.status,"needs_editorial_review");
  assert.equal(candidate.publication.approved,false);
  assert.equal(candidate.publication.published,false);
- assert.equal(candidate.items[0].copy.focus,valid.focus);\n assert.ok(calls[0].payload.messages[1].content.includes("Компактные расчётные факты"));
+ assert.equal(candidate.items[0].copy.focus,valid.focus);
+ assert.ok(calls[0].payload.messages[1].content.includes("Компактные расчётные факты"));
 });
 
 test("public batch aborts on first provider error without retries",async()=>{
