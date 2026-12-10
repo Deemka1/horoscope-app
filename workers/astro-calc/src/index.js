@@ -2,7 +2,7 @@
 import * as Astronomy from "astronomy-engine";
 import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
-import { interpretForecastWithAI } from "./ai-forecast.js";
+import { AI_GENERATOR_SAFETY_REVISION, interpretForecastWithAI } from "./ai-forecast.js";
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -874,6 +874,18 @@ export default {
 
     const url = new URL(request.url);
     try {
+      // Read-only deployment preflight. This endpoint never invokes Workers AI.
+      if (request.method === "GET" && url.pathname.endsWith("/health")) {
+        return json({
+          status: "ok",
+          aiGenerator: {
+            safetyRevision: AI_GENERATOR_SAFETY_REVISION,
+            quotaExhaustionStopsFallback: true,
+            qwenOpenAiChoicesParser: true
+          }
+        }, 200, headers);
+      }
+
       if (request.method === "POST" && url.pathname.endsWith("/analytics")) {
         const contentLength = Number(request.headers.get("Content-Length") || 0);
         if (contentLength > 1024) return json({ error: "Событие слишком большое" }, 413, headers);
