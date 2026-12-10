@@ -131,27 +131,24 @@ try {
     console.log('BROWSER_ANALYTICS_OPT_IN_PRIVACY_OK');
   }
 
-  // Capture a compact mobile visual review pack from the candidate branch.
+  // Capture the four agreed primary screens and the header-accessible profile.
   await mkdir('visual-review', { recursive: true });
-  await page.screenshot({ path: 'visual-review/01-home.png', fullPage: true });
+  await page.screenshot({ path: 'visual-review/01-today.png', fullPage: true });
   for (const [screen, file] of [
-    ['spheres', '02-spheres.png'],
-    ['ascendant', '03-natal-chart.png'],
-    ['transits', '04-transits.png'],
-    ['about', '05-profile.png']
+    ['ascendant', '02-chart.png'],
+    ['compatibility', '03-compatibility.png'],
+    ['dictionary', '04-dictionary.png']
   ]) {
     await page.locator('.tab-item[data-screen="' + screen + '"]').click();
-    await page.waitForTimeout(250);
+    await page.locator('#screen-' + screen + '.active').waitFor();
+    await page.waitForTimeout(200);
     await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
   }
-  await page.locator('.tab-item[data-screen="about"]').click();
-  await page.locator('#profileHistoryBtn').click();
-  await page.locator('#screen-history.active').waitFor();
-  await page.waitForTimeout(250);
-  await page.screenshot({ path: 'visual-review/06-history.png', fullPage: true });
-  await page.locator('.tab-item[data-screen="spheres"]').click();
-  await page.waitForTimeout(150);
-  console.log('BROWSER_VISUAL_REVIEW_PACK_CAPTURED');
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('.figma-home-profile').click();
+  await page.locator('#screen-about.active').waitFor();
+  await page.screenshot({ path: 'visual-review/05-profile.png', fullPage: true });
+  console.log('BROWSER_FOUR_TAB_AND_PROFILE_VISUAL_REVIEW_CAPTURED');
 
   // Main navigation and required-consent validation.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
@@ -315,7 +312,9 @@ try {
   console.log('BROWSER_PERSONAL_FORECAST_OK');
 
   // The Spheres screen should turn the same natal forecast into a focused life-area view.
-  await page.locator('.tab-item[data-screen="spheres"]').click();
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#dailyHomeSpheresBtn').click();
+  await page.locator('#screen-spheres.active').waitFor();
   await page.locator('#sphereLoadBtn').click();
   await page.locator('#lifeSpheresContent .sphere-summary').waitFor({ timeout: 45000 });
   await page.locator('#lifeSpheresContent .sphere-results-heading, #lifeSpheresContent .sphere-empty').waitFor();
@@ -342,8 +341,7 @@ try {
     throw new Error('Sphere share must include its focused deep link and PNG card: ' + JSON.stringify(spherePayload));
   }
   console.log('BROWSER_SPHERE_SHARE_DEEP_LINK_OK');
-  await page.locator('.tab-item[data-screen="spheres"]').click();
-  await page.locator('#screen-spheres').waitFor({ state: 'visible' });
+  await page.locator('#screen-spheres.active').waitFor();
   await page.screenshot({ path: 'visual-review/08-life-spheres.png', fullPage: true });
   console.log('BROWSER_PERSONAL_SPHERES_OK');
 
@@ -365,7 +363,8 @@ try {
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
   await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
   // The earlier natal journey already generated a personal forecast; verify its saved history.
-  await page.locator('.tab-item[data-screen="about"]').tap();
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('.figma-home-profile').tap();
   await page.locator('#screen-about.active').waitFor();
   await page.locator('#profileHistoryBtn').tap();
   await page.locator('#screen-history.active').waitFor();
@@ -400,9 +399,7 @@ try {
   console.log('BROWSER_LOCAL_SAVE_OK');
 
   // Exercise the complete compatibility flow against the live production calculation API.
-  await page.locator('.tab-item[data-screen="about"]').click();
-  await page.locator('#screen-about.active').waitFor();
-  await page.getByRole('button', { name: 'Рассчитать совместимость', exact: true }).click();
+  await page.locator('.tab-item[data-screen="compatibility"]').click();
   await page.locator('#screen-compatibility.active').waitFor();
   const ownChartValue = await page.locator('#synastryOwnChart option').evaluateAll(options => options.find(option => option.value)?.value || '');
   if (!ownChartValue) throw new Error('Compatibility screen has no saved natal chart to compare');
@@ -554,7 +551,7 @@ try {
   // Exercise every primary screen at phone widths, not only the Today dashboard.
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const screen of ['horoscope', 'spheres', 'transits', 'ascendant', 'about']) {
+    for (const screen of ['horoscope', 'ascendant', 'compatibility', 'dictionary']) {
       await page.locator('.tab-item[data-screen="' + screen + '"]').tap();
       await page.locator('#screen-' + screen + '.active').waitFor();
       const layout = await page.evaluate(() => {
