@@ -31,10 +31,35 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE'
           // Cloudflare Workers Builds deploys the staging branch asynchronously.
+          // Verify the exact safety revision through a read-only endpoint before
+          // making any request that can consume Workers AI neurons.
           await new Promise((resolve) => setTimeout(resolve, 60000));
+          const url = process.env.ASTRO_AI_STAGING_URL;
+          const healthUrl = new URL(url).origin + "/health";
+          const expectedSafetyRevision = "2026-12-10-qwen-parser-quota-guard-v1";
+          let health;
+          for (let attempt = 1; attempt <= 18; attempt += 1) {
+            const response = await fetch(healthUrl, {
+              headers: { Origin: "https://deemka1.github.io" }
+            });
+            if (response.ok) {
+              health = await response.json();
+              if (health.aiGenerator?.safetyRevision === expectedSafetyRevision) break;
+            }
+            health = null;
+            if (attempt === 18) {
+              throw new Error("Staging Worker не подтвердил актуальную AI safety revision; запросы к ИИ запрещены.");
+            }
+            await new Promise((resolve) => setTimeout(resolve, 10000));
+          }
+          if (health?.aiGenerator?.safetyRevision !== expectedSafetyRevision ||
+              health.aiGenerator?.quotaExhaustionStopsFallback !== true ||
+              health.aiGenerator?.qwenOpenAiChoicesParser !== true) {
+            throw new Error("Staging Worker не подтвердил защиту квоты и Qwen parser; запросы к ИИ запрещены.");
+          }
+          console.log("Staging AI safety revision verified:", health.aiGenerator.safetyRevision);
           const token = process.env.ASTRO_AI_PREVIEW_TOKEN;
           if (!token || token.length < 24) throw new Error("Missing staging preview token");
-          const url = process.env.ASTRO_AI_STAGING_URL;
           const date = "2026-12-10T12:00:00.000Z";
           const samples = [
             {
