@@ -642,8 +642,11 @@ function interpretForecastEvent(event) {
       : "Практический ориентир: не торопитесь с выводами; соедините обе темы и проверьте, какое решение поддерживает ваши долгосрочные цели.");
   return {
     title: event.transitPlanet + " затрагивает тему «" + event.natalPlanet + "»",
-    meaning: event.transitPlanet + " символически активирует " + natalTheme + ". Связь с темой " +
-      transitTheme + " проявляется через " + tone + ". В вашей карте это относится к сфере: " + houseTheme + ".",
+    meaning: editorial.houseTheme
+      ? "В центре внимания — " + editorial.houseTheme + ". Меркурий затрагивает тему «" +
+        editorial.planetFlavor + "»; аспект описывает " + editorial.dynamic + "."
+      : event.transitPlanet + " символически активирует " + natalTheme + ". Связь с темой " +
+        transitTheme + " проявляется через " + tone + ". В вашей карте это относится к сфере: " + houseTheme + ".",
     phase: phaseText + retrogradeText,
     advice,
     opportunity: editorial.opportunity,
