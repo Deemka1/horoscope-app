@@ -14,7 +14,9 @@ const forecast = {
     transitRetrograde: false,
     interpretation: {
       meaning: "Общение и взаимопонимание выходят на первый план.",
-      advice: "Обсуди важный вопрос спокойно и прямо."
+      advice: "Обсуди важный вопрос спокойно и прямо.",
+      opportunity: "Обсуждать отношения и договариваться может быть проще.",
+      risk: "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности."
     },
     priorityScore: 10
   }]
@@ -120,4 +122,26 @@ test("deterministic why text uses grammatically correct Russian planet cases", (
   });
   assert.match(result, /с натальной планетой — Венерой/);
   assert.doesNotMatch(result, /к натальной Венера/);
+});
+
+
+test("AI prompt passes a curated risk and allows no caution when no risk exists", async () => {
+  let payload;
+  const noRiskForecast = structuredClone(forecast);
+  noRiskForecast.events[0].interpretation.risk = null;
+  noRiskForecast.events[0].interpretation.opportunity = null;
+  const ai = {
+    async run(_model, value) {
+      payload = value;
+      return { response: {
+        forecast: "10 декабря разговор о близких отношениях может пройти мягче и помочь найти общий язык.",
+        recommendation: "Скажи прямо, чего ты ждёшь от этого разговора.",
+        caution: null
+      }};
+    }
+  };
+  const result = await interpretForecastWithAI(noRiskForecast, ai);
+  assert.equal(result.caution, null);
+  assert.match(payload.messages[1].content, /"risk":null/);
+  assert.match(payload.messages[0].content, /caution как null/);
 });
