@@ -1,4 +1,4 @@
-// Cloudflare production rebuild trigger: deploy current main runtime, including /compatibility.
+// Cloudflare Git build trigger: default Wrangler target is astro-calc-staging.
 import * as Astronomy from "astronomy-engine";
 import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
