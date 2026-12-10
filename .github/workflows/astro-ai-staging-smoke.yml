@@ -2,19 +2,24 @@ name: Astro AI Staging Smoke
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "feat/independent-natal-engine"
-    paths:
-      - ".github/workflows/astro-ai-staging-smoke.yml"
-      - "workers/astro-calc/src/ai-forecast.js"
-      - "workers/astro-calc/src/index.js"
+    inputs:
+      confirm_live_ai:
+        description: "Подтверждаю один тестовый запрос к Workers AI"
+        required: true
+        type: boolean
+        default: false
+
+# Shared with the editorial batch workflow to serialize all live-AI calls.
+concurrency:
+  group: astro-ai-staging-live
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
   live-ai-smoke:
+    if: ${{ inputs.confirm_live_ai == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
