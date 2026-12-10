@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { generatePublicForecastCandidate, PUBLIC_FORECAST_AI_MODEL } from "../src/public-forecast-batch.js";
+
+const signs=["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"];
+const snapshot={schemaVersion:1,status:"ready_for_generation",period:"today",cadence:"daily",periodRange:"2026-12-11",source:{sha256:"fixture"},items:signs.map(sign=>({sign,facts:{date_ref:"2026-12-11",astro_fact:"Проверенный расчётный факт",planet_positions:[],solar_houses:[],major_aspects:[],transit_interpretations:[],period_timeline:null}}))};
+const valid={focus:"Сегодня полезно спокойно распределить задачи, проверить договорённости и оставить время для вопросов, которые требуют внимания. Последовательные действия помогут увидеть практический результат и не распыляться на второстепенные дела.",do:"Составь короткий список приоритетов и начни с самого важного дела.",avoid:"Не соглашайся на новые обязательства, пока не оценишь свободное время."};
+
+test("public batch requires explicit live confirmation and never calls AI otherwise",async()=>{
+ let calls=0; const ai={async run(){calls++;return {response:valid};}};
+ await assert.rejects(()=>generatePublicForecastCandidate(snapshot,ai),/confirmLiveAI/);
+ assert.equal(calls,0);
+});
+
+test("public batch makes 12 sequential calls and returns review-only candidate",async()=>{
+ const calls=[]; const ai={async run(model,payload){calls.push({model,payload});return {response:valid};}};
+ const candidate=await generatePublicForecastCandidate(snapshot,ai,{confirmLiveAI:true});
+ assert.equal(calls.length,12);
+ assert.ok(calls.every(call=>call.model===PUBLIC_FORECAST_AI_MODEL));
+ assert.equal(candidate.itemCount,12);
+ assert.equal(candidate.status,"needs_editorial_review");
+ assert.equal(candidate.publication.approved,false);
+ assert.equal(candidate.publication.published,false);
+ assert.equal(candidate.items[0].copy.focus,valid.focus);
+});
+
+test("public batch aborts on first provider error without retries",async()=>{
+ let calls=0; const ai={async run(){calls++;throw new Error("quota exhausted");}};
+ await assert.rejects(()=>generatePublicForecastCandidate(snapshot,ai,{confirmLiveAI:true}),/quota exhausted/);
+ assert.equal(calls,1);
+});
+
+test("public batch rejects an incomplete snapshot before any model call",async()=>{
+ let calls=0; const ai={async run(){calls++;return {response:valid};}};
+ const broken={...snapshot,items:snapshot.items.slice(1)};
+ await assert.rejects(()=>generatePublicForecastCandidate(broken,ai,{confirmLiveAI:true}),/12 знаков/);
+ assert.equal(calls,0);
+});
