@@ -559,6 +559,21 @@ const ASPECT_TONES = {
   "оппозиция": "ситуация просит увидеть вторую сторону вопроса и найти баланс между собственными желаниями и внешними обстоятельствами"
 };
 
+// Curated, explicit editorial rules. No generic caution is invented when a combination has no reviewed rule.
+const TRANSIT_PAIR_EDITORIAL = {
+  "mercury:venus:соединение": {
+    opportunity: "Обсуждать отношения и договариваться может быть проще: слова, такт и взаимная симпатия становятся особенно значимыми.",
+    risk: "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности или согласию вместо честного обозначения своей позиции."
+  }
+};
+
+function getPairEditorial(event) {
+  return TRANSIT_PAIR_EDITORIAL[[event.transitKey, event.natalKey, event.aspect].join(":")] || {
+    opportunity: null,
+    risk: null
+  };
+}
+
 function interpretForecastEvent(event) {
   const transitTheme = PLANET_THEMES[event.transitKey] || "текущие обстоятельства";
   const natalTheme = PLANET_THEMES[event.natalKey] || "ваши личные установки";
@@ -579,12 +594,15 @@ function interpretForecastEvent(event) {
     : event.aspect === "секстиль" || event.aspect === "трин"
       ? "Практический ориентир: используйте благоприятный момент осознанно — инициатива поможет превратить потенциал в результат."
       : "Практический ориентир: не торопитесь с выводами; соедините обе темы и проверьте, какое решение поддерживает ваши долгосрочные цели.";
+  const editorial = getPairEditorial(event);
   return {
     title: event.transitPlanet + " затрагивает тему «" + event.natalPlanet + "»",
     meaning: event.transitPlanet + " символически активирует " + natalTheme + ". Связь с темой " +
       transitTheme + " проявляется через " + tone + ". В вашей карте это относится к сфере: " + houseTheme + ".",
     phase: phaseText + retrogradeText,
-    advice
+    advice,
+    opportunity: editorial.opportunity,
+    risk: editorial.risk
   };
 }
 
