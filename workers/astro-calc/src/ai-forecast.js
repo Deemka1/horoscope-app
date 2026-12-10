@@ -45,12 +45,20 @@ export function buildAiForecastInput(forecast) {
       if (Number.isNaN(Date.parse(date))) throw new TypeError("В событии указана некорректная дата");
       const meaning = cleanText(event.interpretation?.meaning, `events[${index}].meaning`, 240);
       const advice = cleanText(event.interpretation?.advice, `events[${index}].advice`, 180);
+      const opportunity = event.interpretation?.opportunity == null ? null :
+        cleanText(event.interpretation.opportunity, `events[${index}].opportunity`, 240);
+      const risk = event.interpretation?.risk == null ? null :
+        cleanText(event.interpretation.risk, `events[${index}].risk`, 240);
+      const closestDate = new Intl.DateTimeFormat("ru-RU", {
+        day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+      }).format(new Date(date));
       return {
         transitPlanet: event.transitPlanet,
         aspect: event.aspect,
         natalPlanet: event.natalPlanet,
         natalHouse: event.natalHouse,
         closestAt: date,
+        dateLabel: closestDate,
         phase: ["applying", "сходящийся"].includes(event.phase) ? "сходящийся" :
           ["exact", "точный"].includes(event.phase) ? "точный" :
           ["almost_stationary", "почти неподвижный"].includes(event.phase) ? "почти неподвижный" :
@@ -58,7 +66,9 @@ export function buildAiForecastInput(forecast) {
           (() => { throw new TypeError("В событии указана неизвестная фаза аспекта"); })(),
         transitRetrograde: event.transitRetrograde === true,
         meaning,
-        existingAdvice: advice
+        existingAdvice: advice,
+        opportunity,
+        risk
       };
     });
 
@@ -116,9 +126,18 @@ function parseModelResponse(result) {
 function validateAiCopy(copy, allowedPlanets) {
   if (!copy || typeof copy !== "object") throw new Error("ИИ вернул некорректную структуру");
   const result = {};
-  for (const [field, limit] of [["forecast", 420], ["recommendation", 220], ["caution", 220]]) {
+  for (const [field, limit] of [["forecast", 420], ["recommendation", 220]]) {
     result[field] = cleanText(copy[field], field, limit);
     if (result[field].length < 12) throw new Error(`ИИ вернул слишком короткое поле: ${field}`);
+  }
+  if (copy.caution == null || copy.caution === "") {
+    result.caution = null;
+  } else {
+    result.caution = cleanText(copy.caution, "caution", 220);
+    if (result.caution.length < 12) throw new Error("ИИ вернул слишком короткое поле: caution");
+  }
+  for (const field of ["forecast", "recommendation", "caution"]) {
+    if (result[field] == null) continue;
     // Strict allowlist: Russian Cyrillic letters, whitespace and editorial punctuation only.
     // This blocks Latin fragments, CJK ideographs, other scripts, emoji and invisible controls.
     const russianCopyAllowlist = /^[А-Яа-яЁё\s.,!?;:—–\-…«»„“”"'()]+$/u;
@@ -143,7 +162,7 @@ function validateAiCopy(copy, allowedPlanets) {
       throw new Error("ИИ добавил неподтверждённое утверждение о доме");
     }
   }
-  if (result.recommendation.toLocaleLowerCase("ru") === result.caution.toLocaleLowerCase("ru")) {
+  if (result.caution && result.recommendation.toLocaleLowerCase("ru") === result.caution.toLocaleLowerCase("ru")) {
     throw new Error("ИИ повторил рекомендацию в поле осторожности");
   }
   return result;
@@ -182,10 +201,10 @@ export async function interpretForecastWithAI(forecast, ai) {
     "Пиши исключительно на грамотном естественном русском языке. Запрещены английские слова, вступления вроде With/Today/This period, кальки с английского и машинный перевод. Всегда обращайся к одному человеку на «ты»: используй естественные формы единственного числа («сформулируй», «обрати внимание», «не торопись»). Не переходи на вежливое или множественное «вы», «вам», «ваш». Тон современный, уверенный и человечный — как у внимательного редактора качественного астрологического медиа.",
     "Интерпретируй только переданные расчётные события. Не добавляй планеты, аспекты, даты, дома, знаки, причины или события, которых нет во входных данных.",
     "Не делай вид, что знаешь биографию пользователя. Не предсказывай гарантированные события и не запугивай.",
-    "Прогноз должен звучать как цельный короткий редакционный текст: назвать главную тему, объяснить её через переданное значение транзита и показать практический потенциал. Не начинай с названия планеты или шаблонного «сегодня». Рекомендация — одно выполнимое действие с конкретным глаголом. Осторожность — отдельная вероятная ловушка поведения, не повторяющая рекомендацию.",
-    "Не называй номера домов и не придумывай точные даты в тексте. Для астрологического обоснования используй отдельное поле why, которое приложение сформирует само.",
+    "Прогноз должен звучать как цельный короткий редакционный текст: назвать главную тему, объяснить её через переданное значение транзита и показать практический потенциал. Не начинай с названия планеты или шаблонного «сегодня». Если событие имеет точную дату, естественно назови её в прогнозе. Рекомендация — одно выполнимое действие с конкретным глаголом. Осторожность допустима ТОЛЬКО если в событии передано поле risk: передай именно этот риск, не придумывай другой. Если во всех событиях risk равен null, верни caution как null.",
+    "Не называй номера домов. Используй даты только из dateLabel переданных событий. Для астрологического обоснования используй отдельное поле why, которое приложение сформирует само.",
     "Каждое поле выполняет свою задачу: forecast — смысл и контекст периода; recommendation — конкретный следующий шаг; caution — чего не стоит делать и почему. Не повторяй идеи и формулировки между полями. Запрещены общие фразы, мотивационные клише, пустые обещания, драматизация и искусственная загадочность. Не используй вводные фразы и англицизмы.",
-    "Верни только JSON с полями forecast, recommendation, caution. Никакого Markdown и пояснений."
+    "Верни только JSON с полями forecast, recommendation и caution (строка или null). Никакого Markdown и пояснений."
   ].join(" ");
   const user = "Период: " + input.periodLabel + ". Расчётные транзитные события (это факты; не расширяй их):\n" +
     JSON.stringify(input.events);
@@ -203,7 +222,7 @@ export async function interpretForecastWithAI(forecast, ai) {
         properties: {
           forecast: { type: "string" },
           recommendation: { type: "string" },
-          caution: { type: "string" }
+          caution: { type: ["string", "null"] }
         },
         required: ["forecast", "recommendation", "caution"]
       }
