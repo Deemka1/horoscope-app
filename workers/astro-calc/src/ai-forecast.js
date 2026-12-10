@@ -183,8 +183,8 @@ export function buildWhyFromEvents(input) {
     const natalPlanet = PLANET_INSTRUMENTAL[event.natalPlanet];
     if (!natalPlanet) throw new TypeError("Неизвестная натальная планета в обосновании");
     return event.transitPlanet + " образует аспект «" + event.aspect +
-      "» с натальной планетой — " + natalPlanet + "; затрагивается тема " +
-      event.natalHouse + "-го дома. Ближайшее расчётное окно — " + dateLabel + ".";
+      "» с натальной планетой — " + natalPlanet + " в " +
+      event.natalHouse + "-м доме.";
   }).join(" ");
 }
 
