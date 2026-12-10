@@ -49,9 +49,23 @@ test("AI forecast retries when Russian copy contains English fragments", async (
   const result = await interpretForecastWithAI(forecast, ai);
   assert.equal(calls.length, 2);
   assert.equal(result.forecast.startsWith("10 декабря 2026 г.: Разговоры"), true);
-  assert.equal(result.model, "@cf/meta/llama-3.1-8b-instruct-fast");
+  assert.equal(result.model, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.match(calls[0].payload.messages[0].content, /исключительно на грамотном естественном русском языке/);
   assert.match(calls[0].payload.messages[0].content, /Не переходи на вежливое или множественное «вы»/);
+});
+
+
+test("AI forecast rejects copy that exceeds editorial word limits", async () => {
+  const ai = {
+    async run() {
+      return { response: {
+        forecast: "Десятого декабря разговоры о совместных планах и ожиданиях помогут прояснить позицию каждого участника и договориться о конкретных следующих шагах без лишних сомнений и недосказанности.",
+        recommendation: "Сформулируй один конкретный вопрос перед разговором.",
+        caution: "Не додумывай за собеседника скрытый смысл его слов."
+      }};
+    }
+  };
+  await assert.rejects(() => interpretForecastWithAI(forecast, ai), /Превышен лимит слов/);
 });
 
 test("AI forecast rejects English fragments instead of returning mixed-language copy", async () => {
