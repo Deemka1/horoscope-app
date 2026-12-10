@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="ASTRO">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
-    <title>ASTRO — твой личный космос</title>
+    <title>ASTRO — астрология и натальная карта</title>
     <meta name="description" content="ASTRO — общий и персональный астрологический прогноз, натальная карта и транзиты. Бесплатно и без регистрации.">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@
             <div class="screen active" id="screen-horoscope">
                 <header class="figma-home-header">
   <div class="figma-home-brand"><strong>ASTRO</strong><span>ТВОЯ ЛИЧНАЯ АСТРОЛОГИЯ</span></div>
-  <button class="figma-home-profile" type="button" aria-label="Профиль" onclick="document.querySelector('[data-screen=about]')?.click()"></button>
+  <button class="figma-home-profile" type="button" aria-label="Профиль" onclick="document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-about'));document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));document.querySelector('.content').scrollTop=0"></button>
 </header>
 <div class="figma-home-date"><span id="homeTodayDate">ТВОЙ ДЕНЬ</span><span class="figma-home-pill">ЛИЧНЫЙ ПРОГНОЗ</span></div>
 <div class="figma-home-art" aria-hidden="true"><img src="./assets/astro-hero-orbit.svg" alt=""></div>
@@ -255,7 +255,11 @@
                     <div id="transitsForecastResult" aria-live="polite"><p class="natal-muted">Выбери карту, чтобы рассчитать персональные транзиты.</p></div>
                 </section>
             </div>
-            <div class="screen" id="screen-compatibility">
+            <div class="screen" id="screen-dictionary">
+<div class="screen-header"><p class="screen-brand">ASTRO · СПРАВОЧНИК</p><h1 class="screen-title">Словарь</h1><p class="screen-subtitle">Астрологические термины, принципы расчётов и ограничения интерпретаций.</p></div>
+<section class="about-section"><p class="about-text">Открой справочник терминов ASTRO: здесь собраны определения, методология и пояснения к расчётам.</p><a class="primary-btn" href="./preview/dictionary.html">Открыть словарь →</a></section>
+</div>
+<div class="screen" id="screen-compatibility">
             <div class="screen-header"><p class="screen-brand">ASTRO · ДВЕ НАТАЛЬНЫЕ КАРТЫ</p><h1 class="screen-title">Совместимость</h1><p class="screen-subtitle">Астрологические взаимодействия — не оценка отношений и не прогноз их судьбы. Это способ увидеть разные ритмы, сильные стороны и темы для диалога.</p></div>
             <section class="synastry-panel"><h2>1. Твоя карта</h2><label for="synastryOwnChart">Выбери сохранённую натальную карту</label><select id="synastryOwnChart" class="synastry-input"></select><p id="synastryOwnHint" class="natal-muted"></p><button type="button" class="text-btn" onclick="openNatalCalculator()">Создать или сохранить свою карту</button></section>
             <section class="synastry-panel"><label class="synastry-check"><input type="checkbox" id="synastryConsent"> Я разрешаю передать данные второго человека для поиска города и расчёта совместимости.</label><p class="natal-muted">Сначала нужно согласие: название города отправляется в сервис геопоиска, а дата и время рождения — в ASTRO для расчёта. Эти данные не отправляются в аналитику и не сохраняются автоматически.</p></section>
@@ -264,34 +268,18 @@
         </div>
         
         <aside class="analytics-consent-banner" id="analyticsConsentBanner" hidden aria-label="Настройки аналитики">
-        <p><strong>Помочь улучшить ASTRO?</strong> Можно разрешить обезличенную статистику этапов использования. Данные рождения и содержимое карты не собираются. Выбор можно изменить в разделе «Ещё». <a href="./privacy.html" target="_blank" rel="noopener">Подробнее</a></p>
+        <p><strong>Помочь улучшить ASTRO?</strong> Можно разрешить обезличенную статистику этапов использования. Данные рождения и содержимое карты не собираются. Выбор можно изменить в профиле. <a href="./privacy.html" target="_blank" rel="noopener">Подробнее</a></p>
         <div class="analytics-consent-actions">
             <button type="button" class="segment" onclick="chooseAnalyticsConsent(false)">Не разрешать</button>
             <button type="button" class="primary-btn" onclick="chooseAnalyticsConsent(true)">Разрешить</button>
         </div>
     </aside>
 <nav class="tab-bar" aria-label="Основная навигация">
-            <button class="tab-item active" data-screen="horoscope" aria-label="Главная">
-                <span class="tab-icon" aria-hidden="true">⌂</span>
-                <span class="tab-label">Главная</span>
-            </button>
-            <button class="tab-item" data-screen="ascendant" aria-label="Моя карта">
-                <span class="tab-icon" aria-hidden="true">◌</span>
-                <span class="tab-label">Карта</span>
-            </button>
-            <button class="tab-item" data-screen="spheres" aria-label="Сферы">
-                <span class="tab-icon" aria-hidden="true">◫</span>
-                <span class="tab-label">Сферы</span>
-            </button>
-            <button class="tab-item" data-screen="transits" aria-label="Транзиты">
-                <span class="tab-icon" aria-hidden="true">◌</span>
-                <span class="tab-label">Транзиты</span>
-            </button>
-            <button class="tab-item" data-screen="about" aria-label="Профиль">
-                <span class="tab-icon" aria-hidden="true">○</span>
-                <span class="tab-label">Профиль</span>
-            </button>
-        </nav>
+<button class="tab-item active" data-screen="horoscope" aria-label="Сегодня"><span class="tab-icon" aria-hidden="true">⌂</span><span class="tab-label">Сегодня</span></button>
+<button class="tab-item" data-screen="ascendant" aria-label="Карта"><span class="tab-icon" aria-hidden="true">◌</span><span class="tab-label">Карта</span></button>
+<button class="tab-item" data-screen="compatibility" aria-label="Совместимость"><span class="tab-icon" aria-hidden="true">⇄</span><span class="tab-label">Совместимость</span></button>
+<button class="tab-item" data-screen="dictionary" aria-label="Словарь"><span class="tab-icon" aria-hidden="true">Aa</span><span class="tab-label">Словарь</span></button>
+</nav>
     </div>
 
     <script src="app.js?v=2026.12.08.15"></script>
