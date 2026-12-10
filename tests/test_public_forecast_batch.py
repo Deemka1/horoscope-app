@@ -81,7 +81,7 @@ class PublicForecastBatchTests(unittest.TestCase):
 
     def test_compact_facts_rejects_missing_planet(self):
         facts = dict(sample_source()["aries"]["today"])
-        facts["planet_positions"] = facts["planet_positions"][:-1]
+        facts["planet_positions"] = [item for item in facts["planet_positions"] if item["key"] != "venus"]
         with self.assertRaises(BatchError):
             compact_facts(facts)
 
