@@ -1,0 +1,111 @@
+# Astro AI generator — handoff / current state
+
+Last reconciled: 2026-12-10  
+Repository: `Deemka1/horoscope-app`
+
+## Why this file exists
+Use this as the starting point in future Astro AI sessions. Read it before asking the user to repeat setup, branch history, deployment status, or the editorial goal.
+
+## Branch policy
+- Active development and staging branch: `feat/independent-natal-engine`.
+- `main` is the stable integration branch.
+- Do not create more branches for this work.
+- Do not switch branches or bulk-merge feature history into main.
+- Move only reviewed, tested changes between branches.
+- Staging Worker: `astro-calc-staging`, root `workers/astro-calc`.
+- Staging AI endpoint: https://astro-calc-staging.fit-for.workers.dev/forecast/ai
+- Production Worker: `astro-calc`. Do not deploy production without explicit user approval.
+
+## Credentials / deployment — important correction
+The user stated on 2026-12-10 that Cloudflare credentials had already been added and a deployment had already been run successfully the previous day. Do NOT ask the user to add Cloudflare secrets again unless fresh evidence proves they are missing.
+
+There are two different authentication paths:
+- The live staging smoke workflow uses GitHub Actions secret `ASTRO_AI_PREVIEW_TOKEN` to call the protected endpoint. Successful logs show it was present and masked.
+- A later, newly-created workflow `.github/workflows/deploy-astro-ai-staging.yml` on `main` tried to deploy using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and failed because those secrets were empty in that workflow context. This is NOT proof that the already-working staging deployment or preview token is broken. Do not conflate this new workflow failure with the earlier successful staging deploy.
+
+Failed extra deploy workflow run (not evidence of failed live AI endpoint):  
+https://github.com/Deemka1/horoscope-app/actions/runs/48547720824
+
+## Proven live AI result (verbatim from GitHub Actions)
+Successful staging live smoke run on Dec 10:  
+https://github.com/Deemka1/horoscope-app/actions/runs/48543820656
+
+Model: `@cf/meta/llama-3.1-8b-instruct-fast`
+
+Input scenario: transit Mercury conjunct natal Venus, 7th house; calculated date 10 Dec 2026.
+
+Actual output:
+- Forecast: "10 декабря 2026 г.: Разговоры и договоренности набирают темпы, и сейчас важно четко сформулировать свои мысли, чтобы избежать недопонимания."
+- Recommendation: "Перед разговором подумай, о чём именно хочешь договориться, и спокойно обозначь свою позицию, оставив место для ответа другого человека."
+- Caution: "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности."
+- Why: "Меркурий образует аспект «соединение» с натальной планетой — Венерой в 7-м доме."
+
+This is real Workers AI output from the workflow log, not assistant-written sample copy. The user rejected the editorial quality: too generic, not sufficiently specific to Venus / 7th house, and the advice feels templated.
+
+Earlier successful live test (Dec 9) used `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, but produced weak generic prose and malformed leading commas in recommendation/caution:
+https://github.com/Deemka1/horoscope-app/actions/runs/48421230229
+
+## Current technical state / failures
+- The protected staging endpoint was reached successfully and returned HTTP 200 in live smoke tests. Therefore the model binding, preview token, and deployed staging endpoint have worked.
+- Worker unit tests and multiple staging smoke checks passed on `feat/independent-natal-engine`.
+- A ten-scenario editorial batch failed on the feature branch at run:
+  https://github.com/Deemka1/horoscope-app/actions/runs/48543838965
+- Later, AI generator code was integrated into `main` through PR #245:
+  https://github.com/Deemka1/horoscope-app/pull/245
+- A new editorial batch workflow was also enabled on main. Its latest run failed:
+  https://github.com/Deemka1/horoscope-app/actions/runs/48547610667
+  Inspect its current job logs before changing code; do not assume the failure is still the exact same validation error without checking.
+- The latest extra deploy workflow on main failed because its own Cloudflare deploy secrets were empty. This is separate from the successful protected staging smoke workflow.
+- PR #244 (bulk feature branch to main), #242 (alternate AI implementation), and #246 (huge main-to-feature sync) were closed without merge. Do not reopen or merge them blindly.
+- PR #245 is merged. A temporary branch `integration/astro-ai-generator-main` was used for that integration; do not use it for ongoing development.
+
+## Editorial target
+The user wants actual AI-generated forecast texts that will appear in the app, produced by the real project generator. Never substitute assistant-authored examples or rewrite the output and present it as model output.
+
+Editorial composition:
+- House = theme.
+- Natal planet = character/flavor.
+- Aspect = tone / valence.
+- Risk = generic aspect risk plus planet-specific risk; planet-specific risk overrides when applicable.
+- Action = house-specific action hints.
+
+Mercury × aspect matrix:
+- conjunction / opportunity
+- trine / opportunity
+- sextile / opportunity
+- square / caution
+- opposition / mixed
+
+Ten reference scenarios:
+1. Mercury conjunct Venus, 7th house
+2. Mercury square Saturn, 10th
+3. Mercury trine Jupiter, 9th
+4. Mercury sextile Mars, 3rd
+5. Mercury opposition Neptune, 4th
+6. Mercury conjunct Moon, 2nd
+7. Mercury square Mars, 1st
+8. Mercury trine Saturn, 6th
+9. Mercury conjunct Pluto, 8th
+10. Mercury sextile Venus, 5th
+
+Long-term dictionary target: 12 houses × 9 natal planets × 5 aspects = 540 combinations.
+
+Desired voice: premium, modern Russian astrology; concrete, grounded, natural. No generic horoscope filler.
+
+Reject:
+- "не позволяй эмоциям влиять на ясность мышления"
+- generic "отношения с другими людьми"
+- "важная тема/мысль/разговор" without concrete details
+- "в ближайшее время" when a precise calculated date is available
+- "будь собой", "доверься процессу", "энергия дня", "вселенная", "судьба"
+- opportunity aspects written in fear-based tone
+- square aspects falsely presented as carefree
+- caution that contradicts the planet-specific reviewed risk
+
+## Next actions
+1. Continue on `feat/independent-natal-engine`; inspect the exact latest failed batch logs and current code before editing.
+2. Fix editorial quality and validation without weakening meaningful quality checks just to make CI green.
+3. Run the real ten-scenario batch against the already-working staging AI endpoint.
+4. Retrieve and show the exact model outputs verbatim for the user to review.
+5. Do not call the generator complete until all ten actual outputs are received and pass the agreed editorial checks.
+6. Do not ask the user to repeat or re-add credentials. If a new deployment is truly needed, first determine which existing workflow and credentials were used for the successful staging deploy; prefer the already-working deployment path.
