@@ -67,7 +67,10 @@ export async function generatePublicForecastCandidate(snapshot, ai, options = {}
   }
   const bySign = new Map();
   for (const item of snapshot.items) {
-    if (!item || !SIGNS.includes(item.sign) || bySign.has(item.sign) || !item.facts || typeof item.facts !== "object") {
+    if (!item || !SIGNS.includes(item.sign) || bySign.has(item.sign) || !item.facts ||
+        typeof item.facts !== "object" || !item.facts.sky_snapshot ||
+        !Array.isArray(item.facts.key_aspects) || !Object.hasOwn(item.facts, "key_event") ||
+        typeof item.facts.date_ref !== "string") {
       throw new TypeError("Snapshot содержит неизвестный/повторный знак или пустые факты");
     }
     bySign.set(item.sign,item);
