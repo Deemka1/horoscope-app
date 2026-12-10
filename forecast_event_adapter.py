@@ -7,7 +7,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
-from astro_interpretations import build_aspect_forecast_interpretation
+from astro_interpretations import (\n    build_aspect_forecast_interpretation,\n    format_forecast_house_topics,\n)
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
 PLANET_PRIORITY = {
@@ -73,7 +73,7 @@ def _aspect_interpretation(event, period="day"):
         # activated house; both houses remain available in the event timeline.
         concise = (
             f'Аспект {event["aspect"]} между {event["planet1"]} и '
-            f'{event["planet2"]} выделяет тему «{first_topic}»; '
+            f'{event["planet2"]} выделяет тему «{format_forecast_house_topics(first_topic, first_topic)}»; '
             "проверь детали перед решением."
         )
         return compact_forecast_copy(concise, 145, strict=True)
