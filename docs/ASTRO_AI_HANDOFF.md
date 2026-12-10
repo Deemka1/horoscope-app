@@ -163,7 +163,7 @@ GitHub Actions run `48563244992` completed successfully on commit `52fe67f6b99b8
 - Staging and production non-AI smoke tests passed.
 
 ### Important one-time transition caveat
-The source-code commit `b465b120...` was pushed before the live-AI workflow triggers had been removed. That push started one old editorial batch run (`48563222574`) and one old smoke run (`48563222608`). The smoke run subsequently failed on exhausted quota. At the last status check, the old editorial batch was still in progress. These were already-started runs and could not be cancelled through the available GitHub connection. Do not start another live-AI run while checking their final status.
+The source-code commit `b465b120...` was pushed before the live-AI workflow triggers had been removed. That push started one old editorial batch run (`48563222574`) and one old smoke run (`48563222608`). The smoke run subsequently failed on exhausted quota. Both old runs have now completed with failure. The old editorial batch made five repeated HTTP requests for scenario 1, each receiving HTTP 422 with Cloudflare error 4006. Its deployed Worker also tried all three models on each request, confirming that the staging Worker had not yet picked up the quota-stop code from the newer source commit. The old smoke run also failed on quota exhaustion. No usable editorial samples were produced. These were already-started runs and could not be cancelled through the available GitHub connection. Do not repeat this pattern.
 
 ### Current policy
 - Do not call the live AI endpoint until the free allocation resets.
