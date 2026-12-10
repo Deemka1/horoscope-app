@@ -66,6 +66,43 @@ test("AI forecast rejects English fragments instead of returning mixed-language 
 
   await assert.rejects(
     () => interpretForecastWithAI(forecast, ai),
-    /латинский текст/
+    /русского белого списка/
   );
+});
+
+
+test("AI forecast rejects Chinese ideographs outside the Russian allowlist", async () => {
+  const ai = {
+    async run() {
+      return {
+        response: {
+          forecast: "Сегодня общение может стать яснее，关系也会得到改善。",
+          recommendation: "Сформулируй один конкретный вопрос перед разговором.",
+          caution: "Не делай поспешных выводов по одной неоднозначной фразе."
+        }
+      };
+    }
+  };
+
+  await assert.rejects(
+    () => interpretForecastWithAI(forecast, ai),
+    /русского белого списка/
+  );
+});
+
+test("AI forecast accepts Russian letters and standard editorial punctuation", async () => {
+  const ai = {
+    async run() {
+      return {
+        response: {
+          forecast: "Разговоры — даже непростые — помогут прояснить важную тему.",
+          recommendation: "Выдели время для спокойного разговора и задай главный вопрос.",
+          caution: "Не торопись с выводами: сначала уточни, что имел в виду собеседник."
+        }
+      };
+    }
+  };
+
+  const result = await interpretForecastWithAI(forecast, ai);
+  assert.match(result.forecast, /Разговоры/);
 });
