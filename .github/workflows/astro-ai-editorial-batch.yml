@@ -159,6 +159,7 @@ jobs:
             console.log("\n" + "=".repeat(72));
             console.log(sample.title);
             console.log("Модель:", result.model);
+            console.log("Попытки моделей:", JSON.stringify(result.modelAttempts || []));
             console.log("Прогноз:", result.forecast);
             console.log("Рекомендация:", result.recommendation);
             console.log("Внимание:", result.caution);
