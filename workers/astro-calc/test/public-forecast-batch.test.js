@@ -4,7 +4,7 @@ import { generatePublicForecastCandidate, PUBLIC_FORECAST_AI_MODEL } from "../sr
 
 const signs=["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"];
 const snapshot={schemaVersion:1,status:"ready_for_generation",period:"today",cadence:"daily",periodRange:"2026-12-11",source:{sha256:"fixture"},items:signs.map(sign=>({sign,facts:{date_ref:"2026-12-11",sky_snapshot:{sun:{planet:"Солнце",sign:"Стрелец",retrograde:false},moon:{planet:"Луна",sign:"Весы",retrograde:false},mercury:{planet:"Меркурий",sign:"Стрелец",retrograde:true},venus:{planet:"Венера",sign:"Скорпион",retrograde:false},mars:{planet:"Марс",sign:"Лев",retrograde:false}},key_aspects:[],key_event:null}}))};
-const valid={focus:"Сегодня полезно спокойно распределить задачи, проверить договорённости и оставить время для вопросов, которые требуют внимания. Последовательные действия помогут увидеть практический результат и не распыляться на второстепенные дела.",do:"Составь короткий список приоритетов и начни с самого важного дела.",avoid:"Не соглашайся на новые обязательства, пока не оценишь свободное время."};
+const valid={focus:"Сегодня полезно спокойно распределить задачи, проверить договорённости и оставить время для вопросов, которые требуют внимания. Последовательные действия помогут увидеть практический результат и не распыляться на второстепенные дела сегодня.",do:"Составь короткий список приоритетов и начни с самого важного дела.",avoid:"Не соглашайся на новые обязательства, пока не оценишь свободное время."};
 
 test("public batch requires explicit live confirmation and never calls AI otherwise",async()=>{
  let calls=0; const ai={async run(){calls++;return {response:valid};}};
