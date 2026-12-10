@@ -311,6 +311,22 @@ try {
   await page.screenshot({ path: 'visual-review/07-personal-forecast.png', fullPage: true });
   console.log('BROWSER_PERSONAL_FORECAST_OK');
 
+  // Save the calculated chart before testing Today subviews: their entry points appear with a saved personal chart.
+  await page.locator('.tab-item[data-screen="ascendant"]').click();
+  await page.locator('#screen-ascendant.active').waitFor();
+  await page.locator('#ascendantResult .save-natal-actions button').waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
+  await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
+  const savedHomeState = await page.evaluate(() => ({
+    generalOpen: document.querySelector('#generalForecastPanel')?.open,
+    natalCtaHidden: document.querySelector('.natal-entry-card')?.classList.contains('hidden')
+  }));
+  if (savedHomeState.generalOpen || !savedHomeState.natalCtaHidden) {
+    throw new Error('Saving a natal chart should prioritize the personal home and collapse the general forecast: ' + JSON.stringify(savedHomeState));
+  }
+  await page.locator('.tab-item[data-screen="horoscope"]').click();
+  await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
+
   // The Spheres screen should turn the same natal forecast into a focused life-area view.
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#dailyHomeSpheresBtn').click();
@@ -345,20 +361,7 @@ try {
   await page.screenshot({ path: 'visual-review/08-life-spheres.png', fullPage: true });
   console.log('BROWSER_PERSONAL_SPHERES_OK');
 
-  // Saving is available on the natal-chart screen, not on the Spheres screen.
-  await page.locator('.tab-item[data-screen="ascendant"]').click();
-  await page.locator('#screen-ascendant.active').waitFor();
-  await page.locator('#ascendantResult .save-natal-actions button').waitFor({ state: 'visible' });
-  // Save locally, then verify the saved library appears.
-  await page.getByRole('button', { name: 'Сохранить карту на этом устройстве' }).click();
-  await page.locator('#savedNatalLibrary .saved-chart-card').waitFor();
-  const savedHomeState = await page.evaluate(() => ({
-    generalOpen: document.querySelector('#generalForecastPanel')?.open,
-    natalCtaHidden: document.querySelector('.natal-entry-card')?.classList.contains('hidden')
-  }));
-  if (savedHomeState.generalOpen || !savedHomeState.natalCtaHidden) {
-    throw new Error('Saving a natal chart should prioritize the personal home and collapse the general forecast: ' + JSON.stringify(savedHomeState));
-  }
+  // Return to Today after the life-sphere checks and capture the personal dashboard.
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
   await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
