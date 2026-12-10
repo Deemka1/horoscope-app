@@ -1,0 +1,151 @@
+name: Astro AI Editorial Batch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  editorial-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate ten Mercury editorial samples on staging
+        env:
+          ASTRO_AI_PREVIEW_TOKEN: ${{ secrets.ASTRO_AI_PREVIEW_TOKEN }}
+          ASTRO_AI_STAGING_URL: https://astro-calc-staging.fit-for.workers.dev/forecast/ai
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const token = process.env.ASTRO_AI_PREVIEW_TOKEN;
+          if (!token || token.length < 24) throw new Error("Missing staging preview token");
+          const url = process.env.ASTRO_AI_STAGING_URL;
+          const date = "2026-12-10T12:00:00.000Z";
+          const samples = [
+            {
+              title: "1. Меркурий соединение Венера, 7-й дом",
+              natalPlanet: "Венера", aspect: "соединение", natalHouse: 7,
+              meaning: "Разговоры и договорённости станут заметной темой; удачно подобранные слова помогут сохранить контакт и прояснить позицию.",
+              advice: "Перед разговором определи, о чём именно хочешь договориться, и спокойно обозначь свою позицию, оставив место для ответа другого человека.",
+              opportunity: "Контакт, приятные слова и гармония помогут обсудить взаимные ожидания и яснее обозначить позицию.",
+              risk: "Желание сохранить приятную атмосферу может подтолкнуть к недосказанности."
+            },
+            {
+              title: "2. Меркурий квадрат Сатурн, 10-й дом",
+              natalPlanet: "Сатурн", aspect: "квадрат", natalHouse: 10,
+              meaning: "На работе разговор может застрять на формальностях: легко увязнуть в правилах и не сказать главного.",
+              advice: "Подготовь короткий тезис — что именно хочешь донести — и произнеси его до обсуждения деталей.",
+              opportunity: "Трение в рабочих обсуждениях поможет отделить главное от второстепенного и сформулировать конкретную задачу.",
+              risk: "Стремление к безупречности может превратить разговор в проверку по пунктам."
+            },
+            {
+              title: "3. Меркурий трин Юпитер, 9-й дом",
+              natalPlanet: "Юпитер", aspect: "трин", natalHouse: 9,
+              meaning: "Планы на поездку или учёбу пойдут легче, чем кажется: переговоры о деталях даются сейчас без сопротивления.",
+              advice: "Используй момент: подтверди бронь, отправь заявку, задай вопрос, который откладывал.",
+              opportunity: "Планы на поездку или учёбу легче продвигаются благодаря оптимизму и широкому взгляду.",
+              risk: "Оптимизм может подтолкнуть согласиться на больше, чем реально потянешь по времени."
+            },
+            {
+              title: "4. Меркурий секстиль Марс, 3-й дом",
+              natalPlanet: "Марс", aspect: "секстиль", natalHouse: 3,
+              meaning: "Короткие разговоры и переписка могут дать неожиданный толчок делу. Прямой вопрос сработает лучше намёка.",
+              advice: "Спроси прямо и коротко — без длинных вступлений.",
+              opportunity: "Короткий прямой вопрос или сообщение может быстро сдвинуть дело с места.",
+              risk: "Лёгкость в словах может обернуться резкостью, которую собеседник запомнит дольше, чем ты."
+            },
+            {
+              title: "5. Меркурий оппозиция Нептун, 4-й дом",
+              natalPlanet: "Нептун", aspect: "оппозиция", natalHouse: 4,
+              meaning: "Домашние разговоры могут звучать двусмысленно: каждый услышит своё. То, что кажется решённым, стоит проговорить ещё раз.",
+              advice: "Запиши, о чём договорились, и перечитай — особенно детали и сроки.",
+              opportunity: "Домашние разговоры потребуют совместить впечатления и факты, чтобы прийти к общему пониманию.",
+              risk: "Туман в деталях: планы могут казаться яснее, чем есть."
+            },
+            {
+              title: "6. Меркурий соединение Луна, 2-й дом",
+              natalPlanet: "Луна", aspect: "соединение", natalHouse: 2,
+              meaning: "Тема денег может поднять эмоции сильнее, чем ожидаешь. Полезно отделить «что я чувствую» от «сколько это стоит».",
+              advice: "Назови сумму и срок вслух, до того как начнёшь объяснять, почему это важно.",
+              opportunity: "Разговор о деньгах поможет яснее увидеть, как чувство безопасности связано с личными ресурсами.",
+              risk: "Эмоция легко выдаст себя за факт — особенно когда речь о тратах."
+            },
+            {
+              title: "7. Меркурий квадрат Марс, 1-й дом",
+              natalPlanet: "Марс", aspect: "квадрат", natalHouse: 1,
+              meaning: "Тебя могут услышать резче, чем ты имел в виду. Прямота сейчас — сила, но громкость — нет.",
+              advice: "Скажи то, что хочешь, и дай собеседнику ответить, не заполняя паузу.",
+              opportunity: "Напор и прямота помогут заявить о себе, если направить их в ясную формулировку.",
+              risk: "Раздражение может проскочить в формулировке раньше, чем ты его заметишь."
+            },
+            {
+              title: "8. Меркурий трин Сатурн, 6-й дом",
+              natalPlanet: "Сатурн", aspect: "трин", natalHouse: 6,
+              meaning: "Рабочие задачи проясняются: то, что казалось запутанным, удаётся разложить по шагам. Хороший день для плана и списка.",
+              advice: "Выбери одну задачу и распиши её до конкретных шагов — сегодня это дастся легче обычного.",
+              opportunity: "Рабочие задачи легче структурировать: последовательный план помогает увидеть следующий шаг.",
+              risk: "Структура полезна, но не превращай её в самоцель — план не заменяет действие."
+            },
+            {
+              title: "9. Меркурий соединение Плутон, 8-й дом",
+              natalPlanet: "Плутон", aspect: "соединение", natalHouse: 8,
+              meaning: "Разговор об общих деньгах или обязательствах может оказаться глубже, чем формально выглядит. В нём задеты вещи, о которых не говорят вслух.",
+              advice: "Назови условие, которое важно именно тебе, — прямо, без обвинений.",
+              opportunity: "Разговор об общих деньгах или обязательствах поможет назвать скрытые условия и прояснить реальные интересы.",
+              risk: "Давление может идти с обеих сторон; ты не всегда замечаешь, что давишь."
+            },
+            {
+              title: "10. Меркурий секстиль Венера, 5-й дом",
+              natalPlanet: "Венера", aspect: "секстиль", natalHouse: 5,
+              meaning: "Разговор о симпатии или творческой идее может пройти теплее, чем ты рассчитывал. Слова сейчас звучат мягче, чем обычно.",
+              advice: "Скажи о том, что тебе нравится, — коротко и по делу, без длинных оправданий.",
+              opportunity: "Разговор о симпатии или творческой идее может пройти тепло и помочь выразить интерес без лишнего напряжения.",
+              risk: "Лёгкость в словах — не повод обещать то, что не готов подтвердить."
+            }
+          ];
+
+          for (const [index, sample] of samples.entries()) {
+            const event = {
+              transitPlanet: "Меркурий",
+              natalPlanet: sample.natalPlanet,
+              aspect: sample.aspect,
+              natalHouse: sample.natalHouse,
+              closestAt: date,
+              phase: "applying",
+              priorityScore: 1,
+              interpretation: {
+                meaning: sample.meaning,
+                advice: sample.advice,
+                opportunity: sample.opportunity,
+                risk: sample.risk
+              }
+            };
+            const response = await fetch(url, {
+              method: "POST",
+              headers: { "content-type": "application/json", "X-Astro-AI-Preview": token },
+              body: JSON.stringify({ calculation: { period: "day", label: "сегодня" }, events: [event] })
+            });
+            const raw = await response.text();
+            if (!response.ok) throw new Error(sample.title + " — HTTP " + response.status + ": " + raw.slice(0, 400));
+            const body = JSON.parse(raw);
+            const result = body.aiInterpretation;
+            if (!result) throw new Error(sample.title + " — missing aiInterpretation");
+            for (const field of ["forecast", "recommendation", "why"]) {
+              if (typeof result[field] !== "string" || result[field].trim().length < 12) {
+                throw new Error(sample.title + " — invalid " + field);
+              }
+            }
+            if (result.caution !== sample.risk) {
+              throw new Error(sample.title + " — caution differs from curated risk");
+            }
+            console.log("\n" + "=".repeat(72));
+            console.log(sample.title);
+            console.log("Модель:", result.model);
+            console.log("Прогноз:", result.forecast);
+            console.log("Рекомендация:", result.recommendation);
+            console.log("Внимание:", result.caution);
+            console.log("Почему:", result.why);
+          }
+          console.log("\nВсе 10 редакционных прогонов завершены.");
+          NODE
