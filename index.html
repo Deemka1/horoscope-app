@@ -19,12 +19,12 @@
     <link rel="stylesheet" href="redesign.css?v=2026.12.08.16">
 
 <style>
-.astro-dictionary { width:min(100% - 32px,720px); margin-inline:auto; padding:24px 0 32px; color:var(--text); }
+.astro-dictionary { width:100%; max-width:720px; margin:0 auto; padding:8px 0 24px; color:var(--text); }
 .astro-dictionary .ds-page-title { margin:0 0 8px; font:600 32px/1.12 "Cormorant Garamond",Georgia,serif; }
-.astro-dictionary .page-subtitle { margin:0 0 20px; color:var(--text-muted); font-size:14px; line-height:1.45; }
+.astro-dictionary .page-subtitle { margin:0 0 20px; color:var(--text-dim); font-size:14px; line-height:1.45; }
 .astro-dictionary .search-wrap { position:relative; margin:0 0 16px; }
 .astro-dictionary .search-wrap svg { position:absolute; left:14px; top:16px; width:16px; height:16px; color:var(--text-muted); pointer-events:none; }
-.astro-dictionary .ds-input { width:100%; min-height:48px; padding:11px 14px 11px 42px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--text); font:inherit; }
+.astro-dictionary .ds-input { width:100%; min-height:48px; padding:11px 14px 11px 42px; border:1px solid var(--border); border-radius:8px; background:var(--bg-elevated); color:var(--text); font:inherit; }
 .astro-dictionary .ds-input:focus-visible,.astro-dictionary button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .astro-dictionary .search-wrap.is-disabled { opacity:.5; }
 .astro-dictionary .search-wrap input:disabled { cursor:not-allowed; }
@@ -34,7 +34,7 @@
 .astro-dictionary .ds-tab[aria-selected="true"] { border-bottom-color:var(--accent); color:var(--text); }
 .astro-dictionary .tab-panel[hidden],.astro-dictionary [hidden] { display:none!important; }
 .astro-dictionary .term-list,.astro-dictionary .content-stack { display:grid; gap:12px; }
-.astro-dictionary .ds-card { min-width:0; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+.astro-dictionary .ds-card { min-width:0; padding:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; }
 .astro-dictionary .term-card h2,.astro-dictionary .content-stack h2 { margin:0 0 8px; color:var(--text); font:600 20px/1.3 "Cormorant Garamond",Georgia,serif; }
 .astro-dictionary .term-card .definition { margin:0 0 8px; color:var(--text); font-size:15px; line-height:1.5; }
 .astro-dictionary .term-card .example { margin:0; color:var(--text-muted); font-size:13px; line-height:1.45; }
