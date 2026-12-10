@@ -84,11 +84,14 @@ try {
   }
   console.log('BROWSER_FIRST_VISIT_SIGN_ENTRY_OK');
   const homeVisualContract = await page.locator('.natal-entry-card').evaluate(node => ({
-    decorativeGlyph: getComputedStyle(node, '::after').content,
-    decorativeDisplay: getComputedStyle(node, '::after').display,
+    beforeGlyph: getComputedStyle(node, '::before').content,
+    beforeDisplay: getComputedStyle(node, '::before').display,
+    afterGlyph: getComputedStyle(node, '::after').content,
+    afterDisplay: getComputedStyle(node, '::after').display,
     heroArtPresent: Boolean(document.querySelector('.figma-home-art'))
   }));
-  if (homeVisualContract.decorativeGlyph !== 'none' || homeVisualContract.decorativeDisplay !== 'none' || homeVisualContract.heroArtPresent) {
+  if (homeVisualContract.beforeGlyph !== 'none' || homeVisualContract.beforeDisplay !== 'none' ||
+      homeVisualContract.afterGlyph !== 'none' || homeVisualContract.afterDisplay !== 'none' || homeVisualContract.heroArtPresent) {
     throw new Error('Home must keep the restrained, non-decorative visual direction: ' + JSON.stringify(homeVisualContract));
   }
 
