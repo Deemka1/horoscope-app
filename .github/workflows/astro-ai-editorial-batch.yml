@@ -2,18 +2,24 @@ name: Astro AI Editorial Batch
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "feat/independent-natal-engine"
-    paths:
-      - ".github/workflows/astro-ai-editorial-batch.yml"
-      - "workers/astro-calc/src/ai-forecast.js"
+    inputs:
+      confirm_live_ai:
+        description: "Подтверждаю расход бесплатной квоты Workers AI на 10 сценариев"
+        required: true
+        type: boolean
+        default: false
+
+# Both live-AI workflows share one queue. Never run two batches/smokes at once.
+concurrency:
+  group: astro-ai-staging-live
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
   editorial-batch:
+    if: ${{ inputs.confirm_live_ai == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -129,22 +135,20 @@ jobs:
                 risk: sample.risk
               }
             };
-            let response;
-            let raw;
-            for (let attempt = 1; attempt <= 5; attempt += 1) {
-              response = await fetch(url, {
-                method: "POST",
-                headers: { "content-type": "application/json", "X-Astro-AI-Preview": token },
-                body: JSON.stringify({ calculation: { period: "day", label: "сегодня" }, events: [event] })
-              });
-              raw = await response.text();
-              if (response.ok) break;
-              if (response.status !== 422 || attempt === 5) {
-                throw new Error(sample.title + " — HTTP " + response.status + ": " + raw.slice(0, 400));
-              }
-              console.log(sample.title + " — повтор генерации из-за ошибки проверки текста " + (attempt + 1) + "/5");
+            // One model request per scenario. Never retry a rejected generation:
+            // validation retries previously multiplied free-neuron consumption.
+            const response = await fetch(url, {
+              method: "POST",
+              headers: { "content-type": "application/json", "X-Astro-AI-Preview": token },
+              body: JSON.stringify({ calculation: { period: "day", label: "сегодня" }, events: [event] })
+            });
+            const raw = await response.text();
+            if (!response.ok) {
+              const quotaError = /(?:4006|daily free allocation|used up your daily|neurons? allocation)/iu.test(raw);
+              throw new Error(sample.title + " — HTTP " + response.status +
+                (quotaError ? " — дневная квота Workers AI исчерпана; остановка без повторов." : "") +
+                ": " + raw.slice(0, 400));
             }
-            if (!response.ok) throw new Error(sample.title + " — повторные попытки не помогли: " + raw.slice(0, 400));
             const body = JSON.parse(raw);
             const result = body.aiInterpretation;
             if (!result) throw new Error(sample.title + " — missing aiInterpretation");
