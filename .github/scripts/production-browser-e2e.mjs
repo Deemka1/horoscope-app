@@ -154,7 +154,7 @@ try {
   await page.locator('#screen-about .profile-tool-card').nth(2).click();
   await page.locator('#screen-compatibility.active').waitFor();
   await page.screenshot({ path: 'visual-review/12-compatibility.png', fullPage: true });
-  await page.locator('.figma-home-profile').click();
+  await page.locator('.tab-item[data-screen="about"]').click();
   await page.locator('#screen-about.active').waitFor();
   await page.locator('#screen-about .profile-tool-card').nth(3).click();
   await page.locator('#screen-dictionary.active').waitFor();
