@@ -619,7 +619,7 @@ function getPairEditorial(event) {
   };
 }
 
-function interpretForecastEvent(event) {
+export function interpretForecastEvent(event) {
   const transitTheme = PLANET_THEMES[event.transitKey] || "текущие обстоятельства";
   const natalTheme = PLANET_THEMES[event.natalKey] || "ваши личные установки";
   const houseTheme = HOUSE_THEMES[event.natalHouse] || "важная сфера жизни";
@@ -650,7 +650,8 @@ function interpretForecastEvent(event) {
     phase: phaseText + retrogradeText,
     advice,
     opportunity: editorial.opportunity,
-    risk: editorial.risk
+    risk: editorial.risk,
+    editorialValence: editorial.valence ?? null
   };
 }
 
