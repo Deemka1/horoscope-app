@@ -127,13 +127,22 @@ jobs:
                 risk: sample.risk
               }
             };
-            const response = await fetch(url, {
-              method: "POST",
-              headers: { "content-type": "application/json", "X-Astro-AI-Preview": token },
-              body: JSON.stringify({ calculation: { period: "day", label: "сегодня" }, events: [event] })
-            });
-            const raw = await response.text();
-            if (!response.ok) throw new Error(sample.title + " — HTTP " + response.status + ": " + raw.slice(0, 400));
+            let response;
+            let raw;
+            for (let attempt = 1; attempt <= 5; attempt += 1) {
+              response = await fetch(url, {
+                method: "POST",
+                headers: { "content-type": "application/json", "X-Astro-AI-Preview": token },
+                body: JSON.stringify({ calculation: { period: "day", label: "сегодня" }, events: [event] })
+              });
+              raw = await response.text();
+              if (response.ok) break;
+              if (response.status !== 422 || attempt === 5) {
+                throw new Error(sample.title + " — HTTP " + response.status + ": " + raw.slice(0, 400));
+              }
+              console.log(sample.title + " — повтор генерации из-за ошибки проверки текста " + (attempt + 1) + "/5");
+            }
+            if (!response.ok) throw new Error(sample.title + " — повторные попытки не помогли: " + raw.slice(0, 400));
             const body = JSON.parse(raw);
             const result = body.aiInterpretation;
             if (!result) throw new Error(sample.title + " — missing aiInterpretation");
