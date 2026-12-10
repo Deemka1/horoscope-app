@@ -293,6 +293,7 @@ export async function interpretForecastWithAI(forecast, ai) {
   };
 
   let lastError;
+  const modelAttempts = [];
   for (const model of AI_FORECAST_MODELS) {
     try {
       const response = await new Promise((resolve, reject) => {
@@ -332,12 +333,15 @@ export async function interpretForecastWithAI(forecast, ai) {
         caution: derivedCaution,
         why: buildWhyFromEvents(input),
         model,
+        modelAttempts: [...modelAttempts, { model, status: "accepted" }],
         sourceEventCount: input.events.length
       };
     } catch (error) {
       lastError = error;
+      const reason = error?.message || String(error);
+      modelAttempts.push({ model, status: "rejected", reason });
       // Keep model fallback observable without logging prompts or generated user copy.
-      console.warn("[Astro AI] Model fallback:", model, error?.message || String(error));
+      console.warn("[Astro AI] Model fallback:", model, reason);
     }
   }
   throw new Error("Все модели Workers AI недоступны: " + (lastError?.message || "unknown error"));
