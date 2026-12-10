@@ -92,7 +92,9 @@ function parseModelResponse(result) {
     result?.generated_text,
     result?.output_text,
     result?.text,
-    result?.content
+    result?.content,
+    result?.choices?.[0]?.message?.content,
+    result?.choices?.[0]?.text
   ];
   for (const candidate of candidates) {
     if (candidate && typeof candidate === "object" && !Array.isArray(candidate) &&
