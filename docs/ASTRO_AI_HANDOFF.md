@@ -171,3 +171,24 @@ The source-code commit `b465b120...` was pushed before the live-AI workflow trig
 - No additional branches.
 - Future AI smoke/batch runs require an explicit manual confirmation input and are serialized by the shared `astro-ai-staging-live` concurrency group.
 - Editorial batch makes at most one HTTP request per scenario. The Worker stops model fallback immediately on quota exhaustion.
+
+
+## Update — 2026-12-10: deployment preflight
+
+Added a read-only `GET /health` endpoint. It never invokes Workers AI and reports:
+- `aiGenerator.safetyRevision = 2026-12-10-qwen-parser-quota-guard-v1`
+- `quotaExhaustionStopsFallback = true`
+- `qwenOpenAiChoicesParser = true`
+
+The endpoint is covered by `workers/astro-calc/test/health.test.js`. GitHub Actions run `48563827916` passed on commit `f4d36fb846b88cef7298a99f23664f8fdd7579e6`, including unit tests, Worker dry-run bundle, and non-AI staging/production smoke checks.
+
+Both live-AI workflows now poll this health endpoint and refuse to make any AI request until the exact safety revision is present on staging. This replaces the earlier unreliable assumption that waiting 60 seconds alone proves the Worker has deployed the latest source.
+
+Additional commits:
+- `e75eadd2969c7cf9a934b07a01ef4a00066f0f10` — export safety revision constant.
+- `7c0e9d2f7899041d6e3360f810990faf260a2ce2` — add read-only health endpoint.
+- `f4d36fb846b88cef7298a99f23664f8fdd7579e6` — health endpoint test.
+- `5d944f6d5ee482a18c2f51806d3c0976a8157c04` — require exact health revision before live smoke.
+- `faf27c69f64dd1d6a8fa1ff8479a69ab0fb73406` — require exact health revision before editorial batch.
+
+No live-AI call was made for these changes. The current staging deployment has not yet been verified through `GET /health`; that check is safe and should be the first deployment check after Cloudflare finishes building, before any token-consuming request.
