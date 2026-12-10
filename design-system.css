@@ -134,3 +134,30 @@ button { touch-action:manipulation; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+/* Final surface normalization for legacy screens */
+#screen-horoscope .natal-entry-card,
+#screen-spheres .sphere-summary,
+#screen-spheres .sphere-choice.active,
+#screen-spheres .sphere-event,
+#screen-ascendant .personal-forecast-hero,
+#screen-ascendant .astro-event-card,
+#screen-ascendant .natal-core-placement,
+#forecastContainer .year-month-story,
+#screen-compatibility .synastry-panel,
+#screen-compatibility .synastry-result-card,
+#screen-history .daily-return-brief,
+#screen-history .history-entry,
+#screen-ascendant #savedNatalLibrary .saved-library,
+#screen-about .synastry-entry,
+#screen-transits .transits-intro-card {
+  background:var(--bg-card) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+#screen-spheres .sphere-choice.active { border-color:var(--accent); color:var(--text); }
+#screen-ascendant .natal-core-placement { background:var(--bg-elevated) !important; }
+#screen-ascendant .astro-event-card,
+#screen-compatibility .synastry-result-card,
+#screen-history .history-entry { border:1px solid var(--border); border-radius:12px; }
+#screen-about .synastry-entry { padding:17px; }
