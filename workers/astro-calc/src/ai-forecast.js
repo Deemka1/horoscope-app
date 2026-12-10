@@ -146,10 +146,17 @@ function validateAiCopy(copy, allowedPlanets) {
     }
     const genericPhrases = [
       "всё будет хорошо", "прислушайся к себе", "будь осторожен",
-      "будь осторожна", "энергии дня", "звёзды советуют"
+      "будь осторожна", "энергии дня", "звёзды советуют",
+      "отношения с другими людьми", "важная тема", "важная мысль",
+      "важный разговор", "будь собой", "доверься процессу",
+      "всё придёт вовремя", "энергия дня", "вселенная", "судьба"
     ];
-    if (genericPhrases.some((phrase) => result[field].toLocaleLowerCase("ru").includes(phrase))) {
-      throw new Error(`ИИ использовал шаблонную фразу в поле: ${field}`);
+    const lowerCopy = result[field].toLocaleLowerCase("ru");
+    if (genericPhrases.some((phrase) => lowerCopy.includes(phrase))) {
+      throw new Error(`ИИ использовал шаблонную или запрещённую фразу в поле: ${field}`);
+    }
+    if (lowerCopy.includes("в ближайшее время")) {
+      throw new Error(`ИИ заменил точную дату расплывчатым сроком в поле: ${field}`);
     }
     // The model may describe only planets present in the calculated input.
     for (const planet of PLANETS) {
