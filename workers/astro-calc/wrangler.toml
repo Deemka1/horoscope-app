@@ -21,3 +21,7 @@ dataset = "astro_events_staging"
 [[env.production.analytics_engine_datasets]]
 binding = "ASTRO_EVENTS"
 dataset = "astro_events"
+
+# Workers AI binding for protected shadow interpretation.
+[ai]
+binding = "AI"
