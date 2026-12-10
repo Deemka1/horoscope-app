@@ -88,6 +88,9 @@ jobs:
           if (result.caution !== expectedRisk) {
             throw new Error("Caution does not match the reviewed transit risk");
           }
+          if (!result.forecast.toLocaleLowerCase("ru").includes("10 декабря")) {
+            throw new Error("Forecast omitted the exact transit date");
+          }
           const allowed = [
             "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
             "@cf/meta/llama-3.1-8b-instruct-fast"
