@@ -17,6 +17,39 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=2026.12.08.16">
     <link rel="stylesheet" href="redesign.css?v=2026.12.08.16">
+
+<style>
+.astro-dictionary { width:min(100% - 32px,720px); margin-inline:auto; padding:24px 0 32px; color:var(--text); }
+.astro-dictionary .ds-page-title { margin:0 0 8px; font:600 32px/1.12 "Cormorant Garamond",Georgia,serif; }
+.astro-dictionary .page-subtitle { margin:0 0 20px; color:var(--text-muted); font-size:14px; line-height:1.45; }
+.astro-dictionary .search-wrap { position:relative; margin:0 0 16px; }
+.astro-dictionary .search-wrap svg { position:absolute; left:14px; top:16px; width:16px; height:16px; color:var(--text-muted); pointer-events:none; }
+.astro-dictionary .ds-input { width:100%; min-height:48px; padding:11px 14px 11px 42px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--text); font:inherit; }
+.astro-dictionary .ds-input:focus-visible,.astro-dictionary button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.astro-dictionary .search-wrap.is-disabled { opacity:.5; }
+.astro-dictionary .search-wrap input:disabled { cursor:not-allowed; }
+.astro-dictionary .tabs { display:flex; gap:24px; overflow-x:auto; border-bottom:1px solid var(--border); margin:0 0 16px; scrollbar-width:none; }
+.astro-dictionary .tabs::-webkit-scrollbar { display:none; }
+.astro-dictionary .ds-tab { flex:0 0 auto; min-height:48px; padding:8px 0; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--text-muted); font:inherit; cursor:pointer; }
+.astro-dictionary .ds-tab[aria-selected="true"] { border-bottom-color:var(--accent); color:var(--text); }
+.astro-dictionary .tab-panel[hidden],.astro-dictionary [hidden] { display:none!important; }
+.astro-dictionary .term-list,.astro-dictionary .content-stack { display:grid; gap:12px; }
+.astro-dictionary .ds-card { min-width:0; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+.astro-dictionary .term-card h2,.astro-dictionary .content-stack h2 { margin:0 0 8px; color:var(--text); font:600 20px/1.3 "Cormorant Garamond",Georgia,serif; }
+.astro-dictionary .term-card .definition { margin:0 0 8px; color:var(--text); font-size:15px; line-height:1.5; }
+.astro-dictionary .term-card .example { margin:0; color:var(--text-muted); font-size:13px; line-height:1.45; }
+.astro-dictionary .empty-message { margin:18px 0; color:var(--text-muted); font-size:14px; }
+.astro-dictionary .content-stack p,.astro-dictionary .disclaimer-card p { margin:0 0 14px; font-size:15px; line-height:1.55; }
+.astro-dictionary .content-stack p:last-child,.astro-dictionary .disclaimer-card p:last-child { margin-bottom:0; }
+.astro-dictionary .error-state { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.astro-dictionary .error-state p { margin:0; color:var(--text-muted); font-size:14px; }
+.astro-dictionary .ds-button { min-height:44px; padding:10px 16px; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--text); font:inherit; cursor:pointer; }
+.astro-dictionary .page-footer { margin-top:28px; padding-top:16px; border-top:1px solid var(--border); }
+.astro-dictionary .page-footer p { margin:0; color:var(--text-muted); font-size:12px; line-height:1.5; }
+.astro-dictionary .visually-hidden { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+@media(min-width:720px){.astro-dictionary .ds-card{padding:22px}.astro-dictionary .ds-page-title{font-size:40px}}
+@media(prefers-reduced-motion:reduce){.astro-dictionary *, .astro-dictionary *:before,.astro-dictionary *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
     <div class="app">
@@ -256,8 +289,138 @@
                 </section>
             </div>
             <div class="screen" id="screen-dictionary">
-<div class="screen-header"><p class="screen-brand">ASTRO · СПРАВОЧНИК</p><h1 class="screen-title">Словарь</h1><p class="screen-subtitle">Астрологические термины, принципы расчётов и ограничения интерпретаций.</p></div>
-<section class="about-section"><p class="about-text">Открой справочник терминов ASTRO: здесь собраны определения, методология и пояснения к расчётам.</p><a class="primary-btn" href="./preview/dictionary.html">Открыть словарь →</a></section>
+<main class="astro-dictionary ds-reading">
+    <h1 class="ds-page-title ds-display">Словарь</h1>
+    <p class="page-subtitle">Термины, которые встречаются в прогнозах и натальной карте</p>
+
+    <div class="search-wrap" id="searchWrap">
+      <label class="visually-hidden" for="termSearch">Поиск по терминам</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path>
+      </svg>
+      <input class="ds-input" id="termSearch" type="search" placeholder="Найти термин…" aria-label="Поиск по терминам" autocomplete="off">
+    </div>
+
+    <div class="tabs ds-tabs" role="tablist" aria-label="Разделы словаря">
+      <button class="ds-tab" id="tab-terms-button" type="button" role="tab" aria-selected="true" aria-controls="panel-terms" tabindex="0" data-tab="terms">Термины</button>
+      <button class="ds-tab" id="tab-method-button" type="button" role="tab" aria-selected="false" aria-controls="panel-method" tabindex="-1" data-tab="method">Как считаем</button>
+      <button class="ds-tab" id="tab-disclaimer-button" type="button" role="tab" aria-selected="false" aria-controls="panel-disclaimer" tabindex="-1" data-tab="disclaimer">Дисклеймер</button>
+    </div>
+
+    <section class="tab-panel" id="panel-terms" role="tabpanel" aria-labelledby="tab-terms-button">
+      <div class="term-list" id="termList">
+        <article class="ds-card term-card" data-search="асцендент знак который поднимался над горизонтом момент рождения первый дом близнецы первое впечатление речь любопытство">
+          <h2>Асцендент</h2>
+          <p class="definition">Знак, который поднимался над горизонтом в момент рождения. С него начинается первый дом.</p>
+          <p class="example">Пример: Асцендент в Близнецах — первое впечатление через речь и любопытство.</p>
+        </article>
+        <article class="ds-card term-card" data-search="mc medium coeli середина неба точка карьера общественная роль вершина десятого дома козерог признание структура результат">
+          <h2>MC (Medium Coeli, середина неба)</h2>
+          <p class="definition">Точка неба, связанная с карьерой и общественной ролью. Вершина десятого дома.</p>
+          <p class="example">Пример: MC в Козероге — тема признания через структуру и результат.</p>
+        </article>
+        <article class="ds-card term-card" data-search="дома двенадцать секторов карты считаются от асцендента сфера жизни седьмой дом партнёрство отношения один на один">
+          <h2>Дома</h2>
+          <p class="definition">Двенадцать секторов карты, которые считаются от Асцендента. Каждый дом — своя сфера жизни.</p>
+          <p class="example">Пример: Седьмой дом связывают с партнёрством и отношениями один-на-один.</p>
+        </article>
+        <article class="ds-card term-card" data-search="аспекты угловые отношения планеты соединение квадрат трин оппозиция секстиль меркурий сатурн разговоры строгость ограничение">
+          <h2>Аспекты</h2>
+          <p class="definition">Угловые отношения между планетами. Основные аспекты — соединение, квадрат, трин, оппозиция, секстиль (см. ниже).</p>
+          <p class="example">Пример: Меркурий в квадрате к Сатурну — тема разговоров с элементом строгости или ограничения.</p>
+        </article>
+        <article class="ds-card term-card" data-search="орбис допустимое отклонение точный аспект действующий соединение 2 градуса">
+          <h2>Орбис</h2>
+          <p class="definition">Допустимое отклонение от точного аспекта, при котором он ещё считается действующим.</p>
+          <p class="example">Пример: Орбис соединения — 2°.</p>
+        </article>
+        <article class="ds-card term-card" data-search="транзит положение планеты небо сейчас относительно точки натальной карты прогнозы меркурий соединение натальная венера разговоры договорённости">
+          <h2>Транзит</h2>
+          <p class="definition">Положение планеты в небе сейчас относительно точки натальной карты. Именно на транзитах строятся прогнозы.</p>
+          <p class="example">Пример: Меркурий в соединении с натальной Венерой — тема разговоров и договорённостей.</p>
+        </article>
+        <article class="ds-card term-card" data-search="соединение аспект две планеты рядом 0 градусов функции сливаются солнце луна внутреннее внешнее">
+          <h2>Соединение</h2>
+          <p class="definition">Аспект, при котором две планеты находятся рядом (0°). Две функции сливаются.</p>
+          <p class="example">Пример: Солнце в соединении с Луной — внутреннее и внешнее действуют заодно.</p>
+        </article>
+        <article class="ds-card term-card" data-search="квадрат аспект 90 градусов напряжение действие марс сатурн инициатива ограничение">
+          <h2>Квадрат</h2>
+          <p class="definition">Аспект 90°. Создаёт напряжение, требующее действия.</p>
+          <p class="example">Пример: Марс в квадрате к Сатурну — трение между инициативой и ограничением.</p>
+        </article>
+        <article class="ds-card term-card" data-search="трин аспект 120 градусов лёгкий ход поддержка венера юпитер контакт щедрость">
+          <h2>Трин</h2>
+          <p class="definition">Аспект 120°. Лёгкий ход, поддержка.</p>
+          <p class="example">Пример: Венера в трине к Юпитеру — лёгкость в контакте и щедрость.</p>
+        </article>
+        <article class="ds-card term-card" data-search="оппозиция аспект 180 градусов два полюса разные стороны луна сатурн близость дистанция">
+          <h2>Оппозиция</h2>
+          <p class="definition">Аспект 180°. Два полюса тянут в разные стороны.</p>
+          <p class="example">Пример: Луна в оппозиции к Сатурну — потребность в близости против необходимости в дистанции.</p>
+        </article>
+        <article class="ds-card term-card" data-search="секстиль аспект 60 градусов открытая возможность шанс меркурий марс прямота дело">
+          <h2>Секстиль</h2>
+          <p class="definition">Аспект 60°. Открытая возможность, шанс.</p>
+          <p class="example">Пример: Меркурий в секстиле к Марсу — прямота, которая помогает делу.</p>
+        </article>
+        <article class="ds-card term-card" data-search="ретроградность видимое движение планеты назад земля традиционная астрология период пересмотр запреты ретроградный меркурий документы разговоры">
+          <h2>Ретроградность</h2>
+          <p class="definition">Видимое движение планеты назад с точки зрения Земли. В традиционной астрологии этот период связывают с пересмотром, а не с запретами.</p>
+          <p class="example">Пример: Период ретроградного Меркурия — повод перечитать документы и вернуться к старым разговорам.</p>
+        </article>
+        <article class="ds-card term-card" data-search="натальная карта схема неба момент место рождения основа персональный разбор дата время место">
+          <h2>Натальная карта</h2>
+          <p class="definition">Схема неба в момент и в месте рождения. Основа персонального разбора.</p>
+          <p class="example">Пример: Натальная карта строится по дате, времени и месту рождения.</p>
+        </article>
+      </div>
+      <p class="empty-message" id="noResults" role="status" aria-live="polite" hidden></p>
+      <div class="content-stack" id="loadingState" hidden aria-label="Загрузка словаря">
+        <article class="ds-card skeleton-card" aria-hidden="true"><span class="ds-skeleton ds-skeleton--title"></span><span class="ds-skeleton"></span><span class="ds-skeleton ds-skeleton--short"></span></article>
+        <article class="ds-card skeleton-card" aria-hidden="true"><span class="ds-skeleton ds-skeleton--title"></span><span class="ds-skeleton"></span><span class="ds-skeleton ds-skeleton--short"></span></article>
+        <article class="ds-card skeleton-card" aria-hidden="true"><span class="ds-skeleton ds-skeleton--title"></span><span class="ds-skeleton"></span><span class="ds-skeleton ds-skeleton--short"></span></article>
+        <article class="ds-card skeleton-card" aria-hidden="true"><span class="ds-skeleton ds-skeleton--title"></span><span class="ds-skeleton"></span><span class="ds-skeleton ds-skeleton--short"></span></article>
+        <article class="ds-card skeleton-card" aria-hidden="true"><span class="ds-skeleton ds-skeleton--title"></span><span class="ds-skeleton"></span><span class="ds-skeleton ds-skeleton--short"></span></article>
+      </div>
+      <div class="ds-card error-state" id="errorState" role="alert" hidden>
+        <p>Не удалось загрузить словарь. Проверь соединение</p>
+        <button class="ds-button ds-button--secondary" type="button" id="retryButton">Обновить</button>
+      </div>
+    </section>
+
+    <section class="tab-panel content-stack" id="panel-method" role="tabpanel" aria-labelledby="tab-method-button" hidden>
+      <article class="ds-card">
+        <h2>Система домов</h2>
+        <p>Используется система Плацидуса — одна из самых распространённых в западной астрологии. Дома считаются от Асцендента.</p>
+      </article>
+      <article class="ds-card">
+        <h2>Время и часовой пояс</h2>
+        <p>Расчёт учитывает исторический часовой пояс места рождения на указанную дату — включая переходы на летнее время. Если время рождения неизвестно, карта строится без домов и Асцендента: планеты в знаках остаются точными, а персональные дома — нет.</p>
+      </article>
+      <article class="ds-card">
+        <h2>Орбисы и ограничения</h2>
+        <p>Для соединения и оппозиции используется орбис 8°, для трина и квадрата — 6°, для секстиля — 4°. Для Луны орбисы шире на 2°. Точные расчёты опираются на эфемериды; интерпретации — на традиционные астрологические значения планет, домов и аспектов. Сервис не даёт медицинских, финансовых, юридических или психологических рекомендаций.</p>
+      </article>
+      <article class="ds-card">
+        <h2>Что сервис не делает</h2>
+        <p>Сервис не предсказывает конкретные события, не оценивает людей и не даёт советов, которые могут повлиять на важные решения. Все формулировки прогнозов — интерпретация в рамках традиции, а не факт.</p>
+      </article>
+    </section>
+
+    <section class="tab-panel" id="panel-disclaimer" role="tabpanel" aria-labelledby="tab-disclaimer-button" hidden>
+      <article class="ds-card disclaimer-card">
+        <p>ASTRO — астрологическое приложение. Все расчёты выполняются по эфемеридам, интерпретации опираются на традиционные астрологические значения планет, домов и аспектов.</p>
+        <p>Астрология не имеет научно доказанной предсказательной силы. Прогнозы и разборы носят развлекательный и ознакомительный характер.</p>
+        <p>Мы не даём медицинских, финансовых, юридических или психологических рекомендаций и не рекомендуем принимать на их основе важные жизненные решения.</p>
+        <p>Данные рождения хранятся только в твоём браузере и не передаются на сервер. Ты можешь удалить их в любой момент в профиле.</p>
+      </article>
+    </section>
+
+    <footer class="page-footer">
+      <p>Сервис носит развлекательный и ознакомительный характер. Астрология не имеет научно доказанной предсказательной силы. Мы не даём медицинских, финансовых, юридических или психологических рекомендаций.</p>
+    </footer>
+  </main>
 </div>
 <div class="screen" id="screen-compatibility">
             <div class="screen-header"><p class="screen-brand">ASTRO · ДВЕ НАТАЛЬНЫЕ КАРТЫ</p><h1 class="screen-title">Совместимость</h1><p class="screen-subtitle">Астрологические взаимодействия — не оценка отношений и не прогноз их судьбы. Это способ увидеть разные ритмы, сильные стороны и темы для диалога.</p></div>
@@ -282,6 +445,70 @@
 </nav>
     </div>
 
+
+<script>
+(() => {
+  const root = document.getElementById('screen-dictionary');
+  if (!root || root.dataset.dictionaryReady === 'true') return;
+  root.dataset.dictionaryReady = 'true';
+  const search = root.querySelector('#termSearch');
+  const searchWrap = root.querySelector('#searchWrap');
+  const termList = root.querySelector('#termList');
+  if (!search || !termList) return;
+  const cards = Array.from(termList.querySelectorAll('.term-card'));
+  const noResults = root.querySelector('#noResults');
+  const tabs = Array.from(root.querySelectorAll('[role="tab"][data-tab]'));
+  const panels = {
+    terms: root.querySelector('#panel-terms'),
+    method: root.querySelector('#panel-method'),
+    disclaimer: root.querySelector('#panel-disclaimer')
+  };
+  function filterTerms() {
+    const query = search.value.trim().toLocaleLowerCase('ru');
+    const titleMatches = query ? cards.filter(card => card.querySelector('h2').textContent.toLocaleLowerCase('ru').includes(query)) : [];
+    let visible = 0;
+    cards.forEach(card => {
+      const haystack = (card.dataset.search + ' ' + card.textContent).toLocaleLowerCase('ru');
+      const matches = query === '' || (titleMatches.length ? titleMatches.includes(card) : haystack.includes(query));
+      card.hidden = !matches;
+      if (matches) visible++;
+    });
+    noResults.hidden = query === '' || visible > 0;
+    noResults.textContent = noResults.hidden ? '' : 'По запросу „' + search.value.trim() + '“ ничего не найдено. Проверь написание или выбери другую вкладку.';
+  }
+  function activateTab(name, moveFocus) {
+    tabs.forEach(tab => {
+      const active = tab.dataset.tab === name;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && moveFocus) tab.focus();
+    });
+    Object.entries(panels).forEach(([key,panel]) => { if(panel) panel.hidden = key !== name; });
+    const disabled = name !== 'terms';
+    search.disabled = disabled;
+    search.setAttribute('aria-disabled', String(disabled));
+    searchWrap.classList.toggle('is-disabled', disabled);
+    if (name === 'terms') filterTerms();
+  }
+  tabs.forEach((tab,index) => {
+    tab.addEventListener('click', () => activateTab(tab.dataset.tab, false));
+    tab.addEventListener('keydown', event => {
+      let next = index;
+      if(event.key === 'ArrowRight') next = (index+1)%tabs.length;
+      else if(event.key === 'ArrowLeft') next = (index-1+tabs.length)%tabs.length;
+      else if(event.key === 'Home') next = 0;
+      else if(event.key === 'End') next = tabs.length-1;
+      else return;
+      event.preventDefault();
+      activateTab(tabs[next].dataset.tab, true);
+    });
+  });
+  search.addEventListener('input', filterTerms);
+  const retry = root.querySelector('#retryButton');
+  retry?.addEventListener('click', () => { root.querySelector('#errorState').hidden = true; root.querySelector('#loadingState').hidden = true; filterTerms(); });
+  filterTerms();
+})();
+</script>
     <script src="app.js?v=2026.12.08.15"></script>
     <script src="pwa-install.js?v=1"></script>
 <script>document.getElementById("homeTodayDate")?.replaceChildren(document.createTextNode(new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}).toLocaleUpperCase("ru-RU")));</script>
