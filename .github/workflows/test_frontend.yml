@@ -530,7 +530,7 @@ jobs:
           grep -q "natal-wheel" styles.css
           grep -q "natal-wheel-feature" redesign.css
           grep -Fq 'app.js?v=' index.html
-          grep -q "styles.css?v=2026.12.10.1" index.html
+          grep -q "styles.css?v=2026.12.10.4" index.html
           grep -q "redesign.css?v=2026.12.10.2" index.html
           grep -q "Например, Москва" index.html
           grep -q "https://t.me/astro_facts_bot" index.html
@@ -615,9 +615,9 @@ jobs:
           grep -q "serviceWorker.register" pwa-install.js
           grep -q "beforeinstallprompt" pwa-install.js
           grep -q "CACHE_NAME" sw.js
-          grep -q "design-system.css?v=2026.12.10.3" index.html
-          grep -q "design-system.css?v=2026.12.10.3" sw.js
-          grep -q "astro-shell-v58" sw.js
+          grep -q "design-system.css?v=2026.12.10.4" index.html
+          grep -q "design-system.css?v=2026.12.10.4" sw.js
+          grep -q "astro-shell-v59" sw.js
           grep -q "redesign.css?v=2026.12.10.2" sw.js
           grep -q "horoscope.json?v=2026.12.06.1" sw.js
           grep -q "offline.html" sw.js
