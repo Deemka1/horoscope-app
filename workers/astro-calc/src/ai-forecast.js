@@ -3,10 +3,11 @@
  * No birth data or natal chart is sent to the model.
  */
 export const AI_FORECAST_MODELS = [
+  "@cf/qwen/qwen3.8-27b",
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
   "@cf/meta/llama-3.1-8b-instruct-fast"
 ];
-export const AI_FORECAST_TIMEOUT_MS = 20000;
+export const AI_FORECAST_TIMEOUT_MS = 45000;
 
 const PLANETS = [
   "Солнце", "Луна", "Меркурий", "Венера", "Марс",
@@ -124,6 +125,15 @@ function parseModelResponse(result) {
 }
 
 function validateAiCopy(copy, allowedPlanets, dateLabel = null) {
+  const wordCount = (value) => value.trim().split(/\s+/u).filter(Boolean).length;
+  const limits = { forecast: 22, recommendation: 18, caution: 14 };
+  const bannedPhrases = [
+    "ключевым фактором", "в понимании", "без лишнего напряжения",
+    "более прямым и решительным", "отличным шансом для",
+    "в понимании чувства", "может стать", "может оказаться",
+    "может принести", "сегодняшний день"
+  ];
+  const passivePatterns = [/\bможет стать\b/giu, /\bможет оказаться\b/giu, /\bможет принести\b/giu];
   if (!copy || typeof copy !== "object") throw new Error("ИИ вернул некорректную структуру");
   const result = {};
   for (const [field, limit] of [["forecast", 420], ["recommendation", 220]]) {
@@ -132,12 +142,14 @@ function validateAiCopy(copy, allowedPlanets, dateLabel = null) {
       result[field] = result[field].replace(/в ближайшее время/giu, dateLabel);
     }
     if (result[field].length < 12) throw new Error(`ИИ вернул слишком короткое поле: ${field}`);
+    if (wordCount(result[field]) > limits[field]) throw new Error(`Превышен лимит слов в поле ${field}: ${wordCount(result[field])}/${limits[field]}`);
   }
   if (copy.caution == null || copy.caution === "") {
     result.caution = null;
   } else {
     result.caution = cleanText(copy.caution, "caution", 220);
     if (result.caution.length < 12) throw new Error("ИИ вернул слишком короткое поле: caution");
+    if (wordCount(result.caution) > limits.caution) throw new Error(`Превышен лимит слов в поле caution: ${wordCount(result.caution)}/${limits.caution}`);
   }
   for (const field of ["forecast", "recommendation", "caution"]) {
     if (result[field] == null) continue;
@@ -156,6 +168,9 @@ function validateAiCopy(copy, allowedPlanets, dateLabel = null) {
       "всё придёт вовремя", "энергия дня", "вселенная", "судьба"
     ];
     const lowerCopy = result[field].toLocaleLowerCase("ru");
+    if (bannedPhrases.some((phrase) => lowerCopy.includes(phrase))) throw new Error(`ИИ использовал редакционный стоп-лист в поле: ${field}`);
+    const passiveCount = passivePatterns.reduce((count, pattern) => count + [...result[field].matchAll(pattern)].length, 0);
+    if (passiveCount > 1) throw new Error(`Слишком много пассивных конструкций в поле: ${field}`);
     if (genericPhrases.some((phrase) => lowerCopy.includes(phrase))) {
       throw new Error(`ИИ использовал шаблонную или запрещённую фразу в поле: ${field}`);
     }
@@ -215,6 +230,7 @@ export async function interpretForecastWithAI(forecast, ai) {
     "Прогноз должен звучать как цельный короткий редакционный текст: назвать главную тему, объяснить её через переданное значение транзита и показать практический потенциал. Используй конкретную ситуацию из opportunity, а не общие слова вроде «важная тема». Не начинай с названия планеты или шаблонного «сегодня». Если событие имеет точную дату, обязательно назови её в первом предложении прогноза; не заменяй дату словами «в ближайшее время». Рекомендация — одно выполнимое действие с конкретным глаголом. Осторожность допустима ТОЛЬКО если в событии передано поле risk: передай именно этот риск, не придумывай другой. Если во всех событиях risk равен null, верни caution как null.",
     "Не называй номера домов. Используй даты только из dateLabel переданных событий. Для астрологического обоснования используй отдельное поле why, которое приложение сформирует само.",
     "Каждое поле выполняет свою задачу: forecast — смысл и контекст периода; recommendation — конкретный следующий шаг; caution — чего не стоит делать и почему. Не повторяй идеи и формулировки между полями. Запрещены общие фразы, мотивационные клише, пустые обещания, драматизация и искусственная загадочность. Не используй вводные фразы и англицизмы.",
+    "ЖЁСТКИЕ ЛИМИТЫ: forecast — не более 22 слов; recommendation — не более 18 слов; caution — не более 14 слов. Считай слова, а не символы. Запрещены фразы: «ключевым фактором», «в понимании», «без лишнего напряжения», «более прямым и решительным», «отличным шансом для», «может стать», «может оказаться», «может принести». Не пиши «сегодняшний день» после даты. Предпочитай конкретный субъект и активный глагол. Не растягивай короткую мысль ради заполнения объёма.",
     "Верни только JSON с полями forecast, recommendation и caution (строка или null). Никакого Markdown и пояснений."
   ].join(" ");
   const user = "Период: " + input.periodLabel + ". Расчётные транзитные события (это факты; не расширяй их):\n" +
@@ -224,8 +240,8 @@ export async function interpretForecastWithAI(forecast, ai) {
       { role: "system", content: system },
       { role: "user", content: user }
     ],
-    temperature: 0.5,
-    max_tokens: 500,
+    temperature: 0.35,
+    max_tokens: 260,
     response_format: {
       type: "json_schema",
       json_schema: {
