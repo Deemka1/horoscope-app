@@ -109,6 +109,27 @@ class ForecastEventAdapterTests(unittest.TestCase):
         )[0]["interpretation"]
         self.assertNotEqual(first, second)
 
+    def test_long_aspect_copy_never_ends_with_truncation_ellipsis(self):
+        for house1 in range(1, 13):
+            for house2 in range(1, 13):
+                for aspect in ("соединение", "секстиль", "квадрат", "трин", "оппозиция"):
+                    with self.subTest(house1=house1, house2=house2, aspect=aspect):
+                        timeline = {
+                            "exact_aspect_events": [{
+                                "planet1_key": "jupiter", "planet2_key": "neptune",
+                                "planet1": "Юпитер", "planet2": "Нептун",
+                                "aspect": aspect, "exact_at": "10.12.2026 12:00",
+                                "house1": house1, "house2": house2,
+                            }]
+                        }
+                        copy = adapt_period_timeline(
+                            "Близнецы", date(2026, 12, 1), date(2026, 12, 31),
+                            timeline,
+                        )[0]["interpretation"]
+                        self.assertLessEqual(len(copy), 145)
+                        self.assertFalse(copy.endswith(("…", "...")))
+                        self.assertTrue(copy.endswith((".", "!", "?")))
+
     def test_exact_ingress_maps_house_topic(self):
         timeline = {
             "exact_planet_ingresses": [{

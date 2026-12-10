@@ -133,6 +133,8 @@ function getCurrentAnalyticsPage() {
         active && active.id === 'screen-spheres' ? 'spheres' :
         active && active.id === 'screen-transits' ? 'transits' :
         active && active.id === 'screen-history' ? 'history' :
+        active && active.id === 'screen-compatibility' ? 'compatibility' :
+        active && active.id === 'screen-dictionary' ? 'dictionary' :
         active && active.id === 'screen-about' ? 'profile' : 'horoscope';
 }
 
@@ -698,8 +700,7 @@ function bindDailyHomeActions(data) {
     if (historyButton) historyButton.addEventListener('click', openSavedForecastHistory);
     const transitsButton = document.getElementById('dailyHomeOpenTransitsBtn');
     if (transitsButton) transitsButton.addEventListener('click', () => {
-        // Transits are opened from Today without adding a fifth bottom-nav item.
-        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'horoscope'));
+        document.querySelectorAll('.tab-item').forEach(tab => tab.classList.toggle('active', tab.dataset.screen === 'transits'));
         document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === 'screen-transits'));
         openTransitsScreen();
         const content = document.querySelector('.content');
@@ -2389,11 +2390,24 @@ async function calculatePersonalTransits() {
 
 
 let selectedSynastryPlace = null;
+function openProfileScreen() {
+    const tab = document.querySelector('.tab-item[data-screen="about"]');
+    if (tab) tab.click();
+}
+
 function openCompatibilityScreen() {
- document.querySelectorAll('.tab-item').forEach(tab=>tab.classList.toggle('active',tab.dataset.screen==='compatibility'));
+ document.querySelectorAll('.tab-item').forEach(tab=>tab.classList.toggle('active',tab.dataset.screen==='about'));
  document.querySelectorAll('.screen').forEach(screen=>screen.classList.toggle('active',screen.id==='screen-compatibility'));
  const content=document.querySelector('.content'); if(content) content.scrollTop=0;
  renderSynastryChartOptions();
+ trackEvent('tab_opened', 'compatibility');
+}
+
+function openDictionaryScreen() {
+ document.querySelectorAll('.tab-item').forEach(tab=>tab.classList.toggle('active',tab.dataset.screen==='about'));
+ document.querySelectorAll('.screen').forEach(screen=>screen.classList.toggle('active',screen.id==='screen-dictionary'));
+ const content=document.querySelector('.content'); if(content) content.scrollTop=0;
+ trackEvent('tab_opened', 'dictionary');
 }
 function renderSynastryChartOptions() {
  const select=document.getElementById('synastryOwnChart'),hint=document.getElementById('synastryOwnHint'); if(!select)return;

@@ -1,13 +1,17 @@
 """Adapt the existing astro_engine period timeline to normalized composer events.
 
 The adapter only translates already-calculated events. It does not calculate
-positions, infer stations, or manufacture event dates.
+positions, infer stations, or manufacture event dates. Aspect copy is kept as
+complete sentences within the compact overview field.
 """
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
-from astro_interpretations import build_aspect_forecast_interpretation
+from astro_interpretations import (
+    build_aspect_forecast_interpretation,
+    format_forecast_house_topics,
+)
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
 PLANET_PRIORITY = {
@@ -63,7 +67,20 @@ def _aspect_interpretation(event, period="day"):
         second_topic,
         period=period,
     )
-    return compact_forecast_copy(interpretation, 145)
+    try:
+        # Keep enough room for the exact date or weekly/monthly position that
+        # the composer adds later. Never turn a sentence into an ellipsis.
+        return compact_forecast_copy(interpretation, 145, strict=True)
+    except ValueError:
+        # Long combinations of two house topics can exceed the compact field.
+        # Fall back to a complete, factual sentence that retains the first
+        # activated house; both houses remain available in the event timeline.
+        concise = (
+            f'Аспект {event["aspect"]} между {event["planet1"]} и '
+            f'{event["planet2"]} выделяет тему «{format_forecast_house_topics(first_topic, first_topic)}»; '
+            "проверь детали перед решением."
+        )
+        return compact_forecast_copy(concise, 145, strict=True)
 
 
 def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"):

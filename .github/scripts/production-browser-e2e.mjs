@@ -34,11 +34,11 @@ await page.route('**/redesign.css*', route => route.fulfill({
   contentType: 'text/css',
   body: candidateRedesignStyles
 }));
-const candidateHeroArt = await readFile(new URL('../../assets/astro-hero-orbit.svg', import.meta.url), 'utf8');
-await page.route('**/assets/astro-hero-orbit.svg', route => route.fulfill({
+const candidateDesignSystemStyles = await readFile(new URL('../../design-system.css', import.meta.url), 'utf8');
+await page.route('**/design-system.css*', route => route.fulfill({
   status: 200,
-  contentType: 'image/svg+xml',
-  body: candidateHeroArt
+  contentType: 'text/css',
+  body: candidateDesignSystemStyles
 }));
 // Load the candidate application logic too; production HTML remains the stable shell.
 const candidateApp = await readFile(new URL('../../app.js', import.meta.url), 'utf8');
@@ -83,6 +83,17 @@ try {
     throw new Error('First-time visitors should see the zodiac choices immediately without a redundant accordion heading: ' + JSON.stringify(firstVisitState));
   }
   console.log('BROWSER_FIRST_VISIT_SIGN_ENTRY_OK');
+  const homeVisualContract = await page.locator('.natal-entry-card').evaluate(node => ({
+    beforeGlyph: getComputedStyle(node, '::before').content,
+    beforeDisplay: getComputedStyle(node, '::before').display,
+    afterGlyph: getComputedStyle(node, '::after').content,
+    afterDisplay: getComputedStyle(node, '::after').display,
+    heroArtPresent: Boolean(document.querySelector('.figma-home-art'))
+  }));
+  if (homeVisualContract.beforeGlyph !== 'none' || homeVisualContract.beforeDisplay !== 'none' ||
+      homeVisualContract.afterGlyph !== 'none' || homeVisualContract.afterDisplay !== 'none' || homeVisualContract.heroArtPresent) {
+    throw new Error('Home must keep the restrained, non-decorative visual direction: ' + JSON.stringify(homeVisualContract));
+  }
 
   const pwaStatus = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
@@ -93,7 +104,7 @@ try {
     const offlineUrl = new URL("./offline.html", location.href).href;
     return {
       deployed: true,
-      manifestOk: manifest.name === "ASTRO — твой личный космос" && manifest.display === "standalone",
+      manifestOk: manifest.name === "ASTRO — астрология на основе расчётов" && manifest.display === "standalone",
       scope: registration.scope,
       active: Boolean(registration.active),
       hasOfflinePage: await caches.keys().then(async keys => { for (const key of keys.filter(name => name.startsWith("astro-shell-"))) { const cached = await caches.open(key).then(cache => cache.match(offlineUrl)); if (cached) return true; } return false; })
@@ -133,35 +144,41 @@ try {
     console.log('BROWSER_ANALYTICS_OPT_IN_PRIVACY_OK');
   }
 
-  // Capture the four agreed primary screens and the header-accessible profile.
+  // Capture all five primary destinations and the secondary tools grouped under Profile.
   await mkdir('visual-review', { recursive: true });
   await page.screenshot({ path: 'visual-review/01-today.png', fullPage: true });
   for (const [screen, file] of [
     ['ascendant', '02-chart.png'],
-    ['compatibility', '03-compatibility.png'],
-    ['dictionary', '04-dictionary.png']
+    ['spheres', '03-spheres.png'],
+    ['transits', '04-transits.png']
   ]) {
     await page.locator('.tab-item[data-screen="' + screen + '"]').click();
     await page.locator('#screen-' + screen + '.active').waitFor();
     await page.waitForTimeout(200);
     await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
-    if (screen === 'dictionary') {
-      await page.locator('#termSearch').fill('Асцендент');
-      const matches = await page.locator('#termList .term-card:not([hidden])').count();
-      if (matches !== 1) throw new Error('Dictionary search should return only the Ascendant term');
-      await page.locator('[data-tab="method"]').click();
-      await page.locator('#panel-method:not([hidden])').waitFor();
-      await page.locator('[data-tab="disclaimer"]').click();
-      await page.locator('#panel-disclaimer:not([hidden])').waitFor();
-      await page.locator('[data-tab="terms"]').click();
-    }
   }
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('.figma-home-profile').click();
   await page.locator('#screen-about.active').waitFor();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(300);
   await page.screenshot({ path: 'visual-review/05-profile.png', fullPage: true });
-  console.log('BROWSER_FOUR_TAB_AND_PROFILE_VISUAL_REVIEW_CAPTURED');
+  await page.locator('#screen-about .profile-tool-card').nth(2).click();
+  await page.locator('#screen-compatibility.active').waitFor();
+  await page.screenshot({ path: 'visual-review/12-compatibility.png', fullPage: true });
+  await page.locator('.tab-item[data-screen="about"]').click();
+  await page.locator('#screen-about.active').waitFor();
+  await page.locator('#screen-about .profile-tool-card').nth(3).click();
+  await page.locator('#screen-dictionary.active').waitFor();
+  await page.screenshot({ path: 'visual-review/13-dictionary.png', fullPage: true });
+  await page.locator('#termSearch').fill('Асцендент');
+  const matches = await page.locator('#termList .term-card:not([hidden])').count();
+  if (matches !== 1) throw new Error('Dictionary search should return only the Ascendant term');
+  await page.locator('[data-tab="method"]').click();
+  await page.locator('#panel-method:not([hidden])').waitFor();
+  await page.locator('[data-tab="disclaimer"]').click();
+  await page.locator('#panel-disclaimer:not([hidden])').waitFor();
+  await page.locator('[data-tab="terms"]').click();
+  console.log('BROWSER_FIVE_TAB_AND_PROFILE_VISUAL_REVIEW_CAPTURED');
 
   // Main navigation and required-consent validation.
   await page.locator('.tab-item[data-screen="ascendant"]').click();
@@ -416,7 +433,9 @@ try {
   console.log('BROWSER_LOCAL_SAVE_OK');
 
   // Exercise the complete compatibility flow against the live production calculation API.
-  await page.locator('.tab-item[data-screen="compatibility"]').click();
+  await page.locator('.figma-home-profile').click();
+  await page.locator('#screen-about.active').waitFor();
+  await page.locator('#screen-about .profile-tool-card').nth(2).click();
   await page.locator('#screen-compatibility.active').waitFor();
   const ownChartValue = await page.locator('#synastryOwnChart option').evaluateAll(options => options.find(option => option.value)?.value || '');
   if (!ownChartValue) throw new Error('Compatibility screen has no saved natal chart to compare');
@@ -568,7 +587,7 @@ try {
   // Exercise every primary screen at phone widths, not only the Today dashboard.
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const screen of ['horoscope', 'ascendant', 'compatibility', 'dictionary']) {
+    for (const screen of ['horoscope', 'ascendant', 'spheres', 'transits', 'about']) {
       await page.locator('.tab-item[data-screen="' + screen + '"]').tap();
       await page.locator('#screen-' + screen + '.active').waitFor();
       const layout = await page.evaluate(() => {

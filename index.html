@@ -9,14 +9,15 @@
     <meta name="apple-mobile-web-app-title" content="ASTRO">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
-    <title>ASTRO — астрология и натальная карта</title>
-    <meta name="description" content="ASTRO — общий и персональный астрологический прогноз, натальная карта и транзиты. Бесплатно и без регистрации.">
+    <title>ASTRO — астрология на основе расчётов</title>
+    <meta name="description" content="ASTRO — понятные общие и персональные астрологические прогнозы на основе расчётов планет, натальная карта и транзиты. Бесплатно, без регистрации.">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.12.10.1">
+    <link rel="stylesheet" href="styles.css?v=2026.12.10.4">
     <link rel="stylesheet" href="redesign.css?v=2026.12.10.2">
+    <link rel="stylesheet" href="design-system.css?v=2026.12.10.4">
 
 <style>
 .astro-dictionary { width:100%; max-width:720px; margin:0 auto; padding:8px 0 24px; color:var(--text); }
@@ -58,10 +59,14 @@
             <div class="screen active" id="screen-horoscope">
                 <header class="figma-home-header">
   <div class="figma-home-brand"><strong>ASTRO</strong><span>ТВОЯ ЛИЧНАЯ АСТРОЛОГИЯ</span></div>
-  <button class="figma-home-profile" type="button" aria-label="Профиль" onclick="document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-about'));document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));document.querySelector('.content').scrollTop=0"></button>
+  <button class="figma-home-profile" type="button" aria-label="Открыть профиль" onclick="openProfileScreen()"></button>
 </header>
-<div class="figma-home-date"><span id="homeTodayDate">ТВОЙ ДЕНЬ</span><span class="figma-home-pill">ЛИЧНЫЙ ПРОГНОЗ</span></div>
-<div class="figma-home-art" aria-hidden="true"><img src="./assets/astro-hero-orbit.svg" alt=""></div>
+<div class="figma-home-date"><span id="homeTodayDate">СЕГОДНЯ</span><span class="figma-home-pill">АСТРОЛОГИЧЕСКИЙ ОБЗОР</span></div>
+<section class="home-intro" aria-labelledby="homeIntroTitle">
+  <p class="home-intro-eyebrow">АСТРОЛОГИЯ НА ОСНОВЕ РАСЧЁТОВ</p>
+  <h1 id="homeIntroTitle">Понятно о том, что происходит на небе</h1>
+  <p>Общие прогнозы и персональные разборы — на основе положений планет, транзитов и натальной карты.</p>
+</section>
                 <div id="dailyHomeBrief" aria-live="polite"></div>
 
                 <details class="general-forecast-panel" id="generalForecastPanel">
@@ -214,8 +219,12 @@
                     <p class="screen-subtitle">Твои карты, история прогнозов и настройки ASTRO</p>
                 </div>
                 
-                <section class="about-section profile-history-entry"><h2 class="about-title">История прогнозов</h2><p class="about-text">Возвращайся к сохранённым прогнозам и сравнивай, как меняются астрологические акценты.</p><button type="button" class="secondary-btn" id="profileHistoryBtn">Открыть историю →</button></section>
-                <section class="about-section synastry-entry"><h2 class="about-title">Совместимость</h2><p class="about-text">Сравни две натальные карты: увидь темы притяжения, общения, эмоциональной близости и возможных различий.</p><button type="button" class="primary-btn" onclick="openCompatibilityScreen()">Рассчитать совместимость</button></section>
+                <section class="profile-tools" aria-label="Разделы профиля">
+  <button type="button" class="profile-tool-card" onclick="openNatalCalculator()"><span class="profile-tool-index">01</span><span><strong>Мои натальные карты</strong><small>Сохранённые карты и результаты расчётов</small></span><span class="profile-tool-arrow" aria-hidden="true">→</span></button>
+  <button type="button" class="profile-tool-card" id="profileHistoryBtn"><span class="profile-tool-index">02</span><span><strong>История прогнозов</strong><small>Сохранённые прогнозы и изменения</small></span><span class="profile-tool-arrow" aria-hidden="true">→</span></button>
+  <button type="button" class="profile-tool-card" onclick="openCompatibilityScreen()"><span class="profile-tool-index">03</span><span><strong>Совместимость</strong><small>Сравнение двух натальных карт</small></span><span class="profile-tool-arrow" aria-hidden="true">→</span></button>
+  <button type="button" class="profile-tool-card" onclick="openDictionaryScreen()"><span class="profile-tool-index">04</span><span><strong>Словарь терминов</strong><small>Понятные объяснения астрологических понятий</small></span><span class="profile-tool-arrow" aria-hidden="true">→</span></button>
+</section>
                 
                 <details class="about-details">
                     <summary class="about-details-summary">Как устроены расчёты</summary>
@@ -438,10 +447,11 @@
         </div>
     </aside>
 <nav class="tab-bar" aria-label="Основная навигация">
-<button class="tab-item active" data-screen="horoscope" aria-label="Сегодня"><span class="tab-icon" aria-hidden="true">⌂</span><span class="tab-label">Сегодня</span></button>
-<button class="tab-item" data-screen="ascendant" aria-label="Карта"><span class="tab-icon" aria-hidden="true">◌</span><span class="tab-label">Карта</span></button>
-<button class="tab-item" data-screen="compatibility" aria-label="Совместимость"><span class="tab-icon" aria-hidden="true">⇄</span><span class="tab-label">Совместимость</span></button>
-<button class="tab-item" data-screen="dictionary" aria-label="Словарь"><span class="tab-icon" aria-hidden="true">Aa</span><span class="tab-label">Словарь</span></button>
+<button class="tab-item active" data-screen="horoscope" aria-label="Сегодня"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-label">Сегодня</span></button>
+<button class="tab-item" data-screen="ascendant" aria-label="Моя карта"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/><circle cx="12" cy="12" r="2"/></svg></span><span class="tab-label">Карта</span></button>
+<button class="tab-item" data-screen="spheres" aria-label="Сферы жизни"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></span><span class="tab-label">Сферы</span></button>
+<button class="tab-item" data-screen="transits" aria-label="Транзиты"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 9 13l3 3 8-9"/><path d="M14 7h6v6"/></svg></span><span class="tab-label">Транзиты</span></button>
+<button class="tab-item" data-screen="about" aria-label="Профиль"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"/><path d="M5 20c.7-3.4 3.2-5.3 7-5.3s6.3 1.9 7 5.3"/></svg></span><span class="tab-label">Профиль</span></button>
 </nav>
     </div>
 
@@ -509,7 +519,7 @@
   filterTerms();
 })();
 </script>
-    <script src="app.js?v=2026.12.10.2"></script>
+    <script src="app.js?v=2026.12.10.3"></script>
     <script src="pwa-install.js?v=1"></script>
 <script>document.getElementById("homeTodayDate")?.replaceChildren(document.createTextNode(new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}).toLocaleUpperCase("ru-RU")));</script>
 </body>

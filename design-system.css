@@ -1,0 +1,180 @@
+/* ASTRO design system — restrained editorial astrology, mobile first */
+:root {
+  color-scheme: dark;
+  --bg: #0A0A0F;
+  --bg-card: #15151D;
+  --bg-elevated: #20202A;
+  --border: rgba(242,240,245,.11);
+  --text: #F2F0F5;
+  --text-dim: #A7A3B0;
+  --text-muted: #777381;
+  --accent: #B9AED8;
+  --accent-dim: rgba(185,174,216,.12);
+  --gold: #C6A86A;
+  --success: #8EB2A7;
+  --danger: #D88E98;
+}
+html, body { background:var(--bg); }
+body { background-color:var(--bg); background-image:none; letter-spacing:-.01em; }
+.app { background:var(--bg); }
+.content { width:100%; max-width:760px; margin:0 auto; padding:18px 18px calc(104px + env(safe-area-inset-bottom)); }
+.screen { width:100%; max-width:680px; margin:0 auto; }
+.screen-title { color:var(--text); font-weight:400; letter-spacing:-.025em; }
+.screen-subtitle { color:var(--text-muted); line-height:1.6; }
+.screen-brand,.natal-entry-kicker,.daily-home-kicker { color:var(--gold); letter-spacing:.15em; }
+
+/* Home: explain the product before asking for a birth chart */
+.figma-home-header { display:flex; align-items:center; justify-content:space-between; padding:5px 0 0; }
+.figma-home-brand { display:flex; flex-direction:column; gap:4px; }
+.figma-home-brand strong { color:var(--text); font:600 1rem Inter,sans-serif; letter-spacing:.12em; }
+.figma-home-brand span { color:var(--text-muted); font-size:.58rem; letter-spacing:.12em; }
+.figma-home-profile {
+  position:relative; display:grid; place-items:center; width:38px; height:38px;
+  border:1px solid var(--border); border-radius:50%; background:var(--bg-card); cursor:pointer;
+}
+.figma-home-profile::before { content:""; position:absolute; top:8px; width:8px; height:8px; border:1px solid var(--accent); border-radius:50%; }
+.figma-home-profile::after { content:""; position:absolute; bottom:7px; width:16px; height:8px; border:1px solid var(--accent); border-bottom:0; border-radius:12px 12px 0 0; }
+.figma-home-date { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:23px 0 13px; }
+.figma-home-date > span:first-child { color:var(--text-muted); font-size:.66rem; letter-spacing:.07em; text-transform:uppercase; }
+.figma-home-pill { padding:7px 10px; border:1px solid var(--border); border-radius:3px; background:transparent; color:var(--gold); font-size:.57rem; letter-spacing:.1em; }
+.home-intro { margin:0 0 21px; padding:0 0 19px; border-bottom:1px solid var(--border); }
+.home-intro-eyebrow { margin:0 0 9px; color:var(--gold); font-size:.59rem; font-weight:650; letter-spacing:.16em; }
+.home-intro h1 { max-width:19ch; margin:0 0 9px; color:var(--text); font:400 clamp(2.15rem,9vw,2.85rem)/.99 'Cormorant Garamond',Georgia,serif; letter-spacing:-.025em; }
+.home-intro > p:last-child { max-width:34rem; margin:0; color:var(--text-dim); font-size:.82rem; line-height:1.62; }
+
+/* Flat surfaces: no decorative glow, gradients or celestial ornaments */
+.daily-home-personal,.daily-home-loading,.daily-home-empty {
+  border:1px solid var(--border); border-radius:17px; background:var(--bg-card);
+  box-shadow:none;
+}
+.daily-home-personal::before,.natal-entry-card::after { content:none !important; display:none !important; }
+.daily-home-personal { padding:20px 17px 17px; }
+.daily-home-personal h2 { color:var(--text); }
+.daily-home-overview { color:var(--text-dim); line-height:1.68; }
+.daily-home-focus { border-left:2px solid var(--gold); border-radius:0; background:rgba(198,168,106,.07); }
+.daily-home-event { border-color:var(--border); }
+.daily-home-event > span { color:var(--gold); }
+.daily-home-actions .primary-btn,.primary-btn {
+  min-height:48px; border:1px solid rgba(198,168,106,.42); border-radius:11px;
+  background:var(--gold); color:#17150f; font-weight:650; box-shadow:none;
+}
+.daily-home-secondary,.daily-home-actions .share-card-btn,.secondary-btn {
+  min-height:44px; border:1px solid var(--border); border-radius:11px;
+  background:transparent; color:var(--text-dim);
+}
+.natal-entry-card { border:1px solid rgba(198,168,106,.25); border-radius:15px; background:var(--bg-card); box-shadow:none; }
+.natal-entry-card h2 { color:var(--text); }
+.natal-entry-btn { border:1px solid rgba(198,168,106,.45); border-radius:10px; background:rgba(198,168,106,.12); color:#E6D4AE; }
+.general-forecast-panel { border:0; background:transparent; }
+.general-forecast-summary { border:1px solid var(--border); border-radius:11px; background:var(--bg-card); }
+.sign-card { border:1px solid var(--border); border-radius:10px; background:var(--bg-card); }
+.sign-card.active { border-color:var(--accent); background:var(--accent-dim); box-shadow:none; }
+.sign-name { color:var(--text-dim); }
+.forecast-card,.result-card,.saved-library,.sphere-summary,.synastry-panel,.transits-intro-card,.transits-chart-picker,
+.personal-forecast-hero,.personal-forecast-ai,.astro-event-card,.timeline-section,.figma-home-card,.figma-home-sky article,
+#screen-ascendant .natal-result,#screen-ascendant .natal-result-hero,#screen-ascendant .natal-wheel-feature {
+  background:var(--bg-card) !important; background-image:none !important; border-color:var(--border); box-shadow:none;
+}
+#screen-ascendant .natal-result { border-radius:17px; }
+#screen-ascendant .natal-result-hero { border-bottom:1px solid var(--border); }
+#screen-ascendant .natal-wheel-feature { border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.figma-home-sky article > i { background:var(--bg-elevated); }
+.personal-forecast-hero,.personal-forecast-ai { border-radius:13px; }
+.personal-forecast-kicker,.personal-forecast-section-label,.astro-event-top time { color:var(--gold); }
+.planet-row { background:var(--bg-elevated); }
+.transit-aspect-card,.timeline-event,.history-entry { border-color:var(--border); }
+
+/* Profile becomes the home for secondary tools, without hiding core destinations */
+.profile-tools { display:grid; gap:8px; margin:5px 0 24px; }
+.profile-tool-card {
+  display:flex; align-items:center; gap:12px; width:100%; min-height:72px; padding:13px 14px;
+  border:1px solid var(--border); border-radius:12px; background:var(--bg-card);
+  color:var(--text); text-align:left; font:inherit; cursor:pointer;
+}
+.profile-tool-card:active { background:var(--bg-elevated); }
+.profile-tool-index { flex:0 0 26px; color:var(--gold); font-size:.62rem; letter-spacing:.06em; }
+.profile-tool-card > span:nth-child(2) { display:grid; gap:4px; min-width:0; }
+.profile-tool-card strong { color:var(--text); font-size:.83rem; font-weight:600; }
+.profile-tool-card small { color:var(--text-muted); font-size:.7rem; line-height:1.4; }
+.profile-tool-arrow { margin-left:auto; color:var(--accent); font-size:1.1rem; }
+.profile-tool-card:focus-visible,.figma-home-profile:focus-visible,.tab-item:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+
+/* Five clear primary destinations */
+.tab-bar {
+  display:flex; flex:0 0 auto; gap:4px; padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border); background:rgba(10,10,15,.97);
+  box-shadow:none; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+}
+.tab-item { flex:1 1 0; min-width:0; min-height:53px; display:flex; align-items:center; justify-content:center; gap:5px; padding:7px 2px 6px; border-radius:10px; }
+.tab-item.active { background:var(--accent-dim); color:var(--accent); }
+.tab-icon { color:inherit; font-size:1.08rem; line-height:1; }
+.tab-label { color:inherit; font-size:.61rem; font-weight:550; letter-spacing:0; white-space:nowrap; }
+.tab-item.active .tab-label { font-weight:650; }
+
+/* Consistent controls and readable focus states */
+.form-input,.form-select,.synastry-input { min-height:48px; border:1px solid var(--border); border-radius:10px; background:var(--bg-card); }
+.segmented { border:1px solid var(--border); border-radius:11px; background:var(--bg-card); }
+.segment { min-height:40px; border-radius:8px; }
+.segment.active { background:var(--accent-dim); color:var(--accent); box-shadow:none; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+button { touch-action:manipulation; }
+@media (min-width:700px) {
+  .content { padding:28px 28px 36px; }
+  .home-intro { padding-bottom:23px; }
+  .daily-home-personal { padding:25px 23px 21px; }
+}
+@media (max-width:380px) {
+  .content { padding-left:14px; padding-right:14px; }
+  .figma-home-date { margin-top:18px; }
+  .home-intro h1 { font-size:2.1rem; }
+  .tab-bar { gap:2px; padding-inline:5px; }
+  .tab-label { font-size:.56rem; }
+  .tab-icon { font-size:1rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+
+/* Final surface normalization for legacy screens */
+#screen-horoscope .natal-entry-card,
+#screen-spheres .sphere-summary,
+#screen-spheres .sphere-choice.active,
+#screen-spheres .sphere-event,
+#screen-ascendant .personal-forecast-hero,
+#screen-ascendant .astro-event-card,
+#screen-ascendant .natal-core-placement,
+#forecastContainer .year-month-story,
+#screen-compatibility .synastry-panel,
+#screen-compatibility .synastry-result-card,
+#screen-history .daily-return-brief,
+#screen-history .history-entry,
+#screen-ascendant #savedNatalLibrary .saved-library,
+#screen-about .synastry-entry,
+#screen-transits .transits-intro-card {
+  background:var(--bg-card) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+#screen-spheres .sphere-choice.active { border-color:var(--accent); color:var(--text); }
+#screen-ascendant .natal-core-placement { background:var(--bg-elevated) !important; }
+#screen-ascendant .astro-event-card,
+#screen-compatibility .synastry-result-card,
+#screen-history .history-entry { border:1px solid var(--border); border-radius:12px; }
+#screen-about .synastry-entry { padding:17px; }
+
+/* No decorative celestial glyphs on the primary CTA card */
+#screen-horoscope .natal-entry-card::after {
+  content:none !important;
+  display:none !important;
+}
+
+.tab-icon { display:grid; place-items:center; width:20px; height:20px; font-size:1rem; }
+.tab-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; }
+.tab-item.active .tab-icon svg { stroke-width:1.8; }
+@media (max-width:380px) { .tab-icon { width:18px; height:18px; } .tab-icon svg { width:18px; height:18px; } }
+
+#screen-horoscope .natal-entry-card::before,
+#screen-horoscope .natal-entry-card::after {
+  content:none !important;
+  display:none !important;
+}
