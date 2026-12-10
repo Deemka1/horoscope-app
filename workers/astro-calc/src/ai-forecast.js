@@ -243,10 +243,16 @@ export async function interpretForecastWithAI(forecast, ai) {
         );
       });
       const copy = validateAiCopy(parseModelResponse(response), allowedPlanets);
+      // Keep the exact calculated date visible even if the language model omits it.
+      const eventDate = input.events[0]?.dateLabel;
+      const datedForecast = eventDate && !copy.forecast.toLocaleLowerCase("ru").includes(eventDate.toLocaleLowerCase("ru"))
+        ? eventDate + ": " + copy.forecast
+        : copy.forecast;
       // Caution is editorial data, not a model invention: use only the reviewed risk from the event dictionary.
       const derivedCaution = input.events.find((event) => event.risk)?.risk ?? null;
       return {
         ...copy,
+        forecast: datedForecast,
         caution: derivedCaution,
         why: buildWhyFromEvents(input),
         model,
