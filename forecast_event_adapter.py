@@ -1,7 +1,8 @@
 """Adapt the existing astro_engine period timeline to normalized composer events.
 
 The adapter only translates already-calculated events. It does not calculate
-positions, infer stations, or manufacture event dates.
+positions, infer stations, or manufacture event dates. Aspect copy is kept as
+complete sentences within the compact overview field.
 """
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
