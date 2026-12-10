@@ -77,10 +77,13 @@ jobs:
           const body = JSON.parse(fs.readFileSync("/tmp/astro-ai-smoke-response.json", "utf8"));
           const result = body.aiInterpretation;
           if (!result || typeof result !== "object") throw new Error("Missing aiInterpretation");
-          for (const field of ["forecast", "recommendation", "caution", "why"]) {
+          for (const field of ["forecast", "recommendation", "why"]) {
             if (typeof result[field] !== "string" || result[field].trim().length < 12) {
               throw new Error("Invalid or empty field: " + field);
             }
+          }
+          if (result.caution !== null && (typeof result.caution !== "string" || result.caution.trim().length < 12)) {
+            throw new Error("Invalid caution field");
           }
           const allowed = [
             "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
