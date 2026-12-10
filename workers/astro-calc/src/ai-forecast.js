@@ -119,9 +119,11 @@ function validateAiCopy(copy, allowedPlanets) {
   for (const [field, limit] of [["forecast", 420], ["recommendation", 220], ["caution", 220]]) {
     result[field] = cleanText(copy[field], field, limit);
     if (result[field].length < 12) throw new Error(`ИИ вернул слишком короткое поле: ${field}`);
-    // User-facing copy must be Russian, not a Russian sentence with English fragments.
-    if (/[A-Za-z]/.test(result[field])) {
-      throw new Error(`ИИ добавил латинский текст в поле: ${field}`);
+    // Strict allowlist: Russian Cyrillic letters, whitespace and editorial punctuation only.
+    // This blocks Latin fragments, CJK ideographs, other scripts, emoji and invisible controls.
+    const russianCopyAllowlist = /^[А-Яа-яЁё\\s.,!?;:—–\\-…«»„“”"'()]+$/u;
+    if (!russianCopyAllowlist.test(result[field])) {
+      throw new Error(`ИИ использовал символы вне русского белого списка в поле: ${field}`);
     }
     const genericPhrases = [
       "всё будет хорошо", "прислушайся к себе", "будь осторожен",
