@@ -58,8 +58,30 @@ jobs:
           }
           JSON
 
-          # Wait for the branch-connected Cloudflare build to publish the new Worker.
+          # Wait for the branch-connected Cloudflare build, then verify the exact
+          # safety revision using a read-only endpoint before spending any AI quota.
           sleep 60
+          health_url="${ASTRO_AI_STAGING_URL%/forecast/ai}/health"
+          health_status=""
+          for attempt in $(seq 1 18); do
+            health_status=$(curl --silent --show-error --max-time 15 \
+              --output /tmp/astro-ai-health.json \
+              --write-out "%{http_code}" \
+              --header "Origin: https://deemka1.github.io" \
+              "${health_url}")
+            if [ "${health_status}" = "200" ] && node -e 'const fs=require("fs");try{const x=JSON.parse(fs.readFileSync("/tmp/astro-ai-health.json","utf8"));process.exit(x.aiGenerator?.safetyRevision==="2026-12-10-qwen-parser-quota-guard-v1"?0:1)}catch{process.exit(1)}'; then
+              echo "Staging AI safety revision verified."
+              break
+            fi
+            echo "Staging Worker has not published the required AI safety revision (attempt ${attempt}/18); waiting 10 seconds."
+            sleep 10
+          done
+
+          if [ "${health_status}" != "200" ] || ! node -e 'const fs=require("fs");try{const x=JSON.parse(fs.readFileSync("/tmp/astro-ai-health.json","utf8"));process.exit(x.aiGenerator?.safetyRevision==="2026-12-10-qwen-parser-quota-guard-v1"?0:1)}catch{process.exit(1)}'; then
+            echo "::error::Staging Worker does not expose the required AI safety revision; refusing to call Workers AI."
+            exit 1
+          fi
+
           status=""
           for attempt in $(seq 1 18); do
             status=$(curl --silent --show-error --max-time 75 \
