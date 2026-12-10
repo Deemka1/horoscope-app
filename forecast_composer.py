@@ -89,47 +89,230 @@ def _event_copy(event: dict, period: str, period_start: str, period_end: str) ->
         return f'{temporal_prefix}{display_date}: {interpretation}'
     if event_type == "exact_station":
         # Preserve the full date for a rare cycle-direction change.
-        return f'{temporal_prefix}{title} {event_day.strftime("%d.%m.%Y")}'
+        return f'{title} {event_day.strftime("%d.%m.%Y")}.'
     # A sampled window gives an approximate closest date, not an exact event time.
     if position:
         return f'Около {display_date}, {position.lower()}: {interpretation}'
     return f'Около {display_date}: {interpretation}'
 
-def _monthly_overview(events: list[dict], limit: int = 175) -> str:
-    """Summarize dated event themes across the month within the production field limit."""
+def _monthly_overview(events: list[dict], limit: int = 175, period: str = "month") -> str:
+    """Turn selected dated transits into a short, readable progression."""
     from astro_interpretations import HOUSE_TOPIC_GENITIVE
 
+    compact_topics = {
+        "самовыражения и личных инициатив": "личных делах",
+        "денег и личных ресурсов": "деньгах",
+        "общения и обучения": "общении",
+        "дома и семьи": "доме и семье",
+        "творчества и романтики": "творчестве",
+        "работы и повседневных привычек": "работе и быту",
+        "партнёрства и договорённостей": "отношениях и договорённостях",
+        "общих ресурсов и глубоких перемен": "общих деньгах и обязательствах",
+        "путешествий и мировоззрения": "поездках и обучении",
+        "карьеры и общественной роли": "карьере",
+        "друзей и долгосрочных планов": "друзьях и планах",
+        "отдыха и завершения дел": "отдыхе и завершении дел",
+    }
+    aspect_phrases = {
+        "соединение": (
+            "в {topic} важно согласовать ожидания",
+            "планы в {topic} стоит свести к одной цели",
+            "в {topic} сначала нужно договориться о главном",
+        ),
+        "секстиль": (
+            "в {topic} легче договориться о следующем шаге",
+            "в {topic} можно найти полезную поддержку",
+            "в {topic} появится шанс сдвинуть дело с места",
+        ),
+        "квадрат": (
+            "в {topic} планы потребуют пересмотра",
+            "в {topic} могут обнаружиться ограничения",
+            "в {topic} важно заранее учесть возможные задержки",
+        ),
+        "трин": (
+            "в {topic} проще продвинуть уже начатое дело",
+            "в {topic} поможет проверенный подход",
+            "в {topic} можно спокойно закрепить результат",
+        ),
+        "оппозиция": (
+            "в {topic} придётся учитывать разные интересы",
+            "в {topic} важно сверить ожидания обеих сторон",
+            "в {topic} разница взглядов потребует разговора",
+        ),
+    }
     known_topics = tuple(sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True))
     fragments = []
     for event in events:
         event_day = date.fromisoformat(event["date"][:10])
         date_label = event_day.strftime("%d.%m")
         interpretation = event["interpretation"].strip()
-
-        # Match the controlled solar-house vocabulary instead of parsing prose
-        # grammar. This works across all reviewed sentence structures and
-        # cannot accidentally include the advice that follows a topic.
         topic_positions = [
             (interpretation.find(topic), topic)
             for topic in known_topics
             if interpretation.find(topic) >= 0
         ]
         topic_positions.sort()
-        topic = ", ".join(topic for _, topic in topic_positions)
-        summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
-        fragments.append((date_label, summary))
+        aspect = event["title"].rsplit(":", 1)[-1].strip().lower()
+        topic = compact_topics.get(topic_positions[0][1]) if topic_positions else None
+        variants = aspect_phrases.get(aspect)
+        if topic and variants and event.get("event_type", "exact_aspect") in ("exact_aspect", "sampled_aspect_window"):
+            variant_key = event.get("source_id", "") + interpretation
+            variant_index = sum(ord(char) for char in variant_key) % len(variants)
+            phrase = f"{date_label} {variants[variant_index].format(topic=topic)}"
+            if event.get("event_type", "exact_aspect") == "sampled_aspect_window":
+                phrase = f"примерно {phrase}"
+        elif event.get("event_type") == "exact_ingress" and ":" in event["title"] and "→" in event["title"]:
+            planet, signs = event["title"].split(":", 1)
+            destination = signs.split("→", 1)[1].strip()
+            phrase = f"{date_label} {planet.strip()} входит в {destination}"
+        elif event.get("event_type") == "exact_station":
+            planet = event["title"].split(":", 1)[0].strip()
+            if ":" not in event["title"]:
+                planet = planet.split()[0]
+            direction = "прямое движение" if "прямому" in event["title"] else "ретроградное движение"
+            phrase = f"{date_label} {planet}: {direction}"
+        else:
+            # Keep source planet/aspect labels when the interpretation does
+            # not contain a recognized house topic; avoid verbose prose lists.
+            phrase = f"{date_label} {event['title']}"
+            if event.get("event_type", "exact_aspect") == "sampled_aspect_window":
+                phrase = f"примерно {phrase}"
+        position = event.get("_period_position", "") if period == "week" else ""
+        if position:
+            position = position[:1].lower() + position[1:]
+            phrase = f"{position}, {phrase}"
+            if not fragments:
+                phrase = phrase[:1].upper() + phrase[1:]
+        fragments.append(phrase)
 
-    rendered = ""
-    for date_label, summary in fragments:
-        separator = "; " if rendered else ""
-        fragment = f"{date_label}: {summary}"
-        if len(rendered) + len(separator) + len(fragment) + 1 > limit:
-            break
-        rendered += separator + fragment
+    rendered = "; ".join(fragments)
+    if len(rendered) + (0 if rendered.endswith((".", "!", "?", "…")) else 1) > limit:
+        # A compact editorial fallback keeps every selected event visible when
+        # several sampled transits cluster in one period. It shortens wording,
+        # never truncates a sentence or changes an event's meaning.
+        compact_labels = {
+            "соединение": "согласуй планы",
+            "секстиль": "договорись о следующем шаге",
+            "квадрат": "пересмотри условия",
+            "трин": "закрепи результат",
+            "оппозиция": "сверь интересы сторон",
+        }
+        compact_topic_labels = {
+            "личных делах": "личные дела",
+            "деньгах": "деньги",
+            "общении": "общение",
+            "доме и семье": "дом и семья",
+            "творчестве": "творчество",
+            "работе и быту": "работа",
+            "отношениях и договорённостях": "отношения",
+            "общих деньгах и обязательствах": "общие деньги",
+            "поездках и обучении": "поездки",
+            "карьере": "карьера",
+            "друзьях и планах": "друзья и планы",
+            "отдыхе и завершении дел": "отдых",
+        }
+        compact_fragments = []
+        for event, original in zip(events, fragments):
+            aspect = event["title"].rsplit(":", 1)[-1].strip().lower()
+            interpretation = event["interpretation"].strip()
+            topic_positions = [
+                (interpretation.find(topic), topic)
+                for topic in known_topics
+                if interpretation.find(topic) >= 0
+            ]
+            topic_positions.sort()
+            topic = compact_topics.get(topic_positions[0][1]) if topic_positions else None
+            if topic and aspect in compact_labels and event["event_type"] in ("exact_aspect", "sampled_aspect_window"):
+                date_label = date.fromisoformat(event["date"][:10]).strftime("%d.%m")
+                approximate = "примерно " if event["event_type"] == "sampled_aspect_window" else ""
+                topic_label = compact_topic_labels.get(topic, "важные дела")
+                compact_fragments.append(
+                    f"{approximate}{date_label} {topic_label}: {compact_labels[aspect]}"
+                )
+            else:
+                compact_fragments.append(original)
+        rendered = "; ".join(compact_fragments)
     if rendered and rendered[-1] not in ".!?…":
         rendered += "."
     return compact_forecast_copy(rendered, limit, strict=True)
 
+
+def _event_guidance(events: list[dict], sign: str, period: str) -> tuple[str | None, str | None]:
+    """Create practical, topic-specific guidance from verified transit events."""
+    from astro_interpretations import HOUSE_TOPIC_GENITIVE
+
+    if not events:
+        return None, None
+
+    known_topics = sorted(set(HOUSE_TOPIC_GENITIVE.values()), key=len, reverse=True)
+    actions = {
+        "самовыражения и личных инициатив": ("покажи черновик", "не меняй цель ради чужого одобрения"),
+        "денег и личных ресурсов": ("сверь суммы и сроки", "не соглашайся на расход без итоговой суммы"),
+        "общения и обучения": ("задай точный вопрос", "проверь сообщение перед отправкой"),
+        "дома и семьи": ("распредели домашние дела", "не бери чужие обязанности"),
+        "творчества и романтики": ("выдели время на творчество", "не обещай лишнего времени"),
+        "работы и повседневных привычек": ("выбери главную задачу", "не перегружай день второстепенным"),
+        "партнёрства и договорённостей": ("уточни роли и сроки", "зафиксируй договорённость письменно"),
+        "общих ресурсов и глубоких перемен": ("сверь общие платежи", "не бери обязательства без полной картины"),
+        "путешествий и мировоззрения": ("проверь маршрут и документы", "не откладывай проверку брони"),
+        "карьеры и общественной роли": ("подготовь результат для показа", "оцени нагрузку до новых сроков"),
+        "друзей и долгосрочных планов": ("согласуй шаг с участником проекта", "не рассчитывай на неподтверждённую помощь"),
+        "отдыха и завершения дел": ("закрой одно зависшее дело", "оставь время на восстановление"),
+    }
+
+    def details(event: dict) -> tuple[str | None, str]:
+        interpretation = event.get("interpretation", "")
+        positions = [(interpretation.find(topic), topic) for topic in known_topics if interpretation.find(topic) >= 0]
+        positions.sort(key=lambda item: item[0])
+        topic = positions[0][1] if positions else None
+        aspect = event.get("title", "").rsplit(":", 1)[-1].strip().lower()
+        return topic, aspect
+
+    def day_label(event: dict) -> str:
+        return date.fromisoformat(event["date"][:10]).strftime("%d.%m")
+
+    first, last = events[0], events[-1]
+    first_topic, first_aspect = details(first)
+    last_topic, _ = details(last)
+    if first_topic not in actions:
+        return None, None
+
+    first_action, first_caution = actions[first_topic]
+    if last_topic not in actions:
+        last_topic = first_topic
+    last_action, last_caution = actions[last_topic]
+
+    if period == "day":
+        recommendation = f"{sign}, сегодня {first_action}."
+        if first_aspect == "оппозиция":
+            caution = f"{sign}, сначала уточни позицию другой стороны, прежде чем принимать решение."
+        else:
+            caution = f"{sign}, {first_caution}."
+        return recommendation, caution
+
+    if period == "week":
+        if first_action == last_action:
+            recommendation = f"На этой неделе сосредоточься на одном: {first_action}."
+        else:
+            recommendation = f"На этой неделе начни с простого: {first_action}; ближе к {day_label(last)} перейди к следующему шагу — {last_action}."
+        caution = f"{sign}, на этой неделе {last_caution}."
+        return recommendation, caution
+
+    if period == "month":
+        challenging = next((event for event in reversed(events) if details(event)[1] in ("квадрат", "оппозиция")), last)
+        challenge_topic, challenge_aspect = details(challenging)
+        if challenge_topic not in actions:
+            challenge_topic = last_topic
+        _, challenge_caution = actions[challenge_topic]
+        if challenge_aspect == "оппозиция":
+            caution = f"{sign}, {day_label(challenging)} сначала уточни позицию другой стороны, затем принимай решение."
+        else:
+            approximate = "примерно " if challenging.get("event_type") == "sampled_aspect_window" else ""
+            caution = f"{sign}, {approximate}{day_label(challenging)} {challenge_caution}."
+        recommendation = f"В течение месяца сначала {first_action}, а к {day_label(last)} — {last_action}."
+        return recommendation, caution
+
+    return None, None
 
 def compose_forecast(
     sign: str,
@@ -225,13 +408,32 @@ def compose_forecast(
     # The production horoscope schema has a strict 175-character focus field.
     # Keep one primary event in the compact overview; retain every selected
     # event in source_events for traceability and the separate event timeline.
-    overview = (
-        _monthly_overview(selected)
-        if period == "month" and len(selected) > 1
-        else compact_forecast_copy(event_summaries[0], 175, strict=True)
+    if period == "month" and len(selected) > 1:
+        overview = _monthly_overview(selected)
+    elif period == "week" and len(selected) > 1:
+        weekly_events = [
+            {
+                **event,
+                "_period_position": _period_position(
+                    date.fromisoformat(event["date"][:10]), period_start, period_end, period
+                ),
+            }
+            for event in selected
+        ]
+        overview = _monthly_overview(weekly_events, period="week")
+    else:
+        overview = compact_forecast_copy(event_summaries[0], 175, strict=True)
+    event_recommendation, event_caution = _event_guidance(selected, sign, period)
+    recommendation = (
+        selected[0].get("recommendation")
+        or event_recommendation
+        or required_fallback["recommendation"]
     )
-    recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
-    caution = required_fallback["caution"]
+    caution = (
+        selected[0].get("caution")
+        or event_caution
+        or required_fallback["caution"]
+    )
 
     return {
         "sign": sign,

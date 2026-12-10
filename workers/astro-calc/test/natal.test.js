@@ -552,6 +552,10 @@ test("Personal forecast samples the selected period and groups active transit as
   ));
   assert.ok(result.narrative && result.narrative.headline && result.narrative.overview &&
     result.narrative.focus && result.narrative.advice);
+  assert.equal(result.narrative.focus, result.events[0].interpretation.meaning);
+  assert.ok(!result.narrative.focus.includes(result.events[1]?.interpretation?.meaning || "__no-second-event__"));
+  assert.match(result.narrative.overview, /аспектных связей/);
+  assert.doesNotMatch(result.narrative.overview, /повторяющихся аспектных тем/);
   assert.ok(result.snapshots[0].moment < result.snapshots.at(-1).moment);
 });
 

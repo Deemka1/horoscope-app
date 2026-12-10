@@ -158,10 +158,27 @@ class ForecastPreviewTests(unittest.TestCase):
                 copy_overrides={"aries": {"today": {"do": " "}}},
             )
 
-    def test_checked_in_candidates_apply_only_to_their_nineteen_targets(self):
+    def test_checked_in_candidates_apply_only_to_their_nine_targets(self):
         candidate_path = Path(__file__).resolve().parents[1] / "forecast_copy_candidates.json"
         candidates = json.loads(candidate_path.read_text(encoding="utf-8"))
-        self.assertEqual(sum(len(periods) for periods in candidates.values()), 19)
+        self.assertEqual(sum(len(periods) for periods in candidates.values()), 9)
+        expected_theme_terms = {
+            ("sagittarius", "today"): ("личного проекта",),
+            ("sagittarius", "this_week"): ("личного проекта", "отдых"),
+            ("aquarius", "today"): ("своего круга", "долгосрочный план"),
+            ("aries", "this_week"): ("поездки", "бюджетом"),
+            ("leo", "this_week"): ("творческую идею", "близким"),
+            ("taurus", "today"): ("общие расходы", "обязательства"),
+            ("libra", "this_month"): ("поездке", "обучению", "бюджетом"),
+            ("pisces", "this_week"): ("карьерной цели",),
+            ("pisces", "this_month"): ("домашние обязанности", "карьерному плану"),
+        }
+        for (sign, period), terms in expected_theme_terms.items():
+            copy = candidates[sign][period]["do"].lower()
+            self.assertTrue(
+                all(term in copy for term in terms),
+                f"{sign}/{period} recommendation must reflect its forecast themes: {copy}",
+            )
 
         with patch("forecast_preview.build_period_timeline", return_value={}):
             with patch("forecast_preview.get_cached_astro_data", return_value={}):

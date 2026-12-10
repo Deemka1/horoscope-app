@@ -27,6 +27,20 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertLessEqual(len(result[0]["interpretation"]), 190)
         self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
 
+    def test_same_transit_gets_different_editorial_opening_for_different_signs(self):
+        timeline = {"exact_aspect_events": [{
+            "planet1_key": "moon", "planet2_key": "mercury",
+            "planet1": "Луна", "planet2": "Меркурий", "aspect": "соединение",
+            "exact_at": "07.12.2026 22:28", "house1": 9, "house2": 9,
+        }]}
+        aries = adapt_period_timeline(
+            "Овен", date(2026, 12, 1), date(2026, 12, 31), timeline
+        )[0]["interpretation"]
+        taurus = adapt_period_timeline(
+            "Телец", date(2026, 12, 1), date(2026, 12, 31), timeline
+        )[0]["interpretation"]
+        self.assertNotEqual(aries, taurus)
+
     def test_same_aspect_gets_distinct_interpretation_for_each_period(self):
         timeline = {"exact_aspect_events": [{"planet1_key": "moon", "planet2_key": "mercury", "planet1": "Луна", "planet2": "Меркурий", "aspect": "соединение", "exact_at": "07.12.2026 22:28", "house1": 9, "house2": 9}]}
         copies = {period: adapt_period_timeline("Овен", date(2026, 12, 1), date(2026, 12, 31), timeline, period=period)[0]["interpretation"] for period in ("day", "week", "month")}
@@ -44,10 +58,9 @@ class ForecastEventAdapterTests(unittest.TestCase):
             "Овен", date(2026, 12, 1), date(2026, 12, 31), timeline
         )
         copy = result[0]["interpretation"]
-        self.assertIn("теме", copy)
         self.assertIn("путешествий и мировоззрения", copy)
         self.assertNotIn("обе сферы", copy)
-        self.assertIn("соединен", copy.lower())
+        self.assertIn("ожидания", copy.lower())
         self.assertNotIn("Темы усиливают друг друга", copy)
         self.assertLessEqual(len(copy), 190)
 
@@ -65,11 +78,12 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 {"exact_aspect_events": [item]},
             )[0]["interpretation"]
         self.assertEqual(len(set(copies.values())), 5)
-        self.assertIn("соединени", copies["соединение"].lower())
-        self.assertIn("секстил", copies["секстиль"].lower())
-        self.assertIn("квадрат", copies["квадрат"].lower())
-        self.assertIn("трин", copies["трин"].lower())
-        self.assertIn("оппозиц", copies["оппозиция"].lower())
+        self.assertFalse(any(
+            term in copy.lower()
+            for copy in copies.values()
+            for term in ("соединение", "секстиль", "квадрат", "трин", "оппозиция")
+        ))
+        self.assertTrue(all(len(copy) <= 190 for copy in copies.values()))
 
     def test_aspect_copy_is_deterministic_and_house_specific(self):
         base = {

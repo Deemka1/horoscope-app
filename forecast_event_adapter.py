@@ -52,7 +52,7 @@ def _priority(planet_keys, event_type):
     return weight * 10 + exact_bonus
 
 
-def _aspect_interpretation(event, period="day"):
+def _aspect_interpretation(event, period="day", sign=""):
     first_topic = SIGN_HOUSE_TOPICS[event["house1"] - 1]
     second_topic = SIGN_HOUSE_TOPICS[event["house2"] - 1]
     interpretation = build_aspect_forecast_interpretation(
@@ -62,8 +62,9 @@ def _aspect_interpretation(event, period="day"):
         first_topic,
         second_topic,
         period=period,
+        variant_salt=sign,
     )
-    return compact_forecast_copy(interpretation, 145)
+    return compact_forecast_copy(interpretation, 145, strict=True)
 
 
 def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"):
@@ -94,7 +95,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "exact_aspect",
             "date": date_value,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
-            "interpretation": _aspect_interpretation(item, period),
+            "interpretation": _aspect_interpretation(item, period, sign),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]), "exact_aspect"
             ),
@@ -104,8 +105,8 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
         date_value = _iso_event_datetime(item["exact_at"])
         house_topic = item.get("house_topic") or "новые обстоятельства и направления"
         interpretation = (
-            f'{item["planet"]} меняет знак {item["from_sign"]} на {item["to_sign"]}, '
-            f'выделяя для {sign} тему «{house_topic}»; оценивай перемены по фактам.'
+            f'{item["planet"]} меняет знак на {item["to_sign"]}, выделяя тему '
+            f'«{house_topic}»; оценивай перемены по фактам.'
         )
         events.append({
             "source_id": f'exact-ingress:{item["planet_key"]}:{date_value}',
@@ -114,7 +115,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "title": (
                 f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
             ),
-            "interpretation": compact_forecast_copy(interpretation, 190),
+            "interpretation": compact_forecast_copy(interpretation, 145, strict=True),
             "priority": _priority((item["planet_key"],), "exact_ingress"),
         })
 
@@ -128,7 +129,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "sampled_aspect_window",
             "date": closest_date,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
-            "interpretation": _aspect_interpretation(item, period),
+            "interpretation": _aspect_interpretation(item, period, sign),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]),
                 "sampled_aspect_window",
@@ -149,10 +150,10 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "date": date_value,
             "title": f'{item["planet"]}: {direction_ru}',
             "interpretation": compact_forecast_copy(
-                f'Изменение направления движения {item["planet"]} обращает внимание '
-                f'на тему «{house_topic}». Это астрономический поворот цикла, '
-                f'а практический эффект зависит от твоих решений и обстоятельств.',
-                190,
+                f'Смена направления {item["planet"]} обращает внимание на тему '
+                f'«{house_topic}»; оценивай перемены без спешки.',
+                145,
+                strict=True,
             ),
             "priority": _priority((planet_key,), "exact_station"),
         })
