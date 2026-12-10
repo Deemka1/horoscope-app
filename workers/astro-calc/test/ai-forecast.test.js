@@ -207,3 +207,30 @@ test("why rationale combines house theme, natal planet character and aspect tone
   assert.match(result, /Марс проявляется через инициативу, напор и умение обозначать границы/);
   assert.match(result, /Квадрат создаёт напряжение/);
 });
+
+
+test("Qwen OpenAI-compatible choices response is parsed without falling back", async () => {
+  const ai = {
+    async run(model) {
+      assert.equal(model, "@cf/qwen/qwen3.8-27b");
+      return {
+        model,
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              forecast: "Разговор о планах поможет яснее обсудить взаимные ожидания.",
+              recommendation: "Назови главное условие до начала обсуждения.",
+              caution: "Не соглашайся только ради спокойной атмосферы."
+            })
+          }
+        }]
+      };
+    }
+  };
+  const result = await interpretForecastWithAI(forecast, ai);
+  assert.equal(result.model, "@cf/qwen/qwen3.8-27b");
+  assert.deepEqual(result.modelAttempts, [{
+    model: "@cf/qwen/qwen3.8-27b",
+    status: "accepted"
+  }]);
+});
