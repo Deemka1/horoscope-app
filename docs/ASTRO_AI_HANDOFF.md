@@ -206,3 +206,25 @@ Important boundaries:
 - No live Workers AI requests while free daily quota is exhausted.
 - Continue on `feat/independent-natal-engine`; do not create branches or deploy production.
 - Python output schema has now been inspected and recorded in `docs/AI_PUBLIC_HOROSCOPE_BATCH.md`: seven period keys (`today`, `tomorrow`, `this_week`, `next_week`, `this_month`, `next_month`, `this_year`) and the current editorial fields (`focus`, `do`, `avoid`). Next implementation work: build a separate offline-tested adapter and candidate-output pipeline that preserves all calculated facts and cannot overwrite approved content. Only then connect the batch runner to Workers AI after quota recovery.
+
+
+## Update — 2026-12-10: offline public forecast batch foundation
+
+Implemented on `feat/independent-natal-engine`:
+
+- `tools/public_forecast_batch.py` — offline `prepare` and `validate` commands for one public forecast period at a time.
+- `tests/test_public_forecast_batch.py` — six unit tests for 12-sign completeness, one-period extraction, overwrite protection, date consistency, fact preservation, candidate status, missing signs, duplicates and stop phrases.
+- `.github/workflows/test_public_forecast_batch.yml` — isolated Python 3.11 offline test workflow.
+- `docs/PUBLIC_FORECAST_BATCH_IMPLEMENTATION.md` — cadence and operator notes.
+
+The four base packages are independent:
+- `today`: daily, 12 signs;
+- `this_week`: weekly, 12 signs;
+- `this_month`: monthly, 12 signs;
+- `this_year`: yearly, 12 signs.
+
+The tool reads the already-calculated `horoscope.json` as input only. It extracts the facts for one selected period, excluding the existing editorial `focus`, `do`, and `avoid` copy from the model input. The validator accepts a separately supplied model response and creates a review-only candidate with `approved=false` and `published=false`. Existing production forecast files are never written.
+
+Offline GitHub Actions run `48633193629` completed successfully on commit `fbc2ba556b1e75ccc3195761e08f6d4fdaa11c82`.
+
+Not yet implemented: public-horoscope Workers AI adapter, model prompt, measured quota test, editorial approval UI/process, and period-specific automated schedules. No Workers AI request was made; no deployment or production file change occurred.
