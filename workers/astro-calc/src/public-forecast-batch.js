@@ -50,7 +50,7 @@ function buildPrompt(period, item) {
         "Не используй слова и обороты: магия, магический, вселенная, энергия дня, судьба, предназначение, ритуал, «звёзды говорят», «доверься процессу», «будь собой», «в ближайшее время».",
         "Каждое поле должно быть самостоятельным и не повторять другие поля."
       ].join(" ") },
-      { role:"user", content:"Знак: "+item.sign+". Период: "+PERIOD_LABELS[period]+". Расчётные факты:\n"+JSON.stringify(item.facts) }
+      { role:"user", content:"Знак: "+item.sign+". Период: "+PERIOD_LABELS[period]+". Компактные расчётные факты:\n"+JSON.stringify(item.facts) }
     ],
     temperature:0.35,
     max_tokens:420,
