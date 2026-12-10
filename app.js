@@ -1679,6 +1679,26 @@ function renderPersonalTransits(data) {
 }
 
 
+function renderAiInterpretation(data) {
+    const ai = data && data.aiInterpretation && typeof data.aiInterpretation === 'object'
+        ? data.aiInterpretation : null;
+    if (!ai) return '';
+    const clean = value => typeof value === 'string' && value.trim() && value.length <= 1200
+        ? escapeHtml(value.trim()) : '';
+    const forecast = clean(ai.forecast);
+    const recommendation = clean(ai.recommendation);
+    const caution = clean(ai.caution);
+    const why = clean(ai.why);
+    if (!forecast || !recommendation) return '';
+    return '<section class="personal-forecast-ai" aria-label="AI-интерпретация прогноза">' +
+        '<div class="personal-forecast-section-label">РЕДАКЦИОННАЯ ИНТЕРПРЕТАЦИЯ</div>' +
+        '<h4>Главное о периоде</h4><p>' + forecast + '</p>' +
+        '<p class="personal-forecast-advice"><strong>Что сделать:</strong> ' + recommendation + '</p>' +
+        (caution ? '<p class="personal-forecast-caution"><strong>На что обратить внимание:</strong> ' + caution + '</p>' : '') +
+        (why ? '<details class="personal-forecast-details"><summary>Почему такой вывод</summary><p>' + why + '</p></details>' : '') +
+        '</section>';
+}
+
 function renderPersonalForecast(data) {
     const periodNames = { day: 'на день', week: 'на неделю', month: 'на месяц' };
     const calculation = data && data.calculation && typeof data.calculation === 'object' ? data.calculation : {};
@@ -1746,7 +1766,7 @@ function renderPersonalForecast(data) {
         : '<section class="astro-events-empty"><h4>Выраженных транзитных аспектов пока нет</h4><p>В выбранном периоде расчёт не обнаружил аспектов к натальным планетам в заданных орбисах. Это не означает, что в жизни ничего не происходит или что период будет пустым.</p></section>';
     return '<div class="transit-result personal-forecast-result">' +
         '<section class="personal-forecast-hero"><div class="personal-forecast-kicker">ВАШ ЛИЧНЫЙ ПРОГНОЗ ' + escapeHtml(periodNames[calculation.period] || '') + '</div>' +
-        '<h3>' + escapeHtml(narrative.headline || 'Главные темы периода') + '</h3>' + overview + focus + advice +
+        '<h3>' + escapeHtml(narrative.headline || 'Главные темы периода') + '</h3>' + overview + focus + advice + renderAiInterpretation(data) +
         '<div class="personal-forecast-stats"><span><strong>' + events.length + '</strong> астрологических тем</span><span><strong>' +
         escapeHtml(Number(calculation.sampleCount) || 0) + '</strong> контрольных срезов</span></div></section>' +
         '<section class="astro-events-section"><div class="personal-forecast-section-label">ВРЕМЕННАЯ ЛИНИЯ</div>' +
