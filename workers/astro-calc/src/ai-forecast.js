@@ -243,8 +243,11 @@ export async function interpretForecastWithAI(forecast, ai) {
         );
       });
       const copy = validateAiCopy(parseModelResponse(response), allowedPlanets);
+      // Caution is editorial data, not a model invention: use only the reviewed risk from the event dictionary.
+      const derivedCaution = input.events.find((event) => event.risk)?.risk ?? null;
       return {
         ...copy,
+        caution: derivedCaution,
         why: buildWhyFromEvents(input),
         model,
         sourceEventCount: input.events.length
