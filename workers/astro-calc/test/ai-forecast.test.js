@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { interpretForecastWithAI } from "../src/ai-forecast.js";
+
+const forecast = {
+  calculation: { period: "day", label: "на сегодня" },
+  events: [{
+    transitPlanet: "Меркурий",
+    aspect: "соединение",
+    natalPlanet: "Венера",
+    natalHouse: 7,
+    closestAt: "2026-12-10T12:00:00.000Z",
+    phase: "точный",
+    transitRetrograde: false,
+    interpretation: {
+      meaning: "Общение и взаимопонимание выходят на первый план.",
+      advice: "Обсуди важный вопрос спокойно и прямо."
+    },
+    priorityScore: 10
+  }]
+};
+
+test("AI forecast retries when Russian copy contains English fragments", async () => {
+  const calls = [];
+  const ai = {
+    async run(model, payload) {
+      calls.push({ model, payload });
+      if (calls.length === 1) {
+        return {
+          response: {
+            forecast: "With Меркурий акцентирует общение и помогает прояснить отношения.",
+            recommendation: "Обсуди один важный вопрос спокойно и прямо.",
+            caution: "Не торопись с выводами, если собеседник выражается неоднозначно."
+          }
+        };
+      }
+      return {
+        response: {
+          forecast: "Разговоры и обмен идеями могут помочь прояснить отношения и договориться о важном.",
+          recommendation: "Выдели время для спокойного разговора и заранее сформулируй главный вопрос.",
+          caution: "Не додумывай за собеседника скрытый смысл его слов — сначала уточни."
+        }
+      };
+    }
+  };
+
+  const result = await interpretForecastWithAI(forecast, ai);
+  assert.equal(calls.length, 2);
+  assert.equal(result.forecast.startsWith("Разговоры"), true);
+  assert.equal(result.model, "@cf/meta/llama-3.1-8b-instruct-fast");
+  assert.match(calls[0].payload.messages[0].content, /исключительно на грамотном естественном русском языке/);
+});
+
+test("AI forecast rejects English fragments instead of returning mixed-language copy", async () => {
+  const ai = {
+    async run() {
+      return {
+        response: {
+          forecast: "Today Меркурий помогает наладить общение и найти общий язык.",
+          recommendation: "Сформулируй один конкретный вопрос перед разговором.",
+          caution: "Не делай поспешных выводов по одной неоднозначной фразе."
+        }
+      };
+    }
+  };
+
+  await assert.rejects(
+    () => interpretForecastWithAI(forecast, ai),
+    /латинский текст/
+  );
+});
