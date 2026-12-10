@@ -161,3 +161,9 @@ button { touch-action:manipulation; }
 #screen-compatibility .synastry-result-card,
 #screen-history .history-entry { border:1px solid var(--border); border-radius:12px; }
 #screen-about .synastry-entry { padding:17px; }
+
+/* No decorative celestial glyphs on the primary CTA card */
+#screen-horoscope .natal-entry-card::after {
+  content:none !important;
+  display:none !important;
+}
