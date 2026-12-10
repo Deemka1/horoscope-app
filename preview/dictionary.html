@@ -260,10 +260,16 @@
 
       function filterTerms() {
         const query = search.value.trim().toLocaleLowerCase('ru');
+        const titleMatches = query
+          ? cards.filter(card => card.querySelector('h2').textContent.toLocaleLowerCase('ru').includes(query))
+          : [];
+        const useTitleMatches = titleMatches.length > 0;
         let visible = 0;
         cards.forEach(card => {
           const haystack = (card.dataset.search + ' ' + card.textContent).toLocaleLowerCase('ru');
-          const matches = query === '' || haystack.includes(query);
+          const matches = query === '' || (useTitleMatches
+            ? titleMatches.includes(card)
+            : haystack.includes(query));
           card.hidden = !matches;
           if (matches) visible += 1;
         });
