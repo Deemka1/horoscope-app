@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>ASTRO — Натальная карта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design-system.css"><style>
+body{padding-bottom:90px} .site-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;min-height:44px}
+.brand{font:600 var(--fs-h3)/1 var(--font-display);letter-spacing:.08em;color:var(--text);text-decoration:none}
+.profile-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;color:var(--text);background:var(--surface)}
+.profile-icon svg{width:24px;height:24px} .bottom-nav{position:fixed;z-index:20;inset:auto 0 0;min-height:calc(64px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:rgb(19 19 26 / 96%);border-top:1px solid var(--border);backdrop-filter:blur(14px)} 
+.nav-item{display:flex;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-muted);text-decoration:none;font-size:var(--fs-micro)} .nav-item svg{width:21px;height:21px} .nav-item[aria-current=page]{color:var(--accent-hover)}
+.page-footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--border)} .disclaimer{color:var(--text-muted);font-size:var(--fs-micro);line-height:1.5;margin:12px 0 0}
+.ds-button--danger{background:transparent;color:var(--danger);border-color:var(--danger)} .ds-button--danger:hover{background:var(--surface-2)}
+.panel{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px} .muted{color:var(--text-muted);font-size:var(--fs-small)} .field{display:grid;gap:6px;margin:12px 0} .field label{font-size:var(--fs-small);font-weight:500} .field input,.field select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text)}
+.status{padding:10px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text-muted);font-size:var(--fs-small);margin:12px 0} .status.error{border-color:var(--danger);color:var(--danger)} .status.offline{border-color:var(--caution);color:var(--caution)}
+.step-dots{display:flex;gap:10px;margin:22px 0} .step-dots span{width:9px;height:9px;border-radius:50%;background:var(--border)} .step-dots span.active{background:var(--accent)}
+.wheel{display:block;width:min(100%,320px);margin:10px auto 18px} .result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} .why{margin-top:8px;background:var(--surface-2);padding:12px;border-radius:8px;font:12px/1.6 var(--font-mono);color:var(--text-muted)}
+.table-wrap{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:var(--fs-small)} th,td{padding:11px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap} th{color:var(--text-muted);font-weight:500}
+.tabs{display:flex;gap:18px;overflow-x:auto;border-bottom:1px solid var(--border);margin:22px 0 16px} .tabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--text-muted);min-height:44px;padding:8px 0;white-space:nowrap;cursor:pointer} .tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.term-list{display:grid;gap:10px} .term-card h3{margin:0 0 6px;font-size:var(--fs-h3)} .term-card p{margin:0 0 6px} .term-card .example{font-size:var(--fs-small);color:var(--text-muted)}
+.list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)} .list-row:last-child{border-bottom:0}
+@media(min-width:720px){.wheel{width:min(100%,400px)} .result-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.result-grid{grid-template-columns:1fr}}
+</style></head><body><main class="ds-page ds-reading">
+<header class="site-header"><a class="brand" href="index.html" aria-label="ASTRO — главная">ASTRO</a><a class="profile-icon" href="profile.html" aria-label="Профиль"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.2-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg></a></header>
+
+<h1 class="ds-page-title">Натальная карта</h1>
+<p class="ds-lead">Нужны дата, время и место рождения. Время важно для домов и Асцендента — если его нет, карта будет без них.</p>
+<div id="emptyState" class="ds-card ds-section"><p class="muted">Добавь данные рождения, чтобы построить карту и посмотреть положения планет.</p><button id="startForm" class="ds-button ds-button--primary">Ввести данные</button><details class="panel" style="margin-top:14px"><summary>Что делать, если время неизвестно?</summary><p class="muted" style="margin:12px 0 0">Можно построить карту без времени. В таком варианте не рассчитываются дома и Асцендент, а положение Луны может иметь дополнительную погрешность в зависимости от даты.</p></details></div>
+<section id="formState" class="ds-card ds-section" hidden>
+<div class="step-dots" aria-label="Прогресс формы"><span class="active"></span><span></span><span></span></div>
+<form id="birthForm" novalidate>
+<div id="step1"><h2>Место рождения</h2><div class="field"><label for="city">Город</label><input id="city" list="cities" autocomplete="off" placeholder="Например, Хельсинки" required><datalist id="cities"><option value="Хельсинки"><option value="Москва"><option value="Санкт-Петербург"><option value="Екатеринбург"><option value="Стокгольм"></datalist></div><p class="muted">Город нужен для координат и часового пояса. В рабочей версии часовой пояс определяется по выбранному месту.</p></div>
+<div id="step2" hidden><h2>Дата рождения</h2><div class="field"><label for="birthDate">Дата</label><input id="birthDate" type="date" min="1900-01-01" required></div><p class="muted">Дата определяет положения планет на момент рождения. Допустимый диапазон — с 1900 года по сегодняшний день.</p><p id="dateError" class="ds-error-text" hidden>Проверь дату рождения.</p></div>
+<div id="step3" hidden><h2>Время рождения</h2><div class="field"><label for="birthTime">Время</label><input id="birthTime" type="time" value="12:00"></div><label class="ds-row muted"><input id="timeUnknown" type="checkbox"> Время рождения неизвестно</label><p class="muted">Время нужно для расчёта Асцендента и домов. Если оно неизвестно, эти элементы не будут показаны.</p></div>
+<div class="ds-row" style="justify-content:space-between;margin-top:22px"><button id="backStep" type="button" class="ds-button ds-button--ghost" disabled>Назад</button><button id="nextStep" type="button" class="ds-button ds-button--primary">Далее</button></div>
+</form></section>
+<div id="chartLoading" class="ds-card ds-section" hidden aria-label="Расчёт карты"><span class="ds-skeleton ds-skeleton--title"></span><span class="ds-skeleton"></span><span class="ds-skeleton ds-skeleton--short"></span></div>
+<div id="chartError" class="status error" role="alert" hidden>Не удалось рассчитать карту. Проверь данные и соединение. <button id="retryChart" class="ds-button ds-button--secondary">Повторить</button></div>
+<section id="resultState" class="ds-section" hidden>
+<svg class="wheel" viewBox="0 0 320 320" role="img" aria-label="Круг натальной карты с двенадцатью домами">
+<circle cx="160" cy="160" r="148" fill="none" stroke="#8B8FD9" stroke-width="1.5"/><circle cx="160" cy="160" r="116" fill="none" stroke="#555568"/><circle cx="160" cy="160" r="78" fill="#13131A" stroke="#25252F"/>
+<g stroke="#66667A" stroke-width="1.2"><path d="M160 12V82M234 32L201 99M288 86L220 123M308 160H238M288 234L220 197M234 288L201 221M160 308V238M86 288L119 221M32 234L100 197M12 160H82M32 86L100 123M86 32L119 99"/></g>
+<g fill="#9A9AA8" font-size="12" text-anchor="middle"><text x="160" y="27">1</text><text x="225" y="48">2</text><text x="272" y="104">3</text><text x="289" y="164">4</text><text x="270" y="225">5</text><text x="225" y="274">6</text><text x="160" y="296">7</text><text x="95" y="274">8</text><text x="49" y="225">9</text><text x="30" y="164">10</text><text x="48" y="104">11</text><text x="95" y="48">12</text></g>
+<path d="M160 160L230 100M160 160L92 210M160 160L181 240M160 160L112 91" stroke="#D9A94F" stroke-width="2" fill="none"/><circle cx="160" cy="160" r="4" fill="#8B8FD9"/></svg>
+<p class="muted" style="text-align:center">☉ Солнце · ☽ Луна · ASC Асцендент · ♂ Марс · ♀ Венера</p>
+<div id="timeWarning" class="status" hidden><span class="ds-badge ds-badge--caution">Время не указано. Асцендент и дома могут быть неточными</span></div>
+<div class="tabs" role="tablist" aria-label="Разделы натальной карты"><button role="tab" aria-selected="true" data-tab="overview">Обзор</button><button role="tab" aria-selected="false" data-tab="spheres">Сферы</button><button role="tab" aria-selected="false" data-tab="aspects">Аспекты</button><button role="tab" aria-selected="false" data-tab="transits">Транзиты</button></div>
+<div id="tab-overview" class="tab-panel"><div class="result-grid"><article class="ds-card"><h3>Солнце</h3><p>Телец</p><p class="muted">В традиционной астрологии связывают с устойчивостью и способом проявлять волю.</p></article><article class="ds-card"><h3>Луна</h3><p>Рыбы</p><p class="muted">Связывают с эмоциональными привычками и реакциями.</p></article><article class="ds-card"><h3>Асцендент</h3><p id="ascValue">Дева</p><p class="muted">Связывают с первым впечатлением и способом начинать дела.</p></article></div></div>
+<div id="tab-spheres" class="tab-panel" hidden><div class="result-grid"><article class="ds-card"><h3>Отношения</h3><p class="muted">Венера в карте — один из факторов для астрологического описания близости и симпатий.</p></article><article class="ds-card"><h3>Карьера</h3><p class="muted">MC и десятый дом традиционно рассматривают в связи с профессией и общественной ролью.</p></article><article class="ds-card"><h3>Деньги</h3><p class="muted">Второй дом используют как один из символических показателей личных ресурсов.</p></article><article class="ds-card"><h3>Ресурс</h3><p class="muted">Солнце и Луну рассматривают как символические факторы жизненного тонуса и привычек.</p></article></div></div>
+<div id="tab-aspects" class="tab-panel" hidden><div class="ds-row" style="justify-content:space-between"><h3>Аспекты</h3><label class="muted"><input id="showOnChart" type="checkbox" checked> Показать на карте</label></div><div class="table-wrap"><table><thead><tr><th>Планета</th><th>Аспект</th><th>Планета</th><th>Орбис</th></tr></thead><tbody><tr><td>Меркурий</td><td>Соединение</td><td>Венера</td><td>2.1°</td></tr><tr><td>Луна</td><td>Трин</td><td>Марс</td><td>3.4°</td></tr><tr><td>Солнце</td><td>Квадрат</td><td>Сатурн</td><td>4.0°</td></tr></tbody></table></div><div class="why"><strong>Почему</strong><br><span id="factWhy">Меркурий в соединении с Венерой, 7-й дом, 10 декабря.</span></div></div>
+<div id="tab-transits" class="tab-panel" hidden><div class="ds-stack"><details class="ds-card"><summary>10 декабря · Меркурий и Венера</summary><p class="muted">В традиционной астрологии этот транзит связывают с темами общения и согласования ценностей.</p><div class="why">Меркурий в соединении с Венерой, 7-й дом, 10 декабря.</div></details><details class="ds-card"><summary>14 декабря · Луна и Марс</summary><p class="muted">Аспект рассматривают как символический акцент на темпе реакции и инициативе.</p><div class="why">Луна в тригоне с Марсом, 3-й дом, 14 декабря.</div></details></div></div>
+</section>
+<div id="offlineNote" class="status offline" hidden>Нет соединения. Сохранённые данные доступны на этом устройстве.</div>
+
+<footer class="page-footer"><p class="disclaimer">Сервис носит развлекательный и ознакомительный характер. Астрология не имеет научно доказанной предсказательной силы. Мы не даём медицинских, финансовых, юридических или психологических рекомендаций.</p></footer>
+</main>
+<nav class="bottom-nav" aria-label="Основная навигация">
+<a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7v10H4V10"/></svg><span>Сегодня</span></a>
+<a class="nav-item active" href="chart.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span>Карта</span></a>
+<a class="nav-item " href="compatibility.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="m11 11 2 2"/></svg><span>Совместимость</span></a>
+<a class="nav-item " href="dictionary.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 17.5A2.5 2.5 0 0 1 6.5 15H20"/></svg><span>Словарь</span></a>
+</nav><script>
+const $=id=>document.getElementById(id);let step=1;
+const showStep=n=>{step=n;[1,2,3].forEach(i=>$("step"+i).hidden=i!==n);document.querySelectorAll(".step-dots span").forEach((d,i)=>d.classList.toggle("active",i<n));$("backStep").disabled=n===1;$("nextStep").textContent=n===3?"Рассчитать":"Далее";};
+$("startForm").onclick=()=>{$("emptyState").hidden=true;$("formState").hidden=false;showStep(1);$("city").focus()};
+$("backStep").onclick=()=>showStep(Math.max(1,step-1));
+$("timeUnknown").onchange=e=>$("birthTime").disabled=e.target.checked;
+$("nextStep").onclick=()=>{
+  if(step===1&&!$("city").value.trim()){$("city").setAttribute("aria-invalid","true");$("city").focus();return}
+  if(step===2){
+    const d=$("birthDate").value,now=new Date().toISOString().slice(0,10);
+    if(!d||d<"1900-01-01"||d>now){$("dateError").hidden=false;$("birthDate").setAttribute("aria-invalid","true");return}
+  }
+  if(step<3){showStep(step+1);return}
+  $("formState").hidden=true;$("chartLoading").hidden=false;
+  setTimeout(()=>{
+    $("chartLoading").hidden=true;
+    if(!navigator.onLine){$("chartError").hidden=false;return}
+    $("resultState").hidden=false;
+    $("timeWarning").hidden=!$("timeUnknown").checked;
+    $("ascValue").textContent=$("timeUnknown").checked?"Не рассчитывается":"Дева";
+    $("offlineNote").hidden=true;
+  },550);
+};
+$("retryChart").onclick=()=>{$("chartError").hidden=true;$("formState").hidden=false;showStep(1)};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));document.querySelectorAll(".tab-panel").forEach(p=>p.hidden=p.id!=="tab-"+b.dataset.tab)});
+window.addEventListener("offline",()=>{$("offlineNote").hidden=false});window.addEventListener("online",()=>{$("offlineNote").hidden=true});
+</script></body></html>
