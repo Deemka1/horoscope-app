@@ -1,4 +1,4 @@
-const CACHE_NAME = 'astro-shell-v57';
+const CACHE_NAME = 'astro-shell-v58';
 const BASE_URL = new URL('./', self.location);
 const CORE_ASSETS = [
   './',
@@ -6,11 +6,11 @@ const CORE_ASSETS = [
   './offline.html',
   './styles.css?v=2026.12.10.1',
   './redesign.css?v=2026.12.10.2',
-  './app.js?v=2026.12.10.2',
+  './design-system.css?v=2026.12.10.3',
+  './app.js?v=2026.12.10.3',
   './pwa-install.js?v=1',
   './manifest.webmanifest',
   './icon.svg',
-  './assets/astro-hero-orbit.svg',
   './horoscope.json?v=2026.12.06.1',
   './monthly_forecasts.json?v=2026.12.06.1'
 ];
