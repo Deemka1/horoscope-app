@@ -2,6 +2,11 @@ name: Astro AI Editorial Batch
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "feat/independent-natal-engine"
+    paths:
+      - ".github/workflows/astro-ai-editorial-batch.yml"
 
 permissions:
   contents: read
