@@ -234,3 +234,20 @@ test("Qwen OpenAI-compatible choices response is parsed without falling back", a
     status: "accepted"
   }]);
 });
+
+
+test("AI forecast stops fallback immediately when Workers AI daily quota is exhausted", async () => {
+  const calls = [];
+  const ai = {
+    async run(model) {
+      calls.push(model);
+      throw new Error("Cloudflare error 4006: you have used up your daily free allocation of 10,000 neurons");
+    }
+  };
+
+  await assert.rejects(
+    () => interpretForecastWithAI(forecast, ai),
+    /4006/
+  );
+  assert.deepEqual(calls, ["@cf/qwen/qwen3.8-27b"]);
+});
