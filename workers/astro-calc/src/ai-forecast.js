@@ -93,7 +93,11 @@ function parseModelResponse(result) {
     result?.output_text,
     result?.text,
     result?.content,
+    result?.choices,
     result?.choices?.[0]?.message?.content,
+    result?.choices?.[0]?.message,
+    result?.choices?.[0]?.delta?.content,
+    result?.choices?.[0]?.content,
     result?.choices?.[0]?.text
   ];
   for (const candidate of candidates) {
@@ -104,7 +108,8 @@ function parseModelResponse(result) {
     if (Array.isArray(candidate)) {
       for (const item of candidate) {
         if (item && typeof item === "object") {
-          const nested = item.generated_text ?? item.text ?? item.content ?? item.response;
+          const nested = item.generated_text ?? item.text ?? item.content ??
+            item.response ?? item.message?.content ?? item.delta?.content;
           if (typeof nested === "string") {
             const start = nested.indexOf("{");
             const end = nested.lastIndexOf("}");
@@ -120,8 +125,15 @@ function parseModelResponse(result) {
     }
   }
 
+  const firstChoice = result?.choices?.[0];
   const shape = result && typeof result === "object"
-    ? Object.entries(result).map(([key, value]) => key + ":" + (Array.isArray(value) ? "array" : typeof value)).join(",")
+    ? Object.entries(result).map(([key, value]) => key + ":" + (Array.isArray(value) ? "array" : typeof value)).join(",") +
+      (firstChoice && typeof firstChoice === "object"
+        ? ";choice0=" + Object.keys(firstChoice).join(",") +
+          ";message=" + (firstChoice.message && typeof firstChoice.message === "object"
+            ? Object.keys(firstChoice.message).join(",") : typeof firstChoice.message) +
+          ";contentType=" + typeof firstChoice.message?.content
+        : "")
     : typeof result;
   throw new Error("Workers AI вернул неподдерживаемую структуру ответа (" + shape.slice(0, 240) + ")");
 }
