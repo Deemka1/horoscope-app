@@ -2640,7 +2640,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     .sphere-choice:nth-child(1)::before { content: "♡"; }
     .sphere-choice:nth-child(2)::before { content: "↗"; }
     .sphere-choice:nth-child(3)::before { content: "◇"; }
-    .sphere-choice:nth-child(4)::before { content: "✧"; }
+    .sphere-choice:nth-child(4)::before { content: "ϟ"; }
     .sphere-choice.active {
         border-color: rgba(212,200,255,.7);
         background: linear-gradient(145deg, rgba(155,130,220,.2), rgba(155,130,220,.07));
