@@ -134,8 +134,9 @@ test("deterministic why text uses grammatically correct Russian planet cases", (
       closestAt: "2026-12-10T12:00:00.000Z"
     }]
   });
-  assert.match(result, /с натальной планетой — Венерой в 7-м доме/);
-  assert.doesNotMatch(result, /к натальной Венера/);
+  assert.match(result, /партнёрства, договорённостей и взаимных ожиданий/);
+  assert.match(result, /Венера добавляет сюда симпатия, личные ценности и стремление к согласию/);
+  assert.match(result, /Соединение сводит эти темы в одну точку/);
   assert.doesNotMatch(result, /расчётное окно|10 декабря/);
 });
 
@@ -189,4 +190,20 @@ test("AI forecast always includes the exact calculated event date", async () => 
   };
   const result = await interpretForecastWithAI(forecast, ai);
   assert.match(result.forecast, /10 декабря 2026 г\./);
+});
+
+
+test("why rationale combines house theme, natal planet character and aspect tone", () => {
+  const result = buildWhyFromEvents({
+    events: [{
+      transitPlanet: "Меркурий",
+      aspect: "квадрат",
+      natalPlanet: "Марс",
+      natalHouse: 3,
+      closestAt: "2026-12-10T12:00:00.000Z"
+    }]
+  });
+  assert.match(result, /повседневного общения, обучения и обмена информацией/);
+  assert.match(result, /Марс добавляет сюда инициатива, напор и умение обозначать границы/);
+  assert.match(result, /Квадрат создаёт напряжение/);
 });
