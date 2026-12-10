@@ -192,3 +192,17 @@ Additional commits:
 - `faf27c69f64dd1d6a8fa1ff8479a69ab0fb73406` — require exact health revision before editorial batch.
 
 No live-AI call was made for these changes. The current staging deployment has not yet been verified through `GET /health`; that check is safe and should be the first deployment check after Cloudflare finishes building, before any token-consuming request.
+
+
+## Update — 2026-12-10: public horoscope batch direction
+
+The product requirement was clarified: the primary AI use case is NOT per-visitor personal generation. The primary generator must create ready-to-publish general forecasts in batches for all 12 zodiac signs across day/week/month/year periods. The app serves stored approved copy; opening the app must not call Workers AI. Personal AI interpretations based on natal charts are a possible separate future feature, not the current goal.
+
+A separate specification was added at `docs/AI_PUBLIC_HOROSCOPE_BATCH.md` in commit `d8e4246948af03a7209ce2386033ac8a6975871e`.
+
+Important boundaries:
+- Do not modify existing approved forecast copy, `horoscope.json`, `monthly_forecasts.json`, `generate.py`, or backup branches while preparing the new generator.
+- The current `workers/astro-calc/src/ai-forecast.js` is the personal transit interpretation path; it is not the public 12-sign batch generator.
+- No live Workers AI requests while free daily quota is exhausted.
+- Continue on `feat/independent-natal-engine`; do not create branches or deploy production.
+- Next implementation work: inspect and document the exact Python-produced input schema for each of day/week/month/year; build a separate offline-tested adapter and candidate-output pipeline that cannot overwrite approved content. Only then connect the batch runner to Workers AI after quota recovery.
