@@ -24,6 +24,8 @@ jobs:
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
+          // Cloudflare Workers Builds deploys the staging branch asynchronously.
+          await new Promise((resolve) => setTimeout(resolve, 60000));
           const token = process.env.ASTRO_AI_PREVIEW_TOKEN;
           if (!token || token.length < 24) throw new Error("Missing staging preview token");
           const url = process.env.ASTRO_AI_STAGING_URL;
