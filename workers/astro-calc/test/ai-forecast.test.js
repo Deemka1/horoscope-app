@@ -120,8 +120,9 @@ test("deterministic why text uses grammatically correct Russian planet cases", (
       closestAt: "2026-12-10T12:00:00.000Z"
     }]
   });
-  assert.match(result, /с натальной планетой — Венерой/);
+  assert.match(result, /с натальной планетой — Венерой в 7-м доме/);
   assert.doesNotMatch(result, /к натальной Венера/);
+  assert.doesNotMatch(result, /расчётное окно|10 декабря/);
 });
 
 
