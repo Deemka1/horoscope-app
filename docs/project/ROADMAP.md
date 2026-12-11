@@ -79,3 +79,9 @@
 
 ### P2 — запуск
 После стабилизации прогнозного конвейера и UI: мобильный smoke, проверка Telegram Mini App, UTM/share сценарии и только затем рост/монетизация.
+
+### Дополнительный safety gate перед любым workflow
+
+- Перед тем как брать feature-версию `astro-ai-editorial-batch.yml` за образец, устранить mismatch: workflow ожидает `2026-12-10-qwen-parser-quota-guard-v1`, а код экспортирует `2026-12-11-public-forecast-one-sign-v1`.
+- Не вызывать staging `/health` и не запускать AI workflow автоматически в рамках этого аудита; read-only preflight допустим только после отдельного решения и не должен вызывать Workers AI.
+- Не считать строку в workflow доказательством реальной версии deployed Worker.
