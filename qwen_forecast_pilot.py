@@ -153,6 +153,13 @@ def call_qwen(messages: list[dict[str, str]]) -> tuple[dict[str, Any], dict[str,
     api_key = os.environ.get("QWEN_API_KEY", "").strip()
     base_url = os.environ.get("QWEN_BASE_URL", "").strip().rstrip("/")
     model = os.environ.get("QWEN_MODEL", "").strip()
+    free_quota_confirmed = os.environ.get("QWEN_FREE_QUOTA_CONFIRMED") == "1"
+    if not free_quota_confirmed:
+        raise RuntimeError(
+            "Set QWEN_FREE_QUOTA_CONFIRMED=1 only after confirming that the selected "
+            "model has remaining free quota and pay-as-you-go billing cannot start. "
+            "No request was sent."
+        )
     if not api_key or not base_url or not model:
         raise RuntimeError(
             "Set QWEN_API_KEY, QWEN_BASE_URL and QWEN_MODEL. "
