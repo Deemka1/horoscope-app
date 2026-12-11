@@ -7,6 +7,7 @@ export const AI_FORECAST_MODELS = [
   "@cf/meta/llama-3.1-8b-instruct-fast"
 ];
 export const AI_FORECAST_TIMEOUT_MS = 20000;
+export const AI_GENERATOR_SAFETY_REVISION = "2026-12-11-public-forecast-one-sign-v1";
 
 const PLANETS = [
   "Солнце", "Луна", "Меркурий", "Венера", "Марс",
@@ -91,7 +92,13 @@ function parseModelResponse(result) {
     result?.generated_text,
     result?.output_text,
     result?.text,
-    result?.content
+    result?.content,
+    // Qwen may return an OpenAI-compatible chat-completions envelope.
+    result?.choices?.[0]?.message?.content,
+    result?.choices?.[0]?.message,
+    result?.choices?.[0]?.delta?.content,
+    result?.choices?.[0]?.content,
+    result?.choices?.[0]?.text
   ];
   for (const candidate of candidates) {
     if (candidate && typeof candidate === "object" && !Array.isArray(candidate) &&
@@ -101,7 +108,8 @@ function parseModelResponse(result) {
     if (Array.isArray(candidate)) {
       for (const item of candidate) {
         if (item && typeof item === "object") {
-          const nested = item.generated_text ?? item.text ?? item.content ?? item.response;
+          const nested = item.generated_text ?? item.text ?? item.content ?? item.response ??
+            item.message?.content ?? item.delta?.content;
           if (typeof nested === "string") {
             const start = nested.indexOf("{");
             const end = nested.lastIndexOf("}");
