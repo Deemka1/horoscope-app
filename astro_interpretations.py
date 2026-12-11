@@ -143,24 +143,24 @@ def build_aspect_forecast_interpretation(
 # complement the event interpretation; they do not claim a guaranteed outcome.
 ASPECT_FORECAST_GUIDANCE = {
     "соединение": (
-        "Соединение {roles} объединяет темы {topics}: выбери общий приоритет.",
-        "Не считай усиление {theme1} и {theme2} в теме {topics} гарантией результата: проверь ограничения.",
+        "Соединение {roles}: согласуй темы {topics} и выбери приоритет.",
+        "Усиление по теме {topics} не гарантирует итог: учти {label1} и {label2}.",
     ),
     "секстиль": (
-        "Секстиль {roles} помогает согласовать темы {topics}: предложи конкретный шаг.",
-        "Не жди, что сочетание {theme1} и {theme2} само решит вопросы {topics}: уточни сроки.",
+        "Секстиль {roles}: предложи шаг по вопросам {topics}.",
+        "По теме {topics} возможность требует шага: учти {label1} и {label2}.",
     ),
     "квадрат": (
-        "Квадрат {roles} может обострить вопросы {topics}: проверь факты до реакции.",
-        "Не своди разногласие в теме {topics} к одному фактору: проверь {theme1} и {theme2} до ответа.",
+        "Квадрат {roles} обостряет вопросы {topics}: проверь факты до реакции.",
+        "В вопросах {topics} не смешивай {label1} и {label2}: сначала проверь факты.",
     ),
     "трин": (
-        "Трин {roles} облегчает продвижение в теме {topics}: закрепи возможность действием.",
-        "Не путай лёгкость в теме {topics} с результатом: проверь {theme1} и {theme2} на практике.",
+        "Трин {roles}: закрепи результат по вопросам {topics} конкретным делом.",
+        "По теме {topics} лёгкость не гарантирует итог: проверь {label1} и {label2}.",
     ),
     "оппозиция": (
-        "Оппозиция {roles} выявляет разные интересы в теме {topics}: учти обе стороны.",
-        "Не отдавай приоритет только {theme1} или {theme2} в вопросах {topics}: выслушай вторую сторону.",
+        "Оппозиция {roles}: учти обе стороны в вопросах {topics}.",
+        "По теме {topics} не выбирай одну сторону: учти {label1} и {label2}.",
     ),
 }
 
@@ -184,6 +184,6 @@ def build_aspect_forecast_guidance(
     return {
         "recommendation": recommendation_template.format(roles=roles, topics=topics),
         "caution": caution_template.format(
-            theme1=theme1, theme2=theme2, topics=topics
+            label1=label1, label2=label2, topics=topics
         ),
     }
