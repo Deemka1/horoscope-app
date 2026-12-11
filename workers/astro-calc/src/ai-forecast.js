@@ -240,6 +240,7 @@ export async function interpretForecastWithAI(forecast, ai) {
   };
 
   let lastError;
+  const modelAttempts = [];
   for (const model of AI_FORECAST_MODELS) {
     try {
       const response = await new Promise((resolve, reject) => {
@@ -279,7 +280,25 @@ export async function interpretForecastWithAI(forecast, ai) {
       };
     } catch (error) {
       lastError = error;
+      const reason = [
+        error?.message,
+        error?.code,
+        error?.cause?.message,
+        error?.cause?.code
+      ].filter((value) => value !== undefined && value !== null).join(" ") || String(error);
+      modelAttempts.push({ model, status: "rejected", reason });
+      // Cloudflare daily quota is shared across models. A quota error is not
+      // model-specific: trying fallbacks only creates more failed AI requests.
+      const quotaExhausted = error?.code === 4006 || error?.code === "4006" ||
+        /(?:4006|daily free allocation|used up your daily|quota (?:is )?exhausted|neurons? allocation)/iu
+          .test(reason);
+      if (quotaExhausted) {
+        console.warn("[Astro AI] Daily Workers AI quota exhausted; stopping model fallback.");
+        break;
+      }
+      console.warn("[Astro AI] Model fallback:", model, reason);
     }
   }
-  throw new Error("Все модели Workers AI недоступны: " + (lastError?.message || "unknown error"));
+  throw new Error("Все модели Workers AI отклонили ответ: " + JSON.stringify(modelAttempts) +
+    " Последняя ошибка: " + (lastError?.message || "unknown error"));
 }

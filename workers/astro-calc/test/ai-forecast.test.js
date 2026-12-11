@@ -176,3 +176,37 @@ test("AI forecast always includes the exact calculated event date", async () => 
   const result = await interpretForecastWithAI(forecast, ai);
   assert.match(result.forecast, /10 декабря 2026 г\./);
 });
+
+
+test("AI forecast stops model fallback immediately when daily Workers AI quota is exhausted", async () => {
+  const calls = [];
+  const ai = {
+    async run(model) {
+      calls.push(model);
+      throw new Error("Cloudflare error 4006: you have used up your daily free allocation of 10,000 neurons");
+    }
+  };
+
+  await assert.rejects(
+    () => interpretForecastWithAI(forecast, ai),
+    /4006/
+  );
+  assert.deepEqual(calls, ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
+});
+
+
+test("AI forecast stops fallback when Cloudflare exposes quota code as a structured error", async () => {
+  const calls = [];
+  const ai = {
+    async run(model) {
+      calls.push(model);
+      throw Object.assign(new Error("Workers AI request failed"), { code: 4006 });
+    }
+  };
+
+  await assert.rejects(
+    () => interpretForecastWithAI(forecast, ai),
+    /4006/
+  );
+  assert.deepEqual(calls, ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
+});

@@ -2,23 +2,50 @@ name: Astro AI Staging Smoke
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "feat/independent-natal-engine"
-    paths:
-      - ".github/workflows/astro-ai-staging-smoke.yml"
-      - "workers/astro-calc/src/ai-forecast.js"
-      - "workers/astro-calc/src/index.js"
+    inputs:
+      confirm_live_ai:
+        description: "Подтверждаю один реальный запрос к Workers AI на staging"
+        required: true
+        type: boolean
+        default: false
+
+# Share the same queue with all other live-AI workflows.
+concurrency:
+  group: astro-ai-staging-live
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
   live-ai-smoke:
+    if: ${{ inputs.confirm_live_ai == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Call protected staging AI endpoint
+      - name: Verify staging safety revision without calling AI
+        env:
+          HEALTH_URL: https://astro-calc-staging.fit-for.workers.dev/health
+        run: |
+          set -euo pipefail
+          status=$(curl --silent --show-error --max-time 15 \
+            --output /tmp/health.json --write-out "%{http_code}" \
+            --header "Origin: https://deemka1.github.io" "${HEALTH_URL}")
+          if [ "${status}" != "200" ]; then
+            echo "::error::Staging health check failed; no AI request will be sent."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const health = JSON.parse(fs.readFileSync("/tmp/health.json", "utf8"));
+          if (health.aiGenerator?.safetyRevision !== "2026-12-11-public-forecast-one-sign-v1" ||
+              health.aiGenerator?.quotaExhaustionStopsFallback !== true) {
+            throw new Error("Staging quota guard revision is not verified; no AI request will be sent.");
+          }
+          console.log("Staging safety preflight passed:", health.aiGenerator.safetyRevision);
+          NODE
+
+      - name: Call protected staging AI endpoint exactly once
         env:
           ASTRO_AI_PREVIEW_TOKEN: ${{ secrets.ASTRO_AI_PREVIEW_TOKEN }}
           ASTRO_AI_STAGING_URL: https://astro-calc-staging.fit-for.workers.dev/forecast/ai
@@ -53,20 +80,13 @@ jobs:
           }
           JSON
 
-          status=""
-          for attempt in $(seq 1 18); do
-            status=$(curl --silent --show-error --max-time 75 \
-              --output /tmp/astro-ai-smoke-response.json \
-              --write-out "%{http_code}" \
-              --request POST "${ASTRO_AI_STAGING_URL}" \
-              --header "Content-Type: application/json" \
-              --header "X-Astro-AI-Preview: ${ASTRO_AI_PREVIEW_TOKEN}" \
-              --data-binary @/tmp/astro-ai-smoke-request.json)
-            if [ "${status}" = "200" ]; then break; fi
-            if [ "${status}" != "404" ]; then break; fi
-            echo "Staging route not published yet (attempt ${attempt}/18); waiting 10 seconds."
-            sleep 10
-          done
+          status=$(curl --silent --show-error --max-time 75 \
+            --output /tmp/astro-ai-smoke-response.json \
+            --write-out "%{http_code}" \
+            --request POST "${ASTRO_AI_STAGING_URL}" \
+            --header "Content-Type: application/json" \
+            --header "X-Astro-AI-Preview: ${ASTRO_AI_PREVIEW_TOKEN}" \
+            --data-binary @/tmp/astro-ai-smoke-request.json)
 
           if [ "${status}" != "200" ]; then
             echo "::error::Staging AI endpoint returned HTTP ${status}."
@@ -92,6 +112,7 @@ jobs:
             throw new Error("Forecast omitted the exact transit date");
           }
           const allowed = [
+            "@cf/qwen/qwen3.8-27b",
             "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
             "@cf/meta/llama-3.1-8b-instruct-fast"
           ];
