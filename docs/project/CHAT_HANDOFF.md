@@ -428,3 +428,37 @@ UI-редизайн больше не считать полностью неза
 6. Параллельно помнить, что защита AI workflow из PR #256 не действует в main, а Cloudflare Git integration failure для отдельного `horoscope-api` остаётся нерасследованным.
 
 В этой сессии обновлён только handoff-документ на ветке `docs/astro-project-continuity`; runtime-код, workflows, secrets, forecast JSON, Cloudflare и production не изменялись. Workers AI/Qwen, deploy, publish и production write не запускались.
+
+
+## Продолжение после аудита и офлайн-доработка PR #259 — 2026-12-11 20:42 UTC
+
+### Актуальное состояние GitHub
+- `main` остаётся на HEAD `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`; в ходе этой работы main не менялся.
+- PR #226 (`feat/premium-visual-redesign`) уже merged; он не является незавершённой задачей.
+- PR #255 открыт, base `main`, head `docs/astro-project-continuity`, HEAD `02554fa07366890ef91856606ffb39eb9704952b`.
+- PR #256 открыт Draft, base `main`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`.
+- PR #257 открыт Draft, base — PR #256, HEAD `00029bab4cc8fddbe415229f7f6742f01c45d650`.
+- PR #258 открыт Draft, base — PR #257, HEAD `98702fecc49da833c151f121e0bb98faa42b2954`.
+- PR #259 открыт Draft, base `main`, head `feat/transit-specific-forecast-guidance`, HEAD `c30bcf994bfb9d77b0816ddbe6faa13313bdfca5`; 41 commits, 11 changed files. PR не слит.
+
+### Что офлайн-изменено в PR #259
+1. Аспектные рекомендации/предостережения теперь учитывают обе планеты и их краткие предметные роли, тип аспекта и темы активированных солнечных домов.
+2. Для day/week/month используются отдельные формулировки; проверено отсутствие повторяющихся recommendation/caution между периодами.
+3. Обзор событий остаётся хронологическим, но recommendation/caution берутся от выбранного транзита с наивысшим priority; при равенстве применяется стабильная сортировка по дате и source ID. В preview явно записывается `guidance_source_id`.
+4. Каждый source event сохраняет доступные данные планет/аспекта/перехода и номера домов с темами. Review report показывает эту трассировку и помечает ведущий транзит.
+5. Editorial copy candidates теперь fallback-only: они не могут перезаписать текст, выведенный из реального транзита. 21 старое candidate-поле сохранено как неутверждённое и не применяется к transit-driven forecasts.
+6. Добавлены тесты на планетные роли, длину copy, варианты по периодам, выбор ведущего транзита, house traceability и fallback-only overrides. Обновлён offline shadow-review workflow.
+
+### Проверки последнего HEAD
+- Daily Forecast Auto Publish run `48871243278`: success; regression suite — 150 tests; deploy и publish jobs skipped.
+- Frontend Checks run `48871243197`: success.
+- Daily Forecast Shadow Review run `48871243237`: success; cross-date regression success; promotion job skipped.
+- Review artifact `16567937867`, HEAD `c30bcf994bfb9d77b0816ddbe6faa13313bdfca5`, доступен до 2026-12-25.
+- Последний preview: 36 прогнозов (12 знаков × day/week/month), 36/36 transit-driven, 0 fallback, 72 source-event references. У каждого source event есть house number(s) и topic; у каждого прогноза ровно один отмеченный guidance source.
+- В 36 текстах не обнаружено повторов overview/recommendation/caution. Candidate preview совпадает с базовым preview: все 21 generic override защищены от перезаписи транзитного текста. Базовый и candidate approval manifests остаются `pending`, 0 approved.
+
+### Границы и следующий шаг
+- Workers AI/Qwen не вызывался. Secrets, Cloudflare, production JSON, app frontend и main не менялись. Deploy, publish, promotion и production write не выполнялись.
+- PR #259 остаётся Draft; не сливать автоматически.
+- Следующий шаг — редакторская проверка 36 прогнозов по русскому языку, астрологической причинности и практической точности. Успешные CI/preview не являются редакторским одобрением. Не менять approval manifests и не публиковать до отдельного решения.
+- После редакторской проверки продолжить только офлайн-правки в PR #259. Перед любым выпуском отдельно сверить архив, backup и rollback; Qwen/live AI остаётся запрещён без конкретного явного разрешения.
