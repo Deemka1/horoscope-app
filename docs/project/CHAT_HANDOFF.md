@@ -10,7 +10,8 @@
 - На момент фиксации main HEAD: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.
 - Feature branch AI: `feat/independent-natal-engine`, HEAD `5da2bd3316ab875c887d03b245c4e35c63f389de`.
 - Эта документационная ветка: `docs/astro-project-continuity`.
-- Текущий PR для документации будет указан здесь после создания.
+- В PR добавлены 6 файлов, 360 строк; последний commit на момент создания PR: `bf643deaa828de163bcc3b5a1a84cd035a4f1eb8`.
+- PR документации: https://github.com/Deemka1/horoscope-app/pull/255 (открыт, не слит).
 - AI-квота Cloudflare ранее была исчерпана; актуальное восстановление не проверено.
 - Live AI, deploy и production publish не запускать без отдельного разрешения.
 
