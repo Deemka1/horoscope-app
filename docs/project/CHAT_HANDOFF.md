@@ -337,3 +337,15 @@ UI-редизайн больше не считать полностью неза
 5. Отдельно расширить архивный контракт на годовой формат, если годовой прогноз должен храниться в том же архиве. Не переносить 12-месячные материалы в новый формат автоматически.
 
 Никаких файлов прогнозов, workflow, секретов, Workers или production-данных в этом пакете не меняли. Qwen не вызывался; merge/deploy/publish не выполнялись.
+
+
+### Уточнение после чтения реальных workflow — 2026-12-11
+
+- Точный ежедневный workflow найден: .github/workflows/daily_update.yml. Он запускается по расписанию и вручную; делает временный backup 252 текстовых полей focus/do/avoid (12 знаков × 7 периодов × 3 поля) в /tmp, запускает generate.py, затем восстанавливает copy через scripts/preserve_forecast_copy.py. После тестов коммитит только horoscope.json. Временная копия не сохраняется в Git; это страховка внутри одного запуска, а не постоянный backup.
+- preserve_forecast_copy.py восстанавливает все три текстовых поля и оставляет новые астрономические данные; restore выполняется атомарно через temp file + os.replace. tests/test_preserve_forecast_copy.py содержит round-trip тест на реальном horoscope.json и проверяет 252 текстовых значения.
+- .github/workflows/daily_forecast_auto_publish.yml — отдельный новый pipeline: preview 36 прогнозов, hash-bound approval manifest, явный workflow_dispatch + confirm_production_publish=true; перед promotion делает постоянный dated backup полного horoscope.json в backups/ и idempotency marker. Он меняет только 36 полей day/week/month, не меняет monthly_forecasts.json и проверяет diff. По schedule/push/PR production publish не выполняется.
+- .github/workflows/forecast_shadow_review.yml строит read-only preview/review pack, проверяет 36 прогнозов и отсутствие изменений horoscope.json/monthly_forecasts.json. Это безопасный офлайн контур.
+- forecast_preview.py уже связывает astro_engine → forecast_event_adapter.py → forecast_composer.py; composer умеет выбирать конкретные датированные события и использовать reviewed fallback, без AI. Qwen не требуется для гарантированного fallback.
+- .github/workflows/forecast_archive_offsite_backup.yml относится только к forecast_archive.json в R2; это не offsite backup horoscope.json или monthly_forecasts.json.
+
+Вывод: первоначальное предположение о риске штатного daily_update перезаписать editorial copy было неполным. generate.py сам по себе использует шаблоны и пишет напрямую, но штатный workflow сохраняет и восстанавливает copy. Главный следующий вопрос теперь — качество и фактический состав transit-driven vs reviewed_fallback в shadow preview, а не срочное изменение daily_update.
