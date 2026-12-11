@@ -23,10 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout pilot branch
+      - name: Checkout the branch selected for this workflow run
         uses: actions/checkout@v4
         with:
-          ref: feat/independent-natal-engine
           fetch-depth: 0
 
       - name: Prepare compact facts from current published horoscope data
