@@ -89,7 +89,7 @@ test("public Qwen generator rejects copy that is not grounded in a calculated pl
   });
   await assert.rejects(
     () => generatePublicForecastCandidate(makeSnapshot(), mock.ai, { confirmLiveAI: true }),
-    /конкретную планету/
+    /конкретной планетой/
   );
 });
 
