@@ -150,3 +150,12 @@
 
 - Существующий append-only архив и approval по SHA-256 уже описаны в docs/FORECAST_ARCHIVE.md, но не подключены к публикации.
 - Текущий контракт охватывает 12 знаков × day/week/month (36 записей); yearly отсутствует. До миграции отдельно определить формат годового текста и судьбу существующего this_year и 12 помесячных материалов.
+
+
+### Уточнение приоритетов после проверки workflow — 2026-12-11
+
+- Не переписывать daily_update.yml ради backup: штатный workflow уже сохраняет и восстанавливает все focus/do/avoid перед коммитом обновлённой астрономии. Проверить его regression suite, но не ломать работающий контур.
+- Новый транзитный composer уже существует в forecast_preview.py / forecast_event_adapter.py / forecast_composer.py. Следующий шаг — проверить shadow outputs и измерить качество/coverage, а не строить второй генератор параллельно.
+- Ручная promotion workflow уже имеет обязательный approval, постоянный backup horoscope.json и idempotency marker. Не запускать его без полного одобрения и явного согласования публикации.
+- Отдельный shadow review — read-only; использовать его результаты для оценки, не меняя production данные.
+- R2 offsite backup пока относится только к forecast_archive.json; наличие offsite backup production JSON не подтверждено.
