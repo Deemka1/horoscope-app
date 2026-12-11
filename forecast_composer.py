@@ -239,8 +239,24 @@ def compose_forecast(
         if period == "month" and len(selected) > 1
         else compact_forecast_copy(event_summaries[0], 175, strict=True)
     )
-    recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
-    caution = selected[0].get("caution") or required_fallback["caution"]
+    # Keep the overview chronological, but source practical guidance from the
+    # strongest selected transit. Ties are stable by date and source identity.
+    guidance_event = min(
+        selected,
+        key=lambda item: (-item["priority"], item["date"], item["source_id"]),
+    )
+    recommendation = (
+        guidance_event.get("recommendation")
+        or required_fallback["recommendation"]
+    )
+    caution = guidance_event.get("caution") or required_fallback["caution"]
+
+    trace_fields = (
+        "priority", "planet", "planet_key", "planet1", "planet2",
+        "planet1_key", "planet2_key", "aspect", "from_sign", "to_sign",
+        "station", "house", "house_topic", "house1", "house2",
+        "house1_topic", "house2_topic",
+    )
 
     return {
         "sign": sign,
@@ -250,12 +266,19 @@ def compose_forecast(
         "overview": overview,
         "recommendation": _require_text(recommendation, "recommendation"),
         "caution": caution,
+        "guidance_source_id": guidance_event["source_id"],
         "source_events": [
             {
                 "source_id": event["source_id"],
                 "event_type": event["event_type"],
                 "date": event["date"],
                 "title": event["title"],
+                "is_guidance_source": event["source_id"] == guidance_event["source_id"],
+                **{
+                    field: event[field]
+                    for field in trace_fields
+                    if field in event and event[field] is not None
+                },
             }
             for event in selected
         ],

@@ -4,6 +4,7 @@ from datetime import date
 
 from forecast_event_adapter import adapt_period_timeline
 from forecast_composer import compose_forecast
+from astro_interpretations import build_aspect_forecast_guidance
 
 
 class ForecastEventAdapterTests(unittest.TestCase):
@@ -27,6 +28,12 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(result[0]["summary_title"], "секстиль Венеры и Марса")
         self.assertLessEqual(len(result[0]["interpretation"]), 190)
         self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
+        self.assertEqual(result[0]["house1"], 2)
+        self.assertEqual(result[0]["house2"], 7)
+        self.assertEqual(result[0]["house1_topic"], "деньги и личные ресурсы")
+        self.assertEqual(result[0]["house2_topic"], "партнёрства и договорённости")
+        self.assertIn("Венеры (отношения)", result[0]["recommendation"])
+        self.assertIn("Марса (действия)", result[0]["recommendation"])
 
     def test_same_aspect_gets_distinct_interpretation_for_each_period(self):
         timeline = {"exact_aspect_events": [{"planet1_key": "moon", "planet2_key": "mercury", "planet1": "Луна", "planet2": "Меркурий", "aspect": "соединение", "exact_at": "07.12.2026 22:28", "house1": 9, "house2": 9}]}
@@ -131,6 +138,41 @@ class ForecastEventAdapterTests(unittest.TestCase):
                         self.assertFalse(copy.endswith(("…", "...")))
                         self.assertTrue(copy.endswith((".", "!", "?")))
 
+    def test_planet_pair_guidance_is_distinct_and_fits_production_limits(self):
+        planet_keys = (
+            "sun", "moon", "mercury", "venus", "mars",
+            "jupiter", "saturn", "uranus", "neptune", "pluto",
+        )
+        for planet1 in planet_keys:
+            for planet2 in planet_keys:
+                for aspect in ("соединение", "секстиль", "квадрат", "трин", "оппозиция"):
+                    with self.subTest(planet1=planet1, planet2=planet2, aspect=aspect):
+                        guidance = build_aspect_forecast_guidance(
+                            planet1, planet2, aspect,
+                            "общие ресурсы и глубокие перемены",
+                            "путешествия и мировоззрение",
+                        )
+                        self.assertLessEqual(len(guidance["recommendation"]), 175)
+                        self.assertLessEqual(len(guidance["caution"]), 145)
+                        self.assertTrue(guidance["recommendation"].endswith("."))
+                        self.assertTrue(guidance["caution"].endswith("."))
+
+        mercury_mars = build_aspect_forecast_guidance(
+            "mercury", "mars", "квадрат",
+            "общение и обучение", "работа и повседневные привычки",
+        )
+        venus_jupiter = build_aspect_forecast_guidance(
+            "venus", "jupiter", "квадрат",
+            "общение и обучение", "работа и повседневные привычки",
+        )
+        self.assertIn("Меркурия (общение)", mercury_mars["recommendation"])
+        self.assertIn("Марса (действия)", mercury_mars["recommendation"])
+        self.assertNotEqual(
+            mercury_mars["recommendation"], venus_jupiter["recommendation"]
+        )
+        self.assertIn("общения", mercury_mars["caution"])
+        self.assertIn("действий", mercury_mars["caution"])
+
     def test_exact_ingress_maps_house_topic(self):
         timeline = {
             "exact_planet_ingresses": [{
@@ -142,6 +184,8 @@ class ForecastEventAdapterTests(unittest.TestCase):
         }
         result = adapt_period_timeline("Телец", self.start, self.end, timeline)
         self.assertEqual(result[0]["event_type"], "exact_ingress")
+        self.assertEqual(result[0]["house"], 3)
+        self.assertEqual(result[0]["house_topic"], "общение и обучение")
         self.assertIn("общение и обучение", result[0]["interpretation"])
 
     def test_sampled_aspect_uses_closest_sample_date(self):
@@ -204,6 +248,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         }
         result = adapt_period_timeline("Телец", self.start, self.end, timeline)
         self.assertEqual(result[0]["event_type"], "exact_station")
+        self.assertEqual(result[0]["house_topic"], "общение и обучение")
         self.assertIn("прямому движению", result[0]["title"])
 
     def test_invalid_station_direction_is_rejected(self):

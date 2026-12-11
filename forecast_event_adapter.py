@@ -120,8 +120,20 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
                 f'{item["aspect"]} {PLANET_GENITIVE[item["planet1_key"]]} и '
                 f'{PLANET_GENITIVE[item["planet2_key"]]}'
             ),
+            "planet1": item["planet1"],
+            "planet2": item["planet2"],
+            "planet1_key": item["planet1_key"],
+            "planet2_key": item["planet2_key"],
+            "aspect": item["aspect"],
+            "house1": item["house1"],
+            "house2": item["house2"],
+            "house1_topic": first_topic,
+            "house2_topic": second_topic,
             "interpretation": _aspect_interpretation(item, period),
-            **build_aspect_forecast_guidance(item["aspect"], first_topic, second_topic),
+            **build_aspect_forecast_guidance(
+                item["planet1_key"], item["planet2_key"],
+                item["aspect"], first_topic, second_topic
+            ),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]), "exact_aspect"
             ),
@@ -144,6 +156,12 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "summary_title": (
                 f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
             ),
+            "planet": item["planet"],
+            "planet_key": item["planet_key"],
+            "from_sign": item["from_sign"],
+            "to_sign": item["to_sign"],
+            **({"house": item["house"]} if item.get("house") is not None else {}),
+            "house_topic": house_topic,
             "interpretation": compact_forecast_copy(interpretation, 190),
             "recommendation": (
                 f'Проверь, какие новые обстоятельства затрагивают тему «{house_topic}», '
@@ -191,6 +209,11 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "date": date_value,
             "title": f'{item["planet"]}: {direction_ru}',
             "summary_title": f'{item["planet"]}: {direction_ru}',
+            "planet": item["planet"],
+            "planet_key": planet_key,
+            "station": direction,
+            **({"house": item["house"]} if item.get("house") is not None else {}),
+            "house_topic": house_topic,
             "interpretation": compact_forecast_copy(
                 f'Изменение направления движения {item["planet"]} обращает внимание '
                 f'на тему «{house_topic}». Это астрономический поворот цикла, '

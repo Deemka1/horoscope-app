@@ -99,6 +99,49 @@ class ForecastComposerTests(unittest.TestCase):
             ["early-strong", "middle", "late"],
         )
 
+    def test_monthly_guidance_uses_highest_priority_selected_event(self):
+        early = event("early", date="2027-01-03", priority=8)
+        middle = event("middle", date="2027-01-16", priority=15)
+        late = event("late-strong", date="2027-01-28", priority=30)
+        early["recommendation"] = "Проверь ранний вопрос и уточни исходные условия."
+        middle["recommendation"] = "Сверь промежуточные договорённости с фактами."
+        late["recommendation"] = "Закрепи главный результат и согласуй следующий шаг."
+        late["caution"] = "Не принимай лёгкость процесса за гарантию результата."
+
+        result = self.compose([early, middle, late])
+
+        self.assertEqual(result["guidance_source_id"], "late-strong")
+        self.assertEqual(
+            result["recommendation"],
+            "Закрепи главный результат и согласуй следующий шаг.",
+        )
+        self.assertEqual(
+            result["caution"],
+            "Не принимай лёгкость процесса за гарантию результата.",
+        )
+        guidance_events = [
+            item for item in result["source_events"] if item["is_guidance_source"]
+        ]
+        self.assertEqual([item["source_id"] for item in guidance_events], ["late-strong"])
+
+    def test_source_house_and_planet_metadata_is_preserved(self):
+        item = event("traceable")
+        item.update({
+            "planet1": "Меркурий", "planet2": "Марс",
+            "planet1_key": "mercury", "planet2_key": "mars",
+            "aspect": "квадрат", "house1": 3, "house2": 6,
+            "house1_topic": "общение и обучение",
+            "house2_topic": "работа и повседневные привычки",
+        })
+        result = self.compose([item])
+        source = result["source_events"][0]
+        self.assertEqual(source["house1"], 3)
+        self.assertEqual(source["house2"], 6)
+        self.assertEqual(source["house1_topic"], "общение и обучение")
+        self.assertEqual(source["house2_topic"], "работа и повседневные привычки")
+        self.assertEqual(source["planet1_key"], "mercury")
+        self.assertTrue(source["is_guidance_source"])
+
     def test_event_distribution_fills_empty_buckets_by_priority(self):
         events = [
             event("first", date="2027-01-02", priority=20),

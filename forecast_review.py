@@ -95,11 +95,26 @@ def render_review_markdown(preview: dict[str, Any], digest: str) -> str:
                 "**Источники расчёта**",
             ])
             if item["source_events"]:
+                guidance_source_id = item.get("guidance_source_id")
                 for event in item["source_events"]:
+                    role = (
+                        " — ведущий транзит для рекомендации и осторожности"
+                        if event["source_id"] == guidance_source_id
+                        else ""
+                    )
                     lines.append(
                         f"- {event['date']} — {event['title']} "
-                        f"(`{event['event_type']}`, `{event['source_id']}`)"
+                        f"(`{event['event_type']}`, `{event['source_id']}`){role}"
                     )
+                    if "house1" in event and "house2" in event:
+                        lines.append(
+                            f"  Дома: {event['house1']} — {event.get('house1_topic', 'тема не указана')}; "
+                            f"{event['house2']} — {event.get('house2_topic', 'тема не указана')}."
+                        )
+                    elif event.get("house") is not None:
+                        lines.append(
+                            f"  Дом: {event['house']} — {event.get('house_topic', 'тема не указана')}."
+                        )
             else:
                 lines.append("- Нет значимых событий; использован проверенный редакционный fallback.")
             lines.append("")

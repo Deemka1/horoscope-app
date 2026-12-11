@@ -18,6 +18,19 @@ PLANET_GENITIVE = {
     "saturn": "Сатурна", "uranus": "Урана", "neptune": "Нептуна",
     "pluto": "Плутона",
 }
+# Compact labels expose the concrete function of each planet in short guidance.
+PLANET_GUIDANCE_LABELS = {
+    "sun": "самовыражение", "moon": "эмоции", "mercury": "общение",
+    "venus": "отношения", "mars": "действия", "jupiter": "рост",
+    "saturn": "обязательства", "uranus": "перемены", "neptune": "ожидания",
+    "pluto": "контроль",
+}
+PLANET_GUIDANCE_THEMES = {
+    "sun": "самовыражения", "moon": "эмоций", "mercury": "общения",
+    "venus": "отношений", "mars": "действий", "jupiter": "роста",
+    "saturn": "обязательств", "uranus": "перемен", "neptune": "ожиданий",
+    "pluto": "контроля",
+}
 ASPECT_INTERPRETATIONS = {
     "соединение": "Темы усиливают друг друга.",
     "секстиль": "Появляется пространство для сотрудничества — многое зависит от твоих действий.",
@@ -130,38 +143,47 @@ def build_aspect_forecast_interpretation(
 # complement the event interpretation; they do not claim a guaranteed outcome.
 ASPECT_FORECAST_GUIDANCE = {
     "соединение": (
-        "Согласуй приоритеты по вопросам {topics} и зафиксируй один общий следующий шаг.",
-        "Не считай усиление тем {topics} гарантией результата: проверь факты и ограничения.",
+        "Соединение {roles} объединяет темы {topics}: выбери общий приоритет.",
+        "Не считай усиление {theme1} и {theme2} в теме {topics} гарантией результата: проверь ограничения.",
     ),
     "секстиль": (
-        "Предложи конкретный шаг сотрудничества по вопросам {topics} и уточни условия.",
-        "Вопросы {topics} не решатся сами: уточни готовность сторон и сроки.",
+        "Секстиль {roles} помогает согласовать темы {topics}: предложи конкретный шаг.",
+        "Не жди, что сочетание {theme1} и {theme2} само решит вопросы {topics}: уточни сроки.",
     ),
     "квадрат": (
-        "Найди главное противоречие по вопросам {topics} и согласуй одно изменение в плане.",
-        "Не обостряй разногласие по вопросам {topics} резкой реакцией или ультиматумом.",
+        "Квадрат {roles} может обострить вопросы {topics}: проверь факты до реакции.",
+        "Не своди разногласие в теме {topics} к одному фактору: проверь {theme1} и {theme2} до ответа.",
     ),
     "трин": (
-        "Используй доступную поддержку по вопросам {topics}, чтобы закрепить конкретный результат.",
-        "Лёгкие условия по вопросам {topics} не гарантируют результат: проверь действия.",
+        "Трин {roles} облегчает продвижение в теме {topics}: закрепи возможность действием.",
+        "Не путай лёгкость в теме {topics} с результатом: проверь {theme1} и {theme2} на практике.",
     ),
     "оппозиция": (
-        "Сверь интересы обеих сторон по вопросам {topics} и зафиксируй приемлемые условия.",
-        "Не решай за другую сторону вопросы {topics}: учитывай различие интересов.",
+        "Оппозиция {roles} выявляет разные интересы в теме {topics}: учти обе стороны.",
+        "Не отдавай приоритет только {theme1} или {theme2} в вопросах {topics}: выслушай вторую сторону.",
     ),
 }
 
 
 def build_aspect_forecast_guidance(
-    aspect, house1_topic, house2_topic
+    planet1_key, planet2_key, aspect, house1_topic, house2_topic
 ):
-    """Return aspect-specific practical action and caution for a transit event."""
+    """Tie practical action and caution to both planet roles, the aspect and solar houses."""
     try:
-        recommendation_template, caution = ASPECT_FORECAST_GUIDANCE[aspect]
+        recommendation_template, caution_template = ASPECT_FORECAST_GUIDANCE[aspect]
+        planet1 = PLANET_GENITIVE[planet1_key]
+        planet2 = PLANET_GENITIVE[planet2_key]
+        label1 = PLANET_GUIDANCE_LABELS[planet1_key]
+        label2 = PLANET_GUIDANCE_LABELS[planet2_key]
+        theme1 = PLANET_GUIDANCE_THEMES[planet1_key]
+        theme2 = PLANET_GUIDANCE_THEMES[planet2_key]
     except KeyError as exc:
-        raise ValueError(f"Unsupported aspect guidance input: {aspect}") from exc
+        raise ValueError(f"Unsupported aspect guidance input: {exc}") from exc
     topics = format_forecast_house_topics(house1_topic, house2_topic)
+    roles = f"{planet1} ({label1}) и {planet2} ({label2})"
     return {
-        "recommendation": recommendation_template.format(topics=topics),
-        "caution": caution.format(topics=topics),
+        "recommendation": recommendation_template.format(roles=roles, topics=topics),
+        "caution": caution_template.format(
+            theme1=theme1, theme2=theme2, topics=topics
+        ),
     }
