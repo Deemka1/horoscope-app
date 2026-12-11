@@ -1,0 +1,48 @@
+name: Public Forecast Offline Validation
+
+on:
+  push:
+    branches:
+      - feat/public-qwen-forecast-main-port
+    paths:
+      - "tools/public_forecast_batch.py"
+      - "tests/test_public_forecast_batch.py"
+      - "workers/astro-calc/src/public-forecast-batch.js"
+      - "workers/astro-calc/src/ai-forecast.js"
+      - "workers/astro-calc/src/index.js"
+      - "workers/astro-calc/test/**"
+      - ".github/workflows/public-forecast-offline-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "tools/public_forecast_batch.py"
+      - "tests/test_public_forecast_batch.py"
+      - "workers/astro-calc/src/public-forecast-batch.js"
+      - "workers/astro-calc/src/ai-forecast.js"
+      - "workers/astro-calc/src/index.js"
+      - "workers/astro-calc/test/**"
+      - ".github/workflows/public-forecast-offline-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Python snapshot and candidate tests
+        run: PYTHONPATH=tools python -m unittest discover -s tests -p "test_public_forecast_batch.py" -v
+      - name: Install Worker dependencies
+        working-directory: workers/astro-calc
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run Worker unit tests (no deploy or live AI)
+        working-directory: workers/astro-calc
+        run: npm test
