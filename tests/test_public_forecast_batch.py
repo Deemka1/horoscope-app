@@ -100,6 +100,15 @@ class PublicForecastBatchTests(unittest.TestCase):
         self.assertEqual(package["period"], "this_week")
         self.assertLessEqual(len(package["items"][0]["facts"]["key_aspects"]), 2)
 
+    def test_compact_facts_localizes_english_zodiac_names(self):
+        data = sample_source()
+        data["aries"]["this_week"]["planet_positions"][0]["sign"] = "Sagittarius"
+        self.source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        output = self.root / "localized.input.json"
+        prepare(self.source, "this_week", output, sign="aries")
+        package = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(package["items"][0]["facts"]["sky_snapshot"]["sun"]["sign"], "Стрелец")
+
     def test_prepare_rejects_mixed_period_ranges(self):
         data = sample_source()
         data["aries"]["today"]["date_ref"] = "11.12.2026"
