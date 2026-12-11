@@ -141,3 +141,12 @@ UI-редизайн больше не считать полностью неза
 - Cloudflare создал новый preview build `03fbdaac-f3aa-4248-87d0-61bd782fb0e4` для этого SHA; на момент последней проверки он всё ещё Building, deployment ещё не выполнен. Это именно PR preview, не production.
 - GitHub Actions: `Public Forecast Offline Validation` — success; `ASTRO Production Smoke` — success; `Natal Worker Tests` — in progress. Итоговый зелёный статус пока не подтверждён.
 - Следующая сессия должна сначала перепроверить результат Cloudflare build и незавершённого Node test run; не повторять правку `[previews]`, если конфигурация не изменилась.
+
+
+## Уточнение по Kerykeion и Astronomy Engine — 2026-12-11
+
+- Нельзя говорить, что Kerykeion удалён из ASTRO целиком. В `workers/astro-calc/src/index.js` натальный Worker использует `astronomy-engine` (`Astronomy.Body`, `Rotation_ECT_EQD`); `workers/astro-calc/package.json` фиксирует `astronomy-engine@2.1.19`, `tz-lookup` и Temporal polyfill. Это независимый натальный расчётный движок, запущенный отдельной линией `feat: launch independent natal chart engine` (commit `9e4776a`).
+- При этом основной Python-конвейер общих прогнозов всё ещё использует Kerykeion: `generate.py` и `astro_engine.py` импортируют `AstrologicalSubjectFactory`; `requirements.txt` фиксирует `kerykeion==5.12.10`. Он задействован для расчёта транзитов/эфемеридных снимков в Python генераторе и не является зависимостью JS Worker.
+- Следовательно, установка Kerykeion в Cloudflare build логе вызвана обнаружением корневого `requirements.txt`; сама по себе она не означает, что натальный Worker использует Kerykeion. Удалять эту зависимость без отдельной миграции Python forecast/transit pipeline нельзя.
+- Документ `docs/FORECAST_ENGINE_ARCHITECTURE.md` описывает именно существующий forecast/transit pipeline и сохраняет Kerykeion; его не следует читать как спецификацию независимого натального Worker. В документации стоит явно описать разделение двух расчётных контуров при следующем согласованном обновлении.
+- Никакие файлы runtime и зависимости в этом уточнении не менялись.
