@@ -77,12 +77,12 @@ UI-редизайн больше не считать полностью неза
 ### Состояние
 - `main` HEAD остаётся `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`; production и `main` не менялись.
 - PR #256 (`chore/astro-ai-editorial-workflow-safety`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`) открыт, draft, base `main`. Меняет live-AI workflow gates и quota fallback; CI успешен.
-- PR #257 (`feat/public-qwen-forecast-main-port`, HEAD `31f0b08049aa08cc320cda8ecebb4346b08d2562`) открыт, draft, base — ветка PR #256. Это stacked PR с публичным Qwen generator; CI успешен.
+- PR #257 (`feat/public-qwen-forecast-main-port`, HEAD `edd457a42a299a9769c74b7f6401709d51072dcf`) открыт, draft, base — ветка PR #256. Это stacked PR с публичным Qwen generator; CI успешен.
 - Старую `feat/independent-natal-engine` целиком не объединять: она на 291 коммит позади `main`.
 
 ### Проверки PR #257
-- Python: 12 тестов passed.
-- Node Worker suite: 55 тестов passed.
+- Python: 13 тестов passed.
+- Node Worker suite: 57 тестов passed.
 - Worker bundle без deploy: passed.
 - Staging/production smoke и ASTRO Production Smoke: passed (read-only проверки).
 - Никаких AI запросов не было; Qwen quota не расходовалась; deploy, publish и изменение секретов не выполнялись.
