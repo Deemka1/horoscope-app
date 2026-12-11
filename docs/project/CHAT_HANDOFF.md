@@ -66,3 +66,7 @@
 UI-редизайн больше не считать полностью незавершённым: main уже содержит новый интерфейс и обновлённую навигацию. Осталась проверка актуальных открытых PR и browser regression на реальном production-сценарии.
 
 В этой проверочной сессии код, workflows, секреты и production не изменялись; live AI, deploy и publish не запускались.
+
+## Дополнительная находка — revision mismatch в feature workflow
+
+В `feat/independent-natal-engine` workflow `.github/workflows/astro-ai-editorial-batch.yml` ожидает от staging `/health` значение `2026-12-10-qwen-parser-quota-guard-v1`, тогда как `workers/astro-calc/src/ai-forecast.js` экспортирует `AI_GENERATOR_SAFETY_REVISION = 2026-12-11-public-forecast-one-sign-v1`. Фактический staging `/health` в этой сессии не вызывался; нельзя утверждать, какая версия реально развёрнута. Не запускать этот workflow, пока expected revision не будет согласован с кодом и фактическим staging.
