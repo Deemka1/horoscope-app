@@ -1,20 +1,52 @@
 name: Astro AI Editorial Batch
 
 on:
-  workflow_dispatch:
+  # Pushes run only the offline guard below. They never call Workers AI.
   push:
     branches:
-      - "feat/independent-natal-engine"
       - "main"
     paths:
       - ".github/workflows/astro-ai-editorial-batch.yml"
       - "workers/astro-calc/src/ai-forecast.js"
+  # Live editorial sampling is always an explicit, manually confirmed action.
+  workflow_dispatch:
+    inputs:
+      confirm_live_ai:
+        description: "Подтверждаю расход квоты Workers AI на 10 редакционных сценариев"
+        required: true
+        type: boolean
+        default: false
+
+# Serialize all live AI runs; never overlap staging batches.
+concurrency:
+  group: astro-ai-staging-live
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  offline-guard:
+    if: ${{ github.event_name == 'push' || inputs.confirm_live_ai != true }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify live-AI safety gates without calling Workers AI
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=".github/workflows/astro-ai-editorial-batch.yml"
+          grep -q 'confirm_live_ai' "$workflow"
+          grep -q 'inputs.confirm_live_ai == true' "$workflow"
+          grep -q 'concurrency:' "$workflow"
+          grep -q 'astro-ai-staging-live' "$workflow"
+          grep -q 'quotaExhausted' workers/astro-calc/src/ai-forecast.js
+          grep -q 'quotaExhaustionStopsFallback' workers/astro-calc/src/ai-forecast.js
+          grep -q 'russianCopyAllowlist' workers/astro-calc/src/ai-forecast.js
+          echo "Offline safety checks passed. No Workers AI request was made."
+
   editorial-batch:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_live_ai == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
