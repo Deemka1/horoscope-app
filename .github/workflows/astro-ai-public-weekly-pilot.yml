@@ -1,4 +1,5 @@
 name: Astro AI Public Weekly Pilot — Aries (one Qwen call)
+# Branch-scoped live test: one request, no retry, no fallback, review-only output.
 
 on:
   push:
