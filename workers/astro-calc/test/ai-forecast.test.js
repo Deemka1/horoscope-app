@@ -210,3 +210,26 @@ test("AI forecast stops fallback when Cloudflare exposes quota code as a structu
   );
   assert.deepEqual(calls, ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
 });
+
+
+test("AI forecast parses Qwen OpenAI-compatible choices message content", async () => {
+  const ai = {
+    async run() {
+      return {
+        choices: [{
+          message: {
+            role: "assistant",
+            content: JSON.stringify({
+              forecast: "Разговоры и обмен идеями помогут прояснить отношения и договориться о важном.",
+              recommendation: "Выдели время для спокойного разговора и заранее сформулируй главный вопрос.",
+              caution: "Не додумывай за собеседника скрытый смысл его слов — сначала уточни."
+            })
+          }
+        }]
+      };
+    }
+  };
+
+  const result = await interpretForecastWithAI(forecast, ai);
+  assert.match(result.forecast, /10 декабря 2026 г\./);
+});
