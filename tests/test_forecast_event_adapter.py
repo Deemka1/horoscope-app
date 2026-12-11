@@ -271,5 +271,57 @@ class ForecastEventAdapterTests(unittest.TestCase):
             })
 
 
+    def test_aspect_guidance_is_specific_to_the_transit_aspect(self):
+        base = {
+            "planet1_key": "venus", "planet2_key": "mars",
+            "planet1": "Венера", "planet2": "Марс",
+            "exact_at": "12.01.2027 14:30", "house1": 2, "house2": 7,
+        }
+        guidance = {}
+        for aspect in ("соединение", "секстиль", "квадрат", "трин", "оппозиция"):
+            event = dict(base, aspect=aspect)
+            result = adapt_period_timeline(
+                "Телец", self.start, self.end, {"exact_aspect_events": [event]}
+            )[0]
+            guidance[aspect] = (result["recommendation"], result["caution"])
+        self.assertEqual(len(set(guidance.values())), 5)
+        self.assertIn("сотрудничества", guidance["секстиль"][0])
+        self.assertIn("противоречие", guidance["квадрат"][0])
+        self.assertIn("обеих сторон", guidance["оппозиция"][0])
+        for recommendation, caution in guidance.values():
+            self.assertTrue(recommendation.strip())
+            self.assertTrue(caution.strip())
+            self.assertLessEqual(len(recommendation), 175)
+            self.assertLessEqual(len(caution), 145)
+
+    def test_ingress_guidance_uses_the_activated_house_topic(self):
+        result = adapt_period_timeline("Телец", self.start, self.end, {
+            "exact_planet_ingresses": [{
+                "planet_key": "jupiter", "planet": "Юпитер",
+                "from_sign": "Близнецы", "to_sign": "Рак",
+                "exact_at": "08.01.2027 09:00", "house": 3,
+                "house_topic": "общение и обучение",
+            }]
+        })[0]
+        self.assertIn("общение и обучение", result["recommendation"])
+        self.assertTrue(result["caution"])
+
+    def test_station_guidance_distinguishes_retrograde_and_direct_turns(self):
+        base = {
+            "planet_key": "mercury", "planet": "Меркурий",
+            "exact_at": "20.01.2027 12:00",
+            "house_topic": "общение и обучение",
+        }
+        retrograde = adapt_period_timeline("Телец", self.start, self.end, {
+            "exact_station_events": [dict(base, station="retrograde")]
+        })[0]
+        direct = adapt_period_timeline("Телец", self.start, self.end, {
+            "exact_station_events": [dict(base, station="direct")]
+        })[0]
+        self.assertIn("Вернись", retrograde["recommendation"])
+        self.assertIn("Возобнови", direct["recommendation"])
+        self.assertEqual(retrograde["caution"], direct["caution"])
+
+
 if __name__ == "__main__":
     unittest.main()
