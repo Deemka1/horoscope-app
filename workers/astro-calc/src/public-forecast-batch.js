@@ -80,7 +80,8 @@ export async function generatePublicForecastCandidate(snapshot, ai, options = {}
         !Array.isArray(item.facts.key_aspects) || !Object.hasOwn(item.facts, "key_event") ||
         typeof item.facts.date_ref !== "string" ||
         !["sun","moon","mercury","venus","mars"].every((key) => item.facts.sky_snapshot[key]?.planet) ||
-        !Array.isArray(item.facts.key_aspects) || item.facts.key_aspects.length > 2) {
+        item.facts.date_ref.trim().length === 0 || item.facts.key_aspects.length > 2 ||
+        (item.facts.key_aspects.length === 0 && !item.facts.key_event)) {
       throw new TypeError("Snapshot содержит неизвестный/повторный знак или пустые факты");
     }
     bySign.set(item.sign,item);
