@@ -133,3 +133,11 @@ UI-редизайн больше не считать полностью неза
 - После коммита повторные GitHub Actions ещё не появились в ответе API; новый Cloudflare build comment также пока не поступил. Поэтому исправление пока считается внесённым, но НЕ подтверждённым реальной Cloudflare сборкой.
 - Никаких Workers AI/Qwen вызовов, квоту не расходовали; production deploy, публикацию, merge и изменение secrets не выполняли. Изменение предназначено для PR preview; фактическое состояние preview deployment ещё не подтверждено.
 - Следующий шаг пакетный: дождаться Cloudflare build и GitHub Actions для SHA `5064bb2`; проверить, что прежняя ошибка исчезла и preview проходит. Если возникнет новая ошибка — читать её и устранять отдельно. После успешной проверки перейти к проверке целостности PR #256/#257 и только затем обсуждать merge/один live AI pilot.
+
+
+### Статус повторной проверки после фикса — 2026-12-11 17:25 UTC
+
+- PR #257 HEAD теперь `5064bb2f46383ac477b70b5d5b52540796cf8b53`.
+- Cloudflare создал новый preview build `03fbdaac-f3aa-4248-87d0-61bd782fb0e4` для этого SHA; на момент последней проверки он всё ещё Building, deployment ещё не выполнен. Это именно PR preview, не production.
+- GitHub Actions: `Public Forecast Offline Validation` — success; `ASTRO Production Smoke` — success; `Natal Worker Tests` — in progress. Итоговый зелёный статус пока не подтверждён.
+- Следующая сессия должна сначала перепроверить результат Cloudflare build и незавершённого Node test run; не повторять правку `[previews]`, если конфигурация не изменилась.
