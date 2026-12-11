@@ -245,13 +245,13 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 
 - horoscope.json (SHA 46ff5a5c2b6e54ed2a3779598774f6b184a094a0): 12 знаков × 7 периодов; обязательные поля focus/do/avoid заполнены для всех 84 записей. В проверенном снимке тексты today и this_week содержат конкретные транзитные связки, а тексты tomorrow, next_week, this_month, next_month, this_year в основном общие.
 - generate.py (SHA 868d02c177438d8e9b60b878cb776942f94794a8): get_text_for_period() выбирает готовые тексты по календарной ротации (5 daily, 4 weekly, 4 monthly, 1 yearly template per sign). Функция не принимает транзитный snapshot. В конце скрипт напрямую открывает horoscope.json с режимом w; backup/atomic replacement в этой точке отсутствуют.
-- Это несоответствие между текущими конкретными текстами в JSON и шаблонной логикой скрипта требует выяснить точный workflow/источник текущей публикации. Нельзя утверждать, что именно generate.py сейчас формирует production файл, пока workflow не проверен.
+- Несоответствие объясняется двумя разными путями: ежедневный daily_update.yml запускает generate.py, но перед запуском сохраняет все focus/do/avoid в /tmp, а после генерации восстанавливает их через preserve_forecast_copy.py. Поэтому расчётные поля обновляются ежедневно, а редакционный текст не заменяется календарными шаблонами. Отдельно daily_forecast_auto_publish.yml создаёт транзитный preview и может вручную заменить 36 текстов только после подтверждения и редакторского approval.
 - monthly_forecasts.json (SHA 07b52b861b527110fdb2c7eae9f6d2e91062e4b1): 144 помесячные записи (12 знаков × 12 месяцев, ключи 10…09), editorial_status: pilot; материалы содержат overview, beginning/middle/end, сферы и source_events. Сохранить без изменений.
 - docs/FORECAST_ARCHIVE.md: есть append-only storage primitive и редакторский approval по SHA-256, но он не подключён к расписанию/frontend. Текущий archive schema покрывает day/week/month (36 записей), но не yearly.
 
 ### Технический риск и границы
 
-- Прямой режим w может обнулить существующий JSON при сбое во время записи; резервной копии в самом generate.py нет.
+- Прямой режим w в generate.py неатомарен сам по себе. Штатный daily_update.yml снижает риск для опубликованной версии: workflow выполняет генерацию в GitHub Actions checkout, восстанавливает текст и коммитит только после проверок. Временный backup editorial copy хранится в /tmp только на время workflow; постоянная датированная копия полного horoscope.json создаётся отдельным ручным promotion workflow.
 - Календарная ротация не обеспечивает астрологическую причинность, даже если рядом сохранены рассчитанные транзиты.
 - Автоматический запуск или ручной запуск генератора до выяснения workflow и backup/restore rehearsal запрещён.
 - Никаких forecast JSON, workflow, secrets, Cloudflare Workers или Production данных в этой проверке не меняли; Qwen/live AI не запускался.
