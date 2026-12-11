@@ -121,7 +121,7 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
         topic = topic_positions[0][1] if topic_positions else ""
         summary_title = event.get("summary_title")
         if summary_title and topic:
-            summary = f"{summary_title} — {topic}"
+            summary = f"{summary_title} — темы {topic}"
         elif summary_title:
             summary = summary_title
         else:
