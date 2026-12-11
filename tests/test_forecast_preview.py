@@ -76,7 +76,7 @@ class ForecastPreviewTests(unittest.TestCase):
         self.assertEqual(daily["source_events"][0]["event_type"], "exact_aspect")
         self.assertIn("exact-aspect:venus:mars", daily["source_events"][0]["source_id"])
         self.assertIn("сотрудничества", daily["recommendation"])
-        self.assertIn("возможность", daily["caution"])
+        self.assertIn("не решатся сами", daily["caution"])
         self.assertNotEqual(daily["recommendation"], FALLBACK["taurus"]["today"]["do"])
         self.assertNotEqual(daily["caution"], FALLBACK["taurus"]["today"]["avoid"])
 
