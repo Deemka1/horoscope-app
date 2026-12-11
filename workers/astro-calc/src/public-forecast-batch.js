@@ -62,7 +62,7 @@ export async function generatePublicForecastCandidate(snapshot, ai, options = {}
   if (options.confirmLiveAI !== true) throw new Error("Для live-генерации требуется явное confirmLiveAI=true");
   if (!ai || typeof ai.run !== "function") throw new Error("Workers AI binding не подключён");
   if (!snapshot || snapshot.schemaVersion !== 1 || snapshot.status !== "ready_for_generation" ||
-      !Object.hasOwn(PERIOD_LABELS, snapshot.period) || !Array.isArray(snapshot.items) || snapshot.items.length !== 12) {
+      !Object.hasOwn(PERIOD_LABELS, snapshot.period) || !Array.isArray(snapshot.items) || snapshot.items.length < 1 || snapshot.items.length > 12) {
     throw new TypeError("Некорректный snapshot: нужен один период и ровно 12 знаков");
   }
   const bySign = new Map();
@@ -91,7 +91,7 @@ export async function generatePublicForecastCandidate(snapshot, ai, options = {}
   return {
     schemaVersion:1, status:"needs_editorial_review", generatedAt:new Date().toISOString(),
     period:snapshot.period, cadence:snapshot.cadence, periodRange:snapshot.periodRange,
-    source:snapshot.source, model:MODEL, itemCount:12, items:results,
+    source:snapshot.source, model:MODEL, itemCount:results.length, items:results,
     publication:{approved:false,approvedAt:null,published:false}
   };
 }
