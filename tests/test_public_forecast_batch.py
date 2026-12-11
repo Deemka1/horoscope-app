@@ -131,6 +131,21 @@ class PublicForecastBatchTests(unittest.TestCase):
         self.assertEqual(candidate["items"][0]["facts"]["sky_snapshot"]["sun"]["sign"], "Стрелец")
         self.assertEqual(set(candidate["items"][0]["copy"]), set(COPY_FIELDS))
 
+    def test_validate_builds_review_only_candidate_for_one_sign(self):
+        input_path = self.root / "aries.input.json"
+        response_path = self.root / "aries.response.json"
+        output = self.root / "aries.candidate.json"
+        prepare(self.source, "this_week", input_path, sign="aries")
+        response = {"items": [sample_response()["items"][0]]}
+        response_path.write_text(json.dumps(response, ensure_ascii=False), encoding="utf-8")
+        validate_and_build(input_path, response_path, output)
+        candidate = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(candidate["itemCount"], 1)
+        self.assertEqual(candidate["items"][0]["sign"], "aries")
+        self.assertEqual(candidate["status"], "needs_editorial_review")
+        self.assertFalse(candidate["publication"]["approved"])
+        self.assertFalse(candidate["publication"]["published"])
+
     def test_validate_rejects_missing_sign(self):
         input_path = self.root / "input.json"
         response_path = self.root / "response.json"
