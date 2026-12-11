@@ -126,3 +126,23 @@ test("Durable Object returns 503 when SQLite storage fails", async () => {
   const response = await object.fetch(request("astro-public-forecast:v1:this_week:2026-12-07:aries"));
   assert.equal(response.status, 503);
 });
+
+
+test("generated key safely accepts encoded punctuation in the period range", async () => {
+  const storage = new FakeStorage();
+  const key = buildPublicForecastLockKey({
+    period: "this_week",
+    periodRange: "week's ~ range (07–13.12.2026)",
+    signs: ["aries"]
+  });
+  const result = await consumePublicForecastLock(storage, key);
+  assert.equal(result.acquired, true);
+});
+
+test("any existing stored value blocks acquisition, including a malformed null record", async () => {
+  const storage = new FakeStorage();
+  const key = "astro-public-forecast:v1:this_week:2026-12-07:aries";
+  storage.records.set(key, null);
+  const result = await consumePublicForecastLock(storage, key);
+  assert.equal(result.acquired, false);
+});
