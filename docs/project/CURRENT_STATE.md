@@ -133,3 +133,7 @@ Main уже содержит реализованный новый интерф�
 
 ### Внешние статусы
 Cloudflare account quota, secrets, deployments и точная причина failed Cloudflare build остаются непроверенными. Не запускать live AI, deploy или production publish без отдельного согласования.
+
+### Дополнительная проверка safety revision — 2026-12-11
+
+В feature branch workflow `astro-ai-editorial-batch.yml` ожидает `2026-12-10-qwen-parser-quota-guard-v1`, но модуль `ai-forecast.js` экспортирует `AI_GENERATOR_SAFETY_REVISION = 2026-12-11-public-forecast-one-sign-v1`. Реальный staging `/health` не проверялся, поэтому deployment revision неизвестна. Это может блокировать запуск editorial workflow до AI-запросов; не запускать workflow, пока ожидаемая revision не будет сверена с фактическим staging. У public weekly pilot workflow ожидаемая revision совпадает с константой в коде, но это само по себе не доказывает актуальность staging deployment.
