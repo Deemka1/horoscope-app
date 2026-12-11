@@ -75,11 +75,10 @@ export async function generatePublicForecastCandidate(snapshot, ai, options = {}
     }
     bySign.set(item.sign,item);
   }
-  if (SIGNS.some(sign=>!bySign.has(sign))) throw new TypeError("В snapshot должны присутствовать все 12 знаков");
   const results = [];
   const allErrors = [];
-  for (const sign of SIGNS) {
-    const item = bySign.get(sign);
+  for (const item of snapshot.items) {
+    const sign = item.sign;
     // Deliberately sequential. A failed call aborts the batch; no retry/fallback.
     const raw = await ai.run(MODEL, buildPrompt(snapshot.period,item));
     const copy = parseResponse(raw);
