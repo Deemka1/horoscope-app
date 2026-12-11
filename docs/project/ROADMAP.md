@@ -133,8 +133,8 @@
 
 ### P0 — защита существующих прогнозов
 
-1. Установить точный GitHub Actions workflow, который формирует и публикует horoscope.json; сверить фактическую команду и commit step с generate.py.
-2. До запуска любого генератора проверить историю обоих JSON и сделать отдельный backup/restore rehearsal для horoscope.json и monthly_forecasts.json.
+1. Проверить daily_update.yml и тесты preserve_forecast_copy.py: ежедневный refresh сохраняет focus/do/avoid во временный backup, запускает generate.py, восстанавливает copy и только затем коммитит horoscope.json. Убедиться, что restore path и все периоды покрыты тестами.
+2. До запуска нового генератора проверить историю обоих JSON и сделать отдельный backup/restore rehearsal для horoscope.json и monthly_forecasts.json. Для штатного daily_update backup editorial copy временный; постоянный dated backup полного JSON создаётся при ручной promotion.
 3. Не допускать прямой перезаписи опубликованного JSON без предварительной резервной копии, проверки результата и атомарной замены.
 4. Не менять monthly_forecasts.json: в main находится 144 помесячных материала (12 знаков × 12 месяцев), статус pilot; сохранить их как отдельный контентный актив.
 
