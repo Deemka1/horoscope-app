@@ -4,7 +4,7 @@ import worker from "../src/index.js";
 import { generatePublicForecastCandidate } from "../src/public-forecast-batch.js";
 
 const copy = {
-  focus: "Венера связывает личные ценности с практическими договорённостями: обсуди условия заранее, сравни ожидания и проверь, насколько выбранный вариант отвечает твоим реальным потребностям. Не подменяй конкретные условия общими обещаниями и оставь время на уточнения.",
+  focus: "Секстиль Венеры и Марса помогает согласовать общие ресурсы и рабочие вопросы: обсуди условия заранее, сравни ожидания и проверь, насколько выбранный вариант отвечает реальным потребностям. Не подменяй конкретные условия общими обещаниями и оставь время на уточнения.",
   do: "Сверь финансовые условия и письменно зафиксируй договорённости до окончательного решения.",
   avoid: "Не соглашайся на расплывчатые условия без проверки деталей."
 };
@@ -60,7 +60,7 @@ test("public Qwen generator makes one call and returns a review-only candidate",
 
   assert.equal(mock.calls.length, 1);
   assert.equal(mock.calls[0].model, "@cf/qwen/qwen3.8-27b");
-  assert.match(mock.calls[0].payload.messages[0].content, /назови хотя бы одну планету/);
+  assert.match(mock.calls[0].payload.messages[0].content, /назови планету из конкретного key_aspects или key_event и сам аспект/);
   assert.equal(candidate.status, "needs_editorial_review");
   assert.equal(candidate.itemCount, 1);
   assert.equal(candidate.items[0].sign, "aries");
@@ -117,6 +117,22 @@ test("public Qwen generator rejects copy that is not grounded in a calculated pl
   await assert.rejects(
     () => generatePublicForecastCandidate(makeSnapshot(), mock.ai, { confirmLiveAI: true }),
     /конкретной планетой/
+  );
+});
+
+
+test("public Qwen generator rejects generic copy that names a planet but omits the transit aspect", async () => {
+  const mock = mockQwen();
+  mock.ai.run = async () => ({
+    response: {
+      focus: "Венера связывает личные ценности с практическими договорённостями: обсуди условия заранее, сравни ожидания и проверь, насколько выбранный вариант отвечает твоим реальным потребностям. Не подменяй конкретные условия общими обещаниями и оставь время на уточнения.",
+      do: copy.do,
+      avoid: copy.avoid
+    }
+  });
+  await assert.rejects(
+    () => generatePublicForecastCandidate(makeSnapshot(), mock.ai, { confirmLiveAI: true }),
+    /конкретным транзитным событием/
   );
 });
 
