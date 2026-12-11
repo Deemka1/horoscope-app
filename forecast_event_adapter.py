@@ -132,7 +132,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "interpretation": _aspect_interpretation(item, period),
             **build_aspect_forecast_guidance(
                 item["planet1_key"], item["planet2_key"],
-                item["aspect"], first_topic, second_topic
+                item["aspect"], first_topic, second_topic, period
             ),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]), "exact_aspect"
@@ -199,7 +199,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "interpretation": _aspect_interpretation(item, period),
             **build_aspect_forecast_guidance(
                 item["planet1_key"], item["planet2_key"],
-                item["aspect"], first_topic, second_topic
+                item["aspect"], first_topic, second_topic, period
             ),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]),
