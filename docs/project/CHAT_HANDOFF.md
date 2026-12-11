@@ -374,3 +374,12 @@ UI-редизайн больше не считать полностью неза
 - CI на head a563027: Daily Forecast Auto Publish validation success, 147 Python tests; publish/deploy skipped. Daily Forecast Shadow Review success, 7 cross-date checkpoints × 36 = 252 forecasts; approval pending. Frontend Checks success; promotion skipped.
 - Artifact run 48865237779 / artifact 16564593024 доступен до 2026-12-25; он содержит forecast-preview.json, review markdown, candidate preview и два approval manifests со статусом pending.
 - Никаких JSON, workflow, Cloudflare Workers, Production или secrets не меняли; Qwen не запускался. PR #259 остаётся Draft до редакторского разбора.
+
+
+### Последняя CI-проверка и границы текущего текста — 2026-12-11
+
+- После попытки добавить в короткий focus скобочные теги ролей планет часть интерпретаций превысила лимит 145 символов. Эти теги были полностью отменены; текущая версия оставляет названия планет + аспект + домовую тему, а recommendation/caution зависят от аспекта и house topics. Не считать, что краткие planet-role labels уже внедрены.
+- Финальный текущий head PR #259: f448f6a9b12cb9a8e7054294d8906e56d000e21b. На нём Daily Forecast Auto Publish validation success (147 Python tests), Daily Forecast Shadow Review success (7 дат × 36 = 252), Frontend Checks success. Publish/deploy/promotion jobs skipped.
+- PR #259 остаётся Draft, open, mergeable, не merged. Qwen не запускался; production promotion не выполнялась.
+- Предыдущий preview artifact на a563 остаётся содержательно тем же, так как последние коммиты восстановили три файла к проверенному варианту a563. Для точного последнего head есть новый shadow run 48865975704; его review pack создан, approval остаётся pending.
+- Первичный просмотр всех 36 текстов: focus указывает конкретные даты/аспекты/планеты и дома; actions/risks различаются по аспекту и темам домов; повторы отсутствуют; длина соблюдена. Это не заменяет окончательную editorial approval.
