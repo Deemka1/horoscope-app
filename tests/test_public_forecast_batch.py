@@ -85,6 +85,13 @@ class PublicForecastBatchTests(unittest.TestCase):
         with self.assertRaises(BatchError):
             compact_facts(facts)
 
+    def test_compact_facts_rejects_snapshot_without_transit_events(self):
+        facts = dict(sample_source()["aries"]["today"])
+        facts["transit_interpretations"] = []
+        facts["period_timeline"] = None
+        with self.assertRaisesRegex(BatchError, "Нет транзитных аспектов"):
+            compact_facts(facts)
+
     def test_prepare_refuses_overwrite_by_default(self):
         output = self.root / "today.input.json"
         prepare(self.source, "today", output)
