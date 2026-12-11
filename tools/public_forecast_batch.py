@@ -249,15 +249,18 @@ def validate_and_build(input_path: Path, response_path: Path, output: Path,
             raise BatchError(f"Повтор знака в ответе: {sign}")
         by_sign[sign] = item
 
-    missing = [sign for sign in SIGNS if sign not in by_sign]
-    extra = [sign for sign in by_sign if sign not in SIGNS]
+    expected_signs = [item.get("sign") for item in source.get("items", [])]
+    if not expected_signs or len(expected_signs) != len(set(expected_signs)):
+        raise BatchError("В исходном пакете должны быть уникальные знаки")
+    missing = [sign for sign in expected_signs if sign not in by_sign]
+    extra = [sign for sign in by_sign if sign not in expected_signs]
     if missing or extra:
         raise BatchError(f"Неполный пакет: отсутствуют {missing}; лишние {extra}")
 
     all_errors: list[str] = []
     normalized_texts: dict[str, str] = {}
     validated = []
-    for sign in SIGNS:
+    for sign in expected_signs:
         item = by_sign[sign]
         copy = {field: item.get(field) for field in COPY_FIELDS}
         all_errors.extend(_validate_copy(sign, copy))
@@ -313,6 +316,7 @@ def main() -> int:
     prep = commands.add_parser("prepare", help="Подготовить факты для одного периода")
     prep.add_argument("--source", type=Path, required=True, help="Существующий horoscope.json")
     prep.add_argument("--period", choices=tuple(PERIODS), required=True)
+    prep.add_argument("--sign", choices=SIGNS, help="Ограничить подготовку одним знаком для контролируемого теста")
     prep.add_argument("--output", type=Path, required=True)
     prep.add_argument("--force", action="store_true", help="Разрешить перезапись только выходного файла")
 
