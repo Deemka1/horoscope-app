@@ -9,6 +9,11 @@ const PERIOD_LABELS = { today:"день", this_week:"неделю", this_month:"
 const LIMITS = { focus:[28,65], do:[6,24], avoid:[5,20] };
 const BANNED = ["вселенная","энергия дня","звезды говорят","звёзды говорят","доверься процессу","будь собой","в ближайшее время","магия","магический","судьба","предназначение","ритуал"];
 const PLANET_NAMES = ["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон"];
+const PLANET_STEMS = {
+  "Солнце":"солнц", "Луна":"лун", "Меркурий":"меркур", "Венера":"венер",
+  "Марс":"марс", "Юпитер":"юпитер", "Сатурн":"сатурн", "Уран":"уран",
+  "Нептун":"нептун", "Плутон":"плутон"
+};
 const ASPECT_LABELS = {
   conjunction:"соединение", conj:"соединение", "соединение":"соединение",
   sextile:"секстиль", "секстиль":"секстиль",
@@ -30,7 +35,7 @@ function hasSpecificTransitAnchor(focus, facts) {
     const planets = PLANET_NAMES.filter((planet) => title.includes(planet));
     const aspect = ASPECT_LABELS[String(event?.aspect || "").toLocaleLowerCase("ru")] ||
       String(event?.aspect || "").toLocaleLowerCase("ru");
-    if (aspect && planets.some((planet) => text.includes(planet.toLocaleLowerCase("ru"))) &&
+    if (aspect && planets.some((planet) => text.includes(PLANET_STEMS[planet] || planet.toLocaleLowerCase("ru"))) &&
         text.includes(aspect)) return true;
   }
   const event = facts?.key_event;
@@ -39,11 +44,11 @@ function hasSpecificTransitAnchor(focus, facts) {
     .filter((planet) => typeof planet === "string" && planet.trim());
   const aspect = ASPECT_LABELS[String(event.aspect || "").toLocaleLowerCase("ru")] ||
     String(event.aspect || "").toLocaleLowerCase("ru");
-  if (aspect && eventPlanets.some((planet) => text.includes(planet.toLocaleLowerCase("ru"))) &&
+  if (aspect && eventPlanets.some((planet) => text.includes(PLANET_STEMS[planet] || planet.toLocaleLowerCase("ru"))) &&
       text.includes(aspect)) return true;
   if (event.planet && event.to_sign) {
     const sign = SIGN_LABELS[event.to_sign] || event.to_sign;
-    return text.includes(String(event.planet).toLocaleLowerCase("ru")) &&
+    return text.includes(PLANET_STEMS[event.planet] || String(event.planet).toLocaleLowerCase("ru")) &&
       text.includes(String(sign).toLocaleLowerCase("ru"));
   }
   return false;
