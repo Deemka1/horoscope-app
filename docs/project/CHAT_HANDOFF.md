@@ -383,3 +383,48 @@ UI-редизайн больше не считать полностью неза
 - PR #259 остаётся Draft, open, mergeable, не merged. Qwen не запускался; production promotion не выполнялась.
 - Предыдущий preview artifact на a563 остаётся содержательно тем же, так как последние коммиты восстановили три файла к проверенному варианту a563. Для точного последнего head есть новый shadow run 48865975704; его review pack создан, approval остаётся pending.
 - Первичный просмотр всех 36 текстов: focus указывает конкретные даты/аспекты/планеты и дома; actions/risks различаются по аспекту и темам домов; повторы отсутствуют; длина соблюдена. Это не заменяет окончательную editorial approval.
+
+
+
+## Повторная проверка и редакционный аудит — 2026-12-11 23:16 +03:00
+
+### Состояние GitHub на момент проверки
+- Репозиторий: `Deemka1/horoscope-app`, default branch `main`.
+- `main` HEAD: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`; новых коммитов main после предыдущего handoff не обнаружено.
+- PR #255 открыт, base `main`, head `docs/astro-project-continuity`, HEAD `1f85f67cd65e374a57ef041bbd5cef7fa55627c9`. Шесть continuity-документов доступны только в этой ветке, не в main.
+- PR #256 открыт Draft, base `main`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`.
+- PR #257 открыт Draft, base — ветка PR #256, HEAD `00029bab4cc8fddbe415229f7f6742f01c45d650`.
+- PR #258 открыт Draft, base — ветка PR #257, HEAD `98702fecc49da833c151f121e0bb98faa42b2954`.
+- PR #259 открыт Draft, base `main`, HEAD `f448f6a9b12cb9a8e7054294d8906e56d000e21b`.
+- Все перечисленные PR остаются unmerged. Не объединять автоматически и не считать stacked PR независимыми.
+- Ветка `feat/independent-natal-engine` по-прежнему не является безопасной базой для полного merge.
+
+### Сверка кода и внешних статусов
+- В `main` workflow `.github/workflows/astro-ai-editorial-batch.yml` всё ещё содержит push-trigger для `main` и `feat/independent-natal-engine` при изменении workflow/AI-файла и выполняет 10 последовательных POST на staging `/forecast/ai`. Обязательного ручного boolean-подтверждения в main нет. Защита из PR #256 не активна до merge.
+- PR #257 содержит публичный review-only Qwen endpoint, но публичный AI-кандидат не подключён к `app.js`; общий frontend по-прежнему читает `horoscope.json`.
+- PR #258 содержит изолированный DO lock, но он не экспортирован/не подключён: Wrangler binding, SQLite migration и namespace отсутствуют.
+- PR #259 меняет только offline deterministic forecast composer, адаптер событий, интерпретации, тесты и документацию; production JSON и frontend не изменяются.
+- GitHub Actions на проверенных HEAD #256/#257/#258/#259 завершились success. Для PR #259 run `48865975704` (Shadow Review), `48865975687` (Frontend Checks), `48865975838` (Daily Forecast Auto Publish validation) — success; publish/deploy/promotion jobs skipped.
+- Отдельные Cloudflare bot comments для `horoscope-api` показывают Failed / Not deployed на PR #255, #257, #258 и #259. Это не тот же Worker, что `astro-calc`; причина Cloudflare Git integration build failure по доступным данным не установлена. Успешные smoke tests `astro-calc` не доказывают исправность `horoscope-api`.
+- Квота Workers AI, актуальные secrets и deployed safety revision не проверялись. Ни один Workers AI/Qwen запрос, deploy, publish или production write не выполнялся.
+
+### Редакторский аудит последнего shadow artifact PR #259
+- Последний run: `48865975704`, artifact `16563509248`, branch `feat/transit-specific-forecast-guidance`, HEAD `f448f6a9b12cb9a8e7054294d8906e56d000e21b`.
+- Artifact содержит `forecast-preview.json`, `forecast-review.md`, `forecast-approval.json`, а также отдельные candidate preview/review/approval файлы.
+- Базовый preview: 36 прогнозов (12 знаков × day/week/month), 36/36 `transit_driven`, 0 fallback, 72 source-event references. Полных повторов focus/recommendation/caution внутри каждого периода не обнаружено. Approval manifest — `pending`, все 36 записей `approved: false`.
+- Candidate preview отличается от базового в 19 прогнозах: всего 21 field override — 12 monthly overview и 9 recommendation. Все candidate approvals также `pending`, `approved: false`.
+- Редакторская проверка выявила, что эти 12 monthly overview overrides заменяют транзитные описания универсальными советами о решительности, стабильности, контактах, распределении сил, идеях и целях. 9 recommendation overrides содержат общие советы о продуктивности, расходах, оценке задач и планировании, не выведенные из конкретного транзита. Candidate пакет НЕ одобрять; не переносить его overrides в production.
+- Базовый preview тоже пока не готов к approval: шаблоны рекомендаций/предостережений различаются по типу аспекта и house topics, но недостаточно используют семантику конкретных планет (например, смысл Меркурия и Марса в квадрате). Уникальность текста не равна астрологической причинности.
+- В месячном периоде overview может перечислять несколько событий, но recommendation/caution берутся из ведущего выбранного события. Это допустимо только при ясном обозначении ведущего транзита; иначе возникает разрыв между несколькими темами обзора и одной рекомендацией.
+- В review artifact source event references показывают дату, тип и названия планет/аспект, но не раскрывают house numbers/topics для каждого события. Проверяющему трудно независимо проверить house mapping и происхождение обеих тем в recommendation.
+- Итог: ни базовый, ни candidate approval manifest не менять; никакой hash-bound approval не создавать. Это редакторский аудит, не одобрение выпуска.
+
+### Следующая незавершённая задача
+1. Доработать только offline composer в PR #259: усилить причинную связку «планеты → аспект → активированные солнечные дома → практическое следствие»; не ограничиваться общими аспектными шаблонами.
+2. Добавить в review artifact достаточную трассировку house numbers/topics по каждому source event, чтобы редактор мог проверить соответствие текста расчётным данным.
+3. Для месячного прогноза явно выбрать и обозначить ведущий транзит для recommendation/caution либо агрегировать несколько событий без потери причинности.
+4. Исключить/заменить 19 generic candidate overrides (21 поля) только после отдельной проверки новых формулировок; не использовать текущий candidate preview как готовый контент.
+5. Пересобрать offline shadow preview и повторить редакторскую проверку. Не запускать Qwen, не менять approval manifest, не публиковать, не менять production JSON и не выполнять deploy.
+6. Параллельно помнить, что защита AI workflow из PR #256 не действует в main, а Cloudflare Git integration failure для отдельного `horoscope-api` остаётся нерасследованным.
+
+В этой сессии обновлён только handoff-документ на ветке `docs/astro-project-continuity`; runtime-код, workflows, secrets, forecast JSON, Cloudflare и production не изменялись. Workers AI/Qwen, deploy, publish и production write не запускались.
