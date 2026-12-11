@@ -193,3 +193,20 @@ test("AI forecast stops model fallback immediately when daily Workers AI quota i
   );
   assert.deepEqual(calls, ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
 });
+
+
+test("AI forecast stops fallback when Cloudflare exposes quota code as a structured error", async () => {
+  const calls = [];
+  const ai = {
+    async run(model) {
+      calls.push(model);
+      throw Object.assign(new Error("Workers AI request failed"), { code: 4006 });
+    }
+  };
+
+  await assert.rejects(
+    () => interpretForecastWithAI(forecast, ai),
+    /4006/
+  );
+  assert.deepEqual(calls, ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
+});
