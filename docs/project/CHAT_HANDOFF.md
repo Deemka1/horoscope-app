@@ -70,3 +70,35 @@ UI-редизайн больше не считать полностью неза
 ## Дополнительная находка — revision mismatch в feature workflow
 
 В `feat/independent-natal-engine` workflow `.github/workflows/astro-ai-editorial-batch.yml` ожидает от staging `/health` значение `2026-12-10-qwen-parser-quota-guard-v1`, тогда как `workers/astro-calc/src/ai-forecast.js` экспортирует `AI_GENERATOR_SAFETY_REVISION = 2026-12-11-public-forecast-one-sign-v1`. Фактический staging `/health` в этой сессии не вызывался; нельзя утверждать, какая версия реально развёрнута. Не запускать этот workflow, пока expected revision не будет согласован с кодом и фактическим staging.
+
+
+## Актуальный handoff — 2026-12-11, после PR #256/#257
+
+### Состояние
+- `main` HEAD остаётся `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`; production и `main` не менялись.
+- PR #256 (`chore/astro-ai-editorial-workflow-safety`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`) открыт, draft, base `main`. Меняет live-AI workflow gates и quota fallback; CI успешен.
+- PR #257 (`feat/public-qwen-forecast-main-port`, HEAD `31f0b08049aa08cc320cda8ecebb4346b08d2562`) открыт, draft, base — ветка PR #256. Это stacked PR с публичным Qwen generator; CI успешен.
+- Старую `feat/independent-natal-engine` целиком не объединять: она на 291 коммит позади `main`.
+
+### Проверки PR #257
+- Python: 12 тестов passed.
+- Node Worker suite: 55 тестов passed.
+- Worker bundle без deploy: passed.
+- Staging/production smoke и ASTRO Production Smoke: passed (read-only проверки).
+- Никаких AI запросов не было; Qwen quota не расходовалась; deploy, publish и изменение секретов не выполнялись.
+
+### Реализация публичного генератора
+- Endpoint `/forecast/public-ai-preview` ограничен явным `confirmLiveAI=true`, preview token и единственным кейсом `aries` + `this_week` + один item.
+- Qwen `@cf/qwen/qwen3.8-27b` вызывается один раз, без retry/fallback.
+- Ответ — только `needs_editorial_review`; публикация выключена. Ни `horoscope.json`, ни frontend не менялись.
+- `tools/public_forecast_batch.py` готовит компактные факты и candidate offline; overwrite запрещён по умолчанию. Валидация требует русский текст и упоминание планеты из расчётов.
+- `/health` read-only и показывает safety revision/flags; фактический staging revision нужно проверить отдельно перед live запуском.
+
+### Следующий шаг
+1. Проверить и объединить PR #256 вручную после решения владельца.
+2. После этого проверить PR #257, retarget его на `main` (если GitHub не обновит base автоматически) и убедиться, что все checks зелёные.
+3. Сверить staging `/health` без AI вызова.
+4. Не делать live Qwen запрос, пока пользователь отдельно не подтвердит именно один тест Овен/неделя.
+5. После получения кандидата — только редакционная проверка; backup/archive/rollback и публикация остаются отдельными задачами.
+
+Не просить пользователя повторять архитектуру и решения из этого файла. Не утверждать, что Qwen реально сгенерировал текст: пока проверена только офлайн-обвязка и тестовые mocks.
