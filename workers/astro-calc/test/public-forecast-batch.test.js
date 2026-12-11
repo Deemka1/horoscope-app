@@ -105,7 +105,7 @@ test("public Qwen generator rejects a snapshot without transit events before cal
   assert.equal(mock.calls.length, 0);
 });
 
-test("public Qwen generator rejects copy that is not grounded in a calculated planet", async () => {
+test("public Qwen generator rejects copy that is not grounded in a specific transit", async () => {
   const mock = mockQwen();
   mock.ai.run = async () => ({
     response: {
@@ -116,7 +116,7 @@ test("public Qwen generator rejects copy that is not grounded in a calculated pl
   });
   await assert.rejects(
     () => generatePublicForecastCandidate(makeSnapshot(), mock.ai, { confirmLiveAI: true }),
-    /конкретной планетой/
+    /конкретным транзитным событием/
   );
 });
 
