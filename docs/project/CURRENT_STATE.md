@@ -144,7 +144,7 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 ### Ветки и PR
 - `main` остаётся без изменений: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.
 - PR #256: `chore/astro-ai-editorial-workflow-safety` → `main`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`, открыт, draft. Убирает автоматические live-AI вызовы из push workflow, оставляет ручное подтверждение и добавляет остановку fallback при quota error `4006`.
-- PR #257: `feat/public-qwen-forecast-main-port` → ветка PR #256, HEAD `31f0b08049aa08cc320cda8ecebb4346b08d2562`, открыт, draft. Это stacked PR, зависит от #256; переносит публичный Qwen candidate generator в актуальную линию без старого frontend.
+- PR #257: `feat/public-qwen-forecast-main-port` → ветка PR #256, HEAD `edd457a42a299a9769c74b7f6401709d51072dcf`, открыт, draft. Это stacked PR, зависит от #256; переносит публичный Qwen candidate generator в актуальную линию без старого frontend.
 - Ветка `feat/independent-natal-engine` отстаёт от `main` на 291 коммит и не должна сливаться целиком.
 
 ### Что теперь находится в PR #257
@@ -157,7 +157,7 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 
 ### Проверки
 - На текущем `horoscope.json` проверены все 12 знаков и периоды `today`, `this_week`, `this_month`, `this_year`: обязательные поля расчётных фактов присутствуют, даты каждого периода одинаковы у всех знаков.
-- PR #257: Python suite — 12 тестов успешно; Worker Node suite — 55 тестов успешно; сборка Worker без deploy — success; staging и production smoke — success; ASTRO Production Smoke — success.
+- PR #257: Python suite — 13 тестов успешно; Worker Node suite — 57 тестов успешно; сборка Worker без deploy — success; staging и production smoke — success; ASTRO Production Smoke — success.
 - Ни один live Qwen/Workers AI запрос не выполнялся. Квота не расходовалась. Smoke tests и health endpoint read-only; deploy/publish не запускались.
 - Фактический staging safety revision всё ещё нужно отдельно подтвердить до любого live AI теста.
 
