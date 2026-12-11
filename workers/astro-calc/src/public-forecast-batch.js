@@ -63,7 +63,7 @@ export async function generatePublicForecastCandidate(snapshot, ai, options = {}
   if (!ai || typeof ai.run !== "function") throw new Error("Workers AI binding не подключён");
   if (!snapshot || snapshot.schemaVersion !== 1 || snapshot.status !== "ready_for_generation" ||
       !Object.hasOwn(PERIOD_LABELS, snapshot.period) || !Array.isArray(snapshot.items) || snapshot.items.length < 1 || snapshot.items.length > 12) {
-    throw new TypeError("Некорректный snapshot: нужен один период и ровно 12 знаков");
+    throw new TypeError("Некорректный snapshot: нужен один период и от 1 до 12 уникальных знаков");
   }
   const bySign = new Map();
   for (const item of snapshot.items) {
