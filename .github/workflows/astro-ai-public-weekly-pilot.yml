@@ -71,6 +71,16 @@ jobs:
           cat /tmp/health.json || true
           exit 1
 
+      - name: Verify preview token is configured before locking the pilot
+        env:
+          ASTRO_AI_PREVIEW_TOKEN: \${{ secrets.ASTRO_AI_PREVIEW_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "\${#ASTRO_AI_PREVIEW_TOKEN}" -lt 24 ]; then
+            echo "::error::Missing ASTRO_AI_PREVIEW_TOKEN; no lock and no AI request were created."
+            exit 1
+          fi
+
       - name: Refuse a repeated pilot before spending AI quota
         env:
           GH_TOKEN: ${{ github.token }}
@@ -107,7 +117,7 @@ jobs:
               runId: process.env.GITHUB_RUN_ID,
               createdAt: new Date().toISOString(),
               note: "Lock created before the single Qwen request; a failed run still consumes this pilot."
-            }, null, 2) + "\\n",
+            }, null, 2) + "\n",
             { encoding: "utf8", flag: "wx" }
           );
           console.log("One-shot lock check passed; lock will be stored before the AI request.");
