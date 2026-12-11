@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
 from astro_interpretations import (
+    PLANET_GENITIVE,
     build_aspect_forecast_interpretation,
     build_aspect_forecast_guidance,
     format_forecast_house_topics,
@@ -77,8 +78,9 @@ def _aspect_interpretation(event, period="day"):
         # Fall back to a complete, factual sentence that retains the first
         # activated house; both houses remain available in the event timeline.
         concise = (
-            f'Аспект {event["aspect"]} между {event["planet1"]} и '
-            f'{event["planet2"]} выделяет тему «{format_forecast_house_topics(first_topic, first_topic)}»; '
+            f'{event["aspect"].capitalize()} {PLANET_GENITIVE[event["planet1_key"]]} и '
+            f'{PLANET_GENITIVE[event["planet2_key"]]} выделяет тему '
+            f'«{format_forecast_house_topics(first_topic, first_topic)}»; '
             "проверь детали перед решением."
         )
         return compact_forecast_copy(concise, 145, strict=True)
