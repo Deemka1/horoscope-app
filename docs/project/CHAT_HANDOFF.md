@@ -215,3 +215,19 @@ UI-редизайн больше не считать полностью неза
 ### Следующая безопасная задача
 - До live-теста закрыть/согласовать server-side защиту от повторного POST и способ сохранения review-only кандидата как отдельного артефакта. Не добавлять новую БД/облачный сервис без отдельного решения.
 - PR #256/#257 остаются Draft и не объединяются автоматически. Live Qwen pilot требует отдельного явного разрешения владельца; текущий запрос такого разрешения не содержит.
+
+
+## Пакетное усиление пилотного workflow — 2026-12-11 22:05 +03:00
+
+- В PR #257 обновлён только `.github/workflows/astro-ai-public-weekly-pilot.yml`; runtime Worker, `horoscope.json`, secrets и production не менялись.
+- Новая последовательность перед единственным Qwen POST:
+  1. Проверить наличие `ASTRO_AI_PREVIEW_TOKEN` (не менее 24 символов); если нет — остановиться до создания блокировки.
+  2. Запросить GitHub Actions artifacts по точному имени `astro-aries-weekly-pilot-once-v1`; если API недоступен или артефакт уже существует и не истёк — fail closed, Qwen не вызывается.
+  3. Сохранить блокировочный артефакт ДО POST на 90 дней. Даже если запрос завершится ошибкой/тайм-аутом, этот пилот считается использованным. Для нового расхода квоты потребуется осознанно удалить lock artifact и отдельно разрешить новый тест.
+  4. После успешной проверки кандидата записать JSON в `/tmp/aries-weekly-review-candidate.json` и сохранить отдельным GitHub Actions artifact `astro-aries-weekly-review-<run_id>` на 90 дней. Артефакт содержит только review-only candidate, не публикуется и не меняет `horoscope.json`.
+- Workflow permissions расширены до `actions: read` для проверки блокировочного артефакта. Upload artifact использует штатный runtime token Actions.
+- Коммиты в PR #257: `9e8fd61f7f3562f01cedd52c63ec2cd9e785ddbb` (сохранение кандидата), `bde13951c042ae53df12060e01b87ea3eb46fa41` (one-shot lock), `5156dbcea7adecd19e907213a820507a07863278` (проверка токена до lock), `260ab85fa27955ef705d103d1cf86ac25b11f5d7` (исправление GitHub expressions).
+- Повторным чтением GitHub подтверждено: GitHub expressions не экранированы; secret precheck находится до lock; lock и candidate artifacts имеют срок хранения 90 дней; candidate JSON пишется до upload; lock проверяется до POST.
+- Важно: это защита на уровне конкретного GitHub pilot workflow, не глобальная серверная идемпотентность Worker. Прямой POST к защищённому endpoint с действующим `AI_PREVIEW_TOKEN` всё ещё можно повторить вне workflow. Для абсолютной server-side блокировки нужна доступная durable storage/atomic primitive (например, Cloudflare Durable Object или KV с корректной атомарной схемой); ни одной такой binding/namespace в текущем `wrangler.toml` нет. Не имитировать durable lock через память Worker или Cache API.
+- GitHub Actions не запускает этот workflow при push, поскольку он намеренно `workflow_dispatch`-only. На HEAD `260ab85fa27955ef705d103d1cf86ac25b11f5d7` нет автоматического run этого pilot workflow; workflow_dispatch не запускался.
+- Никаких Qwen/Workers AI запросов не было; квота не расходовалась. Live пилот не запускать без отдельного разрешения.
