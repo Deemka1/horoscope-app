@@ -2,7 +2,8 @@
 import * as Astronomy from "astronomy-engine";
 import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
-import { interpretForecastWithAI } from "./ai-forecast.js";
+import { AI_GENERATOR_SAFETY_REVISION, interpretForecastWithAI } from "./ai-forecast.js";
+import { generatePublicForecastCandidate } from "./public-forecast-batch.js";
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -874,6 +875,19 @@ export default {
 
     const url = new URL(request.url);
     try {
+      // Read-only deployment preflight. This endpoint never invokes Workers AI.
+      if (request.method === "GET" && url.pathname.endsWith("/health")) {
+        return json({
+          status: "ok",
+          aiGenerator: {
+            safetyRevision: AI_GENERATOR_SAFETY_REVISION,
+            quotaExhaustionStopsFallback: true,
+            qwenOpenAiChoicesParser: true,
+            publicForecastOneSignPreview: true
+          }
+        }, 200, headers);
+      }
+
       if (request.method === "POST" && url.pathname.endsWith("/analytics")) {
         const contentLength = Number(request.headers.get("Content-Length") || 0);
         if (contentLength > 1024) return json({ error: "Событие слишком большое" }, 413, headers);
@@ -889,6 +903,35 @@ export default {
         }
         const places = await geocode(query);
         return json({ places }, 200, headers);
+      }
+
+      if (request.method === "POST" && url.pathname.endsWith("/forecast/public-ai-preview")) {
+        const contentLength = Number(request.headers.get("Content-Length") || 0);
+        if (contentLength > 20000) return json({ error: "Пакет фактов слишком большой" }, 413, headers);
+        const configuredToken = env.AI_PREVIEW_TOKEN;
+        const suppliedToken = request.headers.get("X-Astro-AI-Preview");
+        if (typeof configuredToken !== "string" || configuredToken.length < 24) {
+          return json({ error: "AI preview не настроен: добавьте секрет AI_PREVIEW_TOKEN" }, 503, headers);
+        }
+        if (suppliedToken !== configuredToken) {
+          return json({ error: "Доступ к AI preview запрещён" }, 401, headers);
+        }
+        const rawBody = await request.text();
+        if (new TextEncoder().encode(rawBody).length > 20000) {
+          return json({ error: "Пакет фактов слишком большой" }, 413, headers);
+        }
+        const input = JSON.parse(rawBody);
+        if (input?.confirmLiveAI !== true || input?.snapshot?.period !== "this_week" ||
+            !Array.isArray(input?.snapshot?.items) || input.snapshot.items.length !== 1 ||
+            input.snapshot.items[0]?.sign !== "aries") {
+          return json({ error: "Разрешён только явно подтверждённый пилот: недельный прогноз Овна, один знак." }, 400, headers);
+        }
+        const candidate = await generatePublicForecastCandidate(
+          input.snapshot,
+          env.AI,
+          { confirmLiveAI: true }
+        );
+        return json({ candidate }, 200, headers);
       }
 
       if (request.method === "POST" && url.pathname.endsWith("/forecast/ai")) {
