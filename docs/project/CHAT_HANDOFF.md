@@ -435,7 +435,7 @@ UI-редизайн больше не считать полностью неза
 ### Актуальное состояние GitHub
 - `main` остаётся на HEAD `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`; в ходе этой работы main не менялся.
 - PR #226 (`feat/premium-visual-redesign`) уже merged; он не является незавершённой задачей.
-- PR #255 открыт, base `main`, head `docs/astro-project-continuity`, HEAD `02554fa07366890ef91856606ffb39eb9704952b`.
+- PR #255 открыт, base `main`, head `docs/astro-project-continuity`; в этой сессии обновлены `CHAT_HANDOFF.md` и `CURRENT_STATE.md`. Точный актуальный SHA смотри в PR metadata, не используй старые SHA из предыдущих handoff.
 - PR #256 открыт Draft, base `main`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`.
 - PR #257 открыт Draft, base — PR #256, HEAD `00029bab4cc8fddbe415229f7f6742f01c45d650`.
 - PR #258 открыт Draft, base — PR #257, HEAD `98702fecc49da833c151f121e0bb98faa42b2954`.
