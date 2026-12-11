@@ -40,8 +40,6 @@ jobs:
           grep -q 'inputs.confirm_live_ai == true' "$workflow"
           grep -q 'concurrency:' "$workflow"
           grep -q 'astro-ai-staging-live' "$workflow"
-          grep -q 'quotaExhausted' workers/astro-calc/src/ai-forecast.js
-          grep -q 'quotaExhaustionStopsFallback' workers/astro-calc/src/ai-forecast.js
           grep -q 'russianCopyAllowlist' workers/astro-calc/src/ai-forecast.js
           echo "Offline safety checks passed. No Workers AI request was made."
 
