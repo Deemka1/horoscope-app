@@ -119,8 +119,7 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
         ]
         topic_positions.sort()
         topic = ", ".join(topic for _, topic in topic_positions)
-        title = event["title"].replace(" — ", " и ")
-        summary = f"{title} — {topic}" if topic else title
+        summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
         fragments.append((date_label, summary))
 
     rendered = ""
