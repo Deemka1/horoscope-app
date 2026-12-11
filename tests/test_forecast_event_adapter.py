@@ -332,7 +332,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
             )[0]
             guidance[aspect] = (result["recommendation"], result["caution"])
         self.assertEqual(len(set(guidance.values())), 5)
-        self.assertIn("сотрудничества", guidance["секстиль"][0])
+        self.assertIn("сотрудничество", guidance["секстиль"][0])
         self.assertIn("противоречие", guidance["квадрат"][0])
         self.assertIn("обеих сторон", guidance["оппозиция"][0])
         for recommendation, caution in guidance.values():
