@@ -202,5 +202,17 @@ class ForecastPreviewTests(unittest.TestCase):
                     build_forecast_preview(date(2027, 1, 13), {})
 
 
+    @patch("forecast_preview.build_period_timeline", return_value=TIMELINE)
+    @patch("forecast_preview.get_cached_astro_data", return_value={"fixture": True})
+    def test_monthly_focus_names_the_actual_planet_pair_and_aspect(self, _astro, _timeline):
+        result = build_forecast_preview(date(2027, 1, 13), FALLBACK)
+        monthly = next(
+            item for item in result["forecasts"]
+            if item["sign"] == "Телец" and item["period"] == "month"
+        )
+        self.assertIn("секстиль Венеры и Марса", monthly["overview"])
+        self.assertIn("денег и личных ресурсов", monthly["overview"])
+
+
 if __name__ == "__main__":
     unittest.main()
