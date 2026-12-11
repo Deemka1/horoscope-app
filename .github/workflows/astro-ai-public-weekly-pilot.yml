@@ -116,5 +116,20 @@ jobs:
           console.log("Focus:", candidate.items[0].copy.focus);
           console.log("Do:", candidate.items[0].copy.do);
           console.log("Avoid:", candidate.items[0].copy.avoid);
+          // Persist only the validated, review-only response. This is a private
+          // GitHub Actions artifact, not a public forecast or a publication.
+          fs.writeFileSync(
+            "/tmp/aries-weekly-review-candidate.json",
+            JSON.stringify(candidate, null, 2) + "\n",
+            { encoding: "utf8", flag: "wx" }
+          );
           console.log("Status:", candidate.status, "— editorial review required; publication disabled.");
           NODE
+
+      - name: Save validated candidate as a review-only artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-aries-weekly-review-${{ github.run_id }}
+          path: /tmp/aries-weekly-review-candidate.json
+          if-no-files-found: error
+          retention-days: 90
