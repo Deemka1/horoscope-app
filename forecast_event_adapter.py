@@ -165,6 +165,10 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "sampled_aspect_window",
             "date": closest_date,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
+            "summary_title": (
+                f'{item["aspect"]} {PLANET_GENITIVE[item["planet1_key"]]} и '
+                f'{PLANET_GENITIVE[item["planet2_key"]]}'
+            ),
             "interpretation": _aspect_interpretation(item, period),
             **build_aspect_forecast_guidance(item["aspect"], first_topic, second_topic),
             "priority": _priority(
