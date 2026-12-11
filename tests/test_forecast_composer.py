@@ -20,6 +20,7 @@ def event(source_id, event_type="exact_aspect", date="2027-01-12", priority=5):
         "interpretation": "Аспект связывает темы отношений и инициативы.",
         "priority": priority,
         "recommendation": "Обсуди ожидания до того, как брать новые обязательства.",
+        "caution": "Не игнорируй различие интересов и не торопи решение.",
     }
 
 
@@ -97,6 +98,49 @@ class ForecastComposerTests(unittest.TestCase):
             [item["source_id"] for item in result["source_events"]],
             ["early-strong", "middle", "late"],
         )
+
+    def test_monthly_guidance_uses_highest_priority_selected_event(self):
+        early = event("early", date="2027-01-03", priority=8)
+        middle = event("middle", date="2027-01-16", priority=15)
+        late = event("late-strong", date="2027-01-28", priority=30)
+        early["recommendation"] = "Проверь ранний вопрос и уточни исходные условия."
+        middle["recommendation"] = "Сверь промежуточные договорённости с фактами."
+        late["recommendation"] = "Закрепи главный результат и согласуй следующий шаг."
+        late["caution"] = "Не принимай лёгкость процесса за гарантию результата."
+
+        result = self.compose([early, middle, late])
+
+        self.assertEqual(result["guidance_source_id"], "late-strong")
+        self.assertEqual(
+            result["recommendation"],
+            "Закрепи главный результат и согласуй следующий шаг.",
+        )
+        self.assertEqual(
+            result["caution"],
+            "Не принимай лёгкость процесса за гарантию результата.",
+        )
+        guidance_events = [
+            item for item in result["source_events"] if item["is_guidance_source"]
+        ]
+        self.assertEqual([item["source_id"] for item in guidance_events], ["late-strong"])
+
+    def test_source_house_and_planet_metadata_is_preserved(self):
+        item = event("traceable")
+        item.update({
+            "planet1": "Меркурий", "planet2": "Марс",
+            "planet1_key": "mercury", "planet2_key": "mars",
+            "aspect": "квадрат", "house1": 3, "house2": 6,
+            "house1_topic": "общение и обучение",
+            "house2_topic": "работа и повседневные привычки",
+        })
+        result = self.compose([item])
+        source = result["source_events"][0]
+        self.assertEqual(source["house1"], 3)
+        self.assertEqual(source["house2"], 6)
+        self.assertEqual(source["house1_topic"], "общение и обучение")
+        self.assertEqual(source["house2_topic"], "работа и повседневные привычки")
+        self.assertEqual(source["planet1_key"], "mercury")
+        self.assertTrue(source["is_guidance_source"])
 
     def test_event_distribution_fills_empty_buckets_by_priority(self):
         events = [
@@ -254,6 +298,48 @@ class ForecastComposerTests(unittest.TestCase):
                 self.assertIn(f"темы {topic}", summary)
                 self.assertNotIn("соединение", summary)
                 self.assertNotIn("проверь", summary)
+
+
+    def test_uses_event_specific_recommendation_and_caution(self):
+        item = event("guided")
+        item["recommendation"] = "Согласуй конкретные условия сотрудничества."
+        item["caution"] = "Не считай предварительное согласие окончательной договорённостью."
+        result = self.compose([item])
+        self.assertEqual(result["recommendation"], item["recommendation"])
+        self.assertEqual(result["caution"], item["caution"])
+
+    def test_missing_event_guidance_uses_reviewed_fallback(self):
+        item = event("fallback-guidance")
+        item.pop("recommendation")
+        item.pop("caution")
+        result = self.compose([item])
+        self.assertEqual(result["recommendation"], FALLBACK["recommendation"])
+        self.assertEqual(result["caution"], FALLBACK["caution"])
+
+    def test_empty_event_guidance_is_rejected(self):
+        item = event("empty-guidance")
+        item["caution"] = " "
+        with self.assertRaisesRegex(ValueError, "caution"):
+            self.compose([item])
+
+
+    def test_monthly_overview_names_planets_aspect_and_house_topic(self):
+        first = event("first-month-event", date="2027-01-03", priority=20)
+        first["summary_title"] = "трин Меркурия и Сатурна"
+        first["interpretation"] = (
+            "Трин выделяет тему путешествий и мировоззрения; проверь маршрут."
+        )
+        second = event("second-month-event", date="2027-01-16", priority=10)
+        second["summary_title"] = "секстиль Венеры и Марса"
+        second["interpretation"] = (
+            "Секстиль помогает в вопросах денег и личных ресурсов; уточни условия."
+        )
+        result = self.compose([first, second])
+        self.assertIn("трин Меркурия и Сатурна", result["overview"])
+        self.assertIn("секстиль Венеры и Марса", result["overview"])
+        self.assertIn("— темы путешествий и мировоззрения", result["overview"])
+        self.assertIn("денег и личных ресурсов", result["overview"])
+        self.assertLessEqual(len(result["overview"]), 175)
 
 
 if __name__ == "__main__":

@@ -133,8 +133,9 @@ class ForecastPreviewTests(unittest.TestCase):
 
     @patch("forecast_preview.build_period_timeline", return_value=TIMELINE)
     @patch("forecast_preview.get_cached_astro_data", return_value={"fixture": True})
-    def test_copy_overrides_replace_transit_driven_fields_too(self, _astro, _timeline):
+    def test_copy_overrides_do_not_replace_transit_driven_fields(self, _astro, _timeline):
         replacement = "Сделай один конкретный шаг и проверь результат."
+        baseline = build_forecast_preview(date(2027, 1, 13), FALLBACK)
         result = build_forecast_preview(
             date(2027, 1, 13), FALLBACK,
             copy_overrides={"sagittarius": {"today": {"do": replacement}}},
@@ -143,8 +144,13 @@ class ForecastPreviewTests(unittest.TestCase):
             item for item in result["forecasts"]
             if item["sign"] == "Стрелец" and item["period"] == "day"
         )
+        baseline_daily = next(
+            item for item in baseline["forecasts"]
+            if item["sign"] == "Стрелец" and item["period"] == "day"
+        )
         self.assertEqual(daily["composition"], "transit_driven")
-        self.assertEqual(daily["recommendation"], replacement)
+        self.assertEqual(daily["recommendation"], baseline_daily["recommendation"])
+        self.assertNotEqual(daily["recommendation"], replacement)
 
     def test_copy_overrides_reject_unknown_fields_and_empty_copy(self):
         with self.assertRaisesRegex(ValueError, "Unsupported copy override field"):

@@ -87,6 +87,7 @@ jobs:
           preview = json.loads(Path("/tmp/forecast-candidate-preview.json").read_text(encoding="utf-8"))
           approval = json.loads(Path("/tmp/forecast-candidate-approval.json").read_text(encoding="utf-8"))
           overrides = json.loads(Path("forecast_copy_candidates.json").read_text(encoding="utf-8"))
+          base = json.loads(Path("/tmp/forecast-preview.json").read_text(encoding="utf-8"))
           assert preview["forecast_count"] == 36 and len(preview["forecasts"]) == 36
           assert approval["status"] == "pending"
           assert len(approval["forecasts"]) == 36
@@ -97,18 +98,38 @@ jobs:
               "libra": "Весы", "scorpio": "Скорпион", "sagittarius": "Стрелец",
               "capricorn": "Козерог", "aquarius": "Водолей", "pisces": "Рыбы",
           }
+          period_map = {"today": "day", "this_week": "week", "this_month": "month"}
           indexed = {(item["sign"], item["period"]): item for item in preview["forecasts"]}
-          applied = 0
+          base_indexed = {(item["sign"], item["period"]): item for item in base["forecasts"]}
+          checked = 0
+          fallback_applied = 0
+          transit_protected = 0
+          field_map = {"focus": "overview", "do": "recommendation", "avoid": "caution"}
           for sign_key, periods in overrides.items():
               sign_ru = sign_map[sign_key]
               for period_key, fields in periods.items():
-                  if "do" in fields:
-                      period = {"today": "day", "this_week": "week", "this_month": "month"}[period_key]
-                      assert indexed[(sign_ru, period)]["recommendation"] == fields["do"]
-                      applied += 1
-          assert applied == 9, f"Expected 9 recommendation candidates, got {applied}"
+                  period = period_map[period_key]
+                  candidate = indexed[(sign_ru, period)]
+                  original = base_indexed[(sign_ru, period)]
+                  for source_field, value in fields.items():
+                      output_field = field_map[source_field]
+                      if original["composition"] == "reviewed_fallback":
+                          assert candidate[output_field] == value
+                          fallback_applied += 1
+                      else:
+                          assert candidate[output_field] == original[output_field], (
+                              f"Candidate override replaced transit-derived {output_field}: "
+                              f"{sign_ru}/{period}"
+                          )
+                          transit_protected += 1
+                      checked += 1
+          assert checked == 21, f"Expected 21 candidate fields, got {checked}"
+          assert fallback_applied + transit_protected == checked
           assert Path("/tmp/forecast-candidate-review.md").stat().st_size > 1000
-          print(f"CANDIDATE_REVIEW_OK: 36 forecasts / {applied} recommendation edits / approval pending")
+          print(
+              f"CANDIDATE_REVIEW_OK: 36 forecasts / {fallback_applied} fallback edits / "
+              f"{transit_protected} transit fields protected / approval pending"
+          )
           PY
 
       - name: Validate shadow run and production isolation

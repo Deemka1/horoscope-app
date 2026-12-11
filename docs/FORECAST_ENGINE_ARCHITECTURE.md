@@ -177,3 +177,41 @@ A forecast is rejected if its cited event IDs do not exist in the transit datase
 - The annual forecast screen is unchanged.
 - CI and production browser tests pass, including mobile layout and offline/cache behavior.
 - A rollback to the current production dataset is documented and tested.
+
+
+## Implemented deterministic transit guidance — 2026-12-11
+
+The offline preview path is implemented across forecast_preview.py, forecast_event_adapter.py,
+astro_interpretations.py and forecast_composer.py. It does not call an AI provider and does not
+write production JSON.
+
+For exact and sampled aspects, the adapter now produces three connected copy elements:
+- overview: planet pair, aspect, date/period position and solar-house topic;
+- recommendation: a practical next step selected by the actual aspect type;
+- caution: an aspect-specific risk guardrail.
+
+The guidance distinguishes conjunction, sextile, square, trine and opposition. Exact ingresses
+and station changes receive separate topic-aware guidance. The composer uses event guidance
+when present and retains reviewed fallback copy when an event does not supply it or no event
+falls inside the period. Every event remains traceable through source_id.
+
+This is deterministic editorial guidance, not a claim that one aspect guarantees an outcome.
+It still requires review against real calculated previews. The preview contract currently
+covers 12 signs × day/week/month; yearly forecasts are not part of this composer.
+
+
+## Review traceability and primary transit — 2026-12-11
+
+The deterministic composer keeps the selected event list in chronological order for the
+overview, but chooses the highest-priority selected event (stable date/source-ID tie-break)
+as the source of recommendation and caution. The review report identifies this event
+explicitly; it does not silently use the earliest event in a multi-event month.
+
+Each source-event reference carries the available calculation trace: planet keys/names,
+aspect or transition, solar-house numbers and their mapped topics. The editorial report
+prints the house mapping beside each source event so a reviewer can check the interpretation
+against the calculated timeline.
+
+Aspect guidance names both planetary roles as well as the aspect and activated house topics.
+Editorial copy overrides are fallback-only: they may supply a reviewed fallback when no
+qualifying transit exists, but cannot overwrite text composed from calculated transit events.
