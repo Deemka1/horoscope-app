@@ -116,6 +116,10 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "exact_aspect",
             "date": date_value,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
+            "summary_title": (
+                f'{item["aspect"]} {PLANET_GENITIVE[item["planet1_key"]]} и '
+                f'{PLANET_GENITIVE[item["planet2_key"]]}'
+            ),
             "interpretation": _aspect_interpretation(item, period),
             **build_aspect_forecast_guidance(item["aspect"], first_topic, second_topic),
             "priority": _priority(
@@ -135,6 +139,9 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "exact_ingress",
             "date": date_value,
             "title": (
+                f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
+            ),
+            "summary_title": (
                 f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
             ),
             "interpretation": compact_forecast_copy(interpretation, 190),
@@ -179,6 +186,7 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "exact_station",
             "date": date_value,
             "title": f'{item["planet"]}: {direction_ru}',
+            "summary_title": f'{item["planet"]}: {direction_ru}',
             "interpretation": compact_forecast_copy(
                 f'Изменение направления движения {item["planet"]} обращает внимание '
                 f'на тему «{house_topic}». Это астрономический поворот цикла, '
