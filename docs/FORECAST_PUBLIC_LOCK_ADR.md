@@ -48,3 +48,14 @@ GitHub Actions artifact lock в пилотном workflow защищает то�
 - Не освобождать lock после ошибки Qwen.
 - Не вызывать Qwen при ошибке lock, duplicate или неизвестном состоянии.
 - Не запускать live AI, не менять secrets, не объединять PR и не делать deploy в рамках этого изменения.
+
+
+## Проверки на первом PR-коммите
+
+GitHub Actions run `48860219510` на исходном коммите с модулем и тестами завершился success:
+- `npm test`: 66/66 Worker tests passed, включая тесты lock.
+- Wrangler bundle dry-run: success; deploy не выполнялся.
+- Staging smoke: success на `astro-calc-staging.fit-for.workers.dev`.
+- Production smoke: success на `astro-calc.fit-for.workers.dev`, включая расчёт натальной карты и совместимость.
+
+Эти smoke-тесты подтверждают доступность и работу существующих deployed Workers на момент проверки, но не подтверждают, что в них уже развёрнут код из текущей ветки. Durable Object binding ещё не подключён и его реальный Cloudflare runtime не тестировался.
