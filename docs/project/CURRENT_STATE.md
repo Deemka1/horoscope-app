@@ -255,3 +255,15 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 - Календарная ротация не обеспечивает астрологическую причинность, даже если рядом сохранены рассчитанные транзиты.
 - Автоматический запуск или ручной запуск генератора до выяснения workflow и backup/restore rehearsal запрещён.
 - Никаких forecast JSON, workflow, secrets, Cloudflare Workers или Production данных в этой проверке не меняли; Qwen/live AI не запускался.
+
+
+## Уточнение по реальным forecast workflows — 2026-12-11
+
+- daily_update.yml запускает generate.py, но перед этим сохраняет все 252 focus/do/avoid поля в /tmp, а после генерации восстанавливает их через preserve_forecast_copy.py. Скрипт восстановления использует временный файл и os.replace. Затем выполняются тесты и только после них коммитится horoscope.json. Это штатная защита редакционного текста; постоянный backup полного JSON этим workflow не создаётся.
+- tests/test_preserve_forecast_copy.py проверяет round-trip реального horoscope.json: все 252 текстовых поля сохраняются, а новые astro fields/meta остаются обновлёнными.
+- daily_forecast_auto_publish.yml — отдельный ручной production promotion gate: обязательны workflow_dispatch и confirm_production_publish=true; требуется approval manifest, привязанный к SHA-256 preview; перед изменением сохраняется датированная полная копия horoscope.json в backups/ и создаётся idempotency marker. Промоутятся только 36 текстовых записей day/week/month; monthly_forecasts.json не изменяется.
+- forecast_shadow_review.yml — read-only shadow pipeline, создаёт 36 прогнозов и редакторский пакет, approval остаётся pending, проверяет отсутствие diff в horoscope.json и monthly_forecasts.json.
+- forecast_preview.py → forecast_event_adapter.py → forecast_composer.py — существующий deterministic pipeline, который связывает рассчитанные транзиты с интерпретациями домов и собирает прогнозы без AI; при отсутствии событий применяет reviewed fallback.
+- forecast_archive_offsite_backup.yml отправляет только forecast_archive.json в Cloudflare R2, если настроены R2 secrets и файл архива существует. Он не подтверждает наличие offsite backup для двух production JSON.
+
+Следующий технический приоритет — изучить реальные shadow review outputs/тесты composer и измерить долю transit_driven vs reviewed_fallback, повторы и качество copy. Не менять текущие workflow и данные без необходимости.
