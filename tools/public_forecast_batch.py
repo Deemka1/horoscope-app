@@ -180,6 +180,9 @@ def compact_facts(source_item: dict[str, Any]) -> dict[str, Any]:
                     key_event = {key: event[key] for key in allowed if key in event}
                     break
 
+    if not key_aspects and key_event is None:
+        raise BatchError("Нет транзитных аспектов или событий для содержательного прогноза")
+
     return {
         "date_ref": source_item["date_ref"],
         "sky_snapshot": sky,
