@@ -204,5 +204,32 @@ class PublicForecastBatchTests(unittest.TestCase):
             validate_and_build(input_path, response_path, self.root / "candidate.json")
 
 
+    def test_one_sign_pilot_is_locked_and_candidate_is_saved_before_and_after_ai(self):
+        workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "astro-ai-public-weekly-pilot.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("default: false", workflow)
+        self.assertIn("actions: read", workflow)
+        self.assertIn("PILOT_LOCK_NAME: astro-aries-weekly-pilot-once-v1", workflow)
+        self.assertIn('url.searchParams.set("name", process.env.PILOT_LOCK_NAME)', workflow)
+        self.assertIn("if (!response.ok)", workflow)
+        self.assertIn("artifact.expired !== true", workflow)
+        self.assertEqual(workflow.count('method: "POST"'), 1)
+
+        token_check = workflow.index("Verify preview token is configured before locking the pilot")
+        lock_check = workflow.index("Refuse a repeated pilot before spending AI quota")
+        lock_upload = workflow.index("Store one-shot lock before spending AI quota")
+        qwen_post = workflow.index("Make exactly one Qwen request for Aries weekly forecast")
+        candidate_upload = workflow.index("Save validated candidate as a review-only artifact")
+        self.assertLess(token_check, lock_check)
+        self.assertLess(lock_check, lock_upload)
+        self.assertLess(lock_upload, qwen_post)
+        self.assertLess(qwen_post, candidate_upload)
+        self.assertEqual(workflow.count("retention-days: 90"), 2)
+        self.assertIn("path: /tmp/astro-ai-pilot-lock.json", workflow)
+        self.assertIn("path: /tmp/aries-weekly-review-candidate.json", workflow)
+        self.assertIn("publication?.published !== false", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()
