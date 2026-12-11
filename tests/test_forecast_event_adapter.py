@@ -173,6 +173,21 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertIn("общение", mercury_mars["caution"])
         self.assertIn("действия", mercury_mars["caution"])
 
+        period_guidance = {
+            period: build_aspect_forecast_guidance(
+                "mercury", "mars", "квадрат",
+                "общение и обучение", "работа и повседневные привычки",
+                period=period,
+            )
+            for period in ("day", "week", "month")
+        }
+        self.assertEqual(
+            len({item["recommendation"] for item in period_guidance.values()}), 3
+        )
+        self.assertEqual(
+            len({item["caution"] for item in period_guidance.values()}), 3
+        )
+
     def test_exact_ingress_maps_house_topic(self):
         timeline = {
             "exact_planet_ingresses": [{
