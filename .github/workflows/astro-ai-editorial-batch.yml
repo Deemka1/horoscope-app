@@ -55,6 +55,23 @@ jobs:
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
+          // Read-only preflight: fail closed unless staging advertises the
+          // reviewed quota-stop and Qwen parser revision. This call uses no AI.
+          const url = process.env.ASTRO_AI_STAGING_URL;
+          const healthResponse = await fetch(new URL("/health", url).origin + "/health", {
+            headers: { Origin: "https://deemka1.github.io" }
+          });
+          if (!healthResponse.ok) {
+            throw new Error("Staging health check failed; live AI requests are blocked.");
+          }
+          const health = await healthResponse.json();
+          const expectedSafetyRevision = "2026-12-11-public-forecast-one-sign-v1";
+          if (health.aiGenerator?.safetyRevision !== expectedSafetyRevision ||
+              health.aiGenerator?.quotaExhaustionStopsFallback !== true ||
+              health.aiGenerator?.qwenOpenAiChoicesParser !== true) {
+            throw new Error("Staging safety revision / quota guard / Qwen parser mismatch; live AI requests are blocked.");
+          }
+          console.log("Staging safety preflight passed:", health.aiGenerator.safetyRevision);
           const token = process.env.ASTRO_AI_PREVIEW_TOKEN;
           if (!token || token.length < 24) throw new Error("Missing staging preview token");
           const url = process.env.ASTRO_AI_STAGING_URL;
