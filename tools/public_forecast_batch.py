@@ -91,8 +91,8 @@ def _validate_copy(sign: str, copy: dict[str, Any], facts: dict[str, Any]) -> li
             errors.append(f"{sign}.{field}: пустое или не строка")
             continue
         normalized = unicodedata.normalize("NFC", value)
-        normalized = re.sub(r"[\\u200B-\\u200D\\uFEFF]", "", normalized)
-        normalized = re.sub(r"\\s+", " ", normalized).strip()
+        normalized = re.sub(r"[\u200B-\u200D\uFEFF]", "", normalized)
+        normalized = re.sub(r"\s+", " ", normalized).strip()
         normalized_copy[field] = normalized
         count = _word_count(normalized)
         if not minimum <= count <= maximum:
