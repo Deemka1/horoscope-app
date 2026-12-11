@@ -31,9 +31,22 @@ test("public batch aborts on first provider error without retries",async()=>{
  assert.equal(calls,1);
 });
 
-test("public batch rejects an incomplete snapshot before any model call",async()=>{
+test("public batch rejects an empty snapshot before any model call",async()=>{
  let calls=0; const ai={async run(){calls++;return {response:valid};}};
- const broken={...snapshot,items:snapshot.items.slice(1)};
- await assert.rejects(()=>generatePublicForecastCandidate(broken,ai,{confirmLiveAI:true}),/12 знаков/);
+ const broken={...snapshot,items:[]};
+ await assert.rejects(()=>generatePublicForecastCandidate(broken,ai,{confirmLiveAI:true}),/Некорректный snapshot/);
  assert.equal(calls,0);
+});
+
+test("single-sign weekly preview makes exactly one Qwen call and remains review-only",async()=>{
+ const calls=[]; const one={...snapshot,period:"this_week",cadence:"weekly",items:[snapshot.items[0]]};
+ const ai={async run(model,payload){calls.push({model,payload});return {response:valid};}};
+ const candidate=await generatePublicForecastCandidate(one,ai,{confirmLiveAI:true});
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].model,"@cf/qwen/qwen3.8-27b");
+ assert.equal(candidate.itemCount,1);
+ assert.equal(candidate.items[0].sign,"aries");
+ assert.equal(candidate.items[0].period,"this_week");
+ assert.equal(candidate.status,"needs_editorial_review");
+ assert.equal(candidate.publication.published,false);
 });
