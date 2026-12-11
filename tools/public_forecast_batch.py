@@ -27,6 +27,12 @@ PERIODS = {
     "this_month": {"cadence": "monthly", "label": "месяц"},
     "this_year": {"cadence": "yearly", "label": "год"},
 }
+SIGN_RU = {
+    "Aries": "Овен", "Taurus": "Телец", "Gemini": "Близнецы",
+    "Cancer": "Рак", "Leo": "Лев", "Virgo": "Дева",
+    "Libra": "Весы", "Scorpio": "Скорпион", "Sagittarius": "Стрелец",
+    "Capricorn": "Козерог", "Aquarius": "Водолей", "Pisces": "Рыбы",
+}
 FACT_FIELDS = (
     "date_ref", "astro_fact", "planet_positions", "solar_houses",
     "major_aspects", "transit_interpretations", "period_timeline",
@@ -113,7 +119,7 @@ def compact_facts(source_item: dict[str, Any]) -> dict[str, Any]:
     sky = {
         key: {
             "planet": by_key[key].get("name"),
-            "sign": by_key[key].get("sign"),
+            "sign": SIGN_RU.get(by_key[key].get("sign"), by_key[key].get("sign")),
             "retrograde": bool(by_key[key].get("retrograde", False)),
         }
         for key in wanted
