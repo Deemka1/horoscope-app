@@ -95,3 +95,14 @@
 - Офлайн-подготовка и валидация кандидатов добавлены; `horoscope.json` не меняется. Старые прогнозы, интерфейс и frontend не затрагивались.
 - Следующий P1: после merge #256/#257 проверить staging `/health` read-only, затем запросить отдельное подтверждение на один live-тест. Не запускать его автоматически.
 - После одобрения качества: спроектировать append-only архив, backup и rollback, затем интегрировать только одобренные тексты. Не заменять `horoscope.json` напрямую до rehearsal восстановления.
+
+
+## Дополнение после усиления пилотного workflow — 2026-12-11 22:25 +03:00
+
+- В PR #257 добавлен fail-closed one-shot lock на уровне GitHub Actions: token precheck → проверка lock artifact → сохранение lock до POST → один запрос → сохранение проверенного review-only candidate artifact.
+- Lock и candidate artifacts имеют срок хранения 90 дней. Репозиторий публичный: не помещать в артефакты секреты и пользовательские данные.
+- Добавлен offline regression test порядка защитных шагов; он прошёл в составе 14 Python-тестов.
+- На HEAD PR #257 `ceca3dbada4876559fb9cab9b14e54ef07243b3a` все три PR checks завершились success: Public Forecast Offline Validation, Natal Worker Tests, ASTRO Production Smoke.
+- Ограничение: GitHub artifact lock не является серверной защитой Worker. Прямой POST с действующим token вне workflow всё ещё возможен. Для полной защиты требуется durable KV/DO с атомарным захватом ключа; binding в текущем wrangler.toml отсутствует.
+- Следующий технический шаг — изучить существующие варианты Cloudflare durable storage и стоимость/настройку до добавления binding; не создавать новую инфраструктуру и не менять Cloudflare без отдельного согласования. До тех пор workflow lock снижает риск случайного повторного запуска.
+- Live Qwen, merge, production deploy и publish не выполнялись.
