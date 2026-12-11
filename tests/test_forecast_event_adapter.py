@@ -170,8 +170,8 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertNotEqual(
             mercury_mars["recommendation"], venus_jupiter["recommendation"]
         )
-        self.assertIn("общения", mercury_mars["caution"])
-        self.assertIn("действий", mercury_mars["caution"])
+        self.assertIn("общение", mercury_mars["caution"])
+        self.assertIn("действия", mercury_mars["caution"])
 
     def test_exact_ingress_maps_house_topic(self):
         timeline = {
