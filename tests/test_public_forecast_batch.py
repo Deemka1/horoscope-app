@@ -45,8 +45,8 @@ def sample_response():
         items.append({
             "sign": sign,
             "focus": (
-                f"Меркурий связывает рабочие и личные вопросы: выдели главный приоритет номер {index + 1}. "
-                "Обсудите условия заранее, сопоставьте сроки и реальные возможности. "
+                f"Меркурий и Марс образуют трин, поэтому рабочие и личные вопросы легче согласовать: выдели главный приоритет номер {index + 1}. "
+                "Обсуди условия заранее, сопоставь сроки и реальные возможности. "
                 "Так вы сможете распределить внимание без лишней спешки и увидеть, "
                 "какие договорённости действительно требуют вашего участия."
             ),
@@ -200,7 +200,7 @@ class PublicForecastBatchTests(unittest.TestCase):
             "Так ты распределишь внимание без лишней спешки и проверишь договорённости."
         )
         response_path.write_text(json.dumps(response, ensure_ascii=False), encoding="utf-8")
-        with self.assertRaisesRegex(BatchError, "конкретной планетой"):
+        with self.assertRaisesRegex(BatchError, "конкретным транзитным событием"):
             validate_and_build(input_path, response_path, self.root / "candidate.json")
 
 
@@ -229,6 +229,22 @@ class PublicForecastBatchTests(unittest.TestCase):
         self.assertIn("path: /tmp/astro-ai-pilot-lock.json", workflow)
         self.assertIn("path: /tmp/aries-weekly-review-candidate.json", workflow)
         self.assertIn("publication?.published !== false", workflow)
+
+
+    def test_validate_rejects_focus_that_mentions_planet_but_not_transit_aspect(self):
+        input_path = self.root / "aries.input.json"
+        response_path = self.root / "aries.response.json"
+        prepare(self.source, "this_week", input_path, sign="aries")
+        response = {"items": [sample_response()["items"][0]]}
+        response["items"][0]["focus"] = (
+            "Меркурий связывает рабочие и личные вопросы: выдели главный приоритет номер один. "
+            "Обсуди условия заранее, сопоставь сроки и реальные возможности. "
+            "Так ты распределишь внимание без лишней спешки и проверишь договорённости."
+        )
+        response_path.write_text(json.dumps(response, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaisesRegex(BatchError, "конкретным транзитным событием"):
+            validate_and_build(input_path, response_path, self.root / "candidate.json")
+
 
 
 if __name__ == "__main__":
