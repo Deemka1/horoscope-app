@@ -109,3 +109,15 @@ UI-редизайн больше не считать полностью неза
 5. После успешного live candidate — редакционная оценка. Затем отдельно проектировать review/archive/backup/rollback flow; не менять `horoscope.json` и не публиковать автоматически.
 
 В этой повторной проверке код продукта, workflows, secrets и production не менялись. Изменение этой записи — только документация в ветке PR #255.
+
+
+## Дополнительная пакетная проверка — Cloudflare build PR #257
+
+- Повторно прочитан комментарий Cloudflare bot к PR #257. Build ID: `e41a6467-f90a-4eef-8c49-609456c23e76`; commit: `edd457a42a299a9769c74b7f6401709d51072dcf`; статус Failed; deployment Not deployed.
+- Прямая ссылка на журнал Cloudflare build: https://dash.cloudflare.com/?to=/078a1637ff001b38fa04b857fc90d058/workers/services/view/horoscope-api/production/builds/e41a6467-f90a-4eef-8c49-609456c23e76 . Ссылка ведёт в приватную панель Cloudflare. Подключённые GitHub-инструменты не предоставляют содержимое Cloudflare build logs; web-доступ также не может открыть приватный журнал. Поэтому конкретную ошибку сборки нельзя достоверно назвать по одному статусу.
+- Ветка PR #257 изменяет восемь файлов: добавляет публичный batch generator, Python preparer, offline tests/workflow; модифицирует `ai-forecast.js`, `index.js` и их тесты. `wrangler.toml` и `package.json` в diff PR #257 не меняются.
+- Код endpoint просмотрен: требует секрет `AI_PREVIEW_TOKEN`, заголовок `X-Astro-AI-Preview`, `confirmLiveAI=true`, строго один знак `aries` и период `this_week`; результат review-only. Отдельно проверено, что `GET /health` только возвращает safety flags и не вызывает Workers AI.
+- Это статический просмотр исходников, не локальная сборка и не smoke. Он не объясняет Cloudflare build failure.
+- PR #257 по-прежнему открыт Draft, base PR #256; PR #256 открыт Draft, base main. Свежие GitHub Actions для PR #257 (run IDs `48819916982`, `48819914804`, `48819914715`) все completed/success. Успех этих проверок не снимает отдельный Failed статус Cloudflare.
+- Никаких изменений runtime-кода, workflow, secrets или production не делалось; live AI, deploy и publish не запускались.
+- Следующий блокер: открыть приватный Cloudflare build log по ссылке выше и получить текст ошибки. До этого не делать догадочных исправлений и не сливать PR. После появления лога продолжить исправление пакетом и повторной проверкой.
