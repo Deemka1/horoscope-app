@@ -59,3 +59,11 @@ GitHub Actions run `48860219510` на исходном коммите с мод�
 - Production smoke: success на `astro-calc.fit-for.workers.dev`, включая расчёт натальной карты и совместимость.
 
 Эти smoke-тесты подтверждают доступность и работу существующих deployed Workers на момент проверки, но не подтверждают, что в них уже развёрнут код из текущей ветки. Durable Object binding ещё не подключён и его реальный Cloudflare runtime не тестировался.
+
+## Повторная проверка после усиления валидации ключа
+
+GitHub Actions run `48860558829` на актуальном коде завершился success:
+- `npm test`: 68/68 Worker tests passed.
+- Дополнительно проверены ключ с пунктуацией/Unicode диапазона и fail-closed при уже существующей повреждённой записи.
+- Wrangler bundle dry-run, staging smoke и production smoke — success.
+- Live Qwen, DO binding, SQLite migration и deploy не выполнялись.
