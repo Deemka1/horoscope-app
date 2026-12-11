@@ -349,3 +349,17 @@ UI-редизайн больше не считать полностью неза
 - .github/workflows/forecast_archive_offsite_backup.yml относится только к forecast_archive.json в R2; это не offsite backup horoscope.json или monthly_forecasts.json.
 
 Вывод: первоначальное предположение о риске штатного daily_update перезаписать editorial copy было неполным. generate.py сам по себе использует шаблоны и пишет напрямую, но штатный workflow сохраняет и восстанавливает copy. Главный следующий вопрос теперь — качество и фактический состав transit-driven vs reviewed_fallback в shadow preview, а не срочное изменение daily_update.
+
+
+## Пакет deterministic forecast guidance — PR #259, 2026-12-11
+
+- Draft PR #259: https://github.com/Deemka1/horoscope-app/pull/259, branch feat/transit-specific-forecast-guidance → main. Открыт, не объединён; merge/deploy/publish не выполнялись.
+- В astro_interpretations.py добавлены отдельные recommendation/caution для соединения, секстиля, квадрата, трина и оппозиции; обе формулировки зависят от активированных house topics. Ингрессии и station events получают контекстные действия/риски. forecast_composer.py использует эти поля для выбранного события, иначе сохраняет reviewed fallback.
+- Исправлена грамматика fallback для длинных аспектных интерпретаций: теперь «Квадрат Меркурия и Марса», а не «Аспект квадрат между Меркурий и Марс». Сокращены предостережения, чтобы соблюдать лимит 145 символов.
+- Реальный shadow preview для 2026-12-11: 36/36 transit_driven, 0 reviewed_fallback, 72 выбранных source event references (12 day + 24 week + 36 month). У всех 12 знаков уникальны focus/recommendation/caution в каждом периоде. Все 36 прогнозов и approval manifest остались в review artifact; approval status pending.
+- Cross-date regression прошёл на 7 контрольных датах (2026-12-01, 12-07, 12-10, 12-11, 12-12, 12-14, 2027-01-15): 252 прогнозных записи; уникальность текстовых полей по знакам и границы периодов проверены.
+- CI на последнем head c1c9b84ca7bcef4f58ffee06715c448592f5bf5e: Daily Forecast Auto Publish validate success (145 Python tests), Daily Forecast Shadow Review success, Frontend Checks success. В Auto Publish jobs publish/deploy skipped; в Shadow Review promotion skipped. Никакого live AI/Qwen вызова.
+- На раннем commit shadow regression поймал повторяющиеся cautions; они стали house-specific. Следующий commit исправил тестовое ожидание после сокращения формулировки. Последний head проходит все три основных workflow.
+- Один отдельный legacy workflow One-time Approved Forecast Promotion завершился startup_failure при открытии PR, без созданных jobs. Это отдельный workflow, не затрагивает publish/deploy jobs текущего PR; не считать его успешным и не маскировать.
+
+Следующий шаг: вручную просмотреть текущий review artifact (естественность русского, астрологическая причинность, рекомендации/риски) и при необходимости точечно исправить шаблоны. Никакого production promotion, пока нет полного редакторского одобрения.
