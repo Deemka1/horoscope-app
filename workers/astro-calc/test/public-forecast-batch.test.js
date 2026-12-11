@@ -78,6 +78,33 @@ test("public Qwen generator refuses to run without explicit live confirmation", 
   assert.equal(mock.calls.length, 0);
 });
 
+test("public Qwen generator makes no retry after a Cloudflare quota error", async () => {
+  let calls = 0;
+  const ai = {
+    async run() {
+      calls += 1;
+      throw new Error("Cloudflare 4006: daily free allocation exhausted");
+    }
+  };
+  await assert.rejects(
+    () => generatePublicForecastCandidate(makeSnapshot(), ai, { confirmLiveAI: true }),
+    /4006/
+  );
+  assert.equal(calls, 1);
+});
+
+test("public Qwen generator rejects a snapshot without transit events before calling AI", async () => {
+  const mock = mockQwen();
+  const snapshot = makeSnapshot();
+  snapshot.items[0].facts.key_aspects = [];
+  snapshot.items[0].facts.key_event = null;
+  await assert.rejects(
+    () => generatePublicForecastCandidate(snapshot, mock.ai, { confirmLiveAI: true }),
+    /пустые факты/
+  );
+  assert.equal(mock.calls.length, 0);
+});
+
 test("public Qwen generator rejects copy that is not grounded in a calculated planet", async () => {
   const mock = mockQwen();
   mock.ai.run = async () => ({
