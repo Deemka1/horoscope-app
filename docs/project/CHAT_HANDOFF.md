@@ -297,3 +297,10 @@ UI-редизайн больше не считать полностью неза
 2. Завершить code review PR #258 и проверить текущие CI результаты.
 3. Только после отдельного согласования добавить DO export + staging binding + SQLite migration, затем staging integration test.
 4. После доказанной server-side защиты отдельно запросить подтверждение на один live Qwen тест Овна/недели. Production deploy/merge не выполнять автоматически.
+
+
+### Итог последней CI-проверки PR #258
+- Актуальный код lock прошёл GitHub Actions run `48860558829`: 68/68 Worker tests, Wrangler bundle dry-run, staging smoke и production smoke — success.
+- Два дополнительных теста закрывают punctuation/Unicode в ключе и fail-closed для уже существующей повреждённой записи.
+- PR #258 актуальный HEAD после последнего изменения ADR: `98702fecc49da833c151f121e0bb98faa42b2954`; Draft, base PR #257.
+- Никакой DO binding/migration/deploy/live AI не добавлено и не запускалось.
