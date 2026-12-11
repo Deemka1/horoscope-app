@@ -168,3 +168,13 @@ UI-редизайн больше не считать полностью неза
 - После коммита запущен offline workflow `Public Forecast Offline Validation` run #34, ID `48845104702`; при последней проверке он ещё выполнялся. Результат нужно перепроверить.
 - Это изменение workflow не запускает live AI: pilot требует ручного `workflow_dispatch` и явного `confirm_live_ai=true`; текущая проверка была только offline.
 - Не выполнялись Qwen/Workers AI вызовы, deploy, publish, merge или изменения secrets.
+
+
+## Проверка актуального staging safety revision и production smoke — 2026-12-11 18:16 UTC
+
+- В PR #257 в `.github/workflows/public-forecast-offline-validation.yml` добавлен read-only GET к `https://astro-calc-staging.fit-for.workers.dev/health`. Проверка не отправляет POST, не использует token и не вызывает Workers AI.
+- Staging вернул HTTP 200 и точные флаги: `safetyRevision=2026-12-11-public-forecast-one-sign-v1`, `quotaExhaustionStopsFallback=true`, `qwenOpenAiChoicesParser=true`, `publicForecastOneSignPreview=true`. Лог: GitHub Actions run `48845340874`, job `150196063028`, step `Verify deployed staging safety revision (read-only; no AI request)` — success.
+- Для SHA `014d043120fd124903b8fa4f72255a6d10c6c480` завершились success: `Public Forecast Offline Validation` (включая Python snapshots/tests, Worker tests и staging health), `Natal Worker Tests` (включая Worker tests, bundle dry-run, staging natal smoke и production natal smoke), `ASTRO Production Smoke` (production geocode, calculate и compatibility). Это подтверждает доступность обоих правильных Worker URLs на проверенных сценариях.
+- Production smoke выполняет расчётные GET/POST запросы к `astro-calc`, но не вызывает Workers AI и не меняет прогнозы/секреты.
+- PR #257 остаётся Draft, base PR #256; PR #256 остаётся Draft, base main. Никаких merge/deploy/publish/secret changes не было.
+- Live Qwen не запускался; дневная квота не расходовалась. Следующий безопасный шаг — только после отдельного явного разрешения на расход квоты запустить ручной workflow `Astro AI Public Weekly Pilot — Aries (one Qwen call)` с `confirm_live_ai=true`. В этом окружении доступно чтение GitHub Actions, но нет инструмента запуска workflow_dispatch; не обходить это автоматическим push-триггером.
