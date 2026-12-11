@@ -24,6 +24,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(result[0]["event_type"], "exact_aspect")
         self.assertEqual(result[0]["date"], "2027-01-12T14:30+03:00")
         self.assertIn("денег и личных ресурсов", result[0]["interpretation"])
+        self.assertEqual(result[0]["summary_title"], "секстиль Венеры и Марса")
         self.assertLessEqual(len(result[0]["interpretation"]), 190)
         self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
 
