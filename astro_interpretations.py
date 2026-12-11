@@ -18,19 +18,6 @@ PLANET_GENITIVE = {
     "saturn": "Сатурна", "uranus": "Урана", "neptune": "Нептуна",
     "pluto": "Плутона",
 }
-# Compact planetary roles keep the causal link visible in the short forecast.
-PLANET_FORECAST_TAGS = {
-    "sun": "самовыражение",
-    "moon": "эмоции",
-    "mercury": "общение",
-    "venus": "отношения",
-    "mars": "действия",
-    "jupiter": "рост",
-    "saturn": "ответственность",
-    "uranus": "перемены",
-    "neptune": "идеалы",
-    "pluto": "глубинные перемены",
-}
 ASPECT_INTERPRETATIONS = {
     "соединение": "Темы усиливают друг друга.",
     "секстиль": "Появляется пространство для сотрудничества — многое зависит от твоих действий.",
@@ -125,10 +112,7 @@ def build_aspect_forecast_interpretation(
         raise ValueError(f"Unsupported forecast period: {period}")
     try:
         templates = ASPECT_FORECAST_TEMPLATES[aspect]
-        planets = (
-            f"{PLANET_GENITIVE[planet1_key]} ({PLANET_FORECAST_TAGS[planet1_key]}) "
-            f"и {PLANET_GENITIVE[planet2_key]} ({PLANET_FORECAST_TAGS[planet2_key]})"
-        )
+        planets = f"{PLANET_GENITIVE[planet1_key]} и {PLANET_GENITIVE[planet2_key]}"
     except KeyError as exc:
         raise ValueError(f"Unsupported aspect interpretation input: {exc}") from exc
     topics = format_forecast_house_topics(house1_topic, house2_topic)
