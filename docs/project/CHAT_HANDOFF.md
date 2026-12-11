@@ -150,3 +150,21 @@ UI-редизайн больше не считать полностью неза
 - Следовательно, установка Kerykeion в Cloudflare build логе вызвана обнаружением корневого `requirements.txt`; сама по себе она не означает, что натальный Worker использует Kerykeion. Удалять эту зависимость без отдельной миграции Python forecast/transit pipeline нельзя.
 - Документ `docs/FORECAST_ENGINE_ARCHITECTURE.md` описывает именно существующий forecast/transit pipeline и сохраняет Kerykeion; его не следует читать как спецификацию независимого натального Worker. В документации стоит явно описать разделение двух расчётных контуров при следующем согласованном обновлении.
 - Никакие файлы runtime и зависимости в этом уточнении не менялись.
+
+
+## Критическое уточнение по Cloudflare Worker names — 2026-12-11 18:15 UTC
+
+- Для ASTRO правильный Production Worker — `astro-calc`, URL `https://astro-calc.fit-for.workers.dev`.
+- Staging Worker — `astro-calc-staging`, URL `https://astro-calc-staging.fit-for.workers.dev`.
+- В `workers/astro-calc/wrangler.toml` базовое имя — `astro-calc-staging`, а `[env.production]` задаёт имя Production Worker `astro-calc`.
+- `horoscope-api` — старый/ошибочный Cloudflare service, который не является ASTRO Production или Staging. Cloudflare bot comment на PR #257 показывает именно `horoscope-api`; его Failed build нельзя считать доказательством отказа `astro-calc`. Не открывать и не менять настройки `horoscope-api` при работе над ASTRO.
+- Для `astro-calc` и `astro-calc-staging` любые настройки, health checks и deployments проверять отдельно, используя точное имя Worker. Production deploy не выполнять без отдельного согласования.
+
+## Исправление workflow checkout — 2026-12-11 18:14 UTC
+
+- В PR #257 обнаружено, что ручной one-sign Qwen pilot workflow явно делал checkout старой ветки `feat/independent-natal-engine`, хотя сам workflow теперь находится в актуальной ветке `feat/public-qwen-forecast-main-port`.
+- Исправлено: workflow использует branch, выбранную при запуске `workflow_dispatch`, без принудительного checkout старой feature branch.
+- Коммит: `fb5e0643fd03866ecb5bf1af6b4ba11706fd377a` в `feat/public-qwen-forecast-main-port`; PR #257 остаётся Draft и основан на PR #256.
+- После коммита запущен offline workflow `Public Forecast Offline Validation` run #34, ID `48845104702`; при последней проверке он ещё выполнялся. Результат нужно перепроверить.
+- Это изменение workflow не запускает live AI: pilot требует ручного `workflow_dispatch` и явного `confirm_live_ai=true`; текущая проверка была только offline.
+- Не выполнялись Qwen/Workers AI вызовы, deploy, publish, merge или изменения secrets.
