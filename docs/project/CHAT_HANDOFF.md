@@ -50,7 +50,7 @@
 
 ## Повторная проверка — 2026-12-11, 18:30 +03:00
 
-- PR #255 всё ещё открыт; ветка `docs/astro-project-continuity`, HEAD на момент проверки `29ca73774432305911cadbbd78daa6ae3cd6cd3b`. Документы ещё не находятся в `main`.
+- PR #255 всё ещё открыт; ветка `docs/astro-project-continuity`, HEAD на момент проверки `6933a8d309a1e94b1cd7e07388d3b8d40e35ee89`. Документы ещё не находятся в `main`.
 - `main` HEAD: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`; `feat/independent-natal-engine` HEAD: `5da2bd3316ab875c887d03b245c4e35c63f389de`.
 - Главная ветка уже содержит более поздний интерфейс: `app.js` version `2026.12.06.1`; feature branch содержит `2026.11.30.30`. Не переносить feature branch целиком.
 - Публичный Qwen candidate generator и маршрут `/forecast/public-ai-preview` есть только в feature branch. В `main` этого маршрута нет; текущий `app.js` использует статические прогнозы из `horoscope.json`.
