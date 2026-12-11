@@ -178,3 +178,40 @@ UI-редизайн больше не считать полностью неза
 - Production smoke выполняет расчётные GET/POST запросы к `astro-calc`, но не вызывает Workers AI и не меняет прогнозы/секреты.
 - PR #257 остаётся Draft, base PR #256; PR #256 остаётся Draft, base main. Никаких merge/deploy/publish/secret changes не было.
 - Live Qwen не запускался; дневная квота не расходовалась. Следующий безопасный шаг — только после отдельного явного разрешения на расход квоты запустить ручной workflow `Astro AI Public Weekly Pilot — Aries (one Qwen call)` с `confirm_live_ai=true`. В этом окружении доступно чтение GitHub Actions, но нет инструмента запуска workflow_dispatch; не обходить это автоматическим push-триггером.
+
+
+## Аудит продолжения PR #257 — 2026-12-11 21:30 +03:00
+
+### Актуальное состояние GitHub (повторно проверено)
+- Default branch: `main`, HEAD подтверждён через Git refs: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.
+- PR #255: открыт, не слит, base `main`, head `docs/astro-project-continuity`, HEAD `9d7c004f6d479c0326bb4282253ae6ff6c7e4cac`.
+- PR #256: открыт, Draft, base `main`, head `chore/astro-ai-editorial-workflow-safety`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`.
+- PR #257: открыт, Draft, base — PR #256, head `feat/public-qwen-forecast-main-port`, HEAD `014d043120fd124903b8fa4f72255a6d10c6c480`.
+- Последние Actions для HEAD PR #257: `Public Forecast Offline Validation`, `Natal Worker Tests`, `ASTRO Production Smoke` — completed/success. Для HEAD PR #256: `Astro AI Editorial Batch`, `Natal Worker Tests`, `Daily Forecast Auto Publish`, `Daily Forecast Shadow Review` — completed/success.
+- Offline Validation run `48845351491`, job `150196093159`: 13 Python-тестов прошли; подготовка snapshots всех 4 периодов и одного weekly Aries прошла; Worker Node tests прошли; staging GET /health вернул HTTP 200 и точные флаги `2026-12-11-public-forecast-one-sign-v1`, `quotaExhaustionStopsFallback=true`, `qwenOpenAiChoicesParser=true`, `publicForecastOneSignPreview=true`.
+- Натальный и production smoke относятся к расчётным endpoint-ам правильного Worker `astro-calc`; они не запускают Workers AI и не публикуют прогнозы.
+
+### Фактический аудит пилотного workflow и endpoint
+- `.github/workflows/astro-ai-public-weekly-pilot.yml` в PR #257 запускается только через `workflow_dispatch`; boolean `confirm_live_ai` обязателен и по умолчанию false. Checkout использует выбранную при запуске ветку, а не старую `feat/independent-natal-engine`.
+- Workflow готовит один snapshot Овна/недели из `origin/main:horoscope.json`, проверяет staging /health и секрет до запроса, затем отправляет один POST. В workflow нет цикла повторов или второго AI вызова; response проверяется как Aries/this_week, `needs_editorial_review`, publication approved/published=false.
+- Endpoint в `workers/astro-calc/src/index.js` требует `AI_PREVIEW_TOKEN`, заголовок `X-Astro-AI-Preview`, `confirmLiveAI=true`, ровно один Aries и `this_week`. Он возвращает candidate и не пишет в `horoscope.json`/архив/production.
+- `generatePublicForecastCandidate()` использует только `@cf/qwen/qwen3.8-27b`, делает последовательный вызов без retry/fallback, проверяет русский текст, длину и связь с планетой из snapshot; при ошибке пакет не возвращается как кандидат.
+- Важно: результат пилота сейчас выводится в GitHub Actions log, но отдельным файлом/artifact или записью в редакционный архив workflow его не сохраняет. Это не публикация, но постоянный удобный draft-артефакт пока не реализован.
+- Важно: token + ручное подтверждение ограничивают доступ/намерение, но endpoint не имеет серверного idempotency key или долговременного лимита повторных POST. Concurrency в GitHub workflow сериализует запуски, но не запрещает повторный ручной запуск. Это остаётся safety gap из ROADMAP; не выполнять live-пилот, пока владелец не решит, достаточно ли текущего ограничения или нужен согласованный механизм защиты без новой инфраструктуры.
+- `public-forecast-batch.js` внутри поддерживает пакет до 12 знаков, но публичный route дополнительно ограничивает его одним Aries/неделей. Это ожидаемое разделение, не дефект.
+
+### Расхождения документов и текущего кода
+- `CURRENT_STATE.md` и исторические блоки `ROADMAP.md` содержат устаревшие HEAD PR #257 (`edd457a...`) и старой feature branch как основную рабочую линию. Текущий источник — GitHub PR metadata и этот handoff: PR #257 HEAD `014d043...`; старую ветку целиком не использовать.
+- В ранних блоках документов встречается формулировка, что staging /health ещё не проверялся. Поздняя запись handoff от 18:16 и Actions run `48845351491` подтверждают read-only проверку staging на точной safety revision. Внешняя квота и действительность секретов при этом не проверены.
+- Main по-прежнему содержит старый `.github/workflows/astro-ai-editorial-batch.yml` с push-trigger на `main` и десятью POST к старому персональному endpoint `/forecast/ai`. Защита находится в PR #256, который не слит. Не инициировать push в main и не запускать этот workflow.
+- Cloudflare bot comment на PR #257 по-прежнему относится к `horoscope-api`, не к ASTRO Worker `astro-calc`/ `astro-calc-staging`; это не считать блокирующей ошибкой ASTRO.
+- PR #257 не меняет frontend и `horoscope.json`; публичный Qwen candidate не подключён к интерфейсу. Это соответствует текущей изолированной стадии, а не расхождение.
+
+### Что не выполнялось в этой сессии
+- Workers AI/Qwen не вызывались; квота не расходовалась.
+- Не выполнялись merge, deploy, publish, production writes, изменение secrets или runtime-кода.
+- Не проверялись Cloudflare quota и секреты аккаунта; успешный /health не подтверждает их наличие/остаток.
+
+### Следующая безопасная задача
+- До live-теста закрыть/согласовать server-side защиту от повторного POST и способ сохранения review-only кандидата как отдельного артефакта. Не добавлять новую БД/облачный сервис без отдельного решения.
+- PR #256/#257 остаются Draft и не объединяются автоматически. Live Qwen pilot требует отдельного явного разрешения владельца; текущий запрос такого разрешения не содержит.
