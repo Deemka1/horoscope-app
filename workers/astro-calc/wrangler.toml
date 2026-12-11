@@ -28,3 +28,6 @@ dataset = "astro_events"
 # Workers AI binding for protected shadow interpretation.
 [ai]
 binding = "AI"
+
+# Required by Cloudflare's Pages preview build command: npx wrangler preview.
+[previews]
