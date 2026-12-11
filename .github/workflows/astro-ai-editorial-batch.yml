@@ -8,6 +8,14 @@ on:
     paths:
       - ".github/workflows/astro-ai-editorial-batch.yml"
       - "workers/astro-calc/src/ai-forecast.js"
+      - "workers/astro-calc/test/ai-forecast.test.js"
+  pull_request:
+    branches:
+      - "main"
+    paths:
+      - ".github/workflows/astro-ai-editorial-batch.yml"
+      - "workers/astro-calc/src/ai-forecast.js"
+      - "workers/astro-calc/test/ai-forecast.test.js"
   # Live editorial sampling is always an explicit, manually confirmed action.
   workflow_dispatch:
     inputs:
@@ -44,6 +52,9 @@ jobs:
           grep -q 'quotaExhausted' workers/astro-calc/src/ai-forecast.js
           grep -q 'Daily Workers AI quota exhausted' workers/astro-calc/src/ai-forecast.js
           grep -q 'stops model fallback immediately' workers/astro-calc/test/ai-forecast.test.js
+          echo "Running Worker unit tests (offline; no Workers AI binding is available)."
+          npm --prefix workers/astro-calc install --ignore-scripts --no-audit --no-fund
+          npm --prefix workers/astro-calc test
           echo "Offline safety checks passed. No Workers AI request was made."
 
   editorial-batch:
