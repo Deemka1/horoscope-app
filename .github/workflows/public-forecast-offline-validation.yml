@@ -74,3 +74,31 @@ jobs:
       - name: Run Worker unit tests (no deploy or live AI)
         working-directory: workers/astro-calc
         run: npm test
+      - name: Verify deployed staging safety revision (read-only; no AI request)
+        env:
+          HEALTH_URL: https://astro-calc-staging.fit-for.workers.dev/health
+        run: |
+          set -euo pipefail
+          status=$(curl --silent --show-error --max-time 15 \
+            --output "$RUNNER_TEMP/astro-staging-health.json" \
+            --write-out "%{http_code}" \
+            --header "Origin: https://deemka1.github.io" "$HEALTH_URL")
+          if [ "$status" != "200" ]; then
+            echo "::error::Staging /health returned HTTP $status; no AI request was sent."
+            cat "$RUNNER_TEMP/astro-staging-health.json" || true
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const health = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/astro-staging-health.json", "utf8"));
+          const expected = health.aiGenerator?.safetyRevision === "2026-12-11-public-forecast-one-sign-v1" &&
+            health.aiGenerator?.quotaExhaustionStopsFallback === true &&
+            health.aiGenerator?.qwenOpenAiChoicesParser === true &&
+            health.aiGenerator?.publicForecastOneSignPreview === true;
+          if (!expected) {
+            console.error("Staging is not running the reviewed public-preview safety revision.");
+            console.error(JSON.stringify(health));
+            process.exit(1);
+          }
+          console.log("STAGING_SAFETY_HEALTH_OK", JSON.stringify(health.aiGenerator));
+          NODE
