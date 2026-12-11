@@ -213,3 +213,21 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 - SQLite-backed Durable Objects обеспечивают persistent, strongly consistent, transactional storage и single-threaded coordination. Cloudflare рекомендует SQLite для новых DO; создание нового namespace требует добавить class, binding и lifecycle declaration в Wrangler, а затем deploy для provision.
 - По официальной документации Cloudflare Workers Free включает DO до 100,000 requests/day, 13,000 GB-s/day, SQLite storage 5 GB, 5 млн rows read/day и 100,000 rows written/day. При превышении free limits операции начинают возвращать ошибки; на Paid plan действуют отдельные ставки и минимальные платежи. Текущий тариф аккаунта ASTRO и фактический запас лимитов не проверены.
 - Поэтому Durable Object — потенциально бесплатный и технически правильный путь для атомарного lock при Workers Free, но это новая Cloudflare инфраструктура и deployment migration. Код/конфигурацию не меняли и не разворачивали без отдельного согласования. KV не подменять под видом полноценного lock.
+
+
+## Повторная проверка ASTRO Cloudflare и Durable Object lock — 2026-12-11
+
+### Cloudflare runtime
+- Workflow `Natal Worker Tests` run `48860219510` завершился success. Он выполнил unit tests, Wrangler deploy dry-run, staging smoke и production smoke.
+- Staging smoke обращается к `astro-calc-staging.fit-for.workers.dev`; production smoke — к `astro-calc.fit-for.workers.dev`. Оба прошли.
+- Production smoke подтвердил geocode, /calculate и /compatibility; это read-only проверка работающего сервиса. Она не устанавливает deployed commit и не доказывает, что head PR уже развёрнут.
+- Отдельный Cloudflare Git integration bot status в PR #257: Worker `horoscope-api`, Failed / Not deployed. Это другой сервис; не использовать его для диагноза ASTRO `astro-calc`.
+- Cloudflare Dashboard/API доступ в ходе этой проверки отсутствовал; настройки аккаунта/Workers не менялись.
+
+### PR #258 — подготовка DO lock
+- PR #258 Draft, base PR #257; head `eba56647e4927986b90df20b649dde669adb082a`.
+- Изолированный класс `PublicForecastLock` в `workers/astro-calc/src/public-forecast-lock.js`; deterministic key builder; transaction-based consume; 201 first / 409 duplicate / 503 storage failure; нет TTL и release endpoint.
+- Тесты: first acquire, duplicate, 20 concurrent requests, storage failure, invalid key, no release endpoint.
+- CI run `48860219510` на коммите с кодом: 66/66 Worker tests passed, Wrangler bundle dry-run success, staging and production smoke success.
+- Класс не экспортирован из `index.js`, binding и migration отсутствуют; никакой DO namespace не создан. Тесты mock storage не заменяют реальный Cloudflare runtime.
+- Qwen/Workers AI не запускались, secrets/deploy/publish/merge не менялись.
