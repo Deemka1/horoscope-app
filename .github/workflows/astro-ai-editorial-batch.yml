@@ -50,6 +50,7 @@ jobs:
           grep -q 'astro-ai-staging-live' "$workflow"
           grep -q 'russianCopyAllowlist' workers/astro-calc/src/ai-forecast.js
           grep -q 'quotaExhausted' workers/astro-calc/src/ai-forecast.js
+          grep -q 'error?.code === 4006' workers/astro-calc/src/ai-forecast.js
           grep -q 'Daily Workers AI quota exhausted' workers/astro-calc/src/ai-forecast.js
           grep -q 'stops model fallback immediately' workers/astro-calc/test/ai-forecast.test.js
           echo "Running Worker unit tests (offline; no Workers AI binding is available)."
