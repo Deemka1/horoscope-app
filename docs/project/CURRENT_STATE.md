@@ -102,4 +102,34 @@
 ## 8. Последнее безопасное правило
 
 До отдельного разрешения не запускать workflow, endpoint или тест, который может вызвать Workers AI. Не выполнять deploy, production write, публикацию прогнозов или изменение секретов.
-\n\n## Повторная сверка с main — 2026-12-11 18:30 +03:00\n\n### Актуальные HEAD\n- `main`: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.\n- `feat/independent-natal-engine`: `5da2bd3316ab875c887d03b245c4e35c63f389de`.\n- `docs/astro-project-continuity`: PR #255 HEAD `29ca73774432305911cadbbd78daa6ae3cd6cd3b`.\n\n### Фактические расхождения main vs feature\n- Frontend main `app.js` — `2026.12.06.1`; feature — `2026.11.30.30`. Main содержит более позднюю реализацию UI; feature не является безопасной базой для полного merge.\n- Main `workers/astro-calc/src/index.js` импортирует только `interpretForecastWithAI` и имеет защищённый маршрут `/forecast/ai`; публичного маршрута `/forecast/public-ai-preview` нет.\n- Feature branch добавляет `generatePublicForecastCandidate`, Qwen-модель `@cf/qwen/qwen3.8-27b` и маршрут `/forecast/public-ai-preview`, ограниченный подтверждённым пилотом Овна/недели.\n- В обеих ветках `app.js` не интегрирует публичный AI candidate generator; общие прогнозы продолжают загружаться из `horoscope.json`.\n\n### Риск workflow в main\n- Main `.github/workflows/astro-ai-editorial-batch.yml` запускается по `push` в `main` и `feat/independent-natal-engine`, если меняется workflow или `workers/astro-calc/src/ai-forecast.js`.\n- Job делает десять последовательных POST на staging `/forecast/ai`; отсутствует обязательный флаг подтверждения запуска. Это может расходовать Workers AI neurons автоматически при подходящем push.\n- Feature branch уже содержит более безопасный вариант: только `workflow_dispatch`, обязательный `confirm_live_ai` (default false), проверка staging safety revision и общий concurrency lock. Однако это всё ещё тест персонального AI, а не публичного Qwen-конвейера.\n- На feature HEAD подтверждены два успешных offline workflow. Никаких live AI запусков этой проверкой не выполнялось.\n\n### PR/CI\n- PR #255 открыт, шесть docs-файлов; документация не в main.\n- На PR #255 Daily Forecast Shadow Review завершился success, promotion job skipped; Cloudflare Workers Builds check для `horoscope-api` завершился failure. Причина по доступным GitHub данным не установлена.\n- Открытые PR: #238 (draft, forecast copy), #239 (draft, Telegram Mini App), #121 (устаревшее предложение навигации), #255 (документация). PR #121 описывает другую навигационную модель, чем актуальный main, и требует отдельной сверки.\n\n### UI\nMain уже содержит реализованный новый интерфейс: commit `7be79125` описан как launch-ready UI; commit `7d3b1832` опубликовал четырёхвкладочную навигацию. Поэтому прежний пункт roadmap «интегрировать одобренный дизайн» частично устарел: следующий UI-шаг — сверить открытые PR и провести актуальную регрессию, а не переносить preview-макет.\n\n### Внешние статусы\nCloudflare account quota, secrets, deployments и точная причина failed Cloudflare build остаются непроверенными. Не запускать live AI, deploy или production publish без отдельного согласования.
+
+
+## Повторная сверка с main — 2026-12-11 18:30 +03:00
+
+### Актуальные HEAD
+- `main`: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.
+- `feat/independent-natal-engine`: `5da2bd3316ab875c887d03b245c4e35c63f389de`.
+- `docs/astro-project-continuity`: PR #255 HEAD `29ca73774432305911cadbbd78daa6ae3cd6cd3b`.
+
+### Фактические расхождения main vs feature
+- Frontend main `app.js` — `2026.12.06.1`; feature — `2026.11.30.30`. Main содержит более позднюю реализацию UI; feature не является безопасной базой для полного merge.
+- Main `workers/astro-calc/src/index.js` импортирует только `interpretForecastWithAI` и имеет защищённый маршрут `/forecast/ai`; публичного маршрута `/forecast/public-ai-preview` нет.
+- Feature branch добавляет `generatePublicForecastCandidate`, Qwen-модель `@cf/qwen/qwen3.8-27b` и маршрут `/forecast/public-ai-preview`, ограниченный подтверждённым пилотом Овна/недели.
+- В обеих ветках `app.js` не интегрирует публичный AI candidate generator; общие прогнозы продолжают загружаться из `horoscope.json`.
+
+### Риск workflow в main
+- Main `.github/workflows/astro-ai-editorial-batch.yml` запускается по `push` в `main` и `feat/independent-natal-engine`, если меняется workflow или `workers/astro-calc/src/ai-forecast.js`.
+- Job делает десять последовательных POST на staging `/forecast/ai`; отсутствует обязательный флаг подтверждения запуска. Это может расходовать Workers AI neurons автоматически при подходящем push.
+- Feature branch уже содержит более безопасный вариант: только `workflow_dispatch`, обязательный `confirm_live_ai` (default false), проверка staging safety revision и общий concurrency lock. Однако это всё ещё тест персонального AI, а не публичного Qwen-конвейера.
+- На feature HEAD подтверждены два успешных offline workflow. Никаких live AI запусков этой проверкой не выполнялось.
+
+### PR/CI
+- PR #255 открыт, шесть docs-файлов; документация не в main.
+- На PR #255 Daily Forecast Shadow Review завершился success, promotion job skipped; Cloudflare Workers Builds check для `horoscope-api` завершился failure. Причина по доступным GitHub данным не установлена.
+- Открытые PR: #238 (draft, forecast copy), #239 (draft, Telegram Mini App), #121 (устаревшее предложение навигации), #255 (документация). PR #121 описывает другую навигационную модель, чем актуальный main, и требует отдельной сверки.
+
+### UI
+Main уже содержит реализованный новый интерфейс: commit `7be79125` описан как launch-ready UI; commit `7d3b1832` опубликовал четырёхвкладочную навигацию. Поэтому прежний пункт roadmap «интегрировать одобренный дизайн» частично устарел: следующий UI-шаг — сверить открытые PR и провести актуальную регрессию, а не переносить preview-макет.
+
+### Внешние статусы
+Cloudflare account quota, secrets, deployments и точная причина failed Cloudflare build остаются непроверенными. Не запускать live AI, deploy или production publish без отдельного согласования.
