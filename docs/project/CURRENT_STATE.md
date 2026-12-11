@@ -189,7 +189,7 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 - `Public Forecast Offline Validation` push run `48855464359`: success. 14 Python-тестов, включая новый тест one-shot guard/artifact, прошли; все 4 периода и Aries weekly snapshot подготовлены; Worker tests прошли; staging /health read-only подтвердил safety revision и флаги.
 - PR validation run `48855473889`: success.
 - `ASTRO Production Smoke` run `48855473815`: success.
-- `Natal Worker Tests` run `48855473847`: все шаги тестов, bundle dry-run, staging и production smoke завершились success; на момент записи выполнялась финальная очистка job. Проверить итоговый conclusion перед merge.
+- `Natal Worker Tests` run `48855473847`: все шаги тестов, bundle dry-run, staging и production smoke завершились success; итоговый job conclusion — completed/success.
 - Live Qwen/Workers AI не вызывались; квота не расходовалась. Smoke tests не являются deploy.
  
 ### Границы защиты
