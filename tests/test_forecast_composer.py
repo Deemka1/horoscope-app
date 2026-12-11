@@ -294,7 +294,7 @@ class ForecastComposerTests(unittest.TestCase):
         result = self.compose([first, second])
         self.assertIn("трин Меркурия и Сатурна", result["overview"])
         self.assertIn("секстиль Венеры и Марса", result["overview"])
-        self.assertIn("путешествий и мировоззрения", result["overview"])
+        self.assertIn("— темы путешествий и мировоззрения", result["overview"])
         self.assertIn("денег и личных ресурсов", result["overview"])
         self.assertLessEqual(len(result["overview"]), 175)
 
