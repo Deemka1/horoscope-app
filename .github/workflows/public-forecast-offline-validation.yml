@@ -15,6 +15,7 @@ on:
   pull_request:
     branches:
       - main
+      - chore/astro-ai-editorial-workflow-safety
     paths:
       - "tools/public_forecast_batch.py"
       - "tests/test_public_forecast_batch.py"
