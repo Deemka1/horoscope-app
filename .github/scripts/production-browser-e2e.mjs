@@ -95,31 +95,8 @@ try {
     throw new Error('Home must keep the restrained, non-decorative visual direction: ' + JSON.stringify(homeVisualContract));
   }
 
-  const pwaStatus = await page.evaluate(async () => {
-    const registration = await navigator.serviceWorker.getRegistration();
-    if (!registration?.active) return { deployed: false };
-    const manifestResponse = await fetch("./manifest.webmanifest").catch(() => null);
-    const manifest = manifestResponse && manifestResponse.ok ? await manifestResponse.json() : null;
-    if (!manifest) return { deployed: false };
-    const offlineUrl = new URL("./offline.html", location.href).href;
-    return {
-      deployed: true,
-      manifestOk: manifest.name === "ASTRO — астрология на основе расчётов" && manifest.display === "standalone",
-      scope: registration.scope,
-      active: Boolean(registration.active),
-      hasOfflinePage: await caches.keys().then(async keys => { for (const key of keys.filter(name => name.startsWith("astro-shell-"))) { const cached = await caches.open(key).then(cache => cache.match(offlineUrl)); if (cached) return true; } return false; })
-    };
-  });
-  if (pwaStatus.deployed) {
-    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
-    const controlled = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
-    if (!pwaStatus.manifestOk || !pwaStatus.active || !controlled || !pwaStatus.hasOfflinePage || !pwaStatus.scope.endsWith("/horoscope-app/")) {
-      throw new Error("PWA installation/offline shell is not ready: " + JSON.stringify({ ...pwaStatus, controlled }));
-    }
-    console.log("BROWSER_PWA_MANIFEST_AND_SERVICE_WORKER_OK");
-  } else {
-    console.log("BROWSER_PWA_CHECK_DEFERRED_UNTIL_PRODUCTION_DEPLOYMENT");
-  }
+  // The main journey blocks service workers so candidate assets can be intercepted safely.
+  // PWA verification runs in a clean browser context against the actual deployed origin below.
 
   // Exercise explicit opt-in and verify the analytics payload contains no birth/chart data.
   const analyticsAccept = page.getByRole('button', { name: 'Разрешить', exact: true });
@@ -618,13 +595,72 @@ try {
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   console.log('BROWSER_ALL_PRIMARY_SCREENS_ANDROID_TOUCH_320_360_390_OK');
 
-  if (pwaStatus.deployed) {
-    await page.context().setOffline(true);
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await page.locator("#screen-horoscope.active").waitFor({ timeout: 15000 });
-    await page.locator("#forecastContainer .forecast-card").waitFor({ timeout: 15000 });
-    console.log("BROWSER_OFFLINE_GENERAL_HOROSCOPE_OK");
-    await page.context().setOffline(false);
+  // Verify the published site and its PWA in a separate context with service workers enabled.
+  const pwaContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: 'allow'
+  });
+  try {
+    const pwaPage = await pwaContext.newPage();
+    const pwaResponse = await pwaPage.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    if (!pwaResponse || !pwaResponse.ok()) {
+      throw new Error(`Published ASTRO page returned ${pwaResponse?.status()}`);
+    }
+    await pwaPage.waitForFunction(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      return Boolean(registration?.active);
+    }, null, { timeout: 20000 });
+    await pwaPage.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
+    const deployedPwa = await pwaPage.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const manifestResponse = await fetch('./manifest.webmanifest', { cache: 'no-store' }).catch(() => null);
+      const manifest = manifestResponse?.ok ? await manifestResponse.json() : null;
+      const workerResponse = await fetch('./sw.js', { cache: 'no-store' }).catch(() => null);
+      const workerSource = workerResponse?.ok ? await workerResponse.text() : '';
+      const designSystem = document.querySelector('link[href*="design-system.css"]')?.getAttribute('href') || '';
+      const offlineUrl = new URL('./offline.html', location.href).href;
+      const cacheNames = await caches.keys();
+      let hasOfflinePage = false;
+      let hasDesignSystem = false;
+      for (const name of cacheNames.filter(key => key.startsWith('astro-shell-'))) {
+        const cache = await caches.open(name);
+        hasOfflinePage ||= Boolean(await cache.match(offlineUrl));
+        hasDesignSystem ||= Boolean(await cache.match(new URL('./design-system.css?v=2026.12.10.4', location.href).href));
+      }
+      return {
+        title: document.title,
+        manifestName: manifest?.name || null,
+        manifestDisplay: manifest?.display || null,
+        scope: registration?.scope || null,
+        active: Boolean(registration?.active),
+        controlled: Boolean(navigator.serviceWorker.controller),
+        designSystem,
+        currentWorker: workerSource.includes("astro-shell-v59"),
+        hasOfflinePage,
+        hasDesignSystem,
+        cacheNames
+      };
+    });
+    if (deployedPwa.title !== 'ASTRO — астрология на основе расчётов' ||
+        deployedPwa.manifestName !== 'ASTRO — астрология на основе расчётов' ||
+        deployedPwa.manifestDisplay !== 'standalone' ||
+        !deployedPwa.scope?.endsWith('/horoscope-app/') ||
+        !deployedPwa.active || !deployedPwa.controlled ||
+        !deployedPwa.designSystem.includes('2026.12.10.4') ||
+        !deployedPwa.currentWorker || !deployedPwa.hasOfflinePage || !deployedPwa.hasDesignSystem) {
+      throw new Error('Published PWA is not serving the merged launch build: ' + JSON.stringify(deployedPwa));
+    }
+    console.log('BROWSER_PUBLISHED_PWA_AND_SERVICE_WORKER_OK ' + JSON.stringify(deployedPwa));
+    await pwaContext.setOffline(true);
+    await pwaPage.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+    await pwaPage.locator('#screen-horoscope.active').waitFor({ timeout: 15000 });
+    await pwaPage.locator('#forecastContainer').waitFor({ timeout: 15000 });
+    console.log('BROWSER_PUBLISHED_OFFLINE_SHELL_OK');
+  } finally {
+    await pwaContext.close();
   }
 
   if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
