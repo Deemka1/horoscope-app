@@ -323,5 +323,17 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(retrograde["caution"], direct["caution"])
 
 
+    def test_long_aspect_fallback_uses_grammatical_planet_cases(self):
+        result = adapt_period_timeline("Овен", self.start, self.end, {
+            "exact_aspect_events": [{
+                "planet1_key": "jupiter", "planet2_key": "neptune",
+                "planet1": "Юпитер", "planet2": "Нептун", "aspect": "квадрат",
+                "exact_at": "10.01.2027 12:00", "house1": 9, "house2": 6,
+            }]
+        })[0]
+        self.assertIn("Квадрат Юпитера и Нептуна", result["interpretation"])
+        self.assertNotIn("между Юпитер и Нептун", result["interpretation"])
+
+
 if __name__ == "__main__":
     unittest.main()
