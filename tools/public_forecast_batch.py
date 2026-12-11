@@ -159,7 +159,7 @@ def compact_facts(source_item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def prepare(source: Path, period: str, output: Path, force: bool = False) -> Path:
+def prepare(source: Path, period: str, output: Path, force: bool = False, sign: str | None = None) -> Path:
     if period not in PERIODS:
         raise BatchError(f"Неподдерживаемый период: {period}")
     if not source.is_file():
@@ -322,7 +322,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if args.command == "prepare":
-            result = prepare(args.source, args.period, args.output, args.force)
+            result = prepare(args.source, args.period, args.output, args.force, args.sign)
         else:
             result = validate_and_build(args.input, args.response, args.output, args.force)
     except BatchError as exc:
