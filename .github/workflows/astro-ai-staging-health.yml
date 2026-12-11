@@ -1,0 +1,48 @@
+name: Astro AI Staging Health (read-only)
+
+on:
+  push:
+    branches:
+      - feat/independent-natal-engine
+    paths:
+      - ".github/workflows/astro-ai-staging-health.yml"
+      - "workers/astro-calc/src/ai-forecast.js"
+      - "workers/astro-calc/src/index.js"
+      - "workers/astro-calc/wrangler.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-ai-staging-health
+  cancel-in-progress: true
+
+jobs:
+  verify-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify deployed Worker without spending AI quota
+        env:
+          HEALTH_URL: https://astro-calc-staging.fit-for.workers.dev/health
+        run: |
+          set -euo pipefail
+          echo "Checking read-only staging health endpoint. No AI request will be sent."
+          for attempt in $(seq 1 18); do
+            status=$(curl --silent --show-error --max-time 15 \
+              --output /tmp/health.json \
+              --write-out "%{http_code}" \
+              --header "Origin: https://deemka1.github.io" \
+              "${HEALTH_URL}" || true)
+            if [ "${status}" = "200" ] && node -e 'const fs=require("fs");try{const x=JSON.parse(fs.readFileSync("/tmp/health.json","utf8"));process.exit(x.status==="ok" && x.aiGenerator?.safetyRevision==="2026-12-10-qwen-parser-quota-guard-v1" && x.aiGenerator?.quotaExhaustionStopsFallback===true && x.aiGenerator?.qwenOpenAiChoicesParser===true ? 0 : 1)}catch{process.exit(1)}'; then
+              echo "STAGING SAFETY REVISION VERIFIED"
+              cat /tmp/health.json
+              exit 0
+            fi
+            echo "Expected safety revision not live yet (attempt ${attempt}/18, HTTP ${status:-unknown}). Waiting 10 seconds."
+            sleep 10
+          done
+          echo "::error::Staging has not published the Qwen parser/quota guard revision. No AI request was made."
+          cat /tmp/health.json || true
+          exit 1
