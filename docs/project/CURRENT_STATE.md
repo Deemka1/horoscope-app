@@ -231,3 +231,9 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 - CI run `48860219510` на коммите с кодом: 66/66 Worker tests passed, Wrangler bundle dry-run success, staging and production smoke success.
 - Класс не экспортирован из `index.js`, binding и migration отсутствуют; никакой DO namespace не создан. Тесты mock storage не заменяют реальный Cloudflare runtime.
 - Qwen/Workers AI не запускались, secrets/deploy/publish/merge не менялись.
+
+
+### Последний CI на PR #258
+- Run `48860558829` на коде с усиленной валидацией lock: 68/68 Worker tests passed; bundle dry-run, staging smoke и production smoke — success.
+- Добавлены тесты для пунктуации/Unicode в periodRange и блокировки при существующей повреждённой записи.
+- PR #258 HEAD после обновления ADR: `98702fecc49da833c151f121e0bb98faa42b2954`. Класс всё ещё изолирован, без Worker export/binding/migration.
