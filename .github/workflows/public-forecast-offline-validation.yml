@@ -41,6 +41,33 @@ jobs:
           node-version: "22"
       - name: Run Python snapshot and candidate tests
         run: PYTHONPATH=tools python -m unittest discover -s tests -p "test_public_forecast_batch.py" -v
+      - name: Prepare offline snapshots from the current horoscope data
+        run: |
+          set -euo pipefail
+          for period in today this_week this_month this_year; do
+            python tools/public_forecast_batch.py prepare \
+              --source horoscope.json \
+              --period "$period" \
+              --output "$RUNNER_TEMP/astro-$period.json"
+          done
+          python tools/public_forecast_batch.py prepare \
+            --source horoscope.json \
+            --period this_week \
+            --sign aries \
+            --output "$RUNNER_TEMP/astro-aries-week.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          for period in ("today", "this_week", "this_month", "this_year"):
+              payload = json.loads((root / f"astro-{period}.json").read_text(encoding="utf-8"))
+              assert payload["itemCount"] == 12, (period, payload["itemCount"])
+          pilot = json.loads((root / "astro-aries-week.json").read_text(encoding="utf-8"))
+          assert pilot["itemCount"] == 1
+          assert pilot["items"][0]["sign"] == "aries"
+          assert pilot["period"] == "this_week"
+          print("Current horoscope.json produced 12-sign snapshots for all four cadences and a one-sign weekly pilot.")
+          PY
       - name: Install Worker dependencies
         working-directory: workers/astro-calc
         run: npm install --ignore-scripts --no-audit --no-fund
