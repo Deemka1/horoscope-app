@@ -267,3 +267,15 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 - forecast_archive_offsite_backup.yml отправляет только forecast_archive.json в Cloudflare R2, если настроены R2 secrets и файл архива существует. Он не подтверждает наличие offsite backup для двух production JSON.
 
 Следующий технический приоритет — изучить реальные shadow review outputs/тесты composer и измерить долю transit_driven vs reviewed_fallback, повторы и качество copy. Не менять текущие workflow и данные без необходимости.
+
+
+## Статус PR #259 — deterministic transit guidance (2026-12-11)
+
+- Draft PR #259 (feat/transit-specific-forecast-guidance → main), не merged. Изменяет только composer/adapter/interpretations/tests/docs; не трогает JSON, workflows, frontend, Cloudflare или secrets.
+- Preview на 2026-12-11: 36 transit_driven, 0 reviewed_fallback; 72 source event references (12 daily, 24 weekly, 36 monthly). По каждому периоду все 12 знаков имеют уникальные overview/recommendation/caution.
+- Shadow cross-date regression: 7 дат × 36 forecasts = 252 записи; success. Review artifact имеет approval pending и не публикуется автоматически.
+- Последний head c1c9b84ca7bcef4f58ffee06715c448592f5bf5e: Daily Forecast Auto Publish validation success (145 tests), Daily Forecast Shadow Review success, Frontend Checks success. Publish/deploy/promotion jobs skipped.
+- При просмотре реального output выявлена и исправлена падежная ошибка fallback («Аспект квадрат между Меркурий и Марс»); теперь форма «Квадрат Меркурия и Марса». Recommendation/caution теперь aspect- и house-topic-specific, ограничения длины соблюдаются.
+- Отдельный legacy One-time Approved Forecast Promotion run завершился startup_failure без jobs при PR opened; это не подтверждает сбой текущего promotion workflow, где publish/deploy были skipped. Требует отдельного анализа, если станет обязательным check.
+
+Никакой публикации не было. Следующий шаг — редакторская оценка artifact, а не Qwen.
