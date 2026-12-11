@@ -109,7 +109,7 @@
 ### Актуальные HEAD
 - `main`: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.
 - `feat/independent-natal-engine`: `5da2bd3316ab875c887d03b245c4e35c63f389de`.
-- `docs/astro-project-continuity`: PR #255 HEAD `6933a8d309a1e94b1cd7e07388d3b8d40e35ee89`.
+- `docs/astro-project-continuity`: PR #255 HEAD: сверять по актуальному состоянию PR (документы обновлялись в ходе аудита).
 
 ### Фактические расхождения main vs feature
 - Frontend main `app.js` — `2026.12.06.1`; feature — `2026.11.30.30`. Main содержит более позднюю реализацию UI; feature не является безопасной базой для полного merge.
