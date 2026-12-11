@@ -20,6 +20,7 @@ def event(source_id, event_type="exact_aspect", date="2027-01-12", priority=5):
         "interpretation": "Аспект связывает темы отношений и инициативы.",
         "priority": priority,
         "recommendation": "Обсуди ожидания до того, как брать новые обязательства.",
+        "caution": "Не игнорируй различие интересов и не торопи решение.",
     }
 
 
@@ -254,6 +255,29 @@ class ForecastComposerTests(unittest.TestCase):
                 self.assertIn(f"темы {topic}", summary)
                 self.assertNotIn("соединение", summary)
                 self.assertNotIn("проверь", summary)
+
+
+    def test_uses_event_specific_recommendation_and_caution(self):
+        item = event("guided")
+        item["recommendation"] = "Согласуй конкретные условия сотрудничества."
+        item["caution"] = "Не считай предварительное согласие окончательной договорённостью."
+        result = self.compose([item])
+        self.assertEqual(result["recommendation"], item["recommendation"])
+        self.assertEqual(result["caution"], item["caution"])
+
+    def test_missing_event_guidance_uses_reviewed_fallback(self):
+        item = event("fallback-guidance")
+        item.pop("recommendation")
+        item.pop("caution")
+        result = self.compose([item])
+        self.assertEqual(result["recommendation"], FALLBACK["recommendation"])
+        self.assertEqual(result["caution"], FALLBACK["caution"])
+
+    def test_empty_event_guidance_is_rejected(self):
+        item = event("empty-guidance")
+        item["caution"] = " "
+        with self.assertRaisesRegex(ValueError, "caution"):
+            self.compose([item])
 
 
 if __name__ == "__main__":
