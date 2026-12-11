@@ -118,8 +118,14 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
             if interpretation.find(topic) >= 0
         ]
         topic_positions.sort()
-        topic = ", ".join(topic for _, topic in topic_positions)
-        summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
+        topic = topic_positions[0][1] if topic_positions else ""
+        summary_title = event.get("summary_title")
+        if summary_title and topic:
+            summary = f"{summary_title} — {topic}"
+        elif summary_title:
+            summary = summary_title
+        else:
+            summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
         fragments.append((date_label, summary))
 
     rendered = ""
