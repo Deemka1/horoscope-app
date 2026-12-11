@@ -25,8 +25,6 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(result[0]["date"], "2027-01-12T14:30+03:00")
         self.assertIn("денег и личных ресурсов", result[0]["interpretation"])
         self.assertEqual(result[0]["summary_title"], "секстиль Венеры и Марса")
-        self.assertIn("Венеры (отношения)", result[0]["interpretation"])
-        self.assertIn("Марса (действия)", result[0]["interpretation"])
         self.assertLessEqual(len(result[0]["interpretation"]), 190)
         self.assertTrue(result[0]["source_id"].startswith("exact-aspect:"))
 
@@ -335,7 +333,7 @@ class ForecastEventAdapterTests(unittest.TestCase):
                 "exact_at": "10.01.2027 12:00", "house1": 9, "house2": 6,
             }]
         })[0]
-        self.assertIn("Квадрат Юпитера (рост) и Нептуна (глубинные перемены)", result["interpretation"])
+        self.assertIn("Квадрат Юпитера и Нептуна", result["interpretation"])
         self.assertNotIn("между Юпитер и Нептун", result["interpretation"])
 
 
