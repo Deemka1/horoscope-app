@@ -166,3 +166,34 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 2. После merge проверить реальный staging `/health` без AI вызова и убедиться, что он сообщает точную revision и все защитные флаги.
 3. Только после отдельного согласия пользователя выполнить один Qwen-запрос для Овна/недели.
 4. Проверить текст редакционно; только затем проектировать архив/backup/rollback и интеграцию одобренных кандидатов в данные. До этого `horoscope.json` и production не менять.
+
+
+## Актуализация после продолжения PR #257 — 2026-12-11 22:20 +03:00
+
+Этот блок имеет приоритет над более ранними историческими snapshot-ами выше.
+
+### Текущие ветки и PR
+- `main` HEAD по последней проверке остаётся `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.
+- PR #256: открыт, Draft, `chore/astro-ai-editorial-workflow-safety` → `main`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`.
+- PR #257: открыт, Draft, `feat/public-qwen-forecast-main-port` → PR #256, актуальный HEAD `ceca3dbada4876559fb9cab9b14e54ef07243b3a`.
+- PR #255: документация, открыт; ветка `docs/astro-project-continuity`, HEAD обновляется отдельными коммитами.
+
+### Последние изменения PR #257
+- Пилотный workflow теперь проверяет наличие `ASTRO_AI_PREVIEW_TOKEN` до создания lock.
+- Перед Qwen POST workflow проверяет GitHub Actions artifacts по имени `astro-aries-weekly-pilot-once-v1`; если lock уже есть или GitHub API недоступен, workflow прекращается без AI вызова.
+- Lock artifact сохраняется до POST на 90 дней; неуспешный/оборванный вызов также считается использованным. Для нового вызова требуется осознанное удаление lock artifact.
+- После успешной проверки review-only candidate сохраняется отдельным Actions artifact на 90 дней. Репозиторий публичный, поэтому эти артефакты следует считать доступными читателям публичного репозитория; в них нельзя помещать секреты или пользовательские данные. Это черновик, не публикация прогноза.
+- Добавлен Python static regression test, проверяющий порядок token precheck → lock check → lock upload → единственный POST → candidate artifact upload. Offline workflow теперь запускается при изменении pilot workflow.
+
+### Подтверждённые проверки на HEAD ceca3db
+- `Public Forecast Offline Validation` push run `48855464359`: success. 14 Python-тестов, включая новый тест one-shot guard/artifact, прошли; все 4 периода и Aries weekly snapshot подготовлены; Worker tests прошли; staging /health read-only подтвердил safety revision и флаги.
+- PR validation run `48855473889`: success.
+- `ASTRO Production Smoke` run `48855473815`: success.
+- `Natal Worker Tests` run `48855473847`: все шаги тестов, bundle dry-run, staging и production smoke завершились success; на момент записи выполнялась финальная очистка job. Проверить итоговый conclusion перед merge.
+- Live Qwen/Workers AI не вызывались; квота не расходовалась. Smoke tests не являются deploy.
+ 
+### Границы защиты
+- Lock защищает конкретный GitHub pilot workflow от повторного запуска в течение 90 дней при доступности GitHub artifacts API.
+- Это не server-side idempotency Worker. Прямой POST к endpoint с действующим `AI_PREVIEW_TOKEN` всё ещё можно повторить вне workflow.
+- В текущем `wrangler.toml` нет KV/Durable Objects binding. Не имитировать постоянную защиту через память Worker/Cache API. Полная серверная защита требует отдельно настроенного durable storage и атомарного захвата ключа.
+- Live пилот, merge, production deploy и publish остаются запрещены без отдельного согласования владельца.
