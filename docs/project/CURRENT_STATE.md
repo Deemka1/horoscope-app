@@ -299,3 +299,21 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 - PR #259 остаётся Draft, open, mergeable, не merged. Qwen не запускался; production promotion не выполнялась.
 - Предыдущий preview artifact на a563 остаётся содержательно тем же, так как последние коммиты восстановили три файла к проверенному варианту a563. Для точного последнего head есть новый shadow run 48865975704; его review pack создан, approval остаётся pending.
 - Первичный просмотр всех 36 текстов: focus указывает конкретные даты/аспекты/планеты и дома; actions/risks различаются по аспекту и темам домов; повторы отсутствуют; длина соблюдена. Это не заменяет окончательную editorial approval.
+
+
+## Current verified status after offline composer work — 2026-12-11 20:42 UTC
+
+This section supersedes earlier PR #259 head/status notes above.
+
+- `main` HEAD remains `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.
+- PR #259 remains Draft/open/unmerged, base `main`, latest HEAD `c30bcf994bfb9d77b0816ddbe6faa13313bdfca5`. It now also changes the offline `.github/workflows/forecast_shadow_review.yml` validation so generic copy candidates cannot overwrite transit-derived forecasts.
+- The composer keeps source events chronological for the overview, but selects the highest-priority selected transit as the source for recommendation/caution and records its source ID. Stable tie-break: date, then source ID.
+- Aspect guidance names both planetary roles, aspect and activated solar-house topics; day/week/month have separate text variants to avoid cross-period repetition.
+- Source-event metadata includes available planet/aspect/transition fields and house number/topic mapping. The review report displays this trace and identifies the guidance source.
+- Copy overrides are fallback-only. The 21 generic candidate fields remain unapproved and are not applied to transit-driven forecasts.
+- Latest preview: 36/36 transit-driven, 0 fallback, 72 source events; every event has house traceability and every forecast has exactly one guidance source. No duplicate overview/recommendation/caution strings across the 36 records. Candidate preview equals base preview because all 21 generic override fields were blocked from replacing transit-driven text.
+- Both approval manifests remain pending with zero approved entries.
+- Latest CI: Daily Forecast Auto Publish run `48871243278` success (150 tests); Frontend Checks run `48871243197` success; Daily Forecast Shadow Review run `48871243237` success, including cross-date regression. Deploy/publish/promotion jobs skipped.
+- Artifact `16567937867` from run `48871243237` is available until 2026-12-25.
+- No Qwen/Workers AI request, production JSON write, publish, deploy, Cloudflare change or secret change was performed. Main and production data remain untouched.
+- Next: manual editorial review of all 36 forecasts. CI and shadow validation do not equal editorial approval; do not mark manifests approved or publish.
