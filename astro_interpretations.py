@@ -124,3 +124,44 @@ def build_aspect_forecast_interpretation(
         planets=planets,
         topics=topics,
     )
+
+
+# Action and risk guidance is tied to the actual transit aspect. These blocks
+# complement the event interpretation; they do not claim a guaranteed outcome.
+ASPECT_FORECAST_GUIDANCE = {
+    "соединение": (
+        "Согласуй приоритеты в теме {topics} и зафиксируй один общий следующий шаг.",
+        "Не считай усиление темы гарантией результата: проверь факты и реальные ограничения.",
+    ),
+    "секстиль": (
+        "Предложи конкретный шаг сотрудничества в теме {topics} и уточни условия.",
+        "Не жди, что возможность реализуется сама: проверь готовность сторон и сроки.",
+    ),
+    "квадрат": (
+        "Найди главное противоречие в теме {topics} и согласуй одно изменение в плане.",
+        "Не усиливай разногласие поспешной реакцией или ультиматумом.",
+    ),
+    "трин": (
+        "Используй доступную поддержку в теме {topics}, чтобы закрепить конкретный результат.",
+        "Не полагайся только на лёгкость обстоятельств: проверь, что сделано на практике.",
+    ),
+    "оппозиция": (
+        "Сверь интересы обеих сторон в теме {topics} и зафиксируй приемлемые условия.",
+        "Не принимай решение за другую сторону и не игнорируй различие потребностей.",
+    ),
+}
+
+
+def build_aspect_forecast_guidance(
+    aspect, house1_topic, house2_topic
+):
+    """Return aspect-specific practical action and caution for a transit event."""
+    try:
+        recommendation_template, caution = ASPECT_FORECAST_GUIDANCE[aspect]
+    except KeyError as exc:
+        raise ValueError(f"Unsupported aspect guidance input: {aspect}") from exc
+    topics = format_forecast_house_topics(house1_topic, house2_topic)
+    return {
+        "recommendation": recommendation_template.format(topics=topics),
+        "caution": caution,
+    }
