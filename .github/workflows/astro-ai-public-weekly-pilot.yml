@@ -26,6 +26,7 @@ jobs:
       - name: Checkout pilot branch
         uses: actions/checkout@v4
         with:
+          ref: feat/independent-natal-engine
           fetch-depth: 0
 
       - name: Prepare compact facts from current published horoscope data
