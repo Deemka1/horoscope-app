@@ -1,11 +1,13 @@
 name: Astro AI Public Weekly Pilot — Aries (one Qwen call)
 
 on:
-  push:
-    branches:
-      - feat/independent-natal-engine
-    paths:
-      - ".github/workflows/astro-ai-public-weekly-pilot.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_live_ai:
+        description: "Подтверждаю один запрос Qwen для недельного прогноза Овна"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +19,7 @@ concurrency:
 
 jobs:
   aries-weekly-pilot:
+    if: ${{ inputs.confirm_live_ai == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
