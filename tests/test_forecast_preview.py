@@ -210,7 +210,7 @@ class ForecastPreviewTests(unittest.TestCase):
             item for item in result["forecasts"]
             if item["sign"] == "Телец" and item["period"] == "month"
         )
-        self.assertIn("секстиль Венеры и Марса", monthly["overview"])
+        self.assertIn("Секстиль Венеры и Марса", monthly["overview"])
         self.assertIn("денег и личных ресурсов", monthly["overview"])
 
 
