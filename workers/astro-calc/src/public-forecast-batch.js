@@ -25,11 +25,11 @@ function parseResponse(result) {
 function validateCopy(sign, copy, facts) {
   const errors = [];
   const normalizedCopy = {};
-  const russianCopyAllowlist = /^[А-Яа-яЁё0-9\\p{White_Space}\\p{Punctuation}]+$/u;
+  const russianCopyAllowlist = /^[А-Яа-яЁё0-9\p{White_Space}\p{Punctuation}]+$/u;
   for (const [field, [min,max]] of Object.entries(LIMITS)) {
     const value = copy?.[field];
     if (typeof value !== "string" || !value.trim()) { errors.push(sign+"."+field+": пустое поле"); continue; }
-    const normalized = value.normalize("NFC").replace(/[\\u200B-\\u200D\\uFEFF]/gu, "").replace(/\\s+/gu," ").trim();
+    const normalized = value.normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/gu, "").replace(/\s+/gu," ").trim();
     normalizedCopy[field] = normalized;
     const words = countWords(normalized);
     if (words < min || words > max) errors.push(sign+"."+field+": "+words+" слов, нужно "+min+"–"+max);
