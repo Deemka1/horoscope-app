@@ -73,10 +73,10 @@ jobs:
 
       - name: Verify preview token is configured before locking the pilot
         env:
-          ASTRO_AI_PREVIEW_TOKEN: \${{ secrets.ASTRO_AI_PREVIEW_TOKEN }}
+          ASTRO_AI_PREVIEW_TOKEN: ${{ secrets.ASTRO_AI_PREVIEW_TOKEN }}
         run: |
           set -euo pipefail
-          if [ "\${#ASTRO_AI_PREVIEW_TOKEN}" -lt 24 ]; then
+          if [ "${#ASTRO_AI_PREVIEW_TOKEN}" -lt 24 ]; then
             echo "::error::Missing ASTRO_AI_PREVIEW_TOKEN; no lock and no AI request were created."
             exit 1
           fi
