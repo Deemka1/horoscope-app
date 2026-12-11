@@ -112,6 +112,7 @@ jobs:
             throw new Error("Forecast omitted the exact transit date");
           }
           const allowed = [
+            "@cf/qwen/qwen3.8-27b",
             "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
             "@cf/meta/llama-3.1-8b-instruct-fast"
           ];
