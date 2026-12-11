@@ -168,3 +168,14 @@
 3. Если текст одобрен, сначала подготовить hash-bound approval только для отдельного тестового выпуска; не менять production без отдельного согласования.
 4. Не запускать Qwen: текущий preview уже дал 36/36 transit-driven на проверенной дате без AI. Qwen остаётся отдельным необязательным улучшением библиотеки, а не зависимостью публикации.
 5. PR #259 остаётся Draft и не объединяется автоматически.
+
+
+### Финальный статус текущего пакета PR #259 — 2026-12-11
+
+- Актуальный head: a56302711712ddbf54ea2f26dde28b1c51200fbf; PR #259 открыт Draft, base main, не merged.
+- В месячном focus теперь явно перечисляются дата + аспект/пара планет + основная тема дома (например: «11.12: трин Меркурия и Сатурна — темы путешествий и мировоззрения»). Это устраняет прежнюю проблему, когда monthly overview показывал только даты и сферы без планет/аспектов. Максимальная длина monthly focus в реальном preview — 173 символа при лимите 175.
+- Последний реальный preview: 36/36 transit_driven, 0 fallback, 72 selected source event references. У всех 12 знаков уникальные focus/recommendation/caution отдельно для day/week/month; полных повторов нет.
+- В preview artifact месячные summaries включают названия транзитов; все 36 прогнозов остаются review-only. Approval manifest pending; автоматическая публикация не выполняется.
+- CI на head a563027: Daily Forecast Auto Publish validation success, 147 Python tests; publish/deploy skipped. Daily Forecast Shadow Review success, 7 cross-date checkpoints × 36 = 252 forecasts; approval pending. Frontend Checks success; promotion skipped.
+- Artifact run 48865237779 / artifact 16564593024 доступен до 2026-12-25; он содержит forecast-preview.json, review markdown, candidate preview и два approval manifests со статусом pending.
+- Никаких JSON, workflow, Cloudflare Workers, Production или secrets не меняли; Qwen не запускался. PR #259 остаётся Draft до редакторского разбора.
