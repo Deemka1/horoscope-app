@@ -171,13 +171,16 @@ def prepare(source: Path, period: str, output: Path, force: bool = False, sign: 
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise BatchError(f"Некорректный исходный horoscope JSON: {exc}") from exc
 
-    missing_signs = [sign for sign in SIGNS if sign not in horoscope]
+    if sign is not None and sign not in SIGNS:
+        raise BatchError(f"Неизвестный знак: {sign}")
+    selected_signs = (sign,) if sign else SIGNS
+    missing_signs = [item for item in selected_signs if item not in horoscope]
     if missing_signs:
         raise BatchError("В исходном файле отсутствуют знаки: " + ", ".join(missing_signs))
 
     items = []
     period_dates = set()
-    for sign in SIGNS:
+    for sign in selected_signs:
         sign_data = horoscope[sign]
         if not isinstance(sign_data, dict) or period not in sign_data:
             raise BatchError(f"Нет периода {period} для знака {sign}")
