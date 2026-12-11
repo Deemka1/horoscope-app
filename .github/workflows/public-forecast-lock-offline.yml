@@ -1,0 +1,39 @@
+name: Public Forecast Lock Offline Tests
+
+on:
+  push:
+    branches:
+      - feat/astro-public-forecast-lock-do
+    paths:
+      - "workers/astro-calc/src/public-forecast-lock.js"
+      - "workers/astro-calc/test/public-forecast-lock.test.js"
+      - "workers/astro-calc/package.json"
+      - ".github/workflows/public-forecast-lock-offline.yml"
+  pull_request:
+    branches:
+      - main
+      - feat/public-qwen-forecast-main-port
+    paths:
+      - "workers/astro-calc/src/public-forecast-lock.js"
+      - "workers/astro-calc/test/public-forecast-lock.test.js"
+      - "workers/astro-calc/package.json"
+      - ".github/workflows/public-forecast-lock-offline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/astro-calc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install
+      - name: Run Worker and Durable Object offline tests
+        run: npm test
