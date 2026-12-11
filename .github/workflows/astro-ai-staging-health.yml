@@ -8,6 +8,7 @@ on:
       - ".github/workflows/astro-ai-staging-health.yml"
       - "workers/astro-calc/src/ai-forecast.js"
       - "workers/astro-calc/src/index.js"
+      - "workers/astro-calc/src/public-forecast-batch.js"
       - "workers/astro-calc/wrangler.toml"
   workflow_dispatch:
 
@@ -35,7 +36,7 @@ jobs:
               --write-out "%{http_code}" \
               --header "Origin: https://deemka1.github.io" \
               "${HEALTH_URL}" || true)
-            if [ "${status}" = "200" ] && node -e 'const fs=require("fs");try{const x=JSON.parse(fs.readFileSync("/tmp/health.json","utf8"));process.exit(x.status==="ok" && x.aiGenerator?.safetyRevision==="2026-12-11-public-forecast-one-sign-v1" && x.aiGenerator?.quotaExhaustionStopsFallback===true && x.aiGenerator?.qwenOpenAiChoicesParser===true ? 0 : 1)}catch{process.exit(1)}'; then
+            if [ "${status}" = "200" ] && node -e 'const fs=require("fs");try{const x=JSON.parse(fs.readFileSync("/tmp/health.json","utf8"));process.exit(x.status==="ok" && x.aiGenerator?.safetyRevision==="2026-12-11-public-forecast-one-sign-v1" && x.aiGenerator?.quotaExhaustionStopsFallback===true && x.aiGenerator?.qwenOpenAiChoicesParser===true && x.aiGenerator?.publicForecastOneSignPreview===true ? 0 : 1)}catch{process.exit(1)}'; then
               echo "STAGING SAFETY REVISION VERIFIED"
               cat /tmp/health.json
               exit 0
