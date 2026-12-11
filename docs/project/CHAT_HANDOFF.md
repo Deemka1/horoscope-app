@@ -231,3 +231,19 @@ UI-редизайн больше не считать полностью неза
 - Важно: это защита на уровне конкретного GitHub pilot workflow, не глобальная серверная идемпотентность Worker. Прямой POST к защищённому endpoint с действующим `AI_PREVIEW_TOKEN` всё ещё можно повторить вне workflow. Для абсолютной server-side блокировки нужна доступная durable storage/atomic primitive (например, Cloudflare Durable Object или KV с корректной атомарной схемой); ни одной такой binding/namespace в текущем `wrangler.toml` нет. Не имитировать durable lock через память Worker или Cache API.
 - GitHub Actions не запускает этот workflow при push, поскольку он намеренно `workflow_dispatch`-only. На HEAD `260ab85fa27955ef705d103d1cf86ac25b11f5d7` нет автоматического run этого pilot workflow; workflow_dispatch не запускался.
 - Никаких Qwen/Workers AI запросов не было; квота не расходовалась. Live пилот не запускать без отдельного разрешения.
+
+
+## Итог пакета one-shot lock + review artifact + CI — 2026-12-11 22:30 +03:00
+
+- PR #257 HEAD: `ceca3dbada4876559fb9cab9b14e54ef07243b3a`, открыт Draft, base PR #256. Последний файл workflow проверен повторным чтением: GitHub expressions корректны; token check идёт до lock; lock check и upload идут до единственного POST; candidate artifact — после успешной валидации.
+- Важно о видимости: GitHub API подтвердил `repository.private=false`. Поэтому Actions artifacts не считать приватными: доступ к артефактам может иметь любой читатель публичного репозитория. Содержимое — только общий текст прогноза/служебный lock, никаких секретов или персональных данных. Workflow-комментарий исправлен.
+- В `tests/test_public_forecast_batch.py` добавлен static regression test на последовательность защитных шагов. Offline workflow теперь триггерится также при изменении `astro-ai-public-weekly-pilot.yml`.
+- На SHA `ceca3db...` все три PR checks завершены success:
+  - Public Forecast Offline Validation push run `48855464359`: 14 Python tests success, snapshot preparation всех четырёх периодов и Aries weekly success, Worker tests success, staging GET /health success.
+  - Public Forecast Offline Validation PR run `48855473889`: success.
+  - Natal Worker Tests run `48855473847`: success, включая unit tests, bundle dry-run, staging и production smoke.
+  - ASTRO Production Smoke run `48855473815`: success.
+- Production smoke и staging health не вызывают Qwen и не публикуют прогнозы.
+- Документы `CURRENT_STATE.md` и `ROADMAP.md` дополнены текущим срезом; handoff обновлён этим блоком.
+- PR #255 остаётся открытым, его head после документальных обновлений проверить по GitHub metadata. PR #256 и #257 не объединены.
+- Никаких live AI вызовов, расхода квоты, merge, production deploy, publish или изменений Cloudflare secrets не было.
