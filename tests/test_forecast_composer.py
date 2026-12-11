@@ -280,5 +280,24 @@ class ForecastComposerTests(unittest.TestCase):
             self.compose([item])
 
 
+    def test_monthly_overview_names_planets_aspect_and_house_topic(self):
+        first = event("first-month-event", date="2027-01-03", priority=20)
+        first["summary_title"] = "трин Меркурия и Сатурна"
+        first["interpretation"] = (
+            "Трин выделяет тему путешествий и мировоззрения; проверь маршрут."
+        )
+        second = event("second-month-event", date="2027-01-16", priority=10)
+        second["summary_title"] = "секстиль Венеры и Марса"
+        second["interpretation"] = (
+            "Секстиль помогает в вопросах денег и личных ресурсов; уточни условия."
+        )
+        result = self.compose([first, second])
+        self.assertIn("трин Меркурия и Сатурна", result["overview"])
+        self.assertIn("секстиль Венеры и Марса", result["overview"])
+        self.assertIn("путешествий и мировоззрения", result["overview"])
+        self.assertIn("денег и личных ресурсов", result["overview"])
+        self.assertLessEqual(len(result["overview"]), 175)
+
+
 if __name__ == "__main__":
     unittest.main()
