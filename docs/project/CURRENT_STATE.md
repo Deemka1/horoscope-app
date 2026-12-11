@@ -197,3 +197,19 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 - Это не server-side idempotency Worker. Прямой POST к endpoint с действующим `AI_PREVIEW_TOKEN` всё ещё можно повторить вне workflow.
 - В текущем `wrangler.toml` нет KV/Durable Objects binding. Не имитировать постоянную защиту через память Worker/Cache API. Полная серверная защита требует отдельно настроенного durable storage и атомарного захвата ключа.
 - Live пилот, merge, production deploy и publish остаются запрещены без отдельного согласования владельца.
+
+
+## Усиление астрологической привязки текста — 2026-12-11 22:45 +03:00
+
+- Актуальный PR #257 HEAD после этого пакета: `00029bab4cc8fddbe415229f7f6742f01c45d650`.
+- Ранее валидатор требовал только упоминание планеты из `sky_snapshot`. Это позволяло пройти формально, но не гарантировало, что текст описывает конкретный транзит. Исправлено.
+- В `public-forecast-batch.js` и `tools/public_forecast_batch.py` теперь требуется привязка focus к конкретному событию: планета из названия аспекта + сам аспект, либо планета и знак перехода для ингрессии. Английские названия основных аспектов нормализуются к русским; склонённые формы русских названий планет поддерживаются.
+- Промпт требует объяснить практическое следствие через смысл `interpretation`, а не просто упомянуть планету. Это формальная защита от самого очевидного generic copy, но она не доказывает полноценную семантическую точность: редакторская проверка остаётся обязательной.
+- Добавлены отрицательные тесты на текст, где есть планета, но нет аспекта/транзитного события. Текущий CI на HEAD `00029bab...`: 15 Python tests success, 58 Worker Node tests success, Worker bundle dry-run success, staging smoke success, production smoke success, Public Forecast Offline Validation success, Natal Worker Tests success, ASTRO Production Smoke success.
+- Live Qwen/Workers AI не запускались; квота не расходовалась.
+
+### Исследование server-side lock без платной инфраструктуры
+- Cloudflare Workers KV имеет free quotas, но его чтение/запись не является strongly consistent coordination primitive; для одновременного atomic check-and-set это не лучший вариант.
+- SQLite-backed Durable Objects обеспечивают persistent, strongly consistent, transactional storage и single-threaded coordination. Cloudflare рекомендует SQLite для новых DO; создание нового namespace требует добавить class, binding и lifecycle declaration в Wrangler, а затем deploy для provision.
+- По официальной документации Cloudflare Workers Free включает DO до 100,000 requests/day, 13,000 GB-s/day, SQLite storage 5 GB, 5 млн rows read/day и 100,000 rows written/day. При превышении free limits операции начинают возвращать ошибки; на Paid plan действуют отдельные ставки и минимальные платежи. Текущий тариф аккаунта ASTRO и фактический запас лимитов не проверены.
+- Поэтому Durable Object — потенциально бесплатный и технически правильный путь для атомарного lock при Workers Free, но это новая Cloudflare инфраструктура и deployment migration. Код/конфигурацию не меняли и не разворачивали без отдельного согласования. KV не подменять под видом полноценного lock.
