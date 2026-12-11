@@ -40,6 +40,9 @@ def _validate_event(event: dict) -> dict:
         raise ValueError(f"{source_id}: date must begin with YYYY-MM-DD") from exc
     interpretation = _require_text(event.get("interpretation"), "interpretation")
     priority = event.get("priority", 0)
+    for guidance_field in ("recommendation", "caution"):
+        if guidance_field in event:
+            _require_text(event[guidance_field], guidance_field)
     if not isinstance(priority, (int, float)):
         raise ValueError(f"{source_id}: priority must be numeric")
     normalized = dict(event)
@@ -116,7 +119,8 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
         ]
         topic_positions.sort()
         topic = ", ".join(topic for _, topic in topic_positions)
-        summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
+        title = event["title"].replace(" — ", " и ")
+        summary = f"{title} — {topic}" if topic else title
         fragments.append((date_label, summary))
 
     rendered = ""
@@ -231,7 +235,7 @@ def compose_forecast(
         else compact_forecast_copy(event_summaries[0], 175, strict=True)
     )
     recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
-    caution = required_fallback["caution"]
+    caution = selected[0].get("caution") or required_fallback["caution"]
 
     return {
         "sign": sign,
