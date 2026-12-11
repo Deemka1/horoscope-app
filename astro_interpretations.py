@@ -25,12 +25,6 @@ PLANET_GUIDANCE_LABELS = {
     "saturn": "обязательства", "uranus": "перемены", "neptune": "ожидания",
     "pluto": "контроль",
 }
-PLANET_GUIDANCE_THEMES = {
-    "sun": "самовыражения", "moon": "эмоций", "mercury": "общения",
-    "venus": "отношений", "mars": "действий", "jupiter": "роста",
-    "saturn": "обязательств", "uranus": "перемен", "neptune": "ожиданий",
-    "pluto": "контроля",
-}
 ASPECT_INTERPRETATIONS = {
     "соединение": "Темы усиливают друг друга.",
     "секстиль": "Появляется пространство для сотрудничества — многое зависит от твоих действий.",
@@ -175,8 +169,6 @@ def build_aspect_forecast_guidance(
         planet2 = PLANET_GENITIVE[planet2_key]
         label1 = PLANET_GUIDANCE_LABELS[planet1_key]
         label2 = PLANET_GUIDANCE_LABELS[planet2_key]
-        theme1 = PLANET_GUIDANCE_THEMES[planet1_key]
-        theme2 = PLANET_GUIDANCE_THEMES[planet2_key]
     except KeyError as exc:
         raise ValueError(f"Unsupported aspect guidance input: {exc}") from exc
     topics = format_forecast_house_topics(house1_topic, house2_topic)
