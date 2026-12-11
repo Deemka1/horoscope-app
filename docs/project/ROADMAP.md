@@ -114,3 +114,11 @@
 - Текущий CI HEAD `00029bab4cc8fddbe415229f7f6742f01c45d650`: 15 Python tests + 58 Worker tests; offline validation, bundle dry-run, staging/production smoke — success.
 - Для полноценной server-side идемпотентности изучена альтернатива Cloudflare KV: для atomic lock предпочтителен SQLite-backed Durable Object (strongly consistent + transactional). По текущей официальной документации Workers Free включает DO и дневные бесплатные лимиты; фактический план/запас лимитов аккаунта не подтверждён.
 - Следующий безопасный шаг — доработать схему DO lock и тесты локально/в PR, но добавление namespace/binding и staging deployment требует отдельного согласования, так как создаёт новую Cloudflare инфраструктуру. До согласования остаётся GitHub workflow lock.
+
+
+## Обновление: Cloudflare smoke и изолированный DO lock — 2026-12-11
+
+1. **Cloudflare:** реальный smoke run `48860219510` успешно проверил существующие `astro-calc-staging` и `astro-calc`; production расчёт карты и совместимость отвечали. Deployed commit неизвестен. Git integration Failed status относится к отдельному `horoscope-api`, не к ASTRO Worker. Следующий шаг — выяснить настройку Git integration, не трогая старый сервис.
+2. **DO lock:** PR #258 содержит изолированный класс, deterministic lock key, transaction-based one-shot consume и 8 дополнительных тестов. Общий Worker test suite — 66/66 success; bundle dry-run, staging и production smoke — success.
+3. **Инфраструктура:** PR #258 пока не подключает класс к Worker. Нет export, Durable Object binding, SQLite migration или созданного namespace. Подключение сначала к staging требует отдельного согласования владельца; production — отдельного разрешения.
+4. **Qwen:** live вызов не делался. Не запускать его до реальной staging-проверки server-side lock и отдельного подтверждения владельца.
