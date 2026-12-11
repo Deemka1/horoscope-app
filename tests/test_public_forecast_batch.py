@@ -91,7 +91,16 @@ class PublicForecastBatchTests(unittest.TestCase):
         with self.assertRaises(BatchError):
             prepare(self.source, "today", output)
 
-    def test_prepare_can_select_one_sign_for_a_controlled_pilot(self):\n        output = self.root / "aries.weekly.input.json"\n        prepare(self.source, "this_week", output, sign="aries")\n        package = json.loads(output.read_text(encoding="utf-8"))\n        self.assertEqual(package["itemCount"], 1)\n        self.assertEqual([item["sign"] for item in package["items"]], ["aries"])\n        self.assertEqual(package["period"], "this_week")\n        self.assertLessEqual(len(package["items"][0]["facts"]["key_aspects"]), 2)\n\n    def test_prepare_rejects_mixed_period_ranges(self):
+    def test_prepare_can_select_one_sign_for_a_controlled_pilot(self):
+        output = self.root / "aries.weekly.input.json"
+        prepare(self.source, "this_week", output, sign="aries")
+        package = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(package["itemCount"], 1)
+        self.assertEqual([item["sign"] for item in package["items"]], ["aries"])
+        self.assertEqual(package["period"], "this_week")
+        self.assertLessEqual(len(package["items"][0]["facts"]["key_aspects"]), 2)
+
+    def test_prepare_rejects_mixed_period_ranges(self):
         data = sample_source()
         data["aries"]["today"]["date_ref"] = "11.12.2026"
         self.source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
