@@ -35,13 +35,13 @@ export function buildPublicForecastLockKey({ period, periodRange, signs }) {
  */
 export async function consumePublicForecastLock(storage, lockKey, now = () => new Date().toISOString()) {
   if (typeof lockKey !== "string" ||
-      !/^astro-public-forecast:v1:[A-Za-z0-9:._,%+-]{1,220}$/.test(lockKey)) {
+      !/^astro-public-forecast:v1:[A-Za-z0-9:._,%+!~*'()-]{1,900}$/.test(lockKey)) {
     throw new TypeError("Invalid public forecast lock key");
   }
 
   return storage.transaction(async (transaction) => {
     const existing = await transaction.get(lockKey);
-    if (existing) return { acquired: false, record: existing };
+    if (existing !== undefined) return { acquired: false, record: existing };
 
     const record = {
       status: "consumed",
