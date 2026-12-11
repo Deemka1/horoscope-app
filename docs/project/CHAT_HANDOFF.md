@@ -247,3 +247,28 @@ UI-редизайн больше не считать полностью неза
 - Документы `CURRENT_STATE.md` и `ROADMAP.md` дополнены текущим срезом; handoff обновлён этим блоком.
 - PR #255 остаётся открытым, его head после документальных обновлений проверить по GitHub metadata. PR #256 и #257 не объединены.
 - Никаких live AI вызовов, расхода квоты, merge, production deploy, publish или изменений Cloudflare secrets не было.
+
+
+## Пакет усиления транзитной причинности — 2026-12-11 22:50 +03:00
+
+- PR #257 HEAD: `00029bab4cc8fddbe415229f7f6742f01c45d650`, открыт Draft, base PR #256.
+- Проблема: старый validator принимал текст, если в focus встречалось только название любой планеты из `sky_snapshot`. Это не гарантировало описание конкретного транзита и оставляло путь для generic advice.
+- Изменено:
+  - `workers/astro-calc/src/public-forecast-batch.js`: focus должен называть планету конкретного `key_aspects` и сам аспект; для `key_event` — планету и аспект либо планету и знак перехода. Добавлены русские stems для склонённых названий планет и нормализация английских названий аспектов.
+  - Промпт требует объяснить практическое следствие через смысл `interpretation`.
+  - `tools/public_forecast_batch.py`: тот же принцип в offline candidate validator.
+  - JS и Python тесты: добавлены отрицательные кейсы «планета упомянута, но аспект/транзит не назван».
+- На HEAD `00029bab...` все три PR checks завершились success:
+  - Public Forecast Offline Validation run `48856060832`: success; 15 Python tests; 58 Worker Node tests; все snapshot checks и staging health success.
+  - Natal Worker Tests run `48856060765`: success, включая bundle dry-run, staging и production smoke.
+  - ASTRO Production Smoke run `48856060775`: success.
+- Первоначальный прогон на SHA `5b0bb24...` выявил только устаревшее ожидаемое сообщение в одном тесте после смены валидатора; тест исправлен, следующий HEAD прошёл все проверки.
+- Это формальная защита от очевидного generic copy, но не полноценная семантическая проверка смысла транзита. Редакторская оценка причинности остаётся обязательной.
+- Live Qwen/Workers AI не запускались, квота не расходовалась, deploy/publish/merge не выполнялись.
+
+### Cloudflare durable lock — исследование без изменений аккаунта
+- Официальная документация Cloudflare: Workers KV free quotas — 100k reads/day, 1k writes/day, но KV не является strongly consistent atomic lock; same-key writes ограничены 1/sec. Не использовать KV для race-safe check-and-set.
+- SQLite-backed Durable Objects — strongly consistent transactional storage; каждый объект single-threaded, что подходит для атомарного одноразового захвата lock. Cloudflare рекомендует SQLite для новых DO.
+- Workers Free documented allowances: 100k DO requests/day, 13k GB-s/day, 5GB SQLite storage, 5m row reads/day, 100k row writes/day. Превышение free limits ведёт к ошибкам операций; текущий account plan/остаток лимитов ASTRO неизвестен.
+- Создание DO требует новой class, Wrangler binding и exports/migration declaration, затем deploy для provision. Ничего из этого не добавлялось и не разворачивалось; требуется отдельное согласование владельца, потому что это новая Cloudflare инфраструктура.
+- Документы `CURRENT_STATE.md` и `ROADMAP.md` обновлены; PR #255 остаётся отдельной docs-веткой.
