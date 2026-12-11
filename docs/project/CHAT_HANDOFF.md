@@ -272,3 +272,28 @@ UI-редизайн больше не считать полностью неза
 - Workers Free documented allowances: 100k DO requests/day, 13k GB-s/day, 5GB SQLite storage, 5m row reads/day, 100k row writes/day. Превышение free limits ведёт к ошибкам операций; текущий account plan/остаток лимитов ASTRO неизвестен.
 - Создание DO требует новой class, Wrangler binding и exports/migration declaration, затем deploy для provision. Ничего из этого не добавлялось и не разворачивалось; требуется отдельное согласование владельца, потому что это новая Cloudflare инфраструктура.
 - Документы `CURRENT_STATE.md` и `ROADMAP.md` обновлены; PR #255 остаётся отдельной docs-веткой.
+
+
+## Обновление после подготовки Durable Object lock — 2026-12-11
+
+### Проверка реального Cloudflare Worker
+- GitHub Actions run `48860219510` для PR #258 прошёл: smoke script обращался к `https://astro-calc-staging.fit-for.workers.dev` и `https://astro-calc.fit-for.workers.dev`; оба smoke прошли.
+- Production smoke проверил геокодирование, натальную карту и совместимость. Это подтверждает, что уже развёрнутые ASTRO Workers отвечали и выполняли запросы на момент запуска.
+- Smoke не сообщает deployed commit и не доказывает, что последние изменения PR уже находятся в Cloudflare.
+- Cloudflare Git integration bot в PR #257 сообщил `Failed / Not deployed` для Worker `horoscope-api`, commit `00029bab...`. Это НЕ `astro-calc` и НЕ `astro-calc-staging`; не менять этот старый сервис и не считать его статус доказательством отказа ASTRO.
+- Доступа к Cloudflare Dashboard/API для просмотра deployment/build logs правильных Workers в этой сессии нет. Никаких Cloudflare настроек не менялось.
+
+### PR #258 — Durable Object lock (изолированная подготовка)
+- PR #258 открыт, Draft, ветка `feat/astro-public-forecast-lock-do`, base — `feat/public-qwen-forecast-main-port` (PR #257). Последний HEAD после документации: `eba56647e4927986b90df20b649dde669adb082a`.
+- Добавлены `workers/astro-calc/src/public-forecast-lock.js`, тесты `workers/astro-calc/test/public-forecast-lock.test.js`, ADR `docs/FORECAST_PUBLIC_LOCK_ADR.md`.
+- Семантика: детерминированный ключ; атомарный `storage.transaction()`; первый запрос получает 201; повтор — 409; ошибка хранилища — 503 и AI должен быть остановлен; нет TTL и публичного release.
+- GitHub Actions run `48860219510` на коммите с кодом и тестами завершился success: `npm test` — 66/66, Wrangler bundle dry-run — success, staging smoke — success, production smoke — success.
+- Класс пока изолирован: НЕ экспортирован из Worker entrypoint; Wrangler binding/SQLite migration не добавлены. Durable Object namespace не создавался. Реальный Cloudflare DO runtime не проверен; тесты используют mock storage.
+- Не запускались Qwen/Workers AI, deploy, publish, merge или изменение secrets.
+- Ветка содержит документационный ADR и unit tests, но новая Cloudflare инфраструктура не подключена. Binding/migration и staging deploy требуют отдельного согласования владельца.
+
+### Следующий шаг
+1. Разобрать конфигурацию Cloudflare Git integration, которая ошибочно запускает build для `horoscope-api`, не трогая этот Worker и не меняя Dashboard без доступа/согласования.
+2. Завершить code review PR #258 и проверить текущие CI результаты.
+3. Только после отдельного согласования добавить DO export + staging binding + SQLite migration, затем staging integration test.
+4. После доказанной server-side защиты отдельно запросить подтверждение на один live Qwen тест Овна/недели. Production deploy/merge не выполнять автоматически.
