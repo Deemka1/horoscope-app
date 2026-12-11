@@ -12,6 +12,7 @@ on:
       - "workers/astro-calc/src/index.js"
       - "workers/astro-calc/test/**"
       - ".github/workflows/public-forecast-offline-validation.yml"
+      - ".github/workflows/astro-ai-public-weekly-pilot.yml"
   pull_request:
     branches:
       - main
@@ -24,6 +25,7 @@ on:
       - "workers/astro-calc/src/index.js"
       - "workers/astro-calc/test/**"
       - ".github/workflows/public-forecast-offline-validation.yml"
+      - ".github/workflows/astro-ai-public-weekly-pilot.yml"
 
 permissions:
   contents: read
