@@ -187,6 +187,14 @@ class ForecastEventAdapterTests(unittest.TestCase):
         self.assertEqual(
             len({item["caution"] for item in period_guidance.values()}), 3
         )
+        venus_mars_month = build_aspect_forecast_guidance(
+            "venus", "mars", "секстиль",
+            "общие ресурсы и глубокие перемены",
+            "работа и повседневные привычки",
+            period="month",
+        )
+        self.assertIn("отношений", venus_mars_month["caution"])
+        self.assertIn("действий", venus_mars_month["caution"])
 
     def test_exact_ingress_maps_house_topic(self):
         timeline = {
