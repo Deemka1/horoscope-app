@@ -187,8 +187,20 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
                 f'{item["aspect"]} {PLANET_GENITIVE[item["planet1_key"]]} и '
                 f'{PLANET_GENITIVE[item["planet2_key"]]}'
             ),
+            "planet1": item["planet1"],
+            "planet2": item["planet2"],
+            "planet1_key": item["planet1_key"],
+            "planet2_key": item["planet2_key"],
+            "aspect": item["aspect"],
+            "house1": item["house1"],
+            "house2": item["house2"],
+            "house1_topic": first_topic,
+            "house2_topic": second_topic,
             "interpretation": _aspect_interpretation(item, period),
-            **build_aspect_forecast_guidance(item["aspect"], first_topic, second_topic),
+            **build_aspect_forecast_guidance(
+                item["planet1_key"], item["planet2_key"],
+                item["aspect"], first_topic, second_topic
+            ),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]),
                 "sampled_aspect_window",
