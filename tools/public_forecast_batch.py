@@ -33,6 +33,19 @@ SIGN_RU = {
     "Libra": "Весы", "Scorpio": "Скорпион", "Sagittarius": "Стрелец",
     "Capricorn": "Козерог", "Aquarius": "Водолей", "Pisces": "Рыбы",
 }
+PLANET_STEMS = {
+    "Солнце": "солнц", "Луна": "лун", "Меркурий": "меркур",
+    "Венера": "венер", "Марс": "марс", "Юпитер": "юпитер",
+    "Сатурн": "сатурн", "Уран": "уран", "Нептун": "нептун",
+    "Плутон": "плутон",
+}
+ASPECT_RU = {
+    "conjunction": "соединение", "conj": "соединение",
+    "соединение": "соединение", "sextile": "секстиль",
+    "секстиль": "секстиль", "square": "квадрат", "квадрат": "квадрат",
+    "trine": "трин", "трин": "трин", "opposition": "оппозиция",
+    "opp": "оппозиция", "оппозиция": "оппозиция",
+}
 FACT_FIELDS = (
     "date_ref", "astro_fact", "planet_positions", "solar_houses",
     "major_aspects", "transit_interpretations", "period_timeline",
@@ -82,6 +95,39 @@ def _word_count(value: str) -> int:
     return len(re.findall(r"[А-Яа-яЁёA-Za-z0-9]+(?:[-'][А-Яа-яЁёA-Za-z0-9]+)*", value))
 
 
+def _has_specific_transit_anchor(focus: str, facts: dict[str, Any]) -> bool:
+    text = focus.casefold()
+
+    for event in facts.get("key_aspects") or []:
+        if not isinstance(event, dict):
+            continue
+        title = str(event.get("title") or "")
+        planets = [planet for planet in PLANET_STEMS if planet in title]
+        aspect_raw = str(event.get("aspect") or "").casefold()
+        aspect = ASPECT_RU.get(aspect_raw, aspect_raw)
+        if aspect and any(PLANET_STEMS[planet] in text for planet in planets) and aspect in text:
+            return True
+
+    event = facts.get("key_event")
+    if not isinstance(event, dict):
+        return False
+    event_planets = [
+        event.get(key) for key in ("planet1", "planet2", "planet")
+        if isinstance(event.get(key), str) and event.get(key).strip()
+    ]
+    aspect_raw = str(event.get("aspect") or "").casefold()
+    aspect = ASPECT_RU.get(aspect_raw, aspect_raw)
+    if aspect and any(PLANET_STEMS.get(planet, planet.casefold()) in text for planet in event_planets) and aspect in text:
+        return True
+
+    planet = event.get("planet")
+    to_sign = event.get("to_sign")
+    if isinstance(planet, str) and isinstance(to_sign, str):
+        translated_sign = SIGN_RU.get(to_sign, to_sign)
+        return PLANET_STEMS.get(planet, planet.casefold()) in text and translated_sign.casefold() in text
+    return False
+
+
 def _validate_copy(sign: str, copy: dict[str, Any], facts: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     normalized_copy: dict[str, str] = {}
@@ -114,13 +160,8 @@ def _validate_copy(sign: str, copy: dict[str, Any], facts: dict[str, Any]) -> li
         for phrase in FORBIDDEN:
             if phrase in lowered:
                 errors.append(f"{sign}.{field}: стоп-фраза «{phrase}»")
-    anchors = [
-        item.get("planet")
-        for item in (facts.get("sky_snapshot") or {}).values()
-        if isinstance(item, dict) and isinstance(item.get("planet"), str)
-    ]
-    if not any(planet in normalized_copy.get("focus", "") for planet in anchors):
-        errors.append(f"{sign}.focus: нет связи с конкретной планетой из расчётных фактов")
+    if not _has_specific_transit_anchor(normalized_copy.get("focus", ""), facts):
+        errors.append(f"{sign}.focus: нет связи с конкретным транзитным событием (планета и аспект/переход)")
     return errors
 
 
