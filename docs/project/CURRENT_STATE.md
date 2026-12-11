@@ -137,3 +137,32 @@ Cloudflare account quota, secrets, deployments и точная причина fa
 ### Дополнительная проверка safety revision — 2026-12-11
 
 В feature branch workflow `astro-ai-editorial-batch.yml` ожидает `2026-12-10-qwen-parser-quota-guard-v1`, но модуль `ai-forecast.js` экспортирует `AI_GENERATOR_SAFETY_REVISION = 2026-12-11-public-forecast-one-sign-v1`. Реальный staging `/health` не проверялся, поэтому deployment revision неизвестна. Это может блокировать запуск editorial workflow до AI-запросов; не запускать workflow, пока ожидаемая revision не будет сверена с фактическим staging. У public weekly pilot workflow ожидаемая revision совпадает с константой в коде, но это само по себе не доказывает актуальность staging deployment.
+
+
+## Сверка после PR #256 и переноса публичного Qwen — 2026-12-11
+
+### Ветки и PR
+- `main` остаётся без изменений: `0efa5577e399e32c76db23a0f57c077a5d6ef1bd`.
+- PR #256: `chore/astro-ai-editorial-workflow-safety` → `main`, HEAD `72bb8fad4c32d0cae4b8b25912db80cf82f9e7ad`, открыт, draft. Убирает автоматические live-AI вызовы из push workflow, оставляет ручное подтверждение и добавляет остановку fallback при quota error `4006`.
+- PR #257: `feat/public-qwen-forecast-main-port` → ветка PR #256, HEAD `31f0b08049aa08cc320cda8ecebb4346b08d2562`, открыт, draft. Это stacked PR, зависит от #256; переносит публичный Qwen candidate generator в актуальную линию без старого frontend.
+- Ветка `feat/independent-natal-engine` отстаёт от `main` на 291 коммит и не должна сливаться целиком.
+
+### Что теперь находится в PR #257
+- Защищённый `/forecast/public-ai-preview`: только недельный Овен, один знак, preview token + `confirmLiveAI=true`.
+- Ровно один вызов `@cf/qwen/qwen3.8-27b`, без retry/fallback; результат только `needs_editorial_review`.
+- `/health` — read-only, не вызывает AI; отдаёт safety revision, quota-stop, Qwen parser и one-sign preview flags.
+- Python-инструмент готовит компактный snapshot из существующего `horoscope.json`; не изменяет исходник и не перезаписывает старые `focus/do/avoid`.
+- Валидация блокирует латиницу/чужие письменности и требует упоминания планеты из расчётных фактов.
+- Публичные кандидаты пока не интегрированы в frontend и не публикуются.
+
+### Проверки
+- На текущем `horoscope.json` проверены все 12 знаков и периоды `today`, `this_week`, `this_month`, `this_year`: обязательные поля расчётных фактов присутствуют, даты каждого периода одинаковы у всех знаков.
+- PR #257: Python suite — 12 тестов успешно; Worker Node suite — 55 тестов успешно; сборка Worker без deploy — success; staging и production smoke — success; ASTRO Production Smoke — success.
+- Ни один live Qwen/Workers AI запрос не выполнялся. Квота не расходовалась. Smoke tests и health endpoint read-only; deploy/publish не запускались.
+- Фактический staging safety revision всё ещё нужно отдельно подтвердить до любого live AI теста.
+
+### Следующие шаги
+1. Сначала рассмотреть и объединить PR #256 после проверки владельцем; PR #257 оставить stacked и не объединять раньше #256.
+2. После merge проверить реальный staging `/health` без AI вызова и убедиться, что он сообщает точную revision и все защитные флаги.
+3. Только после отдельного согласия пользователя выполнить один Qwen-запрос для Овна/недели.
+4. Проверить текст редакционно; только затем проектировать архив/backup/rollback и интеграцию одобренных кандидатов в данные. До этого `horoscope.json` и production не менять.
