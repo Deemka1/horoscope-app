@@ -177,8 +177,8 @@ jobs:
           console.log("Focus:", candidate.items[0].copy.focus);
           console.log("Do:", candidate.items[0].copy.do);
           console.log("Avoid:", candidate.items[0].copy.avoid);
-          // Persist only the validated, review-only response. This is a private
-          // GitHub Actions artifact, not a public forecast or a publication.
+          // Persist only the validated, review-only response as an Actions
+          // artifact. The repository is public; this is not a forecast publication.
           fs.writeFileSync(
             "/tmp/aries-weekly-review-candidate.json",
             JSON.stringify(candidate, null, 2) + "\n",
