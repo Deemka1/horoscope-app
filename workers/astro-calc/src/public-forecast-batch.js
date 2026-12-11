@@ -8,7 +8,46 @@ const SIGNS = ["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio
 const PERIOD_LABELS = { today:"день", this_week:"неделю", this_month:"месяц", this_year:"год" };
 const LIMITS = { focus:[28,65], do:[6,24], avoid:[5,20] };
 const BANNED = ["вселенная","энергия дня","звезды говорят","звёзды говорят","доверься процессу","будь собой","в ближайшее время","магия","магический","судьба","предназначение","ритуал"];
+const PLANET_NAMES = ["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон"];
+const ASPECT_LABELS = {
+  conjunction:"соединение", conj:"соединение", "соединение":"соединение",
+  sextile:"секстиль", "секстиль":"секстиль",
+  square:"квадрат", "квадрат":"квадрат",
+  trine:"трин", "трин":"трин",
+  opposition:"оппозиция", opp:"оппозиция", "оппозиция":"оппозиция"
+};
+const SIGN_LABELS = {
+  Aries:"Овен", Taurus:"Телец", Gemini:"Близнецы", Cancer:"Рак",
+  Leo:"Лев", Virgo:"Дева", Libra:"Весы", Scorpio:"Скорпион",
+  Sagittarius:"Стрелец", Capricorn:"Козерог", Aquarius:"Водолей", Pisces:"Рыбы"
+};
 const countWords = (s) => (s.match(/[А-Яа-яЁёA-Za-z0-9]+(?:[-'][А-Яа-яЁёA-Za-z0-9]+)*/gu) || []).length;
+
+function hasSpecificTransitAnchor(focus, facts) {
+  const text = String(focus || "").toLocaleLowerCase("ru");
+  for (const event of facts?.key_aspects || []) {
+    const title = String(event?.title || "");
+    const planets = PLANET_NAMES.filter((planet) => title.includes(planet));
+    const aspect = ASPECT_LABELS[String(event?.aspect || "").toLocaleLowerCase("ru")] ||
+      String(event?.aspect || "").toLocaleLowerCase("ru");
+    if (aspect && planets.some((planet) => text.includes(planet.toLocaleLowerCase("ru"))) &&
+        text.includes(aspect)) return true;
+  }
+  const event = facts?.key_event;
+  if (!event || typeof event !== "object") return false;
+  const eventPlanets = [event.planet1, event.planet2, event.planet]
+    .filter((planet) => typeof planet === "string" && planet.trim());
+  const aspect = ASPECT_LABELS[String(event.aspect || "").toLocaleLowerCase("ru")] ||
+    String(event.aspect || "").toLocaleLowerCase("ru");
+  if (aspect && eventPlanets.some((planet) => text.includes(planet.toLocaleLowerCase("ru"))) &&
+      text.includes(aspect)) return true;
+  if (event.planet && event.to_sign) {
+    const sign = SIGN_LABELS[event.to_sign] || event.to_sign;
+    return text.includes(String(event.planet).toLocaleLowerCase("ru")) &&
+      text.includes(String(sign).toLocaleLowerCase("ru"));
+  }
+  return false;
+}
 
 function parseResponse(result) {
   const values = [result, result?.response, result?.result, result?.output, result?.choices?.[0]?.message?.content, result?.choices?.[0]?.text];
@@ -36,9 +75,8 @@ function validateCopy(sign, copy, facts) {
     if (!russianCopyAllowlist.test(normalized)) errors.push(sign+"."+field+": символы вне русского белого списка");
     for (const phrase of BANNED) if (normalized.toLocaleLowerCase("ru").includes(phrase)) errors.push(sign+"."+field+": стоп-фраза «"+phrase+"»");
   }
-  const anchors = Object.values(facts?.sky_snapshot || {}).map((planet) => planet?.planet).filter(Boolean);
-  if (!anchors.some((planet) => normalizedCopy.focus?.includes(planet))) {
-    errors.push(sign+".focus: нет связи с конкретной планетой из расчётных фактов");
+  if (!hasSpecificTransitAnchor(normalizedCopy.focus, facts)) {
+    errors.push(sign+".focus: нет связи с конкретным транзитным событием (планета и аспект/переход)");
   }
   return { errors, copy: normalizedCopy };
 }
@@ -49,7 +87,7 @@ function buildPrompt(period, item) {
       { role:"system", content:[
         "Ты — редактор русскоязычного астрологического приложения ASTRO.",
         "Напиши общий солнечный прогноз для одного знака, не персональный разбор натальной карты.",
-        "Используй только факты из JSON. Не вычисляй аспекты и положения планет, не добавляй событий и дат, которых нет во входных фактах. В focus назови хотя бы одну планету из sky_snapshot и свяжи практическую тему с конкретной интерпретацией из key_aspects или key_event.",
+        "Используй только факты из JSON. Не вычисляй аспекты и положения планет, не добавляй событий и дат, которых нет во входных фактах. В focus назови планету из конкретного key_aspects или key_event и сам аспект/переход; объясни практическое следствие через смысл поля interpretation. Не ограничивайся общим упоминанием планеты из sky_snapshot.",
         "Пиши естественно, конкретно и без клише. Обращайся на «ты». Не обещай гарантированных событий и не запугивай.",
         "Верни только JSON с тремя строковыми полями: focus, do, avoid.",
         "focus: 28–65 слов, do: 6–24 слова, avoid: 5–20 слов.",
