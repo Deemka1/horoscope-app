@@ -122,3 +122,8 @@
 2. **DO lock:** PR #258 содержит изолированный класс, deterministic lock key, transaction-based one-shot consume и 8 дополнительных тестов. Общий Worker test suite — 66/66 success; bundle dry-run, staging и production smoke — success.
 3. **Инфраструктура:** PR #258 пока не подключает класс к Worker. Нет export, Durable Object binding, SQLite migration или созданного namespace. Подключение сначала к staging требует отдельного согласования владельца; production — отдельного разрешения.
 4. **Qwen:** live вызов не делался. Не запускать его до реальной staging-проверки server-side lock и отдельного подтверждения владельца.
+
+
+### Проверка изолированного DO lock — результат
+- Последний CI PR #258: run `48860558829`, 68/68 Worker tests passed; bundle dry-run, staging smoke и production smoke — success.
+- Следующий технический этап — согласовать и подключить DO binding + SQLite migration только к staging, затем проверить реальные конкурентные запросы и fail-closed на Cloudflare runtime. До этого server-side lock НЕ активен.
