@@ -147,7 +147,8 @@ class TransitDrivenCopyTests(unittest.TestCase):
         result = TRANSIT_COPY["build_transit_driven_text"](
             [daily], {"exact_aspect_events": [], "aspect_events": [weekly]}
         )
-        self.assertEqual(result["focus"], weekly["interpretation"])
+        self.assertIn(weekly["interpretation"], result["focus"])
+        self.assertIn("Темы: карьера и дом", result["focus"])
         self.assertIn("Сдерживай импульсы", result["do"])
 
     def test_empty_transits_use_neutral_fallback(self):
