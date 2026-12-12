@@ -328,12 +328,12 @@ def _resolve_public_library_event(aspect):
 
 def _fit_public_forecast_phrase(value, limit):
     """Keep complete words and avoid cutting a library sentence mid-word."""
-    text = re.sub(r"\\s+", " ", str(value or "")).strip()
+    text = re.sub(r"\s+", " ", str(value or "")).strip()
     if len(text) <= limit:
         return text
     complete = [
         sentence.strip()
-        for sentence in re.split(r"(?<=[.!?])\\s+", text)
+        for sentence in re.split(r"(?<=[.!?])\s+", text)
         if sentence.strip() and len(sentence.strip()) <= limit
     ]
     if complete:
