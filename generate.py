@@ -1,9 +1,34 @@
 import json
 import re
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 from kerykeion import AstrologicalSubjectFactory
 from astro_engine import *
+
+PUBLIC_FORECAST_LIBRARY_PATH = (
+    Path(__file__).resolve().parent
+    / "workers" / "astro-calc" / "src" / "library.json"
+)
+try:
+    with PUBLIC_FORECAST_LIBRARY_PATH.open(encoding="utf-8") as library_file:
+        PUBLIC_FORECAST_LIBRARY = json.load(library_file).get("events", {})
+except (OSError, ValueError, TypeError):
+    PUBLIC_FORECAST_LIBRARY = {}
+
+PUBLIC_ASPECT_KEYS = {
+    "соединение": "conjunction",
+    "секстиль": "sextile",
+    "квадрат": "square",
+    "трин": "trine",
+    "оппозиция": "opposition",
+    "conjunction": "conjunction",
+    "sextile": "sextile",
+    "square": "square",
+    "trine": "trine",
+    "opposition": "opposition",
+}
+PUBLIC_LIBRARY_HOUSES = (1, 4, 7, 10)
 
 SIGN_MAP = {
     'Ari': 'Aries', 'Tau': 'Taurus', 'Gem': 'Gemini', 'Can': 'Cancer',
@@ -256,12 +281,134 @@ def _build_transit_focus_copy(event):
     return compact_forecast_copy(f"{prefix}{body}{topic_suffix}", 175)
 
 
-def build_transit_driven_text(transit_interpretations=None, period_timeline=None):
-    """Compose focus/do/avoid from calculated transit interpretations only."""
+def _nearest_public_library_house(house):
+    """Map a solar house to the nearest angular house covered by library.json."""
+    try:
+        house_number = int(house)
+    except (TypeError, ValueError):
+        return None
+    if not 1 <= house_number <= 12:
+        return None
+    return min(
+        PUBLIC_LIBRARY_HOUSES,
+        key=lambda candidate: min(
+            (candidate - house_number) % 12,
+            (house_number - candidate) % 12,
+        ),
+    )
+
+
+def _resolve_public_library_event(aspect):
+    """Resolve a transit-to-transit aspect using the second planet's solar house."""
+    if not isinstance(aspect, dict):
+        return None
+    aspect_key = PUBLIC_ASPECT_KEYS.get(str(aspect.get("aspect", "")).strip().lower())
+    first_planet = str(aspect.get("planet1_key", "")).strip().lower()
+    second_planet = str(aspect.get("planet2_key", "")).strip().lower()
+    if not aspect_key or not first_planet or not second_planet:
+        return None
+
+    # As in personal forecasts, the house suffix belongs to the second planet.
+    house = _nearest_public_library_house(aspect.get("house2"))
+    if house is not None:
+        key = f"{first_planet}_{aspect_key}_{second_planet}_{house}"
+        entry = PUBLIC_FORECAST_LIBRARY.get(key)
+        if isinstance(entry, dict):
+            return entry
+
+    # Some ephemeris pairs can be presented in the reverse order.
+    reverse_house = _nearest_public_library_house(aspect.get("house1"))
+    if reverse_house is not None:
+        key = f"{second_planet}_{aspect_key}_{first_planet}_{reverse_house}"
+        entry = PUBLIC_FORECAST_LIBRARY.get(key)
+        if isinstance(entry, dict):
+            return entry
+    return None
+
+
+def _fit_public_forecast_phrase(value, limit):
+    """Keep complete words and avoid cutting a library sentence mid-word."""
+    text = re.sub(r"\\s+", " ", str(value or "")).strip()
+    if len(text) <= limit:
+        return text
+    complete = [
+        sentence.strip()
+        for sentence in re.split(r"(?<=[.!?])\\s+", text)
+        if sentence.strip() and len(sentence.strip()) <= limit
+    ]
+    if complete:
+        return complete[0]
+    words = []
+    for word in text.split():
+        candidate = " ".join(words + [word])
+        if len(candidate) > limit - 1:
+            break
+        words.append(word)
+    return (" ".join(words).rstrip(".,;:") + "…") if words else text[:limit - 1].rstrip() + "…"
+
+
+def _build_public_library_copy(entry):
+    """Translate the four editorial library fields into the public forecast fields."""
+    meaning = _fit_public_forecast_phrase(entry.get("meaning"), 105)
+    opportunity = _fit_public_forecast_phrase(entry.get("opportunity"), 65)
+    focus = " ".join(part for part in (meaning, opportunity) if part).strip()
+    advice = _fit_public_forecast_phrase(entry.get("advice"), 122)
+    risk = _fit_public_forecast_phrase(entry.get("risk"), 80)
+
+    return {
+        "focus": _fit_public_forecast_phrase(focus, 175),
+        "do": _fit_public_forecast_phrase(
+            f"Практический шаг: {advice} Начни с этого сегодня.", 175
+        ),
+        "avoid": _fit_public_forecast_phrase(
+            f"Обрати внимание: {risk} Не действуй автоматически.", 145
+        ),
+    }
+
+
+def _rank_public_transit_aspects(aspects):
+    priority = {
+        "sun": 5, "moon": 5, "mercury": 5, "venus": 5, "mars": 5,
+        "jupiter": 3, "saturn": 3, "uranus": 1, "neptune": 1, "pluto": 1,
+    }
+
+    def score(aspect):
+        weight = (
+            priority.get(str(aspect.get("planet1_key", "")).lower(), 0)
+            + priority.get(str(aspect.get("planet2_key", "")).lower(), 0)
+        )
+        try:
+            orb = float(aspect.get("orb", 180))
+        except (TypeError, ValueError):
+            orb = 180
+        return (-weight, orb)
+
+    return sorted(
+        (item for item in aspects if isinstance(item, dict)),
+        key=score,
+    )
+
+
+def build_transit_driven_text(
+    transit_interpretations=None, period_timeline=None, transit_aspects=None
+):
+    """Build public daily copy from curated library entries, never raw aspect labels."""
+    if isinstance(transit_aspects, list):
+        for aspect in _rank_public_transit_aspects(transit_aspects):
+            entry = _resolve_public_library_event(aspect)
+            if entry:
+                return _build_public_library_copy(entry)
+
+        return {
+            "focus": "Сегодня хороший день для спокойного решения текущих вопросов и плановых дел.",
+            "do": "Выбери одну приоритетную задачу и доведи её до понятного результата.",
+            "avoid": "Не торопись с важными выводами, пока не проверишь обстоятельства.",
+        }
+
+    # Retain the existing timeline composer for callers that do not provide
+    # sign-specific solar aspects (currently the weekly forecast path).
     event = None
     if isinstance(period_timeline, dict):
-        # Timeline aspect_events are already ranked by planetary relevance and orb.
-        # Exact event records are included only if they carry a prepared interpretation.
         exact_events = period_timeline.get("exact_aspect_events") or []
         sampled_events = period_timeline.get("aspect_events") or []
         candidates = [
@@ -282,9 +429,9 @@ def build_transit_driven_text(transit_interpretations=None, period_timeline=None
 
     if event is None:
         return {
-            "focus": "Сейчас хороший день, чтобы спокойно заняться плановыми делами.",
-            "do": "Раздели задачи по приоритету и начни с одного понятного шага.",
-            "avoid": "Не перегружай день и не принимай поспешных решений.",
+            "focus": "Сегодня хороший день для спокойного решения текущих вопросов и плановых дел.",
+            "do": "Выбери одну приоритетную задачу и доведи её до понятного результата.",
+            "avoid": "Не торопись с важными выводами, пока не проверишь обстоятельства.",
         }
 
     actions = _build_transit_action_copy(event)
@@ -296,14 +443,17 @@ def build_transit_driven_text(transit_interpretations=None, period_timeline=None
 
 
 def get_text_for_period(
-    sign, period, reference_date, transit_interpretations=None, period_timeline=None
+    sign, period, reference_date, transit_interpretations=None,
+    period_timeline=None, transit_aspects=None
 ):
     sign_lower = sign.lower()
     week_num = reference_date.isocalendar()[1]
     month_num = reference_date.month
 
     if period in ("today", "tomorrow"):
-        return build_transit_driven_text(transit_interpretations)
+        return build_transit_driven_text(
+            transit_interpretations, transit_aspects=transit_aspects
+        )
     elif period == "this_week":
         return build_transit_driven_text(
             transit_interpretations, period_timeline
@@ -377,6 +527,7 @@ for sign in SIGNS:
             astro_date,
             transit_interpretations=transit_interpretations,
             period_timeline=period_timeline,
+            transit_aspects=contextual_aspects,
         )
 
         avoid_text = texts["avoid"]
