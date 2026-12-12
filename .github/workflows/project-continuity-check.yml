@@ -1,0 +1,48 @@
+name: Project Continuity Check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/CHAT_HANDOFF.md"
+      - "docs/AI_TEAM_PROTOCOL.md"
+      - ".github/workflows/project-continuity-check.yml"
+      - "docs/**"
+  push:
+    branches: [main]
+    paths:
+      - "docs/CHAT_HANDOFF.md"
+      - "docs/AI_TEAM_PROTOCOL.md"
+      - ".github/workflows/project-continuity-check.yml"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-continuity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  continuity-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate continuity files and required sections
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s docs/CHAT_HANDOFF.md
+          test -s docs/AI_TEAM_PROTOCOL.md
+          grep -q '^## Последняя проверка' docs/CHAT_HANDOFF.md
+          grep -q '^## Следующая задача' docs/CHAT_HANDOFF.md
+          grep -q '^## Обязательный формат завершения каждого сеанса' docs/CHAT_HANDOFF.md
+          grep -q '^## Роли' docs/AI_TEAM_PROTOCOL.md
+          grep -q '^## Бесплатная автоматизация' docs/AI_TEAM_PROTOCOL.md
+          grep -q '^## Ограничения и безопасность' docs/AI_TEAM_PROTOCOL.md
+          if grep -Eiq 'TODO|TBD|заполнить позже|уточнить позже' docs/CHAT_HANDOFF.md docs/AI_TEAM_PROTOCOL.md; then
+            echo "::error::Continuity documents contain unresolved placeholders."
+            exit 1
+          fi
+          echo "Continuity documents exist and required sections are present."
