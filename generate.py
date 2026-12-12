@@ -353,15 +353,15 @@ def _build_public_library_copy(entry):
     opportunity = _fit_public_forecast_phrase(entry.get("opportunity"), 65)
     focus = " ".join(part for part in (meaning, opportunity) if part).strip()
     advice = _fit_public_forecast_phrase(entry.get("advice"), 122)
-    risk = _fit_public_forecast_phrase(entry.get("risk"), 80)
+    risk = _fit_public_forecast_phrase(entry.get("risk"), 72)
 
     return {
         "focus": _fit_public_forecast_phrase(focus, 175),
         "do": _fit_public_forecast_phrase(
-            f"Практический шаг: {advice} Начни с этого сегодня.", 175
+            f"{advice} Сделай это конкретным шагом на сегодня.", 175
         ),
         "avoid": _fit_public_forecast_phrase(
-            f"Обрати внимание: {risk} Не действуй автоматически.", 145
+            f"{risk} Учитывай этот риск при выборе реакции и не торопись с выводами.", 145
         ),
     }
 
