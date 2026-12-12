@@ -36,8 +36,17 @@ def load_transit_copy_helpers():
     }
     nodes = [
         node for node in GENERATOR_TREE.body
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-        and node.name in wanted
+        if (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name in wanted
+        ) or (
+            isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name)
+                and target.id == "PUBLIC_SHORT_RISK_EXPLANATIONS"
+                for target in node.targets
+            )
+        )
     ]
     namespace = {
         "SIGN_HOUSE_TOPICS": [f"тема дома {number}" for number in range(1, 13)],
