@@ -733,7 +733,7 @@ export function calculatePersonalForecast(input) {
           natalPlanet: aspect.natalPlanet,
           natalKey: aspect.natalKey,
           aspect: aspect.aspect,
-          natalHouse: aspect.natalHouse,
+          natalHouse: input.natal.planets.find((planet) => planet.key === aspect.natalKey)?.house ?? null,
           firstSeen: moment.toISOString(),
           lastSeen: moment.toISOString(),
           closestAt: moment.toISOString(),
