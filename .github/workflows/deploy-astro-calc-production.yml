@@ -50,6 +50,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Allow Cloudflare edge propagation after Wrangler publishes the new version.
+          sleep 15
           BASE="https://astro-calc.fit-for.workers.dev"
           export MOMENT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
