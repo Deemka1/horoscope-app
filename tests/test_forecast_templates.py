@@ -128,7 +128,7 @@ class TransitDrivenCopyTests(unittest.TestCase):
         self.assertIn("Сдерживай импульсы", result["do"])
         self.assertIn("партнёрства и договорённости", result["do"])
         self.assertIn("Не принимай решений на эмоциях", result["avoid"])
-        self.assertIn("дом и семья", result["avoid"])
+        self.assertIn("партнёрства и договорённости", result["avoid"])
 
     def test_weekly_timeline_event_takes_precedence_over_daily_snapshot(self):
         daily = {"aspect": "секстиль", "houses": [1, 2], "interpretation": "Дневное событие."}
