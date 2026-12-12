@@ -35,7 +35,7 @@ test("resolves mars_square_moon_7 from the natal Moon house", () => {
 test("returns a safe fallback when no library key matches", () => {
   const natalChart = { planets: [{ key: "moon", house: 7 }] };
   const currentTransits = {
-    aspects: [{ transitKey: "mars", natalKey: "moon", aspect: "трин" }]
+    aspects: [{ transitKey: "sun", natalKey: "moon", aspect: "соединение" }]
   };
 
   const result = getPersonalForecast(natalChart, currentTransits);
