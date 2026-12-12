@@ -1,5 +1,8 @@
 name: Daily Horoscope Update
 on:
+  push:
+    branches:
+      - feat/public-qwen-forecast-main-port
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
@@ -77,10 +80,10 @@ jobs:
           assert signs == expected_signs, f"Unexpected sign coverage: {sorted(signs)}"
 
           formal = re.compile(
-              r"\b(?:вы|ваш|ваша|ваше|ваши|вам|вас|выберите|откройте|наблюдайте|"
+              r"\\b(?:вы|ваш|ваша|ваше|ваши|вам|вас|выберите|откройте|наблюдайте|"
               r"постарайтесь|уточните|проверьте|попробуйте|введите|укажите|"
               r"подтвердите|перенесите|восстановите|отправьте|скопируйте|"
-              r"попросите|рассчитайте|отметьте)\b",
+              r"попросите|рассчитайте|отметьте)\\b",
               re.IGNORECASE,
           )
           forbidden_cta = re.compile(
@@ -108,7 +111,6 @@ jobs:
               for field in ("focus", "do", "avoid"):
                   texts = [data[sign][period][field].strip() for sign in sorted(expected_signs)]
                   if period in {"today", "tomorrow", "this_week"}:
-                      # Shared fallback copy is valid only when there are no transit events.
                       if len(set(texts)) == 1:
                           for sign in sorted(expected_signs):
                               forecast = data[sign][period]
