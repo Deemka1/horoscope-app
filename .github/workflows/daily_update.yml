@@ -1,10 +1,5 @@
 name: Daily Horoscope Update
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "generate.py"
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
