@@ -24,6 +24,7 @@ binding = "ASTRO_EVENTS"
 dataset = "astro_events"
 
 # Forecast interpretation is loaded from src/library.json; no Workers AI binding.
+# Cloudflare staging build trigger: branch selection is managed in the Cloudflare dashboard.
 
 # Required by Cloudflare's Pages preview build command: npx wrangler preview.
 [previews]
