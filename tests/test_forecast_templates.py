@@ -139,7 +139,11 @@ class PublicLibraryCopyTests(unittest.TestCase):
         })
         self.assertEqual(
             result["focus"],
-            "В общении с партнёром сейчас легче находить общий язык. Это хорошая возможность укрепить отношения.",
+            "В общении с партнёром сейчас легче находить общий язык.",
+        )
+        self.assertEqual(
+            result["do"],
+            "Предложи партнеру новый опыт. Это хорошая возможность укрепить отношения.",
         )
 
     def test_short_risk_gets_specific_explanation(self):
