@@ -2,8 +2,6 @@ name: Daily Horoscope Update
 on:
   schedule:
     - cron: '0 0 * * *'
-  push:
-    branches: [feat/public-qwen-forecast-main-port]
   workflow_dispatch:
 
 permissions:
