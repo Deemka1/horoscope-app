@@ -1,7 +1,11 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+TOOLS_DIR = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(TOOLS_DIR))
 
 from public_forecast_batch import BatchError, COPY_FIELDS, PERIODS, SIGNS, compact_facts, prepare, validate_and_build
 
