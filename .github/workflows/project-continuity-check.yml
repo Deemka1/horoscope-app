@@ -7,14 +7,12 @@ on:
       - "docs/CHAT_HANDOFF.md"
       - "docs/AI_TEAM_PROTOCOL.md"
       - ".github/workflows/project-continuity-check.yml"
-      - "docs/**"
   push:
     branches: [main]
     paths:
       - "docs/CHAT_HANDOFF.md"
       - "docs/AI_TEAM_PROTOCOL.md"
       - ".github/workflows/project-continuity-check.yml"
-      - "docs/**"
   workflow_dispatch:
 
 permissions:
