@@ -106,3 +106,37 @@ test("health endpoint reports deterministic mode and keeps legacy health envelop
   assert.equal(body.aiGenerator.enabled, false);
   assert.equal(body.aiGenerator.mode, "deterministic-library");
 });
+
+
+test("all 20 Mars-to-Sun house entries resolve from the deterministic library", () => {
+  const keys = [
+  "mars_conjunction_sun_1",
+  "mars_conjunction_sun_4",
+  "mars_conjunction_sun_7",
+  "mars_conjunction_sun_10",
+  "mars_square_sun_1",
+  "mars_square_sun_4",
+  "mars_square_sun_7",
+  "mars_square_sun_10",
+  "mars_trine_sun_1",
+  "mars_trine_sun_4",
+  "mars_trine_sun_7",
+  "mars_trine_sun_10",
+  "mars_opposition_sun_1",
+  "mars_opposition_sun_4",
+  "mars_opposition_sun_7",
+  "mars_opposition_sun_10",
+  "mars_sextile_sun_1",
+  "mars_sextile_sun_4",
+  "mars_sextile_sun_7",
+  "mars_sextile_sun_10"
+];
+  for (const key of keys) {
+    const result = getDeterministicForecast({ key });
+    assert.ok(result.meaning, `${key} should resolve a meaning`);
+    assert.ok(result.advice, `${key} should resolve advice`);
+    assert.ok(result.opportunity, `${key} should resolve an opportunity`);
+    assert.ok(result.risk, `${key} should resolve a risk`);
+    assert.notEqual(result.meaning, "Для этого события пока нет отдельной интерпретации.");
+  }
+});
