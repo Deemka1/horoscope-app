@@ -208,6 +208,40 @@ def _build_transit_action_copy(event):
     }
 
 
+def _build_transit_focus_copy(event):
+    """Keep the aspect meaning and its house context inside the UI length limit."""
+    interpretation = str(event.get("interpretation", "")).strip()
+    interpretation = re.sub(
+        r"\\s*В общем прогнозе акцент на сферах:.*$",
+        "",
+        interpretation,
+    ).strip()
+    sentences = re.split(r"(?<=[.!?])\\s+", interpretation)
+    if len(sentences) > 1 and sentences[0].startswith(("Взаимодействие ", "Аспект ")):
+        # The second sentence carries the actual aspect effect; avoid spending
+        # the character budget on a generic introduction.
+        body = " ".join(sentences[1:])
+    else:
+        body = interpretation
+
+    title = str(event.get("title", "")).strip()
+    prefix = f"{title}. " if title else ""
+    topics = _transit_house_topics(event)
+    if len(topics) >= 2:
+        topic_suffix = f" Темы: {topics[0]} и {topics[1]}."
+    elif len(topics) == 1:
+        topic_suffix = f" Тема: {topics[0]}."
+    else:
+        topic_suffix = ""
+
+    body_limit = 175 - len(prefix) - len(topic_suffix)
+    if body_limit < 25:
+        prefix = ""
+        body_limit = 175 - len(topic_suffix)
+    body = compact_forecast_copy(body, body_limit)
+    return compact_forecast_copy(f"{prefix}{body}{topic_suffix}", 175)
+
+
 def build_transit_driven_text(transit_interpretations=None, period_timeline=None):
     """Compose focus/do/avoid from calculated transit interpretations only."""
     event = None
@@ -241,7 +275,7 @@ def build_transit_driven_text(transit_interpretations=None, period_timeline=None
 
     actions = _build_transit_action_copy(event)
     return {
-        "focus": compact_forecast_copy(event["interpretation"], 175),
+        "focus": _build_transit_focus_copy(event),
         "do": actions["do"],
         "avoid": actions["avoid"],
     }

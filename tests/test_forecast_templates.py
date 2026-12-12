@@ -106,12 +106,15 @@ class ForecastTemplateStructureTests(unittest.TestCase):
 class TransitDrivenCopyTests(unittest.TestCase):
     def test_harmonious_aspect_uses_interpretation_and_house_topics(self):
         event = {
+            "title": "Венера — Марс: секстиль",
             "aspect": "секстиль",
             "houses": [8, 6],
             "interpretation": "Венера и Марс образуют секстиль: сотрудничество в общих ресурсах и повседневной работе.",
         }
         result = TRANSIT_COPY["build_transit_driven_text"]([event])
-        self.assertEqual(result["focus"], event["interpretation"])
+        self.assertIn("Венера — Марс: секстиль", result["focus"])
+        self.assertIn("сотрудничество", result["focus"])
+        self.assertIn("Темы: тема дома 8 и тема дома 6", result["focus"])
         self.assertIn("Используй эту энергию", result["do"])
         self.assertIn("тема дома 8", result["do"])
         self.assertIn("Не расслабляйся слишком сильно", result["avoid"])
