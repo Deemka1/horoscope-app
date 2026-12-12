@@ -101,7 +101,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           const health = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/astro-staging-health.json", "utf8"));
-          const expected = health.aiGenerator?.safetyRevision === "2026-12-11-public-forecast-one-sign-v1" &&
+          const expected = health.aiGenerator?.safetyRevision === "deterministic-library-v1" &&
             health.aiGenerator?.quotaExhaustionStopsFallback === true &&
             health.aiGenerator?.qwenOpenAiChoicesParser === true &&
             health.aiGenerator?.publicForecastOneSignPreview === true;
