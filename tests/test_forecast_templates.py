@@ -30,6 +30,8 @@ def load_transit_copy_helpers():
         "_transit_house_topics",
         "_build_transit_action_copy",
         "_build_transit_focus_copy",
+        "_fit_public_forecast_phrase",
+        "_build_public_library_copy",
         "build_transit_driven_text",
     }
     nodes = [
@@ -104,6 +106,37 @@ class ForecastTemplateStructureTests(unittest.TestCase):
         joined = "\n".join(all_text).lower()
         self.assertNotRegex(joined, r"полный разбор|в полном разборе")
         self.assertNotRegex(joined, r"\b(?:вы|вам|вас|ваш|ваша|ваши|вашей|вашего|вашему|вашим|вами)\b")
+
+
+class PublicLibraryCopyTests(unittest.TestCase):
+    def test_library_copy_has_no_appended_filler(self):
+        entry = {
+            "meaning": "Твои слова напрямую влияют на партнёрские отношения. Сейчас важно договариваться.",
+            "advice": "Выдели время на прямой разговор с партнёром.",
+            "risk": "Перетягивание одеяла на себя — говоришь только ты, а партнёр молчит.",
+        }
+        result = TRANSIT_COPY["_build_public_library_copy"](entry)
+        self.assertEqual(result["focus"], entry["meaning"])
+        self.assertEqual(result["do"], entry["advice"])
+        self.assertEqual(result["avoid"], entry["risk"])
+
+    def test_short_risk_gets_specific_explanation(self):
+        result = TRANSIT_COPY["_build_public_library_copy"]({
+            "meaning": "Возможность укрепить отношения.",
+            "advice": "Предложи партнёру обсудить совместные планы.",
+            "risk": "Избегание проблем.",
+        })
+        self.assertEqual(
+            result["avoid"],
+            "Избегание проблем. Не откладывай важный разговор или решение: нерешённый вопрос может только усложниться.",
+        )
+
+    def test_long_copy_is_cut_only_at_sentence_boundary(self):
+        source = "Первая законченная фраза. Вторая фраза содержит много дополнительных слов и деталей."
+        self.assertEqual(
+            TRANSIT_COPY["_fit_public_forecast_phrase"](source, 35),
+            "Первая законченная фраза.",
+        )
 
 
 class TransitDrivenCopyTests(unittest.TestCase):
