@@ -3,6 +3,28 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 import { getDeterministicForecast } from "../src/deterministic-forecast.js";
 
+test("object-shaped library resolves an event by its exact key", () => {
+  const result = getDeterministicForecast({ key: "mercury_conjunction_sun_1" });
+  assert.equal(
+    result.meaning,
+    "Меркурий сливается с Солнцем в первом доме. Твои мысли, слова и внешнее проявление сейчас работают в унисон. Легко говорить о себе и заявлять о своих идеях."
+  );
+  assert.equal(
+    result.advice,
+    "Сформулируй главную мысль, которую хочешь донести до других, и произнеси её прямо."
+  );
+  assert.ok(result.opportunity);
+  assert.ok(result.risk);
+});
+
+test("object-shaped library resolves a derived planet and house key", () => {
+  const result = getDeterministicForecast({ transitKey: "venus", natalHouse: 7 });
+  assert.equal(
+    result.meaning,
+    "В партнёрских отношениях наступает период гармонии и притяжения. Ты особенно привлекателен для противоположного пола."
+  );
+});
+
 test("unknown event returns the deterministic fallback shape", () => {
   const result = getDeterministicForecast({ key: "moon_house_7" });
   assert.deepEqual(Object.keys(result).sort(), ["advice", "meaning", "opportunity", "risk"]);
