@@ -889,9 +889,7 @@ export default {
             enabled: false,
             mode: "deterministic-library",
             safetyRevision: "deterministic-library-v1",
-            quotaExhaustionStopsFallback: true,
-            qwenOpenAiChoicesParser: false,
-            publicForecastOneSignPreview: false
+            quotaExhaustionStopsFallback: true
           }
         }, 200, headers);
       }
