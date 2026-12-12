@@ -12,6 +12,7 @@ on:
       - "workers/astro-calc/src/index.js"
       - "workers/astro-calc/src/personal-forecast.js"
       - "workers/astro-calc/src/personal-forecast.test.js"
+      - "workers/astro-calc/src/library.json"
       - "app.js"
       - "workers/astro-calc/test/**"
       - ".github/workflows/public-forecast-offline-validation.yml"
