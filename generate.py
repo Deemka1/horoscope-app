@@ -16,6 +16,7 @@ try:
 except (OSError, ValueError, TypeError):
     PUBLIC_FORECAST_LIBRARY = {}
 
+# Public daily zodiac copy is resolved from the curated event library below.
 PUBLIC_ASPECT_KEYS = {
     "соединение": "conjunction",
     "секстиль": "sextile",
