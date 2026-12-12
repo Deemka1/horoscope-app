@@ -349,6 +349,29 @@ def _fit_public_forecast_phrase(value, limit):
     return " ".join(kept) if kept else text
 
 
+PUBLIC_SHORT_MEANING_REWRITES = {
+    "легкость в общении с партнером.": "В общении с партнёром сейчас легче находить общий язык.",
+    "легкое и приятное общение с партнёром.": "Общение с партнёром складывается легко и приятно.",
+    "успех в карьере благодаря активности.": "Активность поможет продвинуть рабочие дела и добиться заметного результата.",
+    "конфликт между домом и работой.": "Домашние и рабочие обязанности могут вступить в противоречие.",
+    "в отношениях возможен конфликт.": "В отношениях может возникнуть напряжение, особенно если обходить спорные вопросы.",
+}
+
+
+def _public_opportunity_sentence(value):
+    """Turn a short library opportunity label into a complete sentence."""
+    text = re.sub(r"\\s+", " ", str(value or "")).strip()
+    if not text:
+        return ""
+    clean = text.rstrip(".!?")
+    lowered = clean.lower()
+    if lowered.startswith("возможность "):
+        return "Это хорошая возможность " + clean[len("Возможность "):].rstrip(".!?") + "."
+    if lowered.startswith("шанс "):
+        return "Есть шанс " + clean[len("Шанс "):].rstrip(".!?") + "."
+    return text
+
+
 PUBLIC_SHORT_RISK_EXPLANATIONS = {
     "звёздная болезнь": "Не позволяй похвале заслонить обратную связь и реальные результаты.",
     "излишняя самонадеянность": "Не переоценивай свои возможности и заранее проверь важные условия.",
@@ -365,8 +388,16 @@ PUBLIC_SHORT_RISK_EXPLANATIONS = {
 def _build_public_library_copy(entry):
     """Map clean editorial library sentences directly to public forecast fields."""
     meaning = _fit_public_forecast_phrase(entry.get("meaning"), 175)
+    opportunity = _public_opportunity_sentence(entry.get("opportunity"))
     advice = _fit_public_forecast_phrase(entry.get("advice"), 175)
     risk = _fit_public_forecast_phrase(entry.get("risk"), 145)
+
+    if meaning and len(meaning) < 40:
+        meaning = PUBLIC_SHORT_MEANING_REWRITES.get(
+            meaning.lower(), meaning
+        )
+        if opportunity and opportunity not in meaning:
+            meaning = f"{meaning} {opportunity}"
 
     if risk and len(risk.split()) < 3:
         explanation = PUBLIC_SHORT_RISK_EXPLANATIONS.get(
