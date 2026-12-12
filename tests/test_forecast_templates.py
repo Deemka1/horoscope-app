@@ -28,6 +28,7 @@ def load_transit_copy_helpers():
     wanted = {
         "_transit_house_topics",
         "_build_transit_action_copy",
+        "_build_transit_focus_copy",
         "build_transit_driven_text",
     }
     nodes = [
