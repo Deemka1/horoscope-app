@@ -41,5 +41,3 @@ jobs:
             exit 1
           fi
           npx wrangler@latest deploy
-
-# temporary staging deploy trigger
