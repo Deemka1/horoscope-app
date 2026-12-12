@@ -142,20 +142,16 @@ class PublicLibraryCopyTests(unittest.TestCase):
         self.assertEqual(result["do"], entry["advice"])
         self.assertEqual(result["avoid"], entry["risk"])
 
-    def test_long_library_fields_are_trimmed_without_added_copy(self):
+    def test_long_library_fields_are_preserved_exactly_without_trimming(self):
         entry = {
             "meaning": "Первая законченная фраза. " + "Вторая фраза содержит много дополнительных слов и деталей. " * 5,
             "advice": "Первая рекомендация. " + "Вторая рекомендация содержит дополнительные подробности. " * 5,
             "risk": "Первый риск. " + "Второй риск содержит дополнительные подробности. " * 5,
         }
         result = TRANSIT_COPY["_build_public_library_copy"](entry)
-        self.assertLessEqual(len(result["focus"]), 175)
-        self.assertLessEqual(len(result["do"]), 175)
-        self.assertLessEqual(len(result["avoid"]), 145)
-        self.assertTrue(result["focus"].endswith("."))
-        self.assertTrue(result["do"].endswith("."))
-        self.assertTrue(result["avoid"].endswith("."))
-        self.assertNotIn("конкретным шагом", result["do"].lower())
+        self.assertEqual(result["focus"], entry["meaning"])
+        self.assertEqual(result["do"], entry["advice"])
+        self.assertEqual(result["avoid"], entry["risk"])
 
     def test_long_copy_helper_cuts_only_at_sentence_boundary(self):
         source = "Первая законченная фраза. Вторая фраза содержит много дополнительных слов и деталей."

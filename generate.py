@@ -386,36 +386,10 @@ PUBLIC_SHORT_RISK_EXPLANATIONS = {
 
 
 def _build_public_library_copy(entry):
-    def trim_to_sentence(text, max_len):
-        if not text:
-            return ""
-        text = str(text).strip()
-        if len(text) <= max_len:
-            return text
-        # Обрезаем по последней точке в пределах лимита
-        truncated = text[:max_len]
-        last_dot = truncated.rfind('.')
-        if last_dot > 0:
-            return truncated[:last_dot + 1]
-        # Если точки нет, обрезаем по последнему пробелу
-        last_space = truncated.rfind(' ')
-        if last_space > 0:
-            return truncated[:last_space].strip() + "..."
-        return truncated.strip() + "..."
-
-    meaning = entry.get("meaning", "")
-    advice = entry.get("advice", "")
-    risk = entry.get("risk", "")
-
-    # Просто берем тексты и аккуратно обрезаем, без добавления отсебятины
-    focus = trim_to_sentence(meaning, 175)
-    do = trim_to_sentence(advice, 175)
-    avoid = trim_to_sentence(risk, 145)
-
     return {
-        "focus": focus,
-        "do": do,
-        "avoid": avoid
+        "focus": entry.get("meaning"),
+        "do": entry.get("advice"),
+        "avoid": entry.get("risk"),
     }
 def _rank_public_transit_aspects(aspects):
     priority = {
