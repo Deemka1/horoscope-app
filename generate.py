@@ -212,11 +212,11 @@ def _build_transit_focus_copy(event):
     """Keep the aspect meaning and its house context inside the UI length limit."""
     interpretation = str(event.get("interpretation", "")).strip()
     interpretation = re.sub(
-        r"\\s*В общем прогнозе акцент на сферах:.*$",
+        r"\s*В общем прогнозе акцент на сферах:.*$",
         "",
         interpretation,
     ).strip()
-    sentences = re.split(r"(?<=[.!?])\\s+", interpretation)
+    sentences = re.split(r"(?<=[.!?])\s+", interpretation)
     if len(sentences) > 1 and sentences[0].startswith(("Взаимодействие ", "Аспект ")):
         # The second sentence carries the actual aspect effect; avoid spending
         # the character budget on a generic introduction.
