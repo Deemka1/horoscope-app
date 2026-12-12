@@ -137,6 +137,6 @@ test("all 20 Mars-to-Sun house entries resolve from the deterministic library", 
     assert.ok(result.advice, `${key} should resolve advice`);
     assert.ok(result.opportunity, `${key} should resolve an opportunity`);
     assert.ok(result.risk, `${key} should resolve a risk`);
-    assert.notEqual(result.meaning, "Для этого события пока нет отдельной интерпретации.");
+    assert.notEqual(result.meaning, "Для этого астрологического события пока нет отдельной интерпретации в библиотеке ASTRO.");
   }
 });
