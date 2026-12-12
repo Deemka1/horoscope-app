@@ -329,7 +329,7 @@ def _resolve_public_library_event(aspect):
 
 def _fit_public_forecast_phrase(value, limit):
     """Keep complete sentences; never cut editorial copy mid-sentence."""
-    text = re.sub(r"\\s+", " ", str(value or "")).strip()
+    text = re.sub(r"\s+", " ", str(value or "")).strip()
     if len(text) <= limit:
         return text
 
@@ -337,7 +337,7 @@ def _fit_public_forecast_phrase(value, limit):
     # longer than the UI budget, retain it whole rather than publishing a
     # grammatically broken fragment.
     kept = []
-    for sentence in re.split(r"(?<=[.!?])\\s+", text):
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
         sentence = sentence.strip()
         if not sentence:
             continue
