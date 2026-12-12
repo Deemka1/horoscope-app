@@ -50,7 +50,7 @@ TRANSIT_COPY = load_transit_copy_helpers()
 class ForecastTemplateStructureTests(unittest.TestCase):
     def test_daily_copy_is_no_longer_selected_from_static_arrays(self):
         self.assertNotIn("DAILY_TEXTS", GENERATOR_SOURCE)
-        self.assertNotRegex(GENERATOR_SOURCE, r"day_of_year\\s*%\\s*5")
+        self.assertNotRegex(GENERATOR_SOURCE, r"day_of_year\s*%\s*5")
         self.assertIn("def build_transit_driven_text", GENERATOR_SOURCE)
         self.assertIn('elif period == "this_week":', GENERATOR_SOURCE)
 
