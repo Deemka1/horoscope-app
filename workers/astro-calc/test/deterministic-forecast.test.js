@@ -17,8 +17,8 @@ test("object-shaped library resolves an event by its exact key", () => {
   assert.ok(result.risk);
 });
 
-test("object-shaped library resolves a derived planet and house key", () => {
-  const result = getDeterministicForecast({ transitKey: "venus", natalHouse: 7 });
+test("object-shaped library resolves an exact Venus aspect key", () => {
+  const result = getDeterministicForecast({ key: "venus_conjunction_sun_7" });
   assert.equal(
     result.meaning,
     "В партнёрских отношениях наступает период гармонии и притяжения. Ты особенно привлекателен для противоположного пола."
