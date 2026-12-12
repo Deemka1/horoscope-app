@@ -187,10 +187,12 @@ def _build_transit_action_copy(event):
 
     if aspect in {"трин", "секстиль", "trine", "sextile"}:
         do_text = f"Используй эту энергию для последовательных действий в темах: {topic_text}."
-        avoid_text = f"Не расслабляйся слишком сильно в темах: {topic_text}; закрепи результат конкретным шагом."
+        avoid_topic = topics[0] if topics else "плановых дел"
+        avoid_text = f"Не расслабляйся слишком сильно в теме: {avoid_topic}."
     elif aspect in {"квадрат", "оппозиция", "square", "opposition"}:
         do_text = f"Сдерживай импульсы и сначала проверь условия в темах: {topic_text}."
-        avoid_text = f"Не принимай решений на эмоциях в вопросах, связанных с темами: {topic_text}."
+        avoid_topic = topics[0] if topics else "плановых дел"
+        avoid_text = f"Не принимай решений на эмоциях в теме: {avoid_topic}."
     else:
         do_text = f"Сверь ожидания и выбери один практический шаг по темам: {topic_text}."
         avoid_text = "Не торопись с выводами, пока не проверишь факты и условия."
