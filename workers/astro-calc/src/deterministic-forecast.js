@@ -25,7 +25,9 @@ export function getDeterministicForecast(event) {
   const key = resolveEventKey(event);
   const entry = Array.isArray(library.events)
     ? library.events.find((item) => item && item.key === key)
-    : undefined;
+    : library.events && typeof library.events === "object"
+      ? library.events[key]
+      : undefined;
   if (!entry) return { ...DEFAULT_FORECAST };
   return {
     meaning: typeof entry.meaning === "string" && entry.meaning.trim()
