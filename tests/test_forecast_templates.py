@@ -130,6 +130,18 @@ class PublicLibraryCopyTests(unittest.TestCase):
         self.assertEqual(result["do"], entry["advice"])
         self.assertEqual(result["avoid"], entry["risk"])
 
+    def test_short_meaning_and_opportunity_form_complete_focus(self):
+        result = TRANSIT_COPY["_build_public_library_copy"]({
+            "meaning": "Легкость в общении с партнером.",
+            "opportunity": "Возможность укрепить отношения.",
+            "advice": "Предложи партнеру новый опыт.",
+            "risk": "Избегание проблем.",
+        })
+        self.assertEqual(
+            result["focus"],
+            "В общении с партнёром сейчас легче находить общий язык. Это хорошая возможность укрепить отношения.",
+        )
+
     def test_short_risk_gets_specific_explanation(self):
         result = TRANSIT_COPY["_build_public_library_copy"]({
             "meaning": "Возможность укрепить отношения.",
