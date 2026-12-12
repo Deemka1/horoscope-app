@@ -164,7 +164,7 @@ jobs:
             item.transitKey === "mars" && item.natalKey === "moon" && item.aspect === "квадрат"
           );
           if (!event) throw new Error("Staging /forecast did not return the synthetic Mars-square-Moon event");
-          const library = JSON.parse(fs.readFileSync("workers/astro-calc/src/library.json", "utf8"));
+          const library = JSON.parse(fs.readFileSync("src/library.json", "utf8"));
           const expected = library.events?.mars_square_moon_7;
           if (!expected) throw new Error("mars_square_moon_7 is missing from library.json");
           console.log("LOCAL_FORECAST_EVENT_JSON", JSON.stringify(event, null, 2));
