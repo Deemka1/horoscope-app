@@ -12,6 +12,7 @@ on:
       - "workers/astro-calc/src/index.js"
       - "workers/astro-calc/src/personal-forecast.js"
       - "workers/astro-calc/src/personal-forecast.test.js"
+      - "app.js"
       - "workers/astro-calc/test/**"
       - ".github/workflows/public-forecast-offline-validation.yml"
       - ".github/workflows/astro-ai-public-weekly-pilot.yml"
@@ -27,6 +28,7 @@ on:
       - "workers/astro-calc/src/index.js"
       - "workers/astro-calc/src/personal-forecast.js"
       - "workers/astro-calc/src/personal-forecast.test.js"
+      - "app.js"
       - "workers/astro-calc/test/**"
       - ".github/workflows/public-forecast-offline-validation.yml"
       - ".github/workflows/astro-ai-public-weekly-pilot.yml"
@@ -80,6 +82,8 @@ jobs:
       - name: Run Worker unit tests (no deploy or live AI)
         working-directory: workers/astro-calc
         run: npm test
+      - name: Check frontend JavaScript syntax
+        run: node --check app.js
       - name: Verify deployed staging safety revision (read-only; no AI request)
         env:
           HEALTH_URL: https://astro-calc-staging.fit-for.workers.dev/health
@@ -107,4 +111,62 @@ jobs:
             process.exit(1);
           }
           console.log("STAGING_SAFETY_HEALTH_OK", JSON.stringify(health.aiGenerator));
+          NODE
+      - name: Verify staging personal forecast API uses library text (no AI)
+        env:
+          STAGING_URL: https://astro-calc-staging.fit-for.workers.dev
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const base = process.env.STAGING_URL;
+          const moment = new Date().toISOString();
+          const keys = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
+          const seedNatal = {
+            ascendant: { longitude: 0 },
+            planets: keys.map(key => ({ key, longitude: 0, house: 1 }))
+          };
+          async function post(path, body) {
+            const response = await fetch(base + path, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body)
+            });
+            const payload = await response.json();
+            if (!response.ok) throw new Error(path + " returned HTTP " + response.status + ": " + JSON.stringify(payload));
+            return payload;
+          }
+          const transitSnapshot = await post("/transits", { natal: seedNatal, moment });
+          const marsLongitude = transitSnapshot.transitPlanets?.find(planet => planet.key === "mars")?.longitude;
+          if (!Number.isFinite(marsLongitude)) throw new Error("Staging /transits did not return Mars longitude");
+          const natal = {
+            ascendant: { longitude: 0 },
+            planets: keys.map(key => ({
+              key,
+              longitude: key === "moon" ? (marsLongitude + 270) % 360 : 0,
+              house: key === "moon" ? 7 : 1
+            }))
+          };
+          const forecast = await post("/forecast", { natal, period: "day", moment });
+          const event = forecast.events?.find(item =>
+            item.transitKey === "mars" && item.natalKey === "moon" && item.aspect === "квадрат"
+          );
+          if (!event) throw new Error("Staging /forecast did not return the synthetic Mars-square-Moon event");
+          const library = JSON.parse(fs.readFileSync("workers/astro-calc/src/library.json", "utf8"));
+          const expected = library.events?.mars_square_moon_7;
+          if (!expected) throw new Error("mars_square_moon_7 is missing from library.json");
+          for (const field of ["meaning", "advice", "opportunity", "risk"]) {
+            if (typeof event.interpretation?.[field] !== "string" ||
+                event.interpretation[field] !== expected[field]) {
+              throw new Error("Staging forecast field " + field + " does not match library.json");
+            }
+          }
+          console.log("STAGING_PERSONAL_FORECAST_LIBRARY_OK");
+          console.log(JSON.stringify({
+            transitPlanet: event.transitPlanet,
+            natalPlanet: event.natalPlanet,
+            aspect: event.aspect,
+            natalHouse: 7,
+            interpretation: event.interpretation
+          }, null, 2));
           NODE
