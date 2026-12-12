@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # Share the live-AI queue. Exactly one POST; no retries and no model fallback.
 concurrency:
@@ -23,10 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout pilot branch
+      - name: Checkout the branch selected for this workflow run
         uses: actions/checkout@v4
         with:
-          ref: feat/independent-natal-engine
           fetch-depth: 0
 
       - name: Prepare compact facts from current published horoscope data
@@ -70,6 +70,66 @@ jobs:
           echo "::error::Staging safety revision not verified. Refusing to send AI request."
           cat /tmp/health.json || true
           exit 1
+
+      - name: Verify preview token is configured before locking the pilot
+        env:
+          ASTRO_AI_PREVIEW_TOKEN: ${{ secrets.ASTRO_AI_PREVIEW_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "${#ASTRO_AI_PREVIEW_TOKEN}" -lt 24 ]; then
+            echo "::error::Missing ASTRO_AI_PREVIEW_TOKEN; no lock and no AI request were created."
+            exit 1
+          fi
+
+      - name: Refuse a repeated pilot before spending AI quota
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PILOT_LOCK_NAME: astro-aries-weekly-pilot-once-v1
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const repository = process.env.GITHUB_REPOSITORY;
+          const url = new URL(`https://api.github.com/repos/${repository}/actions/artifacts`);
+          url.searchParams.set("name", process.env.PILOT_LOCK_NAME);
+          url.searchParams.set("per_page", "100");
+          const response = await fetch(url, {
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${process.env.GH_TOKEN}`,
+              "X-GitHub-Api-Version": "2022-11-28"
+            }
+          });
+          if (!response.ok) {
+            throw new Error(`Cannot verify one-shot lock (HTTP ${response.status}); refusing AI request.`);
+          }
+          const payload = await response.json();
+          const existing = (payload.artifacts || []).find(
+            artifact => artifact.name === process.env.PILOT_LOCK_NAME && artifact.expired !== true
+          );
+          if (existing) {
+            throw new Error("This one-shot pilot was already consumed. Delete its lock artifact only if a new paid request is explicitly authorized.");
+          }
+          fs.writeFileSync(
+            "/tmp/astro-ai-pilot-lock.json",
+            JSON.stringify({
+              pilot: process.env.PILOT_LOCK_NAME,
+              runId: process.env.GITHUB_RUN_ID,
+              createdAt: new Date().toISOString(),
+              note: "Lock created before the single Qwen request; a failed run still consumes this pilot."
+            }, null, 2) + "\n",
+            { encoding: "utf8", flag: "wx" }
+          );
+          console.log("One-shot lock check passed; lock will be stored before the AI request.");
+          NODE
+
+      - name: Store one-shot lock before spending AI quota
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-aries-weekly-pilot-once-v1
+          path: /tmp/astro-ai-pilot-lock.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Make exactly one Qwen request for Aries weekly forecast
         env:
@@ -117,5 +177,20 @@ jobs:
           console.log("Focus:", candidate.items[0].copy.focus);
           console.log("Do:", candidate.items[0].copy.do);
           console.log("Avoid:", candidate.items[0].copy.avoid);
+          // Persist only the validated, review-only response as an Actions
+          // artifact. The repository is public; this is not a forecast publication.
+          fs.writeFileSync(
+            "/tmp/aries-weekly-review-candidate.json",
+            JSON.stringify(candidate, null, 2) + "\n",
+            { encoding: "utf8", flag: "wx" }
+          );
           console.log("Status:", candidate.status, "— editorial review required; publication disabled.");
           NODE
+
+      - name: Save validated candidate as a review-only artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-aries-weekly-review-${{ github.run_id }}
+          path: /tmp/aries-weekly-review-candidate.json
+          if-no-files-found: error
+          retention-days: 90

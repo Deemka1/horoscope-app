@@ -2,7 +2,8 @@
 import * as Astronomy from "astronomy-engine";
 import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
-import { interpretForecastWithAI } from "./ai-forecast.js";
+import { getDeterministicForecast } from "./deterministic-forecast.js";
+import { getPersonalForecast } from "./personal-forecast.js";
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -732,7 +733,7 @@ export function calculatePersonalForecast(input) {
           natalPlanet: aspect.natalPlanet,
           natalKey: aspect.natalKey,
           aspect: aspect.aspect,
-          natalHouse: aspect.natalHouse,
+          natalHouse: input.natal.planets.find((planet) => planet.key === aspect.natalKey)?.house ?? null,
           firstSeen: moment.toISOString(),
           lastSeen: moment.toISOString(),
           closestAt: moment.toISOString(),
@@ -755,7 +756,13 @@ export function calculatePersonalForecast(input) {
   }
 
   const events = [...eventMap.values()].map((event) => {
-    event.interpretation = interpretForecastEvent(event);
+    event.interpretation = getPersonalForecast(input.natal, {
+      aspects: [{
+        transitKey: event.transitKey,
+        natalKey: event.natalKey,
+        aspect: event.aspect
+      }]
+    });
     const transitWeight = ["sun", "moon", "mercury", "venus", "mars"].includes(event.transitKey) ? 1.45 :
       ["jupiter", "saturn"].includes(event.transitKey) ? 1.15 : 0.9;
     const natalWeight = ["sun", "moon", "mercury", "venus", "mars"].includes(event.natalKey) ? 1.2 : 1;
@@ -874,6 +881,21 @@ export default {
 
     const url = new URL(request.url);
     try {
+      // Read-only deployment preflight. Forecast interpretation is library-backed; no AI binding is used.
+      if (request.method === "GET" && url.pathname.endsWith("/health")) {
+        return json({
+          status: "ok",
+          aiGenerator: {
+            enabled: false,
+            mode: "deterministic-library",
+            safetyRevision: "deterministic-library-v1",
+            quotaExhaustionStopsFallback: true,
+            qwenOpenAiChoicesParser: false,
+            publicForecastOneSignPreview: false
+          }
+        }, 200, headers);
+      }
+
       if (request.method === "POST" && url.pathname.endsWith("/analytics")) {
         const contentLength = Number(request.headers.get("Content-Length") || 0);
         if (contentLength > 1024) return json({ error: "Событие слишком большое" }, 413, headers);
@@ -889,6 +911,68 @@ export default {
         }
         const places = await geocode(query);
         return json({ places }, 200, headers);
+      }
+
+      if (request.method === "POST" && url.pathname.endsWith("/forecast/public-ai-preview")) {
+        const contentLength = Number(request.headers.get("Content-Length") || 0);
+        if (contentLength > 20000) return json({ error: "Пакет фактов слишком большой" }, 413, headers);
+        const configuredToken = env.AI_PREVIEW_TOKEN;
+        const suppliedToken = request.headers.get("X-Astro-AI-Preview");
+        if (typeof configuredToken !== "string" || configuredToken.length < 24) {
+          return json({ error: "AI preview не настроен: добавьте секрет AI_PREVIEW_TOKEN" }, 503, headers);
+        }
+        if (suppliedToken !== configuredToken) {
+          return json({ error: "Доступ к AI preview запрещён" }, 401, headers);
+        }
+        const rawBody = await request.text();
+        if (new TextEncoder().encode(rawBody).length > 20000) {
+          return json({ error: "Пакет фактов слишком большой" }, 413, headers);
+        }
+        const input = JSON.parse(rawBody);
+        const snapshot = input?.snapshot;
+        if (input?.confirmLiveAI !== true || snapshot?.period !== "this_week" ||
+            !Array.isArray(snapshot?.items) || snapshot.items.length !== 1 ||
+            snapshot.items[0]?.sign !== "aries") {
+          return json({ error: "Разрешён только явно подтверждённый пилот: недельный прогноз Овна, один знак." }, 400, headers);
+        }
+        if (snapshot.schemaVersion !== 1 || snapshot.status !== "ready_for_generation" ||
+            snapshot.cadence !== "weekly" || typeof snapshot.periodRange !== "string" ||
+            !snapshot.periodRange.trim() || !snapshot.items[0]?.facts ||
+            typeof snapshot.items[0].facts !== "object" ||
+            !Array.isArray(snapshot.items[0].facts.key_aspects) ||
+            !Object.hasOwn(snapshot.items[0].facts, "key_event") ||
+            typeof snapshot.items[0].facts.date_ref !== "string" ||
+            !snapshot.items[0].facts.date_ref.trim()) {
+          return json({ error: "Некорректный snapshot: нужны расчётные факты недельного прогноза" }, 400, headers);
+        }
+        const item = snapshot.items[0];
+        const event = item.facts.key_event || item.facts.key_aspects[0] || {};
+        const interpretation = getDeterministicForecast(event);
+        const candidate = {
+          schemaVersion: 1,
+          status: "needs_editorial_review",
+          generatedAt: new Date().toISOString(),
+          period: snapshot.period,
+          cadence: snapshot.cadence,
+          periodRange: snapshot.periodRange,
+          source: snapshot.source,
+          model: "deterministic-library",
+          itemCount: 1,
+          items: [{
+            sign: item.sign,
+            period: snapshot.period,
+            date_ref: item.facts.date_ref,
+            facts: item.facts,
+            copy: {
+              focus: interpretation.meaning,
+              do: interpretation.advice,
+              avoid: interpretation.risk
+            },
+            editorialStatus: "pending"
+          }],
+          publication: { approved: false, approvedAt: null, published: false }
+        };
+        return json({ candidate }, 200, headers);
       }
 
       if (request.method === "POST" && url.pathname.endsWith("/forecast/ai")) {
@@ -907,7 +991,19 @@ export default {
           return json({ error: "Пакет расчётов слишком большой" }, 413, headers);
         }
         const forecast = JSON.parse(rawBody);
-        const aiInterpretation = await interpretForecastWithAI(forecast, env.AI);
+        const events = Array.isArray(forecast?.events) ? forecast.events : [];
+        const leadEvent = events.slice().sort((a, b) =>
+          Number(b?.priorityScore || 0) - Number(a?.priorityScore || 0)
+        )[0] || forecast;
+        const interpretation = getDeterministicForecast(leadEvent);
+        const aiInterpretation = {
+          forecast: interpretation.meaning,
+          recommendation: interpretation.advice,
+          caution: interpretation.risk,
+          why: interpretation.opportunity,
+          source: "deterministic-library",
+          sourceEventCount: events.length
+        };
         return json({ aiInterpretation }, 200, headers);
       }
 

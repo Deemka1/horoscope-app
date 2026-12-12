@@ -26,21 +26,33 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Back up current editorial copy
+      - name: Back up current horoscope before transit regeneration
+        id: backup
         run: |
+          set -euo pipefail
+          mkdir -p backups
+          BACKUP="backups/horoscope-before-transit-copy-$(TZ=Europe/Moscow date +%F).json"
+          if [ -e "$BACKUP" ]; then
+            echo "Using existing pre-regeneration backup: $BACKUP"
+          else
+            cp horoscope.json "$BACKUP"
+          fi
+          echo "path=$BACKUP" >> "$GITHUB_OUTPUT"
           python scripts/preserve_forecast_copy.py backup \
-            --source horoscope.json \
+            --source "$BACKUP" \
             --backup /tmp/forecast-copy-backup.json
 
       - name: Generate horoscope
         run: python generate.py
 
-      - name: Restore editorial copy after astronomical refresh
+      - name: Restore editorial copy outside transit-driven periods
         run: |
           python scripts/preserve_forecast_copy.py restore \
             --generated horoscope.json \
             --backup /tmp/forecast-copy-backup.json \
-            --output horoscope.json
+            --output horoscope.json \
+            --exclude-period today \
+            --exclude-period this_week
 
       - name: Validate generated forecast copy
         run: |
@@ -95,9 +107,23 @@ jobs:
           for period in expected_periods:
               for field in ("focus", "do", "avoid"):
                   texts = [data[sign][period][field].strip() for sign in sorted(expected_signs)]
-                  assert len(set(texts)) == len(expected_signs), (
-                      f"{period}.{field}: identical copy is reused across zodiac signs"
-                  )
+                  if period in {"today", "tomorrow", "this_week"}:
+                      if len(set(texts)) == 1:
+                          for sign in sorted(expected_signs):
+                              forecast = data[sign][period]
+                              timeline = forecast.get("period_timeline") or {}
+                              has_timeline_events = bool(
+                                  timeline.get("exact_aspect_events")
+                                  or timeline.get("aspect_events")
+                              )
+                              has_transits = bool(forecast.get("transit_interpretations")) or has_timeline_events
+                              assert not has_transits, (
+                                  f"{sign}.{period}.{field}: identical copy despite available transits"
+                              )
+                  else:
+                      assert len(set(texts)) == len(expected_signs), (
+                          f"{period}.{field}: identical copy is reused across zodiac signs"
+                      )
           print("GENERATED_FORECAST_COPY_VALIDATION_OK")
           PY
 
@@ -105,7 +131,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add horoscope.json
+          git add horoscope.json "${{ steps.backup.outputs.path }}"
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: auto-update horoscope" && git push)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

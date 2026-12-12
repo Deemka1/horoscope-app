@@ -1,0 +1,81 @@
+name: ASTRO Staging Forecast Smoke
+
+on:
+  push:
+    branches:
+      - feat/public-qwen-forecast-main-port
+    paths:
+      - ".github/workflows/staging-forecast-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging-forecast:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/astro-calc
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/public-qwen-forecast-main-port
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Worker dependencies
+        run: npm install
+      - name: Build a Mars-square-natal-Moon fixture and POST to staging
+        env:
+          STAGING_URL: https://astro-calc-staging.fit-for.workers.dev
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { calculateTransits } from "./src/index.js";
+
+          const moment = new Date().toISOString();
+          const keys = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
+          const planets = keys.map((key, index) => ({
+            key,
+            longitude: index * 30,
+            house: key === "moon" ? 7 : index + 1
+          }));
+          const natal = { ascendant: { longitude: 0 }, planets };
+          const transit = calculateTransits({ natal, moment });
+          const mars = transit.transitPlanets.find((planet) => planet.key === "mars");
+          const moon = natal.planets.find((planet) => planet.key === "moon");
+          moon.longitude = (mars.longitude + 90) % 360;
+          const payload = { period: "day", moment, natal };
+          fs.writeFileSync("/tmp/astro-staging-forecast-payload.json", JSON.stringify(payload));
+          console.log("Fixture moment:", moment);
+          console.log("Transit Mars longitude:", mars.longitude);
+          console.log("Natal Moon longitude:", moon.longitude, "house:", moon.house);
+          NODE
+
+          curl --fail-with-body --silent --show-error \
+            -X POST "$STAGING_URL/forecast" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/astro-staging-forecast-payload.json \
+            -o /tmp/astro-staging-forecast-response.json
+
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const body = JSON.parse(fs.readFileSync("/tmp/astro-staging-forecast-response.json", "utf8"));
+          const event = body.events?.find((item) =>
+            item.transitKey === "mars" &&
+            item.natalKey === "moon" &&
+            item.aspect === "квадрат"
+          );
+          if (!event) throw new Error("Staging response has no Mars square natal Moon event");
+          if (event.natalHouse !== 7) throw new Error("Expected natalHouse=7, received " + event.natalHouse);
+          for (const field of ["meaning", "advice", "opportunity", "risk"]) {
+            if (typeof event.interpretation?.[field] !== "string" || !event.interpretation[field].trim()) {
+              throw new Error("Missing interpretation." + field);
+            }
+          }
+          console.log("Verified live staging response:");
+          console.log(JSON.stringify(body, null, 2));
+          NODE

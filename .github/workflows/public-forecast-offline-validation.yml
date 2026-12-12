@@ -1,0 +1,186 @@
+name: Public Forecast Offline Validation
+
+on:
+  push:
+    branches:
+      - feat/public-qwen-forecast-main-port
+    paths:
+      - "tools/public_forecast_batch.py"
+      - "tests/test_public_forecast_batch.py"
+      - "workers/astro-calc/src/public-forecast-batch.js"
+      - "workers/astro-calc/src/ai-forecast.js"
+      - "workers/astro-calc/src/index.js"
+      - "workers/astro-calc/src/personal-forecast.js"
+      - "workers/astro-calc/src/personal-forecast.test.js"
+      - "app.js"
+      - "workers/astro-calc/test/**"
+      - ".github/workflows/public-forecast-offline-validation.yml"
+      - ".github/workflows/astro-ai-public-weekly-pilot.yml"
+  pull_request:
+    branches:
+      - main
+      - chore/astro-ai-editorial-workflow-safety
+    paths:
+      - "tools/public_forecast_batch.py"
+      - "tests/test_public_forecast_batch.py"
+      - "workers/astro-calc/src/public-forecast-batch.js"
+      - "workers/astro-calc/src/ai-forecast.js"
+      - "workers/astro-calc/src/index.js"
+      - "workers/astro-calc/src/personal-forecast.js"
+      - "workers/astro-calc/src/personal-forecast.test.js"
+      - "app.js"
+      - "workers/astro-calc/test/**"
+      - ".github/workflows/public-forecast-offline-validation.yml"
+      - ".github/workflows/astro-ai-public-weekly-pilot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Python snapshot and candidate tests
+        run: PYTHONPATH=tools python -m unittest discover -s tests -p "test_public_forecast_batch.py" -v
+      - name: Prepare offline snapshots from the current horoscope data
+        run: |
+          set -euo pipefail
+          for period in today this_week this_month this_year; do
+            python tools/public_forecast_batch.py prepare \
+              --source horoscope.json \
+              --period "$period" \
+              --output "$RUNNER_TEMP/astro-$period.json"
+          done
+          python tools/public_forecast_batch.py prepare \
+            --source horoscope.json \
+            --period this_week \
+            --sign aries \
+            --output "$RUNNER_TEMP/astro-aries-week.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          for period in ("today", "this_week", "this_month", "this_year"):
+              payload = json.loads((root / f"astro-{period}.json").read_text(encoding="utf-8"))
+              assert payload["itemCount"] == 12, (period, payload["itemCount"])
+          pilot = json.loads((root / "astro-aries-week.json").read_text(encoding="utf-8"))
+          assert pilot["itemCount"] == 1
+          assert pilot["items"][0]["sign"] == "aries"
+          assert pilot["period"] == "this_week"
+          print("Current horoscope.json produced 12-sign snapshots for all four cadences and a one-sign weekly pilot.")
+          PY
+      - name: Install Worker dependencies
+        working-directory: workers/astro-calc
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run Worker unit tests (no deploy or live AI)
+        working-directory: workers/astro-calc
+        run: npm test
+      - name: Check frontend JavaScript syntax
+        run: node --check app.js
+      - name: Verify deployed staging safety revision (read-only; no AI request)
+        env:
+          HEALTH_URL: https://astro-calc-staging.fit-for.workers.dev/health
+        run: |
+          set -euo pipefail
+          status=$(curl --silent --show-error --max-time 15 \
+            --output "$RUNNER_TEMP/astro-staging-health.json" \
+            --write-out "%{http_code}" \
+            --header "Origin: https://deemka1.github.io" "$HEALTH_URL")
+          if [ "$status" != "200" ]; then
+            echo "::error::Staging /health returned HTTP $status; no AI request was sent."
+            cat "$RUNNER_TEMP/astro-staging-health.json" || true
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const health = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/astro-staging-health.json", "utf8"));
+          const expected = health.aiGenerator?.safetyRevision === "2026-12-11-public-forecast-one-sign-v1" &&
+            health.aiGenerator?.quotaExhaustionStopsFallback === true &&
+            health.aiGenerator?.qwenOpenAiChoicesParser === true &&
+            health.aiGenerator?.publicForecastOneSignPreview === true;
+          if (!expected) {
+            console.error("Staging is not running the reviewed public-preview safety revision.");
+            console.error(JSON.stringify(health));
+            process.exit(1);
+          }
+          console.log("STAGING_SAFETY_HEALTH_OK", JSON.stringify(health.aiGenerator));
+          NODE
+      - name: Verify local Worker /forecast API uses library text (no AI or deploy)
+        working-directory: workers/astro-calc
+        run: |
+          set -euo pipefail
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/astro-worker.log" 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/health >/dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" != "1" ]; then
+            cat "$RUNNER_TEMP/astro-worker.log"
+            echo "::error::Local Worker did not start."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const base = "http://127.0.0.1:8787";
+          const moment = new Date().toISOString();
+          const keys = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
+          const seedNatal = {
+            ascendant: { longitude: 0 },
+            planets: keys.map(key => ({ key, longitude: 0, house: 1 }))
+          };
+          async function post(path, body) {
+            const response = await fetch(base + path, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body)
+            });
+            const payload = await response.json();
+            if (!response.ok) throw new Error(path + " returned HTTP " + response.status + ": " + JSON.stringify(payload));
+            return payload;
+          }
+          const transitSnapshot = await post("/transits", { natal: seedNatal, moment });
+          const marsLongitude = transitSnapshot.transitPlanets?.find(planet => planet.key === "mars")?.longitude;
+          if (!Number.isFinite(marsLongitude)) throw new Error("Staging /transits did not return Mars longitude");
+          const natal = {
+            ascendant: { longitude: 0 },
+            planets: keys.map(key => ({
+              key,
+              longitude: key === "moon" ? (marsLongitude + 270) % 360 : 0,
+              house: key === "moon" ? 7 : 1
+            }))
+          };
+          const forecast = await post("/forecast", { natal, period: "day", moment });
+          const event = forecast.events?.find(item =>
+            item.transitKey === "mars" && item.natalKey === "moon" && item.aspect === "квадрат"
+          );
+          if (!event) throw new Error("Local /forecast did not return the synthetic Mars-square-Moon event");
+          if (event.natalHouse !== 7) throw new Error("Local /forecast returned natalHouse=" + event.natalHouse + " instead of the natal Moon house 7");
+          const library = JSON.parse(fs.readFileSync("src/library.json", "utf8"));
+          const expected = library.events?.mars_square_moon_7;
+          if (!expected) throw new Error("mars_square_moon_7 is missing from library.json");
+          console.log("LOCAL_FORECAST_EVENT_JSON", JSON.stringify(event, null, 2));
+          for (const field of ["meaning", "advice", "opportunity", "risk"]) {
+            if (typeof event.interpretation?.[field] !== "string" ||
+                event.interpretation[field] !== expected[field]) {
+              throw new Error("Staging forecast field " + field + " does not match library.json");
+            }
+          }
+          console.log("LOCAL_PERSONAL_FORECAST_LIBRARY_OK");
+          console.log(JSON.stringify({
+            transitPlanet: event.transitPlanet,
+            natalPlanet: event.natalPlanet,
+            aspect: event.aspect,
+            natalHouse: event.natalHouse,
+            interpretation: event.interpretation
+          }, null, 2));
+          NODE
