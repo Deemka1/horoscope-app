@@ -2,6 +2,8 @@ name: Daily Horoscope Update
 on:
   schedule:
     - cron: '0 0 * * *'
+  push:
+    branches: [feat/public-qwen-forecast-main-port]
   workflow_dispatch:
 
 permissions:
@@ -26,21 +28,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Back up current editorial copy
+      - name: Back up current horoscope before transit regeneration
+        id: backup
         run: |
-          python scripts/preserve_forecast_copy.py backup \
-            --source horoscope.json \
-            --backup /tmp/forecast-copy-backup.json
+          set -euo pipefail
+          mkdir -p backups
+          BACKUP="backups/horoscope-before-transit-copy-$(TZ=Europe/Moscow date +%F).json"
+          if [ -e "$BACKUP" ]; then
+            echo "Refusing to overwrite existing backup: $BACKUP"
+            exit 1
+          fi
+          cp horoscope.json "$BACKUP"
+          echo "path=$BACKUP" >> "$GITHUB_OUTPUT"
 
       - name: Generate horoscope
         run: python generate.py
-
-      - name: Restore editorial copy after astronomical refresh
-        run: |
-          python scripts/preserve_forecast_copy.py restore \
-            --generated horoscope.json \
-            --backup /tmp/forecast-copy-backup.json \
-            --output horoscope.json
 
       - name: Validate generated forecast copy
         run: |
@@ -105,7 +107,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add horoscope.json
+          git add horoscope.json "${{ steps.backup.outputs.path }}"
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: auto-update horoscope" && git push)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

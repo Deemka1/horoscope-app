@@ -183,18 +183,24 @@ def _build_transit_action_copy(event):
     """Build practical do/avoid copy from the event's aspect and house themes."""
     aspect = str(event.get("aspect", "")).strip().lower()
     topics = _transit_house_topics(event)
-    topic_text = " и ".join(topics) if topics else "плановых дел и текущих договорённостей"
+    # Keep house topics as a natural, clearly separated phrase.
+    if len(topics) >= 2:
+        topic_text = f"Темы: {topics[0]} и {topics[1]}"
+    elif len(topics) == 1:
+        topic_text = f"Тема: {topics[0]}"
+    else:
+        topic_text = ""
+
+    topic_suffix = f" {topic_text}." if topic_text else ""
 
     if aspect in {"трин", "секстиль", "trine", "sextile"}:
-        do_text = f"Используй эту энергию для последовательных действий в темах: {topic_text}."
-        avoid_topic = topics[0] if topics else "плановых дел"
-        avoid_text = f"Не расслабляйся слишком сильно в теме: {avoid_topic}."
+        do_text = f"Используй эту энергию для последовательных действий.{topic_suffix}"
+        avoid_text = f"Не расслабляйся слишком сильно.{topic_suffix}"
     elif aspect in {"квадрат", "оппозиция", "square", "opposition"}:
-        do_text = f"Сдерживай импульсы и сначала проверь условия в темах: {topic_text}."
-        avoid_topic = topics[0] if topics else "плановых дел"
-        avoid_text = f"Не принимай решений на эмоциях в теме: {avoid_topic}."
+        do_text = f"Сдерживай импульсы и сначала проверь условия.{topic_suffix}"
+        avoid_text = f"Не принимай решений на эмоциях.{topic_suffix}"
     else:
-        do_text = f"Сверь ожидания и выбери один практический шаг по темам: {topic_text}."
+        do_text = f"Сверь ожидания и выбери один практический шаг.{topic_suffix}"
         avoid_text = "Не торопись с выводами, пока не проверишь факты и условия."
     return {
         "do": compact_forecast_copy(do_text, 175),
@@ -228,7 +234,7 @@ def build_transit_driven_text(transit_interpretations=None, period_timeline=None
 
     if event is None:
         return {
-            "focus": "Сейчас хороший день для плановых дел.",
+            "focus": "Сейчас хороший день, чтобы спокойно заняться плановыми делами.",
             "do": "Раздели задачи по приоритету и начни с одного понятного шага.",
             "avoid": "Не перегружай день и не принимай поспешных решений.",
         }
