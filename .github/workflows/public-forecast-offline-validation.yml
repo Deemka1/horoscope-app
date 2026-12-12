@@ -112,14 +112,26 @@ jobs:
           }
           console.log("STAGING_SAFETY_HEALTH_OK", JSON.stringify(health.aiGenerator));
           NODE
-      - name: Verify staging personal forecast API uses library text (no AI)
-        env:
-          STAGING_URL: https://astro-calc-staging.fit-for.workers.dev
+      - name: Verify local Worker /forecast API uses library text (no AI or deploy)
+        working-directory: workers/astro-calc
         run: |
           set -euo pipefail
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/astro-worker.log" 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/health >/dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" != "1" ]; then
+            cat "$RUNNER_TEMP/astro-worker.log"
+            echo "::error::Local Worker did not start."
+            exit 1
+          fi
           node --input-type=module <<'NODE'
           import fs from "node:fs";
-          const base = process.env.STAGING_URL;
+          const base = "http://127.0.0.1:8787";
           const moment = new Date().toISOString();
           const keys = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
           const seedNatal = {
@@ -155,6 +167,7 @@ jobs:
           const library = JSON.parse(fs.readFileSync("workers/astro-calc/src/library.json", "utf8"));
           const expected = library.events?.mars_square_moon_7;
           if (!expected) throw new Error("mars_square_moon_7 is missing from library.json");
+          console.log("LOCAL_FORECAST_EVENT_JSON", JSON.stringify(event, null, 2));
           for (const field of ["meaning", "advice", "opportunity", "risk"]) {
             if (typeof event.interpretation?.[field] !== "string" ||
                 event.interpretation[field] !== expected[field]) {
