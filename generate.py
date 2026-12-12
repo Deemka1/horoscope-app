@@ -328,44 +328,57 @@ def _resolve_public_library_event(aspect):
 
 
 def _fit_public_forecast_phrase(value, limit):
-    """Keep complete words and avoid cutting a library sentence mid-word."""
-    text = re.sub(r"\s+", " ", str(value or "")).strip()
+    """Keep complete sentences; never cut editorial copy mid-sentence."""
+    text = re.sub(r"\\s+", " ", str(value or "")).strip()
     if len(text) <= limit:
         return text
-    complete = [
-        sentence.strip()
-        for sentence in re.split(r"(?<=[.!?])\s+", text)
-        if sentence.strip() and len(sentence.strip()) <= limit
-    ]
-    if complete:
-        return complete[0]
-    words = []
-    for word in text.split():
-        candidate = " ".join(words + [word])
-        if len(candidate) > limit - 1:
+
+    # Keep as many complete sentences as fit. If even the first sentence is
+    # longer than the UI budget, retain it whole rather than publishing a
+    # grammatically broken fragment.
+    kept = []
+    for sentence in re.split(r"(?<=[.!?])\\s+", text):
+        sentence = sentence.strip()
+        if not sentence:
+            continue
+        candidate = " ".join(kept + [sentence])
+        if len(candidate) > limit:
             break
-        words.append(word)
-    return (" ".join(words).rstrip(".,;:") + "…") if words else text[:limit - 1].rstrip() + "…"
+        kept.append(sentence)
+    return " ".join(kept) if kept else text
+
+
+PUBLIC_SHORT_RISK_EXPLANATIONS = {
+    "звёздная болезнь": "Не позволяй похвале заслонить обратную связь и реальные результаты.",
+    "излишняя самонадеянность": "Не переоценивай свои возможности и заранее проверь важные условия.",
+    "излишняя самоуверенность": "Оставь место чужому мнению и проверь свои предположения.",
+    "трудоголизм": "Не жертвуй отдыхом ради задач, которые можно распределить по времени.",
+    "открытая конфронтация": "Не обостряй спор: сначала выясни позицию собеседника.",
+    "разрыв отношений": "Не принимай окончательных решений на пике эмоций; сначала обсуди причину конфликта.",
+    "потеря авторитета": "Не обещай больше, чем можешь выполнить, и опирайся на проверенные факты.",
+    "импульсивные траты": "Перед покупкой проверь, действительно ли она нужна и вписывается ли в бюджет.",
+    "избегание проблем": "Не откладывай важный разговор или решение: нерешённый вопрос может только усложниться.",
+}
 
 
 def _build_public_library_copy(entry):
-    """Translate the four editorial library fields into the public forecast fields."""
-    meaning = _fit_public_forecast_phrase(entry.get("meaning"), 105)
-    opportunity = _fit_public_forecast_phrase(entry.get("opportunity"), 65)
-    focus = " ".join(part for part in (meaning, opportunity) if part).strip()
-    advice = _fit_public_forecast_phrase(entry.get("advice"), 122)
-    risk = _fit_public_forecast_phrase(entry.get("risk"), 72)
+    """Map clean editorial library sentences directly to public forecast fields."""
+    meaning = _fit_public_forecast_phrase(entry.get("meaning"), 175)
+    advice = _fit_public_forecast_phrase(entry.get("advice"), 175)
+    risk = _fit_public_forecast_phrase(entry.get("risk"), 145)
+
+    if risk and len(risk.split()) < 3:
+        explanation = PUBLIC_SHORT_RISK_EXPLANATIONS.get(
+            risk.rstrip(".!?").strip().lower()
+        )
+        if explanation:
+            risk = f"{risk.rstrip('.!?')}. {explanation}"
 
     return {
-        "focus": _fit_public_forecast_phrase(focus, 175),
-        "do": _fit_public_forecast_phrase(
-            f"{advice} Сделай это конкретным шагом на сегодня.", 175
-        ),
-        "avoid": _fit_public_forecast_phrase(
-            f"{risk} Учитывай этот риск при выборе реакции и не торопись с выводами.", 145
-        ),
+        "focus": meaning,
+        "do": advice,
+        "avoid": _fit_public_forecast_phrase(risk, 145),
     }
-
 
 def _rank_public_transit_aspects(aspects):
     priority = {
@@ -532,7 +545,7 @@ for sign in SIGNS:
         )
 
         avoid_text = texts["avoid"]
-        if astro["mercury_retrograde"] and period_name in ["today", "tomorrow"]:
+        if period_name not in ("today", "tomorrow") and astro["mercury_retrograde"]:
             avoid_text += ". Меркурий ретроградный: перепроверяй документы."
         avoid_text = compact_forecast_copy(avoid_text, 145)
 
