@@ -396,8 +396,11 @@ def _build_public_library_copy(entry):
         meaning = PUBLIC_SHORT_MEANING_REWRITES.get(
             meaning.lower(), meaning
         )
-        if opportunity and opportunity not in meaning:
-            meaning = f"{meaning} {opportunity}"
+
+    # Short action labels become a usable instruction when paired with the
+    # matching opportunity already written by the editor in the same entry.
+    if advice and len(advice) < 40 and opportunity:
+        advice = f"{advice.rstrip('.!?')}. {opportunity}"
 
     if risk and len(risk.split()) < 3:
         explanation = PUBLIC_SHORT_RISK_EXPLANATIONS.get(
