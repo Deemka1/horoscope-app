@@ -140,3 +140,37 @@ test("all 20 Mars-to-Sun house entries resolve from the deterministic library", 
     assert.notEqual(result.meaning, "Для этого астрологического события пока нет отдельной интерпретации в библиотеке ASTRO.");
   }
 });
+
+
+test("all 20 Mars-to-Moon house entries resolve from the deterministic library", () => {
+  const keys = [
+  "mars_conjunction_moon_1",
+  "mars_conjunction_moon_4",
+  "mars_conjunction_moon_7",
+  "mars_conjunction_moon_10",
+  "mars_square_moon_1",
+  "mars_square_moon_4",
+  "mars_square_moon_7",
+  "mars_square_moon_10",
+  "mars_trine_moon_1",
+  "mars_trine_moon_4",
+  "mars_trine_moon_7",
+  "mars_trine_moon_10",
+  "mars_opposition_moon_1",
+  "mars_opposition_moon_4",
+  "mars_opposition_moon_7",
+  "mars_opposition_moon_10",
+  "mars_sextile_moon_1",
+  "mars_sextile_moon_4",
+  "mars_sextile_moon_7",
+  "mars_sextile_moon_10"
+];
+  for (const key of keys) {
+    const result = getDeterministicForecast({ key });
+    assert.ok(result.meaning, `${key} should resolve a meaning`);
+    assert.ok(result.advice, `${key} should resolve advice`);
+    assert.ok(result.opportunity, `${key} should resolve an opportunity`);
+    assert.ok(result.risk, `${key} should resolve a risk`);
+    assert.notEqual(result.meaning, "Для этого астрологического события пока нет отдельной интерпретации в библиотеке ASTRO.");
+  }
+});
