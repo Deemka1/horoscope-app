@@ -360,7 +360,7 @@ PUBLIC_SHORT_MEANING_REWRITES = {
 
 def _public_opportunity_sentence(value):
     """Turn a short library opportunity label into a complete sentence."""
-    text = re.sub(r"\\s+", " ", str(value or "")).strip()
+    text = re.sub(r"\s+", " ", str(value or "")).strip()
     if not text:
         return ""
     clean = text.rstrip(".!?")
