@@ -163,7 +163,8 @@ jobs:
           const event = forecast.events?.find(item =>
             item.transitKey === "mars" && item.natalKey === "moon" && item.aspect === "квадрат"
           );
-          if (!event) throw new Error("Staging /forecast did not return the synthetic Mars-square-Moon event");
+          if (!event) throw new Error("Local /forecast did not return the synthetic Mars-square-Moon event");
+          if (event.natalHouse !== 7) throw new Error("Local /forecast returned natalHouse=" + event.natalHouse + " instead of the natal Moon house 7");
           const library = JSON.parse(fs.readFileSync("src/library.json", "utf8"));
           const expected = library.events?.mars_square_moon_7;
           if (!expected) throw new Error("mars_square_moon_7 is missing from library.json");
@@ -174,12 +175,12 @@ jobs:
               throw new Error("Staging forecast field " + field + " does not match library.json");
             }
           }
-          console.log("STAGING_PERSONAL_FORECAST_LIBRARY_OK");
+          console.log("LOCAL_PERSONAL_FORECAST_LIBRARY_OK");
           console.log(JSON.stringify({
             transitPlanet: event.transitPlanet,
             natalPlanet: event.natalPlanet,
             aspect: event.aspect,
-            natalHouse: 7,
+            natalHouse: event.natalHouse,
             interpretation: event.interpretation
           }, null, 2));
           NODE
