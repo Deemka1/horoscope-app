@@ -45,6 +45,39 @@ class PreserveForecastCopyTests(unittest.TestCase):
         self.assertEqual(result["aries"]["today"]["astro_fact"], "Новая астрономия")
         self.assertEqual(result["meta"]["generated_at"], "new")
 
+    def test_restore_can_preserve_generated_periods_and_restore_other_periods(self):
+        original = {
+            "aries": {
+                "today": {"focus": "Старый день", "do": "Старое действие дня", "avoid": "Старый риск дня"},
+                "this_week": {"focus": "Старая неделя", "do": "Старое действие недели", "avoid": "Старый риск недели"},
+                "tomorrow": {"focus": "Старый завтра", "do": "Старое действие завтра", "avoid": "Старый риск завтра"},
+            },
+            "meta": {"generated_at": "old"},
+        }
+        self.source.write_text(json.dumps(original, ensure_ascii=False), encoding="utf-8")
+        backup_copy(self.source, self.backup)
+        generated = deepcopy(original)
+        for period in ("today", "this_week", "tomorrow"):
+            generated["aries"][period] = {
+                "focus": f"Новый фокус {period}",
+                "do": f"Новое действие {period}",
+                "avoid": f"Новый риск {period}",
+                "astro_fact": f"Новая астрономия {period}",
+            }
+        self.generated.write_text(json.dumps(generated, ensure_ascii=False), encoding="utf-8")
+
+        restore_copy(
+            self.generated,
+            self.backup,
+            self.output,
+            excluded_periods={"today", "this_week"},
+        )
+        result = json.loads(self.output.read_text(encoding="utf-8"))
+        self.assertEqual(result["aries"]["today"]["focus"], "Новый фокус today")
+        self.assertEqual(result["aries"]["this_week"]["focus"], "Новый фокус this_week")
+        self.assertEqual(result["aries"]["tomorrow"]["focus"], "Старый завтра")
+        self.assertEqual(result["aries"]["tomorrow"]["astro_fact"], "Новая астрономия tomorrow")
+
     def test_restore_refuses_missing_period_without_mutating_output(self):
         backup_copy(self.source, self.backup)
         generated = {"aries": {"today": {"astro_fact": "new"}}, "meta": {}}

@@ -40,9 +40,21 @@ jobs:
             cp horoscope.json "$BACKUP"
           fi
           echo "path=$BACKUP" >> "$GITHUB_OUTPUT"
+          python scripts/preserve_forecast_copy.py backup \
+            --source "$BACKUP" \
+            --backup /tmp/forecast-copy-backup.json
 
       - name: Generate horoscope
         run: python generate.py
+
+      - name: Restore editorial copy outside transit-driven periods
+        run: |
+          python scripts/preserve_forecast_copy.py restore \
+            --generated horoscope.json \
+            --backup /tmp/forecast-copy-backup.json \
+            --output horoscope.json \
+            --exclude-period today \
+            --exclude-period this_week
 
       - name: Validate generated forecast copy
         run: |
