@@ -131,3 +131,5 @@ jobs:
             }
             console.log("PASS: production Mars square natal Moon, house 7; all four library interpretation fields present.");
           '
+
+# Trigger production deploy and live /forecast smoke after PR #257 merge.
