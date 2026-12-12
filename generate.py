@@ -402,12 +402,12 @@ def _build_public_library_copy(entry):
     if advice and len(advice) < 40 and opportunity:
         advice = f"{advice.rstrip('.!?')}. {opportunity}"
 
-    if risk and len(risk.split()) < 3:
+    if risk and len(risk) < 40:
         explanation = PUBLIC_SHORT_RISK_EXPLANATIONS.get(
-            risk.rstrip(".!?").strip().lower()
+            risk.rstrip(".!?").strip().lower(),
+            "Это может усилить напряжение, если оставить ситуацию без внимания.",
         )
-        if explanation:
-            risk = f"{risk.rstrip('.!?')}. {explanation}"
+        risk = f"{risk.rstrip('.!?')}. {explanation}"
 
     return {
         "focus": meaning,
