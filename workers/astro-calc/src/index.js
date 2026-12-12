@@ -3,6 +3,7 @@ import * as Astronomy from "astronomy-engine";
 import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
 import { getDeterministicForecast } from "./deterministic-forecast.js";
+import { getPersonalForecast } from "./personal-forecast.js";
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -755,7 +756,13 @@ export function calculatePersonalForecast(input) {
   }
 
   const events = [...eventMap.values()].map((event) => {
-    event.interpretation = interpretForecastEvent(event);
+    event.interpretation = getPersonalForecast(input.natal, {
+      aspects: [{
+        transitKey: event.transitKey,
+        natalKey: event.natalKey,
+        aspect: event.aspect
+      }]
+    });
     const transitWeight = ["sun", "moon", "mercury", "venus", "mars"].includes(event.transitKey) ? 1.45 :
       ["jupiter", "saturn"].includes(event.transitKey) ? 1.15 : 0.9;
     const natalWeight = ["sun", "moon", "mercury", "venus", "mars"].includes(event.natalKey) ? 1.2 : 1;
