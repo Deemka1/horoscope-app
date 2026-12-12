@@ -1,5 +1,6 @@
 """Structural and behavioral tests for transit-driven forecast copy."""
 import ast
+import re
 import unittest
 from pathlib import Path
 
@@ -38,6 +39,7 @@ def load_transit_copy_helpers():
     ]
     namespace = {
         "SIGN_HOUSE_TOPICS": [f"тема дома {number}" for number in range(1, 13)],
+        "re": re,
         "compact_forecast_copy": lambda value, limit, **kwargs: value[:limit],
     }
     exec(compile(ast.Module(body=nodes, type_ignores=[]), "generate.py", "exec"), namespace)
