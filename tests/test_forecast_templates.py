@@ -98,9 +98,9 @@ class ForecastTemplateStructureTests(unittest.TestCase):
             all_text.extend(TEMPLATES["MONTHLY_TEXTS"][sign])
             all_text.append(TEMPLATES["YEARLY_TEXTS"][sign])
             all_text.extend(TEMPLATES["PERIOD_AVOIDS"][sign].values())
-        joined = "\\n".join(all_text).lower()
+        joined = "\n".join(all_text).lower()
         self.assertNotRegex(joined, r"полный разбор|в полном разборе")
-        self.assertNotRegex(joined, r"\\b(?:вы|вам|вас|ваш|ваша|ваши|вашей|вашего|вашему|вашим|вами)\\b")
+        self.assertNotRegex(joined, r"\b(?:вы|вам|вас|ваш|ваша|ваши|вашей|вашего|вашему|вашим|вами)\b")
 
 
 class TransitDrivenCopyTests(unittest.TestCase):
