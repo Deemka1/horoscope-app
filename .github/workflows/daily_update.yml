@@ -35,10 +35,10 @@ jobs:
           mkdir -p backups
           BACKUP="backups/horoscope-before-transit-copy-$(TZ=Europe/Moscow date +%F).json"
           if [ -e "$BACKUP" ]; then
-            echo "Refusing to overwrite existing backup: $BACKUP"
-            exit 1
+            echo "Using existing pre-regeneration backup: $BACKUP"
+          else
+            cp horoscope.json "$BACKUP"
           fi
-          cp horoscope.json "$BACKUP"
           echo "path=$BACKUP" >> "$GITHUB_OUTPUT"
 
       - name: Generate horoscope

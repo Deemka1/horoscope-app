@@ -185,7 +185,7 @@ def _build_transit_action_copy(event):
     topics = _transit_house_topics(event)
     # Keep house topics as a natural, clearly separated phrase.
     if len(topics) >= 2:
-        topic_text = f"Темы: {topics[0]} и {topics[1]}"
+        topic_text = f"Темы: {topics[0]}, {topics[1]}"
     elif len(topics) == 1:
         topic_text = f"Тема: {topics[0]}"
     else:
@@ -228,7 +228,7 @@ def _build_transit_focus_copy(event):
     prefix = f"{title}. " if title else ""
     topics = _transit_house_topics(event)
     if len(topics) >= 2:
-        topic_suffix = f" Темы: {topics[0]} и {topics[1]}."
+        topic_suffix = f" Темы: {topics[0]}, {topics[1]}."
     elif len(topics) == 1:
         topic_suffix = f" Тема: {topics[0]}."
     else:
@@ -238,7 +238,21 @@ def _build_transit_focus_copy(event):
     if body_limit < 25:
         prefix = ""
         body_limit = 175 - len(topic_suffix)
-    body = compact_forecast_copy(body, body_limit)
+    if len(body) > body_limit:
+        # Prefer a complete, meaningful clause over a sentence cut mid-phrase.
+        clause = body.split(" — ", 1)[0].strip()
+        if clause and len(clause) <= body_limit:
+            body = clause.rstrip(".!?") + "."
+        else:
+            complete_sentences = [
+                sentence.strip()
+                for sentence in re.split(r"(?<=[.!?])\\s+", body)
+                if sentence.strip() and len(sentence.strip()) <= body_limit
+            ]
+            if complete_sentences:
+                body = complete_sentences[0]
+            else:
+                body = compact_forecast_copy(body, body_limit)
     return compact_forecast_copy(f"{prefix}{body}{topic_suffix}", 175)
 
 
