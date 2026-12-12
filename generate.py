@@ -300,8 +300,8 @@ def _nearest_public_library_house(house):
     )
 
 
-def _resolve_public_library_event(aspect):
-    """Resolve a transit-to-transit aspect using the second planet's solar house."""
+def _resolve_public_library_event(aspect, used_keys=None):
+    """Resolve an aspect to an unused library key and its editorial entry."""
     if not isinstance(aspect, dict):
         return None
     aspect_key = PUBLIC_ASPECT_KEYS.get(str(aspect.get("aspect", "")).strip().lower())
@@ -310,21 +310,23 @@ def _resolve_public_library_event(aspect):
     if not aspect_key or not first_planet or not second_planet:
         return None
 
+    used_keys = used_keys if used_keys is not None else set()
+
     # As in personal forecasts, the house suffix belongs to the second planet.
     house = _nearest_public_library_house(aspect.get("house2"))
     if house is not None:
         key = f"{first_planet}_{aspect_key}_{second_planet}_{house}"
         entry = PUBLIC_FORECAST_LIBRARY.get(key)
-        if isinstance(entry, dict):
-            return entry
+        if key not in used_keys and isinstance(entry, dict):
+            return key, entry
 
     # Some ephemeris pairs can be presented in the reverse order.
     reverse_house = _nearest_public_library_house(aspect.get("house1"))
     if reverse_house is not None:
         key = f"{second_planet}_{aspect_key}_{first_planet}_{reverse_house}"
         entry = PUBLIC_FORECAST_LIBRARY.get(key)
-        if isinstance(entry, dict):
-            return entry
+        if key not in used_keys and isinstance(entry, dict):
+            return key, entry
     return None
 
 
@@ -415,13 +417,17 @@ def _rank_public_transit_aspects(aspects):
 
 
 def build_transit_driven_text(
-    transit_interpretations=None, period_timeline=None, transit_aspects=None
+    transit_interpretations=None, period_timeline=None, transit_aspects=None,
+    used_library_keys=None
 ):
-    """Build public daily copy from curated library entries, never raw aspect labels."""
+    """Build public daily copy from curated library entries without reusing keys."""
     if isinstance(transit_aspects, list):
         for aspect in _rank_public_transit_aspects(transit_aspects):
-            entry = _resolve_public_library_event(aspect)
-            if entry:
+            resolved = _resolve_public_library_event(aspect, used_library_keys)
+            if resolved:
+                key, entry = resolved
+                if used_library_keys is not None:
+                    used_library_keys.add(key)
                 return _build_public_library_copy(entry)
 
         return {
@@ -469,7 +475,7 @@ def build_transit_driven_text(
 
 def get_text_for_period(
     sign, period, reference_date, transit_interpretations=None,
-    period_timeline=None, transit_aspects=None
+    period_timeline=None, transit_aspects=None, used_library_keys=None
 ):
     sign_lower = sign.lower()
     week_num = reference_date.isocalendar()[1]
@@ -477,7 +483,8 @@ def get_text_for_period(
 
     if period in ("today", "tomorrow"):
         return build_transit_driven_text(
-            transit_interpretations, transit_aspects=transit_aspects
+            transit_interpretations, transit_aspects=transit_aspects,
+            used_library_keys=used_library_keys,
         )
     elif period == "this_week":
         return build_transit_driven_text(
@@ -510,6 +517,8 @@ SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpi
 
 horoscope = {}
 today = RUN_AT.date()
+# Keep library event keys unique per forecast date/period across all zodiac signs.
+used_public_library_keys = {"today": set(), "tomorrow": set()}
 for sign in SIGNS:
     sign_data = {}
     for period_name in PERIODS:
@@ -553,6 +562,7 @@ for sign in SIGNS:
             transit_interpretations=transit_interpretations,
             period_timeline=period_timeline,
             transit_aspects=contextual_aspects,
+            used_library_keys=used_public_library_keys.get(period_name),
         )
 
         avoid_text = texts["avoid"]
