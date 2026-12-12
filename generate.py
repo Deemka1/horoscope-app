@@ -185,7 +185,7 @@ def _build_transit_action_copy(event):
     topics = _transit_house_topics(event)
     # Keep house topics as a natural, clearly separated phrase.
     if len(topics) >= 2:
-        topic_text = f"Темы: {topics[0]} и {topics[1]}"
+        topic_text = f"Темы: {topics[0]}; {topics[1]}"
     elif len(topics) == 1:
         topic_text = f"Тема: {topics[0]}"
     else:
