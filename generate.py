@@ -386,35 +386,37 @@ PUBLIC_SHORT_RISK_EXPLANATIONS = {
 
 
 def _build_public_library_copy(entry):
-    """Map clean editorial library sentences directly to public forecast fields."""
-    meaning = _fit_public_forecast_phrase(entry.get("meaning"), 175)
-    opportunity = _public_opportunity_sentence(entry.get("opportunity"))
-    advice = _fit_public_forecast_phrase(entry.get("advice"), 175)
-    risk = _fit_public_forecast_phrase(entry.get("risk"), 145)
+    def trim_to_sentence(text, max_len):
+        if not text:
+            return ""
+        text = str(text).strip()
+        if len(text) <= max_len:
+            return text
+        # Обрезаем по последней точке в пределах лимита
+        truncated = text[:max_len]
+        last_dot = truncated.rfind('.')
+        if last_dot > 0:
+            return truncated[:last_dot + 1]
+        # Если точки нет, обрезаем по последнему пробелу
+        last_space = truncated.rfind(' ')
+        if last_space > 0:
+            return truncated[:last_space].strip() + "..."
+        return truncated.strip() + "..."
 
-    if meaning and len(meaning) < 40:
-        meaning = PUBLIC_SHORT_MEANING_REWRITES.get(
-            meaning.lower(), meaning
-        )
+    meaning = entry.get("meaning", "")
+    advice = entry.get("advice", "")
+    risk = entry.get("risk", "")
 
-    # Short action labels become a usable instruction when paired with the
-    # matching opportunity already written by the editor in the same entry.
-    if advice and len(advice) < 40 and opportunity:
-        advice = f"{advice.rstrip('.!?')}. {opportunity}"
-
-    if risk and len(risk) < 40:
-        explanation = PUBLIC_SHORT_RISK_EXPLANATIONS.get(
-            risk.rstrip(".!?").strip().lower(),
-            "Это может усилить напряжение, если оставить ситуацию без внимания.",
-        )
-        risk = f"{risk.rstrip('.!?')}. {explanation}"
+    # Просто берем тексты и аккуратно обрезаем, без добавления отсебятины
+    focus = trim_to_sentence(meaning, 175)
+    do = trim_to_sentence(advice, 175)
+    avoid = trim_to_sentence(risk, 145)
 
     return {
-        "focus": meaning,
-        "do": advice,
-        "avoid": _fit_public_forecast_phrase(risk, 145),
+        "focus": focus,
+        "do": do,
+        "avoid": avoid
     }
-
 def _rank_public_transit_aspects(aspects):
     priority = {
         "sun": 5, "moon": 5, "mercury": 5, "venus": 5, "mars": 5,
