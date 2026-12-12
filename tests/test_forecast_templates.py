@@ -119,7 +119,7 @@ class ForecastTemplateStructureTests(unittest.TestCase):
 
 
 class PublicLibraryCopyTests(unittest.TestCase):
-    def test_library_copy_has_no_appended_filler(self):
+    def test_library_copy_preserves_editorial_text_without_appended_filler(self):
         entry = {
             "meaning": "Твои слова напрямую влияют на партнёрские отношения. Сейчас важно договариваться.",
             "advice": "Выдели время на прямой разговор с партнёром.",
@@ -130,41 +130,39 @@ class PublicLibraryCopyTests(unittest.TestCase):
         self.assertEqual(result["do"], entry["advice"])
         self.assertEqual(result["avoid"], entry["risk"])
 
-    def test_short_meaning_and_opportunity_form_complete_focus(self):
-        result = TRANSIT_COPY["_build_public_library_copy"]({
+    def test_short_library_fields_are_not_rewritten_or_augmented(self):
+        entry = {
             "meaning": "Легкость в общении с партнером.",
             "opportunity": "Возможность укрепить отношения.",
             "advice": "Предложи партнеру новый опыт.",
             "risk": "Избегание проблем.",
-        })
-        self.assertEqual(
-            result["focus"],
-            "В общении с партнёром сейчас легче находить общий язык.",
-        )
-        self.assertEqual(
-            result["do"],
-            "Предложи партнеру новый опыт. Это хорошая возможность укрепить отношения.",
-        )
+        }
+        result = TRANSIT_COPY["_build_public_library_copy"](entry)
+        self.assertEqual(result["focus"], entry["meaning"])
+        self.assertEqual(result["do"], entry["advice"])
+        self.assertEqual(result["avoid"], entry["risk"])
 
-    def test_short_risk_gets_specific_explanation(self):
-        result = TRANSIT_COPY["_build_public_library_copy"]({
-            "meaning": "Возможность укрепить отношения.",
-            "advice": "Предложи партнёру обсудить совместные планы.",
-            "risk": "Избегание проблем.",
-        })
-        self.assertEqual(
-            result["avoid"],
-            "Избегание проблем. Не откладывай важный разговор или решение: нерешённый вопрос может только усложниться.",
-        )
+    def test_long_library_fields_are_trimmed_without_added_copy(self):
+        entry = {
+            "meaning": "Первая законченная фраза. " + "Вторая фраза содержит много дополнительных слов и деталей. " * 5,
+            "advice": "Первая рекомендация. " + "Вторая рекомендация содержит дополнительные подробности. " * 5,
+            "risk": "Первый риск. " + "Второй риск содержит дополнительные подробности. " * 5,
+        }
+        result = TRANSIT_COPY["_build_public_library_copy"](entry)
+        self.assertLessEqual(len(result["focus"]), 175)
+        self.assertLessEqual(len(result["do"]), 175)
+        self.assertLessEqual(len(result["avoid"]), 145)
+        self.assertTrue(result["focus"].endswith("."))
+        self.assertTrue(result["do"].endswith("."))
+        self.assertTrue(result["avoid"].endswith("."))
+        self.assertNotIn("конкретным шагом", result["do"].lower())
 
-    def test_long_copy_is_cut_only_at_sentence_boundary(self):
+    def test_long_copy_helper_cuts_only_at_sentence_boundary(self):
         source = "Первая законченная фраза. Вторая фраза содержит много дополнительных слов и деталей."
         self.assertEqual(
             TRANSIT_COPY["_fit_public_forecast_phrase"](source, 35),
             "Первая законченная фраза.",
         )
-
-
 class TransitDrivenCopyTests(unittest.TestCase):
     def test_harmonious_aspect_uses_interpretation_and_house_topics(self):
         event = {
