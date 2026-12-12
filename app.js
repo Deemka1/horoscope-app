@@ -589,6 +589,8 @@ function renderDailyHomeNextEvent(data) {
         escapeHtml(date) + '</div><h3>' + escapeHtml(title) + '</h3><p>' +
         escapeHtml(reading.meaning || 'Транзит связывает темы планет и соответствующих домов натальной карты.') + '</p>' +
         (reading.advice ? '<p><strong>Практический ориентир:</strong> ' + escapeHtml(reading.advice) + '</p>' : '') +
+        (reading.opportunity ? '<p><strong>Возможность:</strong> ' + escapeHtml(reading.opportunity) + '</p>' : '') +
+        (reading.risk ? '<p><strong>Риск:</strong> ' + escapeHtml(reading.risk) + '</p>' : '') +
         '<small class="daily-home-next-note">Астрологическая интерпретация, а не обещание события.</small></section>';
 }
 
@@ -609,7 +611,11 @@ function renderDailyHomeForecast(data, place) {
     const rhythm = rows.length ? '<section class="figma-home-rhythm"><div class="figma-home-section-title"><h3>РИТМ ДНЯ</h3><span>' + rows.length + ' ориентира</span></div>' +
       rows.map(row => '<div class="figma-home-rhythm-row"><i class="' + row.tone + '"></i><div><span>' + row.label + '</span><p>' + escapeHtml(row.value) + '</p></div><b>↗</b></div>').join('') + '</section>' : '';
     const sky = '<section class="figma-home-sky"><div class="figma-home-section-title"><h3>НЕБО СЕЙЧАС</h3><button type="button" class="figma-home-transits-link" id="dailyHomeOpenTransitsBtn">Все транзиты →</button></div>' +
-      (first ? '<article><i></i><div><span>' + escapeHtml([first.transitPlanet, first.aspect, first.natalPlanet].filter(Boolean).join(' · ') || 'АСТРОЛОГИЧЕСКИЙ АКЦЕНТ') + '</span><p>' + escapeHtml(interpretation.meaning || 'Текущий транзит затрагивает темы твоей натальной карты.') + '</p></div></article>' :
+      (first ? '<article><i></i><div><span>' + escapeHtml([first.transitPlanet, first.aspect, first.natalPlanet].filter(Boolean).join(' · ') || 'АСТРОЛОГИЧЕСКИЙ АКЦЕНТ') + '</span><p>' + escapeHtml(interpretation.meaning || 'Текущий транзит затрагивает темы твоей натальной карты.') + '</p>' +
+        (interpretation.advice ? '<p><strong>Подсказка:</strong> ' + escapeHtml(interpretation.advice) + '</p>' : '') +
+        (interpretation.opportunity ? '<p><strong>Возможность:</strong> ' + escapeHtml(interpretation.opportunity) + '</p>' : '') +
+        (interpretation.risk ? '<p><strong>Риск:</strong> ' + escapeHtml(interpretation.risk) + '</p>' : '') +
+        '</div></article>' :
       '<p class="figma-home-sky-empty">Пока нет ближайшего точного аспекта. Открой транзиты, чтобы посмотреть текущие положения планет.</p>') + '</section>';
     return '<section class="daily-home-personal figma-home-card"><span class="daily-home-kicker">СЕГОДНЯ ДЛЯ ТЕБЯ</span><h2>' + escapeHtml(headline) + '</h2><p class="figma-home-overview">' + escapeHtml(overview) + '</p><div class="figma-home-card-footer"><div><span>ПО НАТАЛЬНОЙ КАРТЕ</span><strong>' + escapeHtml(place || 'Твоя карта') + '</strong></div><button type="button" id="dailyHomeOpenForecastBtn">Подробнее ↗</button></div></section>' +
       rhythm + sky +
@@ -630,7 +636,9 @@ function renderDailyForecastScreen(data, place) {
             escapeHtml([event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'ТРАНЗИТ') +
             '</span>' + (time ? '<time>' + escapeHtml(time) + '</time>' : '') + '</div><h3>' +
             escapeHtml(title) + '</h3><p>' + escapeHtml(reading.meaning || 'Аспект связывает темы планет и домов натальной карты.') +
-            '</p>' + (reading.advice ? '<p class="daily-reading-advice">' + escapeHtml(reading.advice) + '</p>' : '') + '</article>';
+            '</p>' + (reading.advice ? '<p class="daily-reading-advice"><strong>Подсказка:</strong> ' + escapeHtml(reading.advice) + '</p>' : '') +
+            (reading.opportunity ? '<p class="daily-reading-opportunity"><strong>Возможность:</strong> ' + escapeHtml(reading.opportunity) + '</p>' : '') +
+            (reading.risk ? '<p class="daily-reading-risk"><strong>Риск:</strong> ' + escapeHtml(reading.risk) + '</p>' : '') + '</article>';
     }).join('');
     return '<div class="daily-reading-toolbar"><button type="button" class="daily-reading-back" id="dailyForecastBackBtn">← На главную</button><span>' +
         escapeHtml(date) + '</span></div><section class="daily-reading-hero"><span class="daily-home-kicker">ТВОЙ ПЕРСОНАЛЬНЫЙ ПРОГНОЗ</span><p class="daily-reading-place">Натальная карта · ' +
@@ -673,7 +681,7 @@ function bindDailyHomeActions(data) {
             const result = await shareAstroCard({
                 eyebrow: 'Личный прогноз · ' + new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }),
                 title: narrative.headline || 'Твой день в контексте натальной карты',
-                body: [narrative.overview, narrative.focus, narrative.advice, reading.title ? reading.title + ': ' + (reading.meaning || '') : ''].filter(Boolean).join('  '),
+                body: [narrative.overview, narrative.focus, narrative.advice, reading.title ? reading.title + ': ' + (reading.meaning || '') : reading.meaning, reading.advice, reading.opportunity ? 'Возможность: ' + reading.opportunity : '', reading.risk ? 'Риск: ' + reading.risk : ''].filter(Boolean).join('  '),
                 footer: 'ЛИЧНЫЙ ПРОГНОЗ · ASTRO'
             });
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');

@@ -46,7 +46,13 @@ def backup_copy(source: Path, backup: Path) -> None:
     backup.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def restore_copy(generated: Path, backup: Path, output: Path) -> None:
+def restore_copy(
+    generated: Path,
+    backup: Path,
+    output: Path,
+    excluded_periods: set[str] | None = None,
+) -> None:
+    excluded_periods = excluded_periods or set()
     data = read_json(generated)
     snapshot = read_json(backup)
     for sign, periods in snapshot.items():
@@ -55,6 +61,8 @@ def restore_copy(generated: Path, backup: Path, output: Path) -> None:
         if set(data[sign]) != set(periods):
             raise ValueError(f"{sign}: generated period keys differ from copy backup")
         for period, fields in periods.items():
+            if period in excluded_periods:
+                continue
             forecast = data[sign].get(period)
             if not isinstance(forecast, dict):
                 raise ValueError(f"Generated data is missing {sign}.{period}")
@@ -89,11 +97,22 @@ def main() -> None:
     restore_parser.add_argument("--generated", type=Path, required=True)
     restore_parser.add_argument("--backup", type=Path, required=True)
     restore_parser.add_argument("--output", type=Path, required=True)
+    restore_parser.add_argument(
+        "--exclude-period",
+        action="append",
+        default=[],
+        help="Keep generated copy for this period instead of restoring the backup.",
+    )
     args = parser.parse_args()
     if args.command == "backup":
         backup_copy(args.source, args.backup)
     else:
-        restore_copy(args.generated, args.backup, args.output)
+        restore_copy(
+            args.generated,
+            args.backup,
+            args.output,
+            excluded_periods=set(args.exclude_period),
+        )
 
 
 if __name__ == "__main__":

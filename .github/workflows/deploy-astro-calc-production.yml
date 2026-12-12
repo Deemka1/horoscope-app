@@ -1,0 +1,131 @@
+name: Deploy ASTRO Production Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/astro-calc/**"
+      - ".github/workflows/deploy-astro-calc-production.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-calc-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/astro-calc
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install
+      - name: Deploy ONLY astro-calc production Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret."
+            exit 1
+          fi
+          npx wrangler@latest deploy --env production
+      - name: Smoke-test production /forecast with Mars square natal Moon in house 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://astro-calc.fit-for.workers.dev"
+          export MOMENT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+          cat > /tmp/transits-input.json <<EOF
+          {
+            "moment": "$MOMENT",
+            "natal": {
+              "ascendant": { "longitude": 0 },
+              "planets": [
+                {"key":"sun","longitude":0},
+                {"key":"moon","longitude":0},
+                {"key":"mercury","longitude":0},
+                {"key":"venus","longitude":0},
+                {"key":"mars","longitude":0},
+                {"key":"jupiter","longitude":0},
+                {"key":"saturn","longitude":0},
+                {"key":"uranus","longitude":0},
+                {"key":"neptune","longitude":0},
+                {"key":"pluto","longitude":0}
+              ]
+            }
+          }
+          EOF
+
+          curl --fail-with-body --silent --show-error \
+            -X POST "$BASE/transits" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/transits-input.json \
+            -o /tmp/transits.json
+
+          MARS_LONGITUDE="$(node -e 'const d=require("/tmp/transits.json"); const p=d.transitPlanets.find(x=>x.key==="mars"); if(!p) process.exit(2); process.stdout.write(String(p.longitude));')"
+          MOON_LONGITUDE="$(node -e 'const x=Number(process.argv[1]); process.stdout.write(String((x+90)%360));' "$MARS_LONGITUDE")"
+
+          node -e '
+            const fs=require("fs");
+            const moon=Number(process.argv[1]);
+            const input={
+              moment: process.env.MOMENT,
+              period:"day",
+              natal:{
+                ascendant:{longitude:0},
+                planets:[
+                  {key:"sun",longitude:0,house:1},
+                  {key:"moon",longitude:moon,house:7},
+                  {key:"mercury",longitude:0,house:1},
+                  {key:"venus",longitude:0,house:1},
+                  {key:"mars",longitude:0,house:1},
+                  {key:"jupiter",longitude:0,house:1},
+                  {key:"saturn",longitude:0,house:1},
+                  {key:"uranus",longitude:0,house:1},
+                  {key:"neptune",longitude:0,house:1},
+                  {key:"pluto",longitude:0,house:1}
+                ]
+              }
+            };
+            fs.writeFileSync("/tmp/forecast-input.json",JSON.stringify(input));
+          ' "$MOON_LONGITUDE"
+
+          curl --fail-with-body --silent --show-error \
+            -X POST "$BASE/forecast" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/forecast-input.json \
+            -o /tmp/forecast.json
+
+          echo "PRODUCTION /forecast JSON:"
+          cat /tmp/forecast.json
+          echo
+
+          node -e '
+            const d=require("/tmp/forecast.json");
+            const e=(d.events||[]).find(x=>x.transitKey==="mars" && x.natalKey==="moon" && x.aspect==="квадрат" && x.natalHouse===7);
+            if(!e) { console.error("Expected Mars square natal Moon in house 7 was not found"); process.exit(1); }
+            for (const k of ["meaning","advice","opportunity","risk"]) {
+              if(typeof e.interpretation?.[k] !== "string" || !e.interpretation[k].length) {
+                console.error("Missing interpretation field:",k); process.exit(1);
+              }
+            }
+            console.log("PASS: production Mars square natal Moon, house 7; all four library interpretation fields present.");
+          '

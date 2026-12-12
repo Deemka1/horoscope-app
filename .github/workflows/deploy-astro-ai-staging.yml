@@ -1,9 +1,10 @@
 name: Deploy Astro AI Staging Worker
 
 on:
+  workflow_dispatch:
   push:
     branches:
-      - main
+      - feat/public-qwen-forecast-main-port
     paths:
       - "workers/astro-calc/**"
       - ".github/workflows/deploy-astro-ai-staging.yml"

@@ -1,4 +1,4 @@
-"""Structural regression tests for all zodiac forecast templates."""
+"""Structural and behavioral tests for transit-driven forecast copy."""
 import ast
 import re
 import unittest
@@ -9,14 +9,15 @@ SIGNS = {
     "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
 }
 PERIODS = {"this_week", "next_week", "this_month", "next_month", "this_year"}
+ROOT = Path(__file__).resolve().parents[1]
+GENERATOR_SOURCE = ROOT.joinpath("generate.py").read_text(encoding="utf-8")
+GENERATOR_TREE = ast.parse(GENERATOR_SOURCE)
 
 
 def load_generator_assignments():
-    source = Path(__file__).resolve().parents[1].joinpath("generate.py").read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    names = {"DAILY_TEXTS", "WEEKLY_TEXTS", "MONTHLY_TEXTS", "YEARLY_TEXTS", "PERIOD_AVOIDS"}
+    names = {"WEEKLY_TEXTS", "MONTHLY_TEXTS", "YEARLY_TEXTS", "PERIOD_AVOIDS"}
     found = {}
-    for node in tree.body:
+    for node in GENERATOR_TREE.body:
         if isinstance(node, ast.Assign):
             for target in node.targets:
                 if isinstance(target, ast.Name) and target.id in names:
@@ -24,23 +25,37 @@ def load_generator_assignments():
     return found
 
 
+def load_transit_copy_helpers():
+    wanted = {
+        "_transit_house_topics",
+        "_build_transit_action_copy",
+        "_build_transit_focus_copy",
+        "build_transit_driven_text",
+    }
+    nodes = [
+        node for node in GENERATOR_TREE.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name in wanted
+    ]
+    namespace = {
+        "SIGN_HOUSE_TOPICS": [f"тема дома {number}" for number in range(1, 13)],
+        "re": re,
+        "compact_forecast_copy": lambda value, limit, **kwargs: value[:limit],
+    }
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), "generate.py", "exec"), namespace)
+    return namespace
+
+
 TEMPLATES = load_generator_assignments()
+TRANSIT_COPY = load_transit_copy_helpers()
 
 
 class ForecastTemplateStructureTests(unittest.TestCase):
-    def test_all_twelve_signs_have_five_daily_variants_per_field(self):
-        daily = TEMPLATES["DAILY_TEXTS"]
-        self.assertEqual(set(daily), SIGNS)
-        limits = {"focus": 175, "do": 175, "avoid": 125}
-        for sign, fields in daily.items():
-            with self.subTest(sign=sign):
-                self.assertEqual(set(fields), set(limits))
-                for field, variants in fields.items():
-                    self.assertEqual(len(variants), 5, f"{sign}.{field} must have five daily variants")
-                    for index, text in enumerate(variants):
-                        self.assertTrue(text.strip(), f"{sign}.{field}[{index}] is empty")
-                        self.assertGreaterEqual(len(text.strip()), 40, f"{sign}.{field}[{index}] is too short")
-                        self.assertLessEqual(len(text.strip()), limits[field], f"{sign}.{field}[{index}] exceeds its copy limit")
+    def test_daily_copy_is_no_longer_selected_from_static_arrays(self):
+        self.assertNotIn("DAILY_TEXTS", GENERATOR_SOURCE)
+        self.assertNotRegex(GENERATOR_SOURCE, r"day_of_year\s*%\s*5")
+        self.assertIn("def build_transit_driven_text", GENERATOR_SOURCE)
+        self.assertIn('elif period == "this_week":', GENERATOR_SOURCE)
 
     def test_all_signs_have_four_weekly_and_monthly_variants(self):
         for name in ("WEEKLY_TEXTS", "MONTHLY_TEXTS"):
@@ -79,11 +94,9 @@ class ForecastTemplateStructureTests(unittest.TestCase):
                 self.assertTrue(TEMPLATES["YEARLY_TEXTS"][sign].strip())
                 self.assertEqual(set(TEMPLATES["PERIOD_AVOIDS"][sign]), PERIODS)
 
-    def test_templates_do_not_contain_upsell_or_formal_address(self):
+    def test_remaining_templates_do_not_contain_upsell_or_formal_address(self):
         all_text = []
         for sign in SIGNS:
-            for field in TEMPLATES["DAILY_TEXTS"][sign].values():
-                all_text.extend(field)
             all_text.extend(TEMPLATES["WEEKLY_TEXTS"][sign])
             all_text.extend(TEMPLATES["MONTHLY_TEXTS"][sign])
             all_text.append(TEMPLATES["YEARLY_TEXTS"][sign])
@@ -91,6 +104,58 @@ class ForecastTemplateStructureTests(unittest.TestCase):
         joined = "\n".join(all_text).lower()
         self.assertNotRegex(joined, r"полный разбор|в полном разборе")
         self.assertNotRegex(joined, r"\b(?:вы|вам|вас|ваш|ваша|ваши|вашей|вашего|вашему|вашим|вами)\b")
+
+
+class TransitDrivenCopyTests(unittest.TestCase):
+    def test_harmonious_aspect_uses_interpretation_and_house_topics(self):
+        event = {
+            "title": "Венера — Марс: секстиль",
+            "aspect": "секстиль",
+            "houses": [8, 6],
+            "interpretation": "Венера и Марс образуют секстиль: сотрудничество в общих ресурсах и повседневной работе.",
+        }
+        result = TRANSIT_COPY["build_transit_driven_text"]([event])
+        self.assertIn("Венера — Марс: секстиль", result["focus"])
+        self.assertIn("сотрудничество", result["focus"])
+        self.assertIn("Темы: тема дома 8, тема дома 6", result["focus"])
+        self.assertIn("Используй эту энергию", result["do"])
+        self.assertIn("тема дома 8", result["do"])
+        self.assertIn("Не расслабляйся слишком сильно", result["avoid"])
+        self.assertIn("тема дома 8", result["avoid"])
+
+    def test_tense_aspect_uses_cautionary_action_and_named_house_topics(self):
+        event = {
+            "aspect": "квадрат",
+            "house1_topic": "партнёрства и договорённости",
+            "house2_topic": "дом и семья",
+            "interpretation": "Марс в квадрате к Луне требует осторожности.",
+        }
+        result = TRANSIT_COPY["build_transit_driven_text"]([event])
+        self.assertIn("Сдерживай импульсы", result["do"])
+        self.assertIn("партнёрства и договорённости", result["do"])
+        self.assertIn("Не принимай решений на эмоциях", result["avoid"])
+        self.assertIn("партнёрства и договорённости", result["avoid"])
+
+    def test_weekly_timeline_event_takes_precedence_over_daily_snapshot(self):
+        daily = {"aspect": "секстиль", "houses": [1, 2], "interpretation": "Дневное событие."}
+        weekly = {
+            "aspect": "оппозиция",
+            "house1_topic": "карьера",
+            "house2_topic": "дом",
+            "interpretation": "Главное событие недели.",
+        }
+        result = TRANSIT_COPY["build_transit_driven_text"](
+            [daily], {"exact_aspect_events": [], "aspect_events": [weekly]}
+        )
+        self.assertIn(weekly["interpretation"], result["focus"])
+        self.assertIn("Темы: карьера, дом", result["focus"])
+        self.assertIn("Сдерживай импульсы", result["do"])
+
+    def test_empty_transits_use_neutral_fallback(self):
+        result = TRANSIT_COPY["build_transit_driven_text"]([])
+        self.assertEqual(result["focus"], "Сейчас хороший день, чтобы спокойно заняться плановыми делами.")
+        self.assertTrue(result["do"])
+        self.assertTrue(result["avoid"])
 
 
 if __name__ == "__main__":

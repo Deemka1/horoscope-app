@@ -410,9 +410,16 @@ jobs:
           for sign in period_avoids:
               assert set(period_avoids[sign]) == set(expected_periods), f"{sign}: period caution coverage is incomplete"
               for period in expected_periods:
-                  assert period_avoids[sign][period] == data[sign][period]["avoid"], (
-                      f"{sign}.{period}: generator caution must match the reviewed published copy"
+                  forecast = data[sign][period]
+                  timeline = forecast.get("period_timeline") or {}
+                  has_transit_copy = (
+                      bool(forecast.get("transit_interpretations"))
+                      or bool(timeline.get("exact_aspect_events") or timeline.get("aspect_events"))
                   )
+                  if not has_transit_copy:
+                      assert period_avoids[sign][period] == forecast["avoid"], (
+                          f"{sign}.{period}: fallback generator caution must match the reviewed published copy"
+                      )
           generic_cautions = {"Распыления на второстепенное", "Спешки и суеты", "Отклонения от курса", "Игнорирования деталей", "Отклонения от пути"}
           assert not any(value in generic_cautions for sign_values in period_avoids.values() for value in sign_values.values()), (
               "Generic period cautions must not return in generated forecasts"
