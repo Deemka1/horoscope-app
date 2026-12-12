@@ -246,7 +246,7 @@ def _build_transit_focus_copy(event):
         else:
             complete_sentences = [
                 sentence.strip()
-                for sentence in re.split(r"(?<=[.!?])\\s+", body)
+                for sentence in re.split(r"(?<=[.!?])\s+", body)
                 if sentence.strip() and len(sentence.strip()) <= body_limit
             ]
             if complete_sentences:
