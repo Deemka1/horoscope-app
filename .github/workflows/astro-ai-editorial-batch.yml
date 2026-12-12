@@ -56,6 +56,7 @@ jobs:
           NODE
       - name: Confirm no Workers AI binding or invocation remains
         run: |
-          ! grep -R -nE 'env\\.AI\\.run|AI\\.run\\(' src test
-          ! grep -nE '^\\[ai\\]|binding = "AI"' wrangler.toml
+          ! grep -R -nF 'AI.run(' src test
+          ! grep -nF '[ai]' wrangler.toml
+          ! grep -nF 'binding = "AI"' wrangler.toml
           echo "NO_WORKERS_AI_BINDING_OR_CALLS"
