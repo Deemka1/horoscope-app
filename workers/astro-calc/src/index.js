@@ -2,8 +2,7 @@
 import * as Astronomy from "astronomy-engine";
 import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
-import { AI_GENERATOR_SAFETY_REVISION, interpretForecastWithAI } from "./ai-forecast.js";
-import { generatePublicForecastCandidate } from "./public-forecast-batch.js";
+import { getDeterministicForecast } from "./deterministic-forecast.js";
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -875,15 +874,17 @@ export default {
 
     const url = new URL(request.url);
     try {
-      // Read-only deployment preflight. This endpoint never invokes Workers AI.
+      // Read-only deployment preflight. Forecast interpretation is library-backed; no AI binding is used.
       if (request.method === "GET" && url.pathname.endsWith("/health")) {
         return json({
           status: "ok",
           aiGenerator: {
-            safetyRevision: AI_GENERATOR_SAFETY_REVISION,
+            enabled: false,
+            mode: "deterministic-library",
+            safetyRevision: "deterministic-library-v1",
             quotaExhaustionStopsFallback: true,
-            qwenOpenAiChoicesParser: true,
-            publicForecastOneSignPreview: true
+            qwenOpenAiChoicesParser: false,
+            publicForecastOneSignPreview: false
           }
         }, 200, headers);
       }
@@ -921,16 +922,49 @@ export default {
           return json({ error: "Пакет фактов слишком большой" }, 413, headers);
         }
         const input = JSON.parse(rawBody);
-        if (input?.confirmLiveAI !== true || input?.snapshot?.period !== "this_week" ||
-            !Array.isArray(input?.snapshot?.items) || input.snapshot.items.length !== 1 ||
-            input.snapshot.items[0]?.sign !== "aries") {
+        const snapshot = input?.snapshot;
+        if (input?.confirmLiveAI !== true || snapshot?.period !== "this_week" ||
+            !Array.isArray(snapshot?.items) || snapshot.items.length !== 1 ||
+            snapshot.items[0]?.sign !== "aries") {
           return json({ error: "Разрешён только явно подтверждённый пилот: недельный прогноз Овна, один знак." }, 400, headers);
         }
-        const candidate = await generatePublicForecastCandidate(
-          input.snapshot,
-          env.AI,
-          { confirmLiveAI: true }
-        );
+        if (snapshot.schemaVersion !== 1 || snapshot.status !== "ready_for_generation" ||
+            snapshot.cadence !== "weekly" || typeof snapshot.periodRange !== "string" ||
+            !snapshot.periodRange.trim() || !snapshot.items[0]?.facts ||
+            typeof snapshot.items[0].facts !== "object" ||
+            !Array.isArray(snapshot.items[0].facts.key_aspects) ||
+            !Object.hasOwn(snapshot.items[0].facts, "key_event") ||
+            typeof snapshot.items[0].facts.date_ref !== "string" ||
+            !snapshot.items[0].facts.date_ref.trim()) {
+          return json({ error: "Некорректный snapshot: нужны расчётные факты недельного прогноза" }, 400, headers);
+        }
+        const item = snapshot.items[0];
+        const event = item.facts.key_event || item.facts.key_aspects[0] || {};
+        const interpretation = getDeterministicForecast(event);
+        const candidate = {
+          schemaVersion: 1,
+          status: "needs_editorial_review",
+          generatedAt: new Date().toISOString(),
+          period: snapshot.period,
+          cadence: snapshot.cadence,
+          periodRange: snapshot.periodRange,
+          source: snapshot.source,
+          model: "deterministic-library",
+          itemCount: 1,
+          items: [{
+            sign: item.sign,
+            period: snapshot.period,
+            date_ref: item.facts.date_ref,
+            facts: item.facts,
+            copy: {
+              focus: interpretation.meaning,
+              do: interpretation.advice,
+              avoid: interpretation.risk
+            },
+            editorialStatus: "pending"
+          }],
+          publication: { approved: false, approvedAt: null, published: false }
+        };
         return json({ candidate }, 200, headers);
       }
 
@@ -950,7 +984,19 @@ export default {
           return json({ error: "Пакет расчётов слишком большой" }, 413, headers);
         }
         const forecast = JSON.parse(rawBody);
-        const aiInterpretation = await interpretForecastWithAI(forecast, env.AI);
+        const events = Array.isArray(forecast?.events) ? forecast.events : [];
+        const leadEvent = events.slice().sort((a, b) =>
+          Number(b?.priorityScore || 0) - Number(a?.priorityScore || 0)
+        )[0] || forecast;
+        const interpretation = getDeterministicForecast(leadEvent);
+        const aiInterpretation = {
+          forecast: interpretation.meaning,
+          recommendation: interpretation.advice,
+          caution: interpretation.risk,
+          why: interpretation.opportunity,
+          source: "deterministic-library",
+          sourceEventCount: events.length
+        };
         return json({ aiInterpretation }, 200, headers);
       }
 
