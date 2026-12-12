@@ -31,6 +31,7 @@ def load_transit_copy_helpers():
         "_build_transit_action_copy",
         "_build_transit_focus_copy",
         "_fit_public_forecast_phrase",
+        "_public_opportunity_sentence",
         "_build_public_library_copy",
         "build_transit_driven_text",
     }
@@ -43,7 +44,7 @@ def load_transit_copy_helpers():
             isinstance(node, ast.Assign)
             and any(
                 isinstance(target, ast.Name)
-                and target.id == "PUBLIC_SHORT_RISK_EXPLANATIONS"
+                and target.id in {"PUBLIC_SHORT_RISK_EXPLANATIONS", "PUBLIC_SHORT_MEANING_REWRITES"}
                 for target in node.targets
             )
         )
