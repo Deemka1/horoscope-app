@@ -55,7 +55,7 @@ jobs:
             --backup /tmp/forecast-copy-backup.json \
             --output horoscope.json \
             --exclude-period today \
-            --exclude-period this_week \\
+            --exclude-period this_week \
             --exclude-period this_month
 
       - name: Validate generated forecast copy
