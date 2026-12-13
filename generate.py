@@ -514,7 +514,7 @@ def _build_public_period_library_copy(period_timeline, limit, period_name="this_
         )
 
     # Join the editorial meanings as prose, not as a sequence of detached sentences.
-    connectors = ("", "Кроме того, ", "Также стоит отметить, ")
+    connectors = ("", "Кроме того, ", "Также стоит отметить, что ")
     linked_parts = []
     for index, part in enumerate(focus_parts):
         sentence = part.strip().rstrip(".!?")
