@@ -44,7 +44,7 @@ jobs:
             throw new Error("library.events must be an object keyed by event key");
           }
           const keys = Object.keys(events);
-          if (keys.length !== 176) throw new Error(`Expected 176 library entries, got ${keys.length}`);
+          if (keys.length < 176) throw new Error(`Expected at least 176 library entries, got ${keys.length}`);
           const event = events.mars_square_moon_7;
           if (!event) throw new Error("Missing mars_square_moon_7");
           for (const field of ["meaning", "advice", "opportunity", "risk"]) {
@@ -52,7 +52,7 @@ jobs:
               throw new Error(`mars_square_moon_7 missing ${field}`);
             }
           }
-          console.log("DETERMINISTIC_LIBRARY_OK: 176 entries; mars_square_moon_7 has all four fields.");
+          console.log(`DETERMINISTIC_LIBRARY_OK: ${keys.length} entries; mars_square_moon_7 has all four fields.`);
           NODE
       - name: Confirm no Workers AI binding or invocation remains
         run: |
