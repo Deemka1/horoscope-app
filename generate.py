@@ -480,6 +480,51 @@ def _build_public_library_fallback(aspects):
     }
 
 
+def _build_public_period_library_copy(period_timeline, limit):
+    """Compose weekly/monthly focus from the strongest distinct library-backed transits."""
+    if not isinstance(period_timeline, dict):
+        period_timeline = {}
+
+    candidates = period_timeline.get("exact_aspect_events") or []
+    candidates += period_timeline.get("aspect_events") or []
+    ranked = _rank_public_transit_aspects(candidates)
+    used_keys = set()
+    selected_entries = []
+
+    for aspect in ranked:
+        resolved = _resolve_public_library_event(aspect, used_keys)
+        if resolved:
+            key, entry = resolved
+            used_keys.add(key)
+            selected_entries.append(entry)
+            if len(selected_entries) >= limit:
+                break
+
+    # A missing editorial key must never be replaced with a prefixed fragment
+    # from another event. Keep the fallback neutral and grammatically complete.
+    focus_parts = [
+        str(entry.get("meaning") or "").strip()
+        for entry in selected_entries
+        if str(entry.get("meaning") or "").strip()
+    ]
+    if len(focus_parts) < limit:
+        focus_parts.append(
+            "По остальным темам недели лучше опираться на факты и не торопить решения."
+            if limit == 2 else
+            "По остальным темам месяца лучше действовать последовательно и проверять условия."
+        )
+
+    focus = " ".join(part.rstrip(".!?") + "." for part in focus_parts)
+    primary = selected_entries[0] if selected_entries else {}
+    return {
+        "focus": focus or (
+            "Сосредоточься на ближайших задачах и принимай решения после проверки обстоятельств."
+        ),
+        "do": str(primary.get("advice") or "Выбери один конкретный следующий шаг и проверь результат.").strip(),
+        "avoid": str(primary.get("risk") or "Не делай выводов без проверки обстоятельств.").strip(),
+    }
+
+
 def build_transit_driven_text(
     transit_interpretations=None, period_timeline=None, transit_aspects=None,
     used_library_keys=None
@@ -547,9 +592,7 @@ def get_text_for_period(
             used_library_keys=used_library_keys,
         )
     elif period == "this_week":
-        return build_transit_driven_text(
-            transit_interpretations, period_timeline
-        )
+        return _build_public_period_library_copy(period_timeline, limit=2)
     elif period == "next_week":
         idx = (week_num - 1) % 4
         avoid = PERIOD_AVOIDS[sign_lower][period]
@@ -557,7 +600,9 @@ def get_text_for_period(
         if not action:
             raise ValueError(f"{sign_lower}.{period}: weekly template must contain a distinct supporting sentence")
         return {"focus": focus, "do": action, "avoid": avoid}
-    elif period in ("this_month", "next_month"):
+    elif period == "this_month":
+        return _build_public_period_library_copy(period_timeline, limit=3)
+    elif period == "next_month":
         idx = (month_num - 1) % 4
         avoid = PERIOD_AVOIDS[sign_lower][period]
         focus, action = split_period_copy(MONTHLY_TEXTS[sign_lower][idx])
