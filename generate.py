@@ -485,8 +485,8 @@ def _build_public_period_library_copy(period_timeline, limit):
     if not isinstance(period_timeline, dict):
         period_timeline = {}
 
-    candidates = period_timeline.get("exact_aspect_events") or []
-    candidates += period_timeline.get("aspect_events") or []
+    candidates = list(period_timeline.get("exact_aspect_events") or [])
+    candidates.extend(period_timeline.get("aspect_events") or [])
     ranked = _rank_public_transit_aspects(candidates)
     used_keys = set()
     selected_entries = []
