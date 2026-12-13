@@ -1,1 +1,1 @@
-Temporary push trigger retry after workflow syntax fix.
+Temporary push trigger retry after test alignment.
