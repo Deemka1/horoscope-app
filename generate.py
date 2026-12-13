@@ -75,7 +75,7 @@ MONTHLY_TEXTS = {
 }
 
 YEARLY_TEXTS = {
-    'aries': "Год превращения смелых стартов в устойчивые результаты. Выбирай цели, которые действительно важны, разбивай их на проверяемые этапы и учись соотносить скорость с ресурсами. Настоящая самостоятельность проявится в способности не только начинать, но и доводить до конца.",
+    'aries': "2026 год ставит перед тобой задачу: перестать распыляться. Юпитер в твоем секторе целей требует фокуса. Тебе придется выбрать одно направление и идти до конца, отбросив сомнения. Это год, когда терпение важнее скорости.",
     'taurus': "Год устойчивого роста через разумное управление ресурсами. Создай финансовый резерв, развивай навыки с долгой отдачей и пересматривай привычные схемы, когда меняются обстоятельства. Надёжность будет твоей силой, если останется гибкой.",
     'gemini': "Год превращения знаний и контактов в устойчивую специализацию. Выбери область, в которой хочешь стать сильнее, углубляйся в неё последовательно и создавай проекты вместе с людьми, чьи навыки дополняют твои. Глубина даст больше, чем постоянное переключение.",
     'cancer': "Год пересмотра семейных ролей и личных опор. Сделай заботу взаимной: договорись о правилах, раздели ответственность и оставь место собственным целям. Устойчивость появится там, где твои потребности учитываются наравне с чужими.",
@@ -664,38 +664,7 @@ def get_text_for_period(
     elif period == "next_month":
         return _build_public_period_library_copy(period_timeline, limit=3, period_name=period)
     elif period == "this_year":
-        timeline = period_timeline if isinstance(period_timeline, dict) else {}
-        long_term_planets = {"jupiter", "saturn"}
-
-        def is_long_term_transit(event):
-            if not isinstance(event, dict):
-                return False
-            return (
-                str(event.get("planet1_key", "")).lower() in long_term_planets
-                or str(event.get("planet2_key", "")).lower() in long_term_planets
-            )
-
-        long_term_timeline = {
-            **timeline,
-            "exact_aspect_events": [
-                event for event in (timeline.get("exact_aspect_events") or [])
-                if is_long_term_transit(event)
-            ],
-            "aspect_events": [
-                event for event in (timeline.get("aspect_events") or [])
-                if is_long_term_transit(event)
-            ],
-        }
-        if long_term_timeline["exact_aspect_events"] or long_term_timeline["aspect_events"]:
-            return _build_public_period_library_copy(
-                long_term_timeline, limit=4, period_name=period,
-                allow_long_term_fallback=True
-            )
-
-        return _build_public_period_library_copy(
-            timeline, limit=3, period_name=period,
-            allow_long_term_fallback=True
-        )
+        return {"focus": YEARLY_TEXTS.get(sign_lower, ""), "do": "", "avoid": ""}
     return {"focus": "", "do": "", "avoid": ""}
 
 
@@ -717,7 +686,7 @@ for sign in SIGNS:
         sample_astro = [get_cached_astro_data(sample_date) for sample_date in sample_dates]
         period_timeline = (
             build_period_timeline(sign.title(), sample_dates, sample_astro)
-            if period_name in ("this_week", "next_week", "this_month", "next_month", "this_year")
+            if period_name in ("this_week", "next_week", "this_month", "next_month")
             else None
         )
         sun_ru = SIGN_RU.get(astro['sun_sign'], astro['sun_sign'])
@@ -742,18 +711,12 @@ for sign in SIGNS:
         transit_interpretations = build_transit_interpretations(
             astro["planet_positions"], contextual_aspects
         )
-        # The annual public copy reuses the already-built current-month timeline;
-        # it does not scan or recalculate the full year.
-        copy_timeline = (
-            sign_data.get("this_month", {}).get("period_timeline", period_timeline)
-            if period_name == "this_year" else period_timeline
-        )
         texts = get_text_for_period(
             sign,
             period_name,
             astro_date,
             transit_interpretations=transit_interpretations,
-            period_timeline=copy_timeline,
+            period_timeline=period_timeline,
             transit_aspects=contextual_aspects,
             used_library_keys=used_public_library_keys.get(period_name),
         )
