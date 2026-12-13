@@ -2565,6 +2565,7 @@ function openNatalScreenFromHash() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    loadNatalBigThree();
     renderAnalyticsConsent();
     syncHomeProgressiveSections();
     if (!renderSharedNatalChartFromHash()) {
