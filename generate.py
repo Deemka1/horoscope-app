@@ -416,6 +416,56 @@ def _rank_public_transit_aspects(aspects):
     )
 
 
+def _build_public_library_fallback(aspects):
+    """Use a curated library meaning, prefixed with this sign's transit-house theme."""
+    ranked = _rank_public_transit_aspects(aspects or [])
+    lead_aspect = ranked[0] if ranked else {}
+    house = lead_aspect.get("house2")
+    house_topic = str(lead_aspect.get("house2_topic", "")).strip()
+
+    if not house_topic:
+        try:
+            house_number = int(house)
+        except (TypeError, ValueError):
+            house_number = 0
+        if 1 <= house_number <= len(SIGN_HOUSE_TOPICS):
+            house_topic = SIGN_HOUSE_TOPICS[house_number - 1]
+
+    library_house = _nearest_public_library_house(house)
+    matching_entries = [
+        entry for key, entry in sorted(PUBLIC_FORECAST_LIBRARY.items())
+        if library_house is not None
+        and key.endswith(f"_{library_house}")
+        and isinstance(entry, dict)
+    ]
+    entry = next(
+        (
+            item for item in matching_entries
+            if str(item.get("meaning", "")).strip()
+        ),
+        None,
+    )
+    if entry is None:
+        entry = next(
+            (
+                item for _, item in sorted(PUBLIC_FORECAST_LIBRARY.items())
+                if isinstance(item, dict) and str(item.get("meaning", "")).strip()
+            ),
+            {},
+        )
+
+    base_text = str(
+        entry.get("meaning") or entry.get("advice") or
+        "Сосредоточься на ближайшем практическом шаге."
+    ).strip()
+    focus = f"В сфере {house_topic}: {base_text}" if house_topic else base_text
+    return {
+        "focus": focus,
+        "do": str(entry.get("advice") or "Выбери один конкретный следующий шаг.").strip(),
+        "avoid": str(entry.get("risk") or "Не принимай решение без проверки обстоятельств.").strip(),
+    }
+
+
 def build_transit_driven_text(
     transit_interpretations=None, period_timeline=None, transit_aspects=None,
     used_library_keys=None
@@ -430,11 +480,7 @@ def build_transit_driven_text(
                     used_library_keys.add(key)
                 return _build_public_library_copy(entry)
 
-        return {
-            "focus": "Сейчас лучше спокойно заняться текущими делами и не торопить события.",
-            "do": "Выбери одну приоритетную задачу и доведи её до понятного результата.",
-            "avoid": "Не торопись с важными выводами, пока не проверишь обстоятельства.",
-        }
+        return _build_public_library_fallback(transit_aspects)
 
     # Retain the existing timeline composer for callers that do not provide
     # sign-specific solar aspects (currently the weekly forecast path).
