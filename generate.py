@@ -300,7 +300,7 @@ def _nearest_public_library_house(house):
     )
 
 
-def _resolve_public_library_event(aspect, used_keys=None):
+def _resolve_public_library_event(aspect, used_keys=None, allow_long_term_fallback=False):
     """Resolve an aspect to an unused library key and its editorial entry."""
     if not isinstance(aspect, dict):
         return None
@@ -327,6 +327,43 @@ def _resolve_public_library_event(aspect, used_keys=None):
         entry = PUBLIC_FORECAST_LIBRARY.get(key)
         if key not in used_keys and isinstance(entry, dict):
             return key, entry
+    if allow_long_term_fallback and aspect_key:
+        # Yearly copy may use an existing Jupiter/Saturn library entry for the
+        # same aspect and the closest angular house when the exact planet pair
+        # is not represented in the curated library.
+        long_term_planets = {"jupiter", "saturn"}
+        target_houses = {}
+        if first_planet in long_term_planets:
+            target_houses[first_planet] = aspect.get("house1")
+        if second_planet in long_term_planets:
+            target_houses[second_planet] = aspect.get("house2")
+
+        fallback_candidates = []
+        for key, entry in PUBLIC_FORECAST_LIBRARY.items():
+            if key in used_keys or not isinstance(entry, dict):
+                continue
+            parts = key.rsplit("_", 1)
+            if len(parts) != 2 or not parts[1].isdigit():
+                continue
+            key_house = int(parts[1])
+            key_body = parts[0].split("_")
+            if len(key_body) < 3 or key_body[-2] != aspect_key:
+                continue
+            library_planets = {key_body[0], key_body[-1]}
+            shared_long_term = library_planets & long_term_planets & set(target_houses)
+            if not shared_long_term:
+                continue
+            distance = min(
+                min((key_house - int(target_houses[planet])) % 12,
+                    (int(target_houses[planet]) - key_house) % 12)
+                for planet in shared_long_term
+                if str(target_houses[planet]).isdigit()
+            ) if any(str(target_houses[p]).isdigit() for p in shared_long_term) else 99
+            fallback_candidates.append((distance, key, entry))
+        if fallback_candidates:
+            _, key, entry = min(fallback_candidates, key=lambda item: (item[0], item[1]))
+            return key, entry
+
     return None
 
 
@@ -480,7 +517,10 @@ def _build_public_library_fallback(aspects):
     }
 
 
-def _build_public_period_library_copy(period_timeline, limit, period_name="this_week"):
+def _build_public_period_library_copy(
+    period_timeline, limit, period_name="this_week",
+    allow_long_term_fallback=False
+):
     """Compose a cohesive period focus from the strongest distinct library-backed transits."""
     if not isinstance(period_timeline, dict):
         period_timeline = {}
@@ -492,7 +532,9 @@ def _build_public_period_library_copy(period_timeline, limit, period_name="this_
     selected_entries = []
 
     for aspect in ranked:
-        resolved = _resolve_public_library_event(aspect, used_keys)
+        resolved = _resolve_public_library_event(
+            aspect, used_keys, allow_long_term_fallback=allow_long_term_fallback
+        )
         if resolved:
             key, entry = resolved
             used_keys.add(key)
@@ -637,11 +679,13 @@ def get_text_for_period(
         }
         if long_term_timeline["exact_aspect_events"] or long_term_timeline["aspect_events"]:
             return _build_public_period_library_copy(
-                long_term_timeline, limit=4, period_name=period
+                long_term_timeline, limit=4, period_name=period,
+                allow_long_term_fallback=True
             )
 
         return _build_public_period_library_copy(
-            timeline, limit=3, period_name=period
+            timeline, limit=3, period_name=period,
+            allow_long_term_fallback=True
         )
     return {"focus": "", "do": "", "avoid": ""}
 
