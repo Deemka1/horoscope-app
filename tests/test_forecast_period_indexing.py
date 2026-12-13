@@ -30,6 +30,11 @@ def load_generator_functions():
                 "next_month": "Avoid next month",
             }
         },
+        "_build_public_period_library_copy": lambda timeline, limit: {
+            "focus": f"library-limit-{limit}",
+            "do": "library advice",
+            "avoid": "library risk",
+        },
         "compact_forecast_copy": lambda value, limit: value[:limit],
         "split_period_copy": lambda value: (
             value.partition(".")[0] + ".",
@@ -69,7 +74,7 @@ class ForecastMonthlyIndexTests(unittest.TestCase):
 
         current_copy = self.get_text_for_period("aries", "this_month", current_snapshot)
         next_copy = self.get_text_for_period("aries", "next_month", next_snapshot)
-        self.assertEqual(current_copy["focus"], "slot3.")
+        self.assertEqual(current_copy["focus"], "library-limit-3")
         self.assertEqual(next_copy["focus"], "slot0.")
 
     def test_regular_month_transition_advances_month_index(self):
@@ -79,7 +84,7 @@ class ForecastMonthlyIndexTests(unittest.TestCase):
 
         current_copy = self.get_text_for_period("aries", "this_month", current_snapshot)
         next_copy = self.get_text_for_period("aries", "next_month", next_snapshot)
-        self.assertEqual(current_copy["focus"], "slot2.")
+        self.assertEqual(current_copy["focus"], "library-limit-3")
         self.assertEqual(next_copy["focus"], "slot3.")
 
     def test_generation_clock_is_moscow_timezone_aware(self):
