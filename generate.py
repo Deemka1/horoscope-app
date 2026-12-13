@@ -480,8 +480,8 @@ def _build_public_library_fallback(aspects):
     }
 
 
-def _build_public_period_library_copy(period_timeline, limit):
-    """Compose weekly/monthly focus from the strongest distinct library-backed transits."""
+def _build_public_period_library_copy(period_timeline, limit, period_name="this_week"):
+    """Compose a cohesive period focus from the strongest distinct library-backed transits."""
     if not isinstance(period_timeline, dict):
         period_timeline = {}
 
@@ -500,21 +500,32 @@ def _build_public_period_library_copy(period_timeline, limit):
             if len(selected_entries) >= limit:
                 break
 
-    # A missing editorial key must never be replaced with a prefixed fragment
-    # from another event. Keep the fallback neutral and grammatically complete.
     focus_parts = [
         str(entry.get("meaning") or "").strip()
         for entry in selected_entries
         if str(entry.get("meaning") or "").strip()
     ]
     if len(focus_parts) < limit:
+        is_week = period_name.endswith("week")
         focus_parts.append(
             "По остальным темам недели лучше опираться на факты и не торопить решения."
-            if limit == 2 else
+            if is_week else
             "По остальным темам месяца лучше действовать последовательно и проверять условия."
         )
 
-    focus = " ".join(part.rstrip(".!?") + "." for part in focus_parts)
+    # Join the editorial meanings as prose, not as a sequence of detached sentences.
+    connectors = ("", "Кроме того, ", "Также стоит отметить, ")
+    linked_parts = []
+    for index, part in enumerate(focus_parts):
+        sentence = part.strip().rstrip(".!?")
+        if not sentence:
+            continue
+        if index == 0:
+            linked_parts.append(sentence[:1].upper() + sentence[1:] + ".")
+        else:
+            linked_parts.append(connectors[min(index, len(connectors) - 1)] + sentence[:1].lower() + sentence[1:] + ".")
+    focus = " ".join(linked_parts)
+
     primary = selected_entries[0] if selected_entries else {}
     return {
         "focus": focus or (
@@ -592,23 +603,13 @@ def get_text_for_period(
             used_library_keys=used_library_keys,
         )
     elif period == "this_week":
-        return _build_public_period_library_copy(period_timeline, limit=2)
+        return _build_public_period_library_copy(period_timeline, limit=2, period_name=period)
     elif period == "next_week":
-        idx = (week_num - 1) % 4
-        avoid = PERIOD_AVOIDS[sign_lower][period]
-        focus, action = split_period_copy(WEEKLY_TEXTS[sign_lower][idx])
-        if not action:
-            raise ValueError(f"{sign_lower}.{period}: weekly template must contain a distinct supporting sentence")
-        return {"focus": focus, "do": action, "avoid": avoid}
+        return _build_public_period_library_copy(period_timeline, limit=2, period_name=period)
     elif period == "this_month":
-        return _build_public_period_library_copy(period_timeline, limit=3)
+        return _build_public_period_library_copy(period_timeline, limit=3, period_name=period)
     elif period == "next_month":
-        idx = (month_num - 1) % 4
-        avoid = PERIOD_AVOIDS[sign_lower][period]
-        focus, action = split_period_copy(MONTHLY_TEXTS[sign_lower][idx])
-        if not action:
-            raise ValueError(f"{sign_lower}.{period}: monthly template must contain a distinct supporting sentence")
-        return {"focus": focus, "do": action, "avoid": avoid}
+        return _build_public_period_library_copy(period_timeline, limit=3, period_name=period)
     elif period == "this_year":
         focus, action = split_period_copy(YEARLY_TEXTS[sign_lower])
         if not action:
