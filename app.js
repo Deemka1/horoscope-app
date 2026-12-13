@@ -2045,6 +2045,12 @@ function renderPersonalForecast(data) {
         const title = interpretation.title || [event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'Астрологическая тема';
         const meaning = interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.';
         const advice = interpretation.advice || 'Наблюдай за обстоятельствами и соотноси решения с реальной ситуацией.';
+        const opportunity = interpretation.opportunity
+            ? '<p class="astro-event-opportunity"><strong>Возможность:</strong> ' + escapeHtml(interpretation.opportunity) + '</p>'
+            : '';
+        const risk = interpretation.risk
+            ? '<p class="astro-event-risk"><strong>Риск:</strong> ' + escapeHtml(interpretation.risk) + '</p>'
+            : '';
         const house = Number.parseInt(event.natalHouse, 10);
         return '<li class="astro-event-item"><span class="astro-event-marker" aria-hidden="true"></span>' +
             '<article class="astro-event-card"><div class="astro-event-top"><time>' + escapeHtml(dateLabel) +
@@ -2052,7 +2058,8 @@ function renderPersonalForecast(data) {
             '<h4>' + escapeHtml(title) + '</h4><p class="astro-event-planets">' +
             escapeHtml([event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ')) +
             '</p><p>' + escapeHtml(meaning) + '</p><p class="astro-event-advice"><strong>Ориентир:</strong> ' +
-            escapeHtml(advice) + '</p><button type="button" class="share-card-btn astro-event-share" data-share-event="' + index + '">Поделиться событием</button>' +
+            escapeHtml(advice) + '</p>' + opportunity + risk +
+            '<button type="button" class="share-card-btn astro-event-share" data-share-event="' + index + '">Поделиться событием</button>' +
             '<details class="astro-event-more"><summary>Почему это событие здесь</summary>' +
             '<div><p>Период влияния в расчёте: ' + escapeHtml(formatDate(event.firstSeen, {day:'numeric',month:'long'})) +
             ' — ' + escapeHtml(formatDate(event.lastSeen, {day:'numeric',month:'long'})) + '.</p>' +
