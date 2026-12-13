@@ -1524,24 +1524,72 @@ const NATAL_ASPECT_GUIDES = {
     'оппозиция': 'Темы словно смотрят в разные стороны. Важная задача — замечать обе стороны ситуации и искать баланс, а не выбирать одну навсегда.'
 };
 
+const NATAL_SIGN_KEYS = {
+    'Овен': 'aries', 'Телец': 'taurus', 'Близнецы': 'gemini', 'Рак': 'cancer',
+    'Лев': 'leo', 'Дева': 'virgo', 'Весы': 'libra', 'Скорпион': 'scorpio',
+    'Стрелец': 'sagittarius', 'Козерог': 'capricorn', 'Водолей': 'aquarius', 'Рыбы': 'pisces'
+};
+
+let natalBigThree = { sun: {}, moon: {}, ascendant: {} };
+
+function getNatalBigThreeText(section, sign) {
+    const signKey = NATAL_SIGN_KEYS[sign];
+    const entry = signKey && natalBigThree[section] && natalBigThree[section][signKey];
+    if (!entry || typeof entry !== 'object') return null;
+
+    return [
+        typeof entry.meaning === 'string' && entry.meaning.trim() ? entry.meaning.trim() : '',
+        typeof entry.advice === 'string' && entry.advice.trim() ? 'Практический ориентир: ' + entry.advice.trim() : '',
+        typeof entry.risk === 'string' && entry.risk.trim() ? 'На что обратить внимание: ' + entry.risk.trim() : ''
+    ].filter(Boolean).join(' ');
+}
+
+function loadNatalBigThree() {
+    return fetch('./workers/astro-calc/src/natal_big_three.json', { cache: 'no-store' })
+        .then(response => {
+            if (!response.ok) throw new Error('Не удалось загрузить библиотеку трёх главных точек');
+            return response.json();
+        })
+        .then(data => {
+            natalBigThree = {
+                sun: data && data.sun && typeof data.sun === 'object' ? data.sun : {},
+                moon: data && data.moon && typeof data.moon === 'object' ? data.moon : {},
+                ascendant: data && data.ascendant && typeof data.ascendant === 'object' ? data.ascendant : {}
+            };
+
+            if (currentNatalData) {
+                const result = document.getElementById('ascendantResult');
+                if (result) result.innerHTML = renderNatalChart(currentNatalData);
+            }
+            if (window.location.hash.startsWith('#shared-chart=')) renderSharedNatalChartFromHash();
+        })
+        .catch(error => console.warn('Библиотека натальных текстов пока недоступна; используются прежние трактовки.', error));
+}
+
 function buildNatalReading(data) {
+    const ascBigThree = getNatalBigThreeText('ascendant', data.ascendant.sign);
     const ascStyle = NATAL_SIGN_GUIDES[data.ascendant.sign] || 'в свойственном этому знаку стиле';
-    const ascendant = 'Асцендент описывает первое впечатление и привычный способ входить в новые ситуации. В ' +
-        escapeHtml(data.ascendant.sign) + ' это может проявляться ' + ascStyle + '.';
+    const ascendant = ascBigThree || ('Асцендент описывает первое впечатление и привычный способ входить в новые ситуации. В ' +
+        escapeHtml(data.ascendant.sign) + ' это может проявляться ' + ascStyle + '.');
 
     const planets = data.planets.map(planet => {
+        const section = planet.key === 'sun' ? 'sun' : planet.key === 'moon' ? 'moon' : null;
+        const bigThreeText = section ? getNatalBigThreeText(section, planet.sign) : null;
         const guide = NATAL_PLANET_GUIDES[planet.name];
         const signStyle = NATAL_SIGN_GUIDES[planet.sign] || 'в характерной для этого знака манере';
         const houseTheme = NATAL_HOUSE_GUIDES[planet.house - 1] || 'жизненные обстоятельства';
         const retrograde = planet.retrograde
             ? ' Ретроградность в астрологической традиции связывают с более внутренним способом проживания этой темы и возвращением к ней для переоценки; это не означает проблему или недостаток.'
             : '';
+        const interpretation = bigThreeText
+            ? bigThreeText
+            : escapeHtml(guide.theme) + ' — ' + escapeHtml(guide.focus) + '. В ' +
+                escapeHtml(planet.sign) + ' эта тема может проявляться ' + escapeHtml(signStyle) +
+                '. В ' + escapeHtml(planet.house) + '-м доме она особенно связана со сферой: ' +
+                escapeHtml(houseTheme) + '.' + escapeHtml(retrograde);
         return '<article class="natal-interpretation"><strong>' + escapeHtml(planet.name) + ' в ' +
             escapeHtml(planet.sign) + ' · ' + escapeHtml(planet.house) + '-й дом</strong><p>' +
-            escapeHtml(guide.theme) + ' — ' + escapeHtml(guide.focus) + '. В ' +
-            escapeHtml(planet.sign) + ' эта тема может проявляться ' + escapeHtml(signStyle) +
-            '. В ' + escapeHtml(planet.house) + '-м доме она особенно связана со сферой: ' +
-            escapeHtml(houseTheme) + '.' + escapeHtml(retrograde) + '</p></article>';
+            (bigThreeText ? escapeHtml(interpretation) : interpretation) + '</p></article>';
     }).join('');
 
     const houses = data.houses.map(house =>
