@@ -53,7 +53,9 @@ jobs:
             --output horoscope.json \
             --exclude-period today \
             --exclude-period this_week \
-            --exclude-period this_month
+            --exclude-period next_week \
+            --exclude-period this_month \
+            --exclude-period next_month
 
       - name: Validate generated forecast copy
         run: |
