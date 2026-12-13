@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
+  push:
+    paths:
+      - 'tmp-daily-update-trigger.txt'
 
 permissions:
   contents: write
@@ -52,7 +55,8 @@ jobs:
             --backup /tmp/forecast-copy-backup.json \
             --output horoscope.json \
             --exclude-period today \
-            --exclude-period this_week
+            --exclude-period this_week \\
+            --exclude-period this_month
 
       - name: Validate generated forecast copy
         run: |
