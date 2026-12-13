@@ -752,5 +752,3 @@ with open('horoscope.json', 'w', encoding='utf-8') as f:
     json.dump(horoscope, f, ensure_ascii=False, indent=2)
 
 print("Гороскоп успешно сгенерирован")
-
-# temporary daily_update workflow trigger
