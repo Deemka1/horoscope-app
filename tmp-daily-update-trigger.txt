@@ -1,1 +1,1 @@
-Temporary trigger for weekly/monthly forecast migration validation.
+Temporary daily_update rerun after grammatical connector refinement.
