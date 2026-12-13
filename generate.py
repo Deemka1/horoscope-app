@@ -405,7 +405,7 @@ def _rank_public_transit_aspects(aspects):
             + priority.get(str(aspect.get("planet2_key", "")).lower(), 0)
         )
         try:
-            orb = float(aspect.get("orb", 180))
+            orb = float(aspect.get("orb", aspect.get("closest_orb", 180)))
         except (TypeError, ValueError):
             orb = 180
         return (-weight, orb)
