@@ -510,6 +510,8 @@ def _build_public_period_library_copy(period_timeline, limit, period_name="this_
         focus_parts.append(
             "По остальным темам недели лучше опираться на факты и не торопить решения."
             if is_week else
+            "По остальным темам года лучше учитывать долгосрочные тенденции и действовать последовательно."
+            if period_name.endswith("year") else
             "По остальным темам месяца лучше действовать последовательно и проверять условия."
         )
 
@@ -611,10 +613,36 @@ def get_text_for_period(
     elif period == "next_month":
         return _build_public_period_library_copy(period_timeline, limit=3, period_name=period)
     elif period == "this_year":
-        focus, action = split_period_copy(YEARLY_TEXTS[sign_lower])
-        if not action:
-            raise ValueError(f"{sign_lower}.{period}: yearly template must contain a distinct supporting sentence")
-        return {"focus": focus, "do": action, "avoid": PERIOD_AVOIDS[sign_lower][period]}
+        timeline = period_timeline if isinstance(period_timeline, dict) else {}
+        long_term_planets = {"jupiter", "saturn"}
+
+        def is_long_term_transit(event):
+            if not isinstance(event, dict):
+                return False
+            return (
+                str(event.get("planet1_key", "")).lower() in long_term_planets
+                or str(event.get("planet2_key", "")).lower() in long_term_planets
+            )
+
+        long_term_timeline = {
+            **timeline,
+            "exact_aspect_events": [
+                event for event in (timeline.get("exact_aspect_events") or [])
+                if is_long_term_transit(event)
+            ],
+            "aspect_events": [
+                event for event in (timeline.get("aspect_events") or [])
+                if is_long_term_transit(event)
+            ],
+        }
+        if long_term_timeline["exact_aspect_events"] or long_term_timeline["aspect_events"]:
+            return _build_public_period_library_copy(
+                long_term_timeline, limit=4, period_name=period
+            )
+
+        return _build_public_period_library_copy(
+            timeline, limit=3, period_name=period
+        )
     return {"focus": "", "do": "", "avoid": ""}
 
 
@@ -636,7 +664,7 @@ for sign in SIGNS:
         sample_astro = [get_cached_astro_data(sample_date) for sample_date in sample_dates]
         period_timeline = (
             build_period_timeline(sign.title(), sample_dates, sample_astro)
-            if period_name in ("this_week", "next_week", "this_month", "next_month")
+            if period_name in ("this_week", "next_week", "this_month", "next_month", "this_year")
             else None
         )
         sun_ru = SIGN_RU.get(astro['sun_sign'], astro['sun_sign'])
