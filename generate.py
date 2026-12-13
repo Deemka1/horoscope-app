@@ -665,7 +665,7 @@ def get_text_for_period(
         return _build_public_period_library_copy(period_timeline, limit=3, period_name=period)
     elif period == "this_year":
         focus, action = split_period_copy(YEARLY_TEXTS[sign_lower])
-        return {"focus": focus, "do": action or focus, "avoid": "Отклонения от пути"}
+        return {"focus": focus, "do": action or focus, "avoid": PERIOD_AVOIDS[sign_lower]["this_year"]}
     return {"focus": "", "do": "", "avoid": ""}
 
 
