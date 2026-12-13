@@ -1373,7 +1373,10 @@ body {
     color: var(--text);
     font-family: 'Cormorant Garamond', serif;
     font-size: 1.35rem;
-    line-height: 1.25;
+    line-height: 1.35;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .forecast-practical-grid {
     display: grid;
