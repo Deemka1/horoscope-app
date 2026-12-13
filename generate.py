@@ -353,15 +353,24 @@ def _resolve_public_library_event(aspect, used_keys=None, allow_long_term_fallba
             shared_long_term = library_planets & long_term_planets & set(target_houses)
             if not shared_long_term:
                 continue
+            exact_pair = (
+                key_body[0] == first_planet and key_body[-1] == second_planet
+            ) or (
+                key_body[0] == second_planet and key_body[-1] == first_planet
+            )
+            event_houses = [
+                int(value) for value in (aspect.get("house1"), aspect.get("house2"))
+                if str(value).isdigit()
+            ]
             distance = min(
-                min((key_house - int(target_houses[planet])) % 12,
-                    (int(target_houses[planet]) - key_house) % 12)
-                for planet in shared_long_term
-                if str(target_houses[planet]).isdigit()
-            ) if any(str(target_houses[p]).isdigit() for p in shared_long_term) else 99
-            fallback_candidates.append((distance, key, entry))
+                min((key_house - house) % 12, (house - key_house) % 12)
+                for house in event_houses
+            ) if event_houses else 99
+            fallback_candidates.append((0 if exact_pair else 1, distance, key, entry))
         if fallback_candidates:
-            _, key, entry = min(fallback_candidates, key=lambda item: (item[0], item[1]))
+            _, _, key, entry = min(
+                fallback_candidates, key=lambda item: (item[0], item[1], item[2])
+            )
             return key, entry
 
     return None
@@ -733,12 +742,18 @@ for sign in SIGNS:
         transit_interpretations = build_transit_interpretations(
             astro["planet_positions"], contextual_aspects
         )
+        # The annual public copy reuses the already-built current-month timeline;
+        # it does not scan or recalculate the full year.
+        copy_timeline = (
+            sign_data.get("this_month", {}).get("period_timeline", period_timeline)
+            if period_name == "this_year" else period_timeline
+        )
         texts = get_text_for_period(
             sign,
             period_name,
             astro_date,
             transit_interpretations=transit_interpretations,
-            period_timeline=period_timeline,
+            period_timeline=copy_timeline,
             transit_aspects=contextual_aspects,
             used_library_keys=used_public_library_keys.get(period_name),
         )
