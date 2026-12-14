@@ -13,6 +13,12 @@ const PLANET_NAMES = Object.freeze({
   neptune: "Нептун", pluto: "Плутон"
 });
 
+const PLANET_GENITIVE = Object.freeze({
+  sun: "Солнца", moon: "Луны", mercury: "Меркурия", venus: "Венеры",
+  mars: "Марса", jupiter: "Юпитера", saturn: "Сатурна", uranus: "Урана",
+  neptune: "Нептуна", pluto: "Плутона"
+});
+
 const HOUSE_TOPICS = Object.freeze({
   1: "личности и инициативы", 2: "личных ресурсов и денег",
   3: "общения и обучения", 4: "дома и семьи",
@@ -51,7 +57,7 @@ function buildFallback(transitKey, natalPlanet, aspectKey, house) {
   const aspectCopy = ASPECT_FALLBACKS[aspectKey] || ASPECT_FALLBACKS.conjunction;
   const houseTopic = HOUSE_TOPICS[house] || "важной сферы жизни";
   return {
-    meaning: `Транзит ${transitName} ${aspectCopy.meaning(transitName, natalName)}. В центре внимания — вопросы ${houseTopic}.`,
+    meaning: `Тема транзита ${PLANET_GENITIVE[transitKey] || transitName} ${aspectCopy.meaning(transitName, natalName)}. В центре внимания — вопросы ${houseTopic}.`,
     advice: aspectCopy.advice(transitName, natalName),
     opportunity: `Тема ${transitName} поможет тебе заметить новый подход к вопросам ${houseTopic}.`,
     risk: `Не упускай из виду вопросы ${houseTopic}, пока разбираешься с темой ${transitName} и её влиянием на решения.`
