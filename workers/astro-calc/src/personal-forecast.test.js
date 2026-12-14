@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getPersonalForecast } from "./personal-forecast.js";
+import { buildForecastNarrative } from "./index.js";
 
 test("resolves mars_square_moon_7 from the natal Moon house", () => {
   const natalChart = {
@@ -45,7 +46,6 @@ test("returns a safe fallback when no library key matches", () => {
   assert.equal(typeof result.risk, "string");
 });
 
-import { buildForecastNarrative } from "./index.js";
 
 test("uses distinct contextual fallback copy for unsupported outer-planet events", () => {
   const natalChart = { planets: [{ key: "moon", name: "Луна", house: 7 }] };
@@ -83,6 +83,6 @@ test("uses a library entry when the natal planet house is passed to the resolver
     aspects: [{ transitKey: "mars", natalKey: "moon", aspect: "квадрат" }]
   });
 
-  assert.doesNotMatch(result.meaning, /^Транзит Марса/);
-  assert.match(result.meaning, /Тебя|ты|тебе|твои|твою/i);
+  assert.match(result.meaning, /^Ты будешь заводиться с пол-оборота/);
+  assert.match(result.advice, /скажи прямо/i);
 });
