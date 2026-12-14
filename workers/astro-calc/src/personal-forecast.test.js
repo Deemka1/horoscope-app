@@ -56,8 +56,8 @@ test("uses distinct contextual fallback copy for unsupported outer-planet events
   const jupiter = getPersonalForecast(natalChart, makeAspect("jupiter"));
   const uranus = getPersonalForecast(natalChart, makeAspect("uranus"));
 
-  assert.match(jupiter.meaning, /Юпитер/);
-  assert.match(uranus.meaning, /Уран/);
+  assert.match(jupiter.meaning, /Юпитера/);
+  assert.match(uranus.meaning, /Урана/);
   assert.notEqual(jupiter.meaning, uranus.meaning);
   assert.notEqual(jupiter.advice, uranus.advice);
   assert.doesNotMatch(jupiter.meaning, /В этот период важно быть внимательным/);
