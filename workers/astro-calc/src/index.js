@@ -116,7 +116,7 @@ export function calculateAscendant(date, latitude, longitude) {
   }
 
   if (roots.length === 0) {
-    throw new RangeError("Не удалось определить Асцендент для этих координат и времени. Проверьте широту, долготу и время рождения.");
+    throw new RangeError("Не удалось определить Асцендент для этих координат и времени. Проверь широту, долготу и время рождения.");
   }
   return roots[0];
 }
@@ -135,7 +135,7 @@ function localBirthInstant(birth, timeZone) {
       !Number.isInteger(fields.day) || fields.day < 1 || fields.day > 31 ||
       !Number.isInteger(fields.hour) || fields.hour < 0 || fields.hour > 23 ||
       !Number.isInteger(fields.minute) || fields.minute < 0 || fields.minute > 59) {
-    throw new RangeError("Проверьте дату и время рождения");
+    throw new RangeError("Проверь дату и время рождения");
   }
 
   const plain = Temporal.PlainDateTime.from(fields, { overflow: "reject" });
@@ -216,7 +216,7 @@ export function calculateNatalChart(input) {
   const longitude = Number(place.lon);
   if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
       !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-    throw new RangeError("Выберите корректное место рождения");
+    throw new RangeError("Выбери корректное место рождения");
   }
 
   const timeZone = tzLookup(latitude, longitude);
@@ -320,7 +320,7 @@ function validateSynastryChart(chart, label) {
     if (!planet || !expected.has(planet.key) || byKey.has(planet.key) ||
         typeof planet.longitude !== "number" || !Number.isFinite(planet.longitude) ||
         planet.longitude < 0 || planet.longitude >= 360) {
-      throw new RangeError("Проверьте положения планет в карте: " + label);
+      throw new RangeError("Проверь положения планет в карте: " + label);
     }
     byKey.set(planet.key, planet);
   }
@@ -434,7 +434,7 @@ export function calculateTransits(input) {
     if (!planet || !expectedKeys.has(planet.key) || natalByKey.has(planet.key) ||
         typeof planet.longitude !== "number" || !Number.isFinite(planet.longitude) ||
         planet.longitude < 0 || planet.longitude >= 360) {
-      throw new RangeError("Проверьте положения планет в натальной карте");
+      throw new RangeError("Проверь положения планет в натальной карте");
     }
     natalByKey.set(planet.key, planet.longitude);
   }
@@ -538,7 +538,7 @@ const PLANET_THEMES = {
 };
 
 const HOUSE_THEMES = {
-  1: "самопрезентация, личные решения и то, как вы начинаете новое",
+  1: "самопрезентация, личные решения и то, как ты начинаешь новое",
   2: "деньги, личные ресурсы, устойчивость и самоценность",
   3: "общение, документы, обучение, поездки и ближайшее окружение",
   4: "дом, семья, личное пространство и внутренние опоры",
@@ -553,7 +553,7 @@ const HOUSE_THEMES = {
 };
 
 const ASPECT_TONES = {
-  "соединение": "две темы тесно переплетаются и усиливают друг друга; результат зависит от того, как вы ими распорядитесь",
+  "соединение": "две темы тесно переплетаются и усиливают друг друга; результат зависит от того, как ты ими распорядёшься",
   "секстиль": "возникает шанс договориться или сделать полезный шаг, но возможность важно поддержать собственным действием",
   "квадрат": "две потребности могут вступать в противоречие; напряжение лучше превратить в конкретную задачу, а не в импульсивную реакцию",
   "трин": "между темами легче найти естественный контакт; важно не принять удобное течение за повод ничего не предпринимать",
@@ -647,10 +647,10 @@ export function interpretForecastEvent(event) {
     : "";
   const editorial = getPairEditorial(event);
   const advice = editorial.advice || (event.aspect === "квадрат" || event.aspect === "оппозиция"
-    ? "Практический ориентир: отделите факты от ожиданий, обозначьте границы и выберите один посильный следующий шаг."
+    ? "Практический ориентир: отдели факты от ожиданий, обозначь границы и выбери один посильный следующий шаг."
     : event.aspect === "секстиль" || event.aspect === "трин"
-      ? "Практический ориентир: используйте благоприятный момент осознанно — инициатива поможет превратить потенциал в результат."
-      : "Практический ориентир: не торопитесь с выводами; соедините обе темы и проверьте, какое решение поддерживает твои долгосрочные цели.");
+      ? "Практический ориентир: используй благоприятный момент осознанно — инициатива поможет превратить потенциал в результат."
+      : "Практический ориентир: не торопись с выводами; соедини обе темы и проверь, какое решение поддерживает твои долгосрочные цели.");
   return {
     title: event.transitPlanet + " затрагивает тему «" + event.natalPlanet + "»",
     meaning: editorial.houseTheme
@@ -705,7 +705,7 @@ const FORECAST_PERIODS = {
  */
 export function calculatePersonalForecast(input) {
   const period = FORECAST_PERIODS[input?.period];
-  if (!period) throw new RangeError("Выберите период: day, week или month");
+  if (!period) throw new RangeError("Выбери период: day, week или month");
   if (!input?.natal) throw new TypeError("Не передана натальная карта");
 
   const start = input.moment === undefined ? new Date() : new Date(input.moment);
@@ -907,7 +907,7 @@ export default {
       if (request.method === "GET" && url.pathname.endsWith("/geocode")) {
         const query = (url.searchParams.get("q") ?? "").trim();
         if (query.length < 2 || query.length > 120) {
-          return json({ error: "Введите название города" }, 400, headers);
+          return json({ error: "Введи название города" }, 400, headers);
         }
         const places = await geocode(query);
         return json({ places }, 200, headers);
