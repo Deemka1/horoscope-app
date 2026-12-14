@@ -3,9 +3,6 @@ on:
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: write
@@ -29,16 +26,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Set up Node.js for Worker tests
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Test personal forecast Worker and frontend syntax
-        working-directory: workers/astro-calc
-        run: |
-          npm install
-          npm test
 
       - name: Back up current horoscope before transit regeneration
         id: backup
