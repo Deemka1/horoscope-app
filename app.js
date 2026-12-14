@@ -603,11 +603,17 @@ function renderDailyHomeForecast(data, place) {
     const interpretation = first && first.interpretation ? first.interpretation : {};
     const headline = narrative.headline || 'Твой день в контексте натальной карты';
     const overview = narrative.overview || 'Сегодняшний личный прогноз рассчитан по транзитам к планетам и домам твоей натальной карты.';
+    const seenRhythmTexts = new Set();
     const rows = [
       narrative.focus ? {label:'ФОКУС', value:narrative.focus, tone:'lavender'} : null,
       narrative.advice ? {label:'ПОДСКАЗКА', value:narrative.advice, tone:'gold'} : null,
       interpretation.title ? {label:'ТРАНЗИТ', value:interpretation.title, tone:'sage'} : null
-    ].filter(Boolean);
+    ].filter(Boolean).filter(row => {
+      const normalized = String(row.value).replace(/\\s+/g, ' ').trim().toLocaleLowerCase('ru-RU');
+      if (!normalized || seenRhythmTexts.has(normalized)) return false;
+      seenRhythmTexts.add(normalized);
+      return true;
+    });
     const rhythm = rows.length ? '<section class="figma-home-rhythm"><div class="figma-home-section-title"><h3>РИТМ ДНЯ</h3><span>' + rows.length + ' ориентира</span></div>' +
       rows.map(row => '<div class="figma-home-rhythm-row"><i class="' + row.tone + '"></i><div><span>' + row.label + '</span><p>' + escapeHtml(row.value) + '</p></div><b>↗</b></div>').join('') + '</section>' : '';
     const sky = '<section class="figma-home-sky"><div class="figma-home-section-title"><h3>НЕБО СЕЙЧАС</h3><button type="button" class="figma-home-transits-link" id="dailyHomeOpenTransitsBtn">Все транзиты →</button></div>' +
@@ -2213,12 +2219,21 @@ function renderLifeSpheres() {
         const events = (Array.isArray(lifeSpheresData.events) ? lifeSpheresData.events : [])
             .filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)));
         const narrative = lifeSpheresData.narrative || {};
+        const seenSphereTexts = new Set();
+        const renderUniqueSphereText = (value, className, prefix) => {
+            const text = String(value || '').trim();
+            const normalized = text.replace(/\\s+/g, ' ').toLocaleLowerCase('ru-RU');
+            if (!normalized || seenSphereTexts.has(normalized)) return '';
+            seenSphereTexts.add(normalized);
+            return '<p' + (className ? ' class="' + className + '"' : '') + '>' +
+                (prefix || '') + escapeHtml(text) + '</p>';
+        };
         content += '<section class="sphere-summary"><span class="forecast-label">ТВОЙ ПЕРСОНАЛЬНЫЙ ПРОГНОЗ · ' +
             ({day:'ДЕНЬ',week:'НЕДЕЛЯ',month:'МЕСЯЦ'}[currentLifePeriod]) + '</span>' +
             '<h3>' + sphere.title + '</h3><p>' + sphere.subtitle + '</p>' +
-            (narrative.overview ? '<p class="sphere-overview">' + escapeHtml(narrative.overview) + '</p>' : '') +
-            (narrative.focus ? '<p class="sphere-focus">' + escapeHtml(narrative.focus) + '</p>' : '') +
-            (narrative.advice ? '<p class="sphere-advice"><strong>Практический ориентир:</strong> ' + escapeHtml(narrative.advice) + '</p>' : '') +
+            renderUniqueSphereText(narrative.overview, 'sphere-overview', '') +
+            renderUniqueSphereText(narrative.focus, 'sphere-focus', '') +
+            renderUniqueSphereText(narrative.advice, 'sphere-advice', '<strong>Практический ориентир:</strong> ') +
             '<p class="sphere-method">Учитываются дома натальной карты: ' + sphere.houseNames + '</p></section>';
         if (events.length) {
             const renderEvent = event => {
@@ -2230,10 +2245,9 @@ function renderLifeSpheres() {
                     escapeHtml(event.transitPlanet || 'Транзит') + ' · ' + escapeHtml(event.aspect || '') +
                     ' · ' + escapeHtml(event.natalPlanet || 'натальная планета') + '</strong><span>' +
                     escapeHtml(closest) + '</span></div><h4>' + escapeHtml(interpretation.title || 'Тема периода') +
-                    '</h4><p>' + escapeHtml(interpretation.meaning || 'Аспект подчёркивает взаимодействие планетных тем.') +
-                    '</p><p><strong>Возможный конструктивный шаг:</strong> ' +
-                    escapeHtml(interpretation.advice || 'Наблюдай за обстоятельствами и выбирай действия осознанно.') +
-                    '</p><p class="sphere-event-house">Натальный дом ' + escapeHtml(event.natalHouse) +
+                    '</h4>' + renderUniqueSphereText(interpretation.meaning || 'Аспект подчёркивает взаимодействие планетных тем.', '', '') +
+                    renderUniqueSphereText(interpretation.advice || 'Наблюдай за обстоятельствами и выбирай действия осознанно.', '', '<strong>Возможный конструктивный шаг:</strong> ') +
+                    '<p class="sphere-event-house">Натальный дом ' + escapeHtml(event.natalHouse) +
                     ' · ' + escapeHtml(event.phase || interpretation.phase || '') + '</p></article>';
             };
             content += '<div class="sphere-results-heading"><strong>' + events.length + '</strong><span>' +
