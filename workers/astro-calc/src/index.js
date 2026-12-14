@@ -632,7 +632,7 @@ function getPairEditorial(event) {
 
 export function interpretForecastEvent(event) {
   const transitTheme = PLANET_THEMES[event.transitKey] || "текущие обстоятельства";
-  const natalTheme = PLANET_THEMES[event.natalKey] || "ваши личные установки";
+  const natalTheme = PLANET_THEMES[event.natalKey] || "твои личные установки";
   const houseTheme = HOUSE_THEMES[event.natalHouse] || "важная сфера жизни";
   const tone = ASPECT_TONES[event.aspect] || "две темы взаимодействуют и требуют внимания";
   const phaseText = event.phase === "сходящийся"
@@ -650,14 +650,14 @@ export function interpretForecastEvent(event) {
     ? "Практический ориентир: отделите факты от ожиданий, обозначьте границы и выберите один посильный следующий шаг."
     : event.aspect === "секстиль" || event.aspect === "трин"
       ? "Практический ориентир: используйте благоприятный момент осознанно — инициатива поможет превратить потенциал в результат."
-      : "Практический ориентир: не торопитесь с выводами; соедините обе темы и проверьте, какое решение поддерживает ваши долгосрочные цели.");
+      : "Практический ориентир: не торопитесь с выводами; соедините обе темы и проверьте, какое решение поддерживает твои долгосрочные цели.");
   return {
     title: event.transitPlanet + " затрагивает тему «" + event.natalPlanet + "»",
     meaning: editorial.houseTheme
       ? "В центре внимания — " + editorial.houseTheme + ". Меркурий затрагивает тему «" +
         editorial.planetFlavor + "»; аспект описывает " + editorial.dynamic + "."
       : event.transitPlanet + " символически активирует " + natalTheme + ". Связь с темой " +
-        transitTheme + " проявляется через " + tone + ". В вашей карте это относится к сфере: " + houseTheme + ".",
+        transitTheme + " проявляется через " + tone + ". В твоей карте это относится к сфере: " + houseTheme + ".",
     phase: phaseText + retrogradeText,
     advice,
     opportunity: editorial.opportunity,
@@ -666,23 +666,25 @@ export function interpretForecastEvent(event) {
   };
 }
 
-function buildForecastNarrative(events, periodLabel) {
+export function buildForecastNarrative(events, periodLabel) {
   if (!events.length) {
     return {
       headline: "Период для спокойной настройки",
-      overview: "В контрольных точках расчёта не обнаружено мажорных транзитных аспектов в заданных орбисах. Это не означает, что ничего не происходит: прогноз отражает только выбранные астрологические показатели.",
+      overview: "В контрольных точках не обнаружено значимых аспектов к планетам твоей карты. Это не означает, что ничего не происходит: расчёт отражает только выбранные астрологические показатели.",
       focus: "Полезно опираться на реальные обстоятельства, привычный ритм и собственные приоритеты.",
-      advice: "Не ищите обязательный знак или событие — используйте период, чтобы привести планы в соответствие с текущими задачами."
+      advice: "Не ищи обязательный знак или событие — используй период, чтобы привести планы в соответствие с текущими задачами."
     };
   }
   const top = events.slice(0, 3);
   const lead = top[0];
-  const focusNames = top.slice(1).map((event) => event.transitPlanet + " — " + event.natalPlanet).join("; ");
-  const overview = "На " + periodLabel + " выделяются " + events.length +
-    " повторяющихся аспектных тем. Самая заметная связка — " + lead.transitPlanet +
-    " и ваша натальная " + lead.natalPlanet + "; остальные акценты: " + focusNames + ".";
-  const focus = top.map((event) => event.interpretation.meaning).join(" ");
-  const advice = lead.interpretation.advice;
+  const uniqueMeanings = [...new Map(top
+    .map((event) => String(event?.interpretation?.meaning || "").trim())
+    .filter(Boolean)
+    .map((meaning) => [meaning.toLocaleLowerCase("ru-RU"), meaning])).values()];
+  const overview = uniqueMeanings[0] ||
+    `Главная тема периода связана с ${lead.transitPlanet} и ${lead.natalPlanet}.`;
+  const focus = uniqueMeanings.slice(1).join(" ");
+  const advice = lead.interpretation?.advice || "Не торопись с выводами и оцени ситуацию до того, как действовать.";
   return {
     headline: lead.transitPlanet + " задаёт главный акцент периода",
     overview,
