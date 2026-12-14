@@ -638,7 +638,7 @@ try {
         active: Boolean(registration?.active),
         controlled: Boolean(navigator.serviceWorker.controller),
         designSystem,
-        currentWorker: workerSource.includes("astro-shell-v59"),
+        currentWorker: workerSource.includes("astro-shell-v60"),
         hasOfflinePage,
         hasDesignSystem,
         cacheNames
