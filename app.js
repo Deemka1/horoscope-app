@@ -1,3 +1,4 @@
+// Temporary push trigger for final Daily Horoscope Update validation.
 const HOROSCOPE_DATA_VERSION = '2026.12.06.1';
 const ASTRO_API = 'https://astro-calc.fit-for.workers.dev';
 let selectedBirthPlace = null;
