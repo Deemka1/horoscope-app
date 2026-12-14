@@ -375,7 +375,7 @@ function restoreSavedNatalChart(id) {
     currentNatalData = chart.natalData;
     lifeSpheresData = null;
     currentNatalForTransits = {
-        planets: chart.natalData.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
+        planets: chart.natalData.planets.map(planet => ({ key: planet.key, name: planet.name, house: planet.house, longitude: planet.longitude })),
         ascendant: { longitude: chart.natalData.ascendant.longitude }
     };
     const result = document.getElementById('ascendantResult');
@@ -520,7 +520,7 @@ function renderDailyHomeBrief() {
     activeSavedChartId = chart.id;
     currentNatalData = natal;
     currentNatalForTransits = {
-        planets: natal.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
+        planets: natal.planets.map(planet => ({ key: planet.key, name: planet.name, house: planet.house, longitude: planet.longitude })),
         ascendant: { longitude: natal.ascendant.longitude }
     };
     const place = natal.place && natal.place.name ? natal.place.name.split(',')[0] : 'Моя натальная карта';
@@ -609,7 +609,7 @@ function renderDailyHomeForecast(data, place) {
       narrative.advice ? {label:'ПОДСКАЗКА', value:narrative.advice, tone:'gold'} : null,
       interpretation.title ? {label:'ТРАНЗИТ', value:interpretation.title, tone:'sage'} : null
     ].filter(Boolean).filter(row => {
-      const normalized = String(row.value).replace(/\\s+/g, ' ').trim().toLocaleLowerCase('ru-RU');
+      const normalized = String(row.value).replace(/\s+/g, ' ').trim().toLocaleLowerCase('ru-RU');
       if (!normalized || seenRhythmTexts.has(normalized)) return false;
       seenRhythmTexts.add(normalized);
       return true;
@@ -904,7 +904,7 @@ document.getElementById('transitsNatalSelect')?.addEventListener('change', event
     activeSavedChartId = chart.id;
     currentNatalData = chart.natalData;
     currentNatalForTransits = {
-        planets: chart.natalData.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
+        planets: chart.natalData.planets.map(planet => ({ key: planet.key, name: planet.name, house: planet.house, longitude: planet.longitude })),
         ascendant: { longitude: chart.natalData.ascendant.longitude }
     };
     if (hint) hint.textContent = 'Выбрана карта: ' + (chart.natalData.place?.name || 'Моя карта') + '. Расчёт использует сохранённые положения планет.';
@@ -2003,7 +2003,7 @@ async function calculateAscendant() {
         trackEvent('natal_calculation_succeeded', 'natal');
         activeSavedChartId = null;
         currentNatalForTransits = {
-            planets: data.planets.map(planet => ({ key: planet.key, longitude: planet.longitude })),
+            planets: data.planets.map(planet => ({ key: planet.key, name: planet.name, house: planet.house, longitude: planet.longitude })),
             ascendant: { longitude: data.ascendant.longitude }
         };
         resultDiv.innerHTML = renderNatalChart(data);
@@ -2222,7 +2222,7 @@ function renderLifeSpheres() {
         const seenSphereTexts = new Set();
         const renderUniqueSphereText = (value, className, prefix) => {
             const text = String(value || '').trim();
-            const normalized = text.replace(/\\s+/g, ' ').toLocaleLowerCase('ru-RU');
+            const normalized = text.replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU');
             if (!normalized || seenSphereTexts.has(normalized)) return '';
             seenSphereTexts.add(normalized);
             return '<p' + (className ? ' class="' + className + '"' : '') + '>' +
