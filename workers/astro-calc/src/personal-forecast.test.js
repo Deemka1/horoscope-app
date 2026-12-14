@@ -76,3 +76,13 @@ test("builds a human narrative and removes repeated interpretation text", () => 
   assert.equal(narrative.focus, unique);
   assert.doesNotMatch(JSON.stringify(narrative), /повторяющихся аспектных тем|связка|ваша натальная/);
 });
+
+test("uses a library entry when the natal planet house is passed to the resolver", () => {
+  const natalChart = { planets: [{ key: "moon", name: "Луна", house: 7 }] };
+  const result = getPersonalForecast(natalChart, {
+    aspects: [{ transitKey: "mars", natalKey: "moon", aspect: "квадрат" }]
+  });
+
+  assert.doesNotMatch(result.meaning, /^Транзит Марса/);
+  assert.match(result.meaning, /Тебя|ты|тебе|твои|твою/i);
+});
