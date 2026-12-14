@@ -39,7 +39,7 @@ const ASPECT_FALLBACKS = Object.freeze({
   },
   square: {
     meaning: (transit, natal) => `создаёт напряжение вокруг тем натальной планеты ${natal}`,
-    advice: (transit) => `Не отвечай на напряжение автоматически: отдели факты от ожиданий и проверь, что именно требует внимания в теме ${transit}.`
+    advice: (transit, natal, transitGenitive) => `Не отвечай на напряжение автоматически: отдели факты от ожиданий и проверь, что именно требует внимания в теме транзита ${transitGenitive}.`
   },
   trine: {
     meaning: (transit, natal) => `поддерживает проявление тем натальной планеты ${natal}`,
@@ -57,10 +57,10 @@ function buildFallback(transitKey, natalPlanet, aspectKey, house) {
   const aspectCopy = ASPECT_FALLBACKS[aspectKey] || ASPECT_FALLBACKS.conjunction;
   const houseTopic = HOUSE_TOPICS[house] || "важной сферы жизни";
   return {
-    meaning: `Тема транзита ${PLANET_GENITIVE[transitKey] || transitName} ${aspectCopy.meaning(transitName, natalName)}. В центре внимания — вопросы ${houseTopic}.`,
-    advice: aspectCopy.advice(transitName, natalName),
-    opportunity: `Тема ${transitName} поможет тебе заметить новый подход к вопросам ${houseTopic}.`,
-    risk: `Не упускай из виду вопросы ${houseTopic}, пока разбираешься с темой ${transitName} и её влиянием на решения.`
+    meaning: `Транзит ${PLANET_GENITIVE[transitKey] || transitName} ${aspectCopy.meaning(transitName, natalName)}. В центре внимания — вопросы ${houseTopic}.`,
+    advice: aspectCopy.advice(transitName, natalName, PLANET_GENITIVE[transitKey] || transitName),
+    opportunity: `Влияние транзита ${PLANET_GENITIVE[transitKey] || transitName} поможет тебе заметить новый подход к вопросам ${houseTopic}.`,
+    risk: `Не упускай из виду вопросы ${houseTopic}, пока разбираешься с влиянием транзита ${PLANET_GENITIVE[transitKey] || transitName}.`
   };
 }
 
