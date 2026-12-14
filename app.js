@@ -2087,6 +2087,18 @@ function renderPersonalForecast(data) {
         .map(event => ({ event, timestamp: parseTime(event.closestAt) }))
         .sort((a, b) => (a.timestamp ?? Number.MAX_SAFE_INTEGER) - (b.timestamp ?? Number.MAX_SAFE_INTEGER))
         .slice(0, 12);
+    const seenForecastCopy = new Set([narrative.overview, narrative.focus, narrative.advice]
+        .map(value => String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('ru-RU'))
+        .filter(Boolean));
+    const renderUniqueForecastText = (value, className, label) => {
+        const text = String(value || '').trim();
+        const normalized = text.replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU');
+        if (!normalized || seenForecastCopy.has(normalized)) return '';
+        seenForecastCopy.add(normalized);
+        return '<p class="' + className + '">' +
+            (label ? '<strong>' + escapeHtml(label) + ':</strong> ' : '') +
+            escapeHtml(text) + '</p>';
+    };
     const eventCard = ({ event, timestamp }, index) => {
         const interpretation = event.interpretation || {};
         const first = parseTime(event.firstSeen);
@@ -2099,20 +2111,25 @@ function renderPersonalForecast(data) {
         const title = interpretation.title || [event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'Астрологическая тема';
         const meaning = interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.';
         const advice = interpretation.advice || 'Наблюдай за обстоятельствами и соотноси решения с реальной ситуацией.';
-        const opportunity = interpretation.opportunity
-            ? '<p class="astro-event-opportunity"><strong>Возможность:</strong> ' + escapeHtml(interpretation.opportunity) + '</p>'
-            : '';
-        const risk = interpretation.risk
-            ? '<p class="astro-event-risk"><strong>Риск:</strong> ' + escapeHtml(interpretation.risk) + '</p>'
-            : '';
+        const meaning = renderUniqueForecastText(
+            interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.',
+            'astro-event-meaning',
+            ''
+        );
+        const advice = renderUniqueForecastText(
+            interpretation.advice || 'Наблюдай за обстоятельствами и соотноси решения с реальной ситуацией.',
+            'astro-event-advice',
+            'Ориентир'
+        );
+        const opportunity = renderUniqueForecastText(interpretation.opportunity, 'astro-event-opportunity', 'Возможность');
+        const risk = renderUniqueForecastText(interpretation.risk, 'astro-event-risk', 'Риск');
         const house = Number.parseInt(event.natalHouse, 10);
         return '<li class="astro-event-item"><span class="astro-event-marker" aria-hidden="true"></span>' +
             '<article class="astro-event-card"><div class="astro-event-top"><time>' + escapeHtml(dateLabel) +
             '</time><span class="astro-event-status ' + statusClass + '">' + status + '</span></div>' +
             '<h4>' + escapeHtml(title) + '</h4><p class="astro-event-planets">' +
             escapeHtml([event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ')) +
-            '</p><p>' + escapeHtml(meaning) + '</p><p class="astro-event-advice"><strong>Ориентир:</strong> ' +
-            escapeHtml(advice) + '</p>' + opportunity + risk +
+            '</p>' + meaning + advice + opportunity + risk +
             '<button type="button" class="share-card-btn astro-event-share" data-share-event="' + index + '">Поделиться событием</button>' +
             '<details class="astro-event-more"><summary>Почему это событие здесь</summary>' +
             '<div><p>Период влияния в расчёте: ' + escapeHtml(formatDate(event.firstSeen, {day:'numeric',month:'long'})) +
