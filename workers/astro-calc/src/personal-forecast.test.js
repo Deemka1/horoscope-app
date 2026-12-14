@@ -44,3 +44,35 @@ test("returns a safe fallback when no library key matches", () => {
   assert.equal(typeof result.opportunity, "string");
   assert.equal(typeof result.risk, "string");
 });
+
+import { buildForecastNarrative } from "./index.js";
+
+test("uses distinct contextual fallback copy for unsupported outer-planet events", () => {
+  const natalChart = { planets: [{ key: "moon", name: "Луна", house: 7 }] };
+  const makeAspect = (transitKey) => ({
+    aspects: [{ transitKey, natalKey: "moon", aspect: "квадрат" }]
+  });
+
+  const jupiter = getPersonalForecast(natalChart, makeAspect("jupiter"));
+  const uranus = getPersonalForecast(natalChart, makeAspect("uranus"));
+
+  assert.match(jupiter.meaning, /Юпитер/);
+  assert.match(uranus.meaning, /Уран/);
+  assert.notEqual(jupiter.meaning, uranus.meaning);
+  assert.notEqual(jupiter.advice, uranus.advice);
+  assert.doesNotMatch(jupiter.meaning, /В этот период важно быть внимательным/);
+});
+
+test("builds a human narrative and removes repeated interpretation text", () => {
+  const repeated = "Тема отношений требует ясного разговора.";
+  const unique = "Рабочие договорённости лучше уточнить заранее.";
+  const narrative = buildForecastNarrative([
+    { transitPlanet: "Солнце", natalPlanet: "Луна", interpretation: { meaning: repeated, advice: "Сделай паузу." } },
+    { transitPlanet: "Уран", natalPlanet: "Луна", interpretation: { meaning: repeated, advice: "Проверь детали." } },
+    { transitPlanet: "Юпитер", natalPlanet: "Меркурий", interpretation: { meaning: unique, advice: "Запиши план." } }
+  ], "день");
+
+  assert.equal(narrative.overview, repeated);
+  assert.equal(narrative.focus, unique);
+  assert.doesNotMatch(JSON.stringify(narrative), /повторяющихся аспектных тем|связка|ваша натальная/);
+});
