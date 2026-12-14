@@ -2110,8 +2110,6 @@ function renderPersonalForecast(data) {
         const statusClass = isActive ? 'is-active' : isUpcoming ? 'is-upcoming' : 'is-past';
         const dateLabel = timestamp === null ? 'Дата уточняется' : formatDate(timestamp);
         const title = interpretation.title || [event.transitPlanet, event.aspect, event.natalPlanet].filter(Boolean).join(' · ') || 'Астрологическая тема';
-        const meaning = interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.';
-        const advice = interpretation.advice || 'Наблюдай за обстоятельствами и соотноси решения с реальной ситуацией.';
         const meaning = renderUniqueForecastText(
             interpretation.meaning || 'Аспект связывает темы транзитной и натальной планет.',
             'astro-event-meaning',
