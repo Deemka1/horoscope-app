@@ -1,11 +1,62 @@
 import library from "./library.json" with { type: "json" };
 
 const FALLBACK = Object.freeze({
-  meaning: "В этот период важно быть внимательным к своим реакциям.",
-  advice: "Не торопись с выводами и оцени ситуацию до того, как действовать.",
-  opportunity: "Наблюдение за своими реакциями поможет выбрать более точный способ действий.",
-  risk: "Импульсивный ответ может усилить напряжение."
+  meaning: "Для этой темы пока нет отдельной интерпретации.",
+  advice: "Сопоставь обстоятельства с фактами и не торопись с выводами.",
+  opportunity: "Ты можешь выбрать более осознанный способ действий.",
+  risk: "Не принимай важное решение только под влиянием первого впечатления."
 });
+
+const PLANET_NAMES = Object.freeze({
+  sun: "Солнце", moon: "Луна", mercury: "Меркурий", venus: "Венера",
+  mars: "Марс", jupiter: "Юпитер", saturn: "Сатурн", uranus: "Уран",
+  neptune: "Нептун", pluto: "Плутон"
+});
+
+const HOUSE_TOPICS = Object.freeze({
+  1: "личности и инициативы", 2: "личных ресурсов и денег",
+  3: "общения и обучения", 4: "дома и семьи",
+  5: "творчества и романтики", 6: "работы и повседневных привычек",
+  7: "партнёрства и договорённостей", 8: "общих ресурсов и доверия",
+  9: "мировоззрения и путешествий", 10: "карьеры и долгосрочных целей",
+  11: "друзей и совместных планов", 12: "отдыха и восстановления"
+});
+
+const ASPECT_FALLBACKS = Object.freeze({
+  conjunction: {
+    meaning: (transit, natal) => `усиливает взаимодействие с темами натальной планеты ${natal}`,
+    advice: (transit, natal) => `Проверь, как тема ${transit} проявляется в твоих решениях, и выбери, что стоит усилить.`
+  },
+  sextile: {
+    meaning: (transit, natal) => `открывает возможность по-новому проявить темы натальной планеты ${natal}`,
+    advice: (transit) => `Заметь возможность, связанную с темой ${transit}, и сделай небольшой практический шаг.`
+  },
+  square: {
+    meaning: (transit, natal) => `создаёт напряжение вокруг тем натальной планеты ${natal}`,
+    advice: (transit) => `Не отвечай на напряжение автоматически: отдели факты от ожиданий и проверь, что именно требует внимания в теме ${transit}.`
+  },
+  trine: {
+    meaning: (transit, natal) => `поддерживает проявление тем натальной планеты ${natal}`,
+    advice: (transit) => `Используй поддержку в теме ${transit}, но не откладывай действие только потому, что всё даётся легче.`
+  },
+  opposition: {
+    meaning: (transit, natal) => `показывает различие между темами транзита и натальной планеты ${natal}`,
+    advice: (transit, natal) => `Сравни две стороны ситуации и найди решение, которое учитывает и тему ${transit}, и потребности, связанные с ${natal}.`
+  }
+});
+
+function buildFallback(transitKey, natalPlanet, aspectKey, house) {
+  const transitName = PLANET_NAMES[transitKey] || transitKey;
+  const natalName = natalPlanet?.name || PLANET_NAMES[normalizeKeyPart(natalPlanet?.key)] || "натальной планеты";
+  const aspectCopy = ASPECT_FALLBACKS[aspectKey] || ASPECT_FALLBACKS.conjunction;
+  const houseTopic = HOUSE_TOPICS[house] || "важной сферы жизни";
+  return {
+    meaning: `Транзит ${transitName} ${aspectCopy.meaning(transitName, natalName)}. В центре внимания — вопросы ${houseTopic}.`,
+    advice: aspectCopy.advice(transitName, natalName),
+    opportunity: `Тема ${transitName} поможет тебе заметить новый подход к вопросам ${houseTopic}.`,
+    risk: `Не упускай из виду вопросы ${houseTopic}, пока разбираешься с темой ${transitName} и её влиянием на решения.`
+  };
+}
 
 const ASPECT_KEYS = Object.freeze({
   "соединение": "conjunction",
@@ -43,6 +94,7 @@ export function getPersonalForecast(natalChart, currentTransits) {
         ? currentTransits.events
         : [];
 
+  let fallbackForFirstValidAspect = null;
   for (const aspect of aspects) {
     if (!aspect || typeof aspect !== "object") continue;
 
@@ -59,17 +111,20 @@ export function getPersonalForecast(natalChart, currentTransits) {
       continue;
     }
 
+    const fallback = buildFallback(transitKey, natalPlanet, aspectKey, house);
+    if (!fallbackForFirstValidAspect) fallbackForFirstValidAspect = fallback;
+
     const libraryKey = `${transitKey}_${aspectKey}_${natalKey}_${house}`;
     const entry = library?.events?.[libraryKey];
     if (!entry || typeof entry !== "object") continue;
 
     return {
-      meaning: typeof entry.meaning === "string" ? entry.meaning : FALLBACK.meaning,
-      advice: typeof entry.advice === "string" ? entry.advice : FALLBACK.advice,
-      opportunity: typeof entry.opportunity === "string" ? entry.opportunity : FALLBACK.opportunity,
-      risk: typeof entry.risk === "string" ? entry.risk : FALLBACK.risk
+      meaning: typeof entry.meaning === "string" && entry.meaning.trim() ? entry.meaning : fallback.meaning,
+      advice: typeof entry.advice === "string" && entry.advice.trim() ? entry.advice : fallback.advice,
+      opportunity: typeof entry.opportunity === "string" && entry.opportunity.trim() ? entry.opportunity : fallback.opportunity,
+      risk: typeof entry.risk === "string" && entry.risk.trim() ? entry.risk : fallback.risk
     };
   }
 
-  return { ...FALLBACK };
+  return fallbackForFirstValidAspect || { ...FALLBACK };
 }
