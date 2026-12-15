@@ -1,0 +1,42 @@
+name: ASTRO Screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Capture mobile screens
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run browser journey and capture screenshots
+        run: node .github/scripts/production-browser-e2e.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-screenshots
+          path: visual-review/*.png
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-screenshot-failure
+          path: playwright-failure.png
+          if-no-files-found: ignore
+          retention-days: 14
