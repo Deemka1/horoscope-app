@@ -2207,6 +2207,23 @@ let currentLifePeriod = 'week';
 let lifeSpheresData = null;
 let lifeSpheresRequestId = 0;
 
+function buildSphereNarrative(events, periodLabel) {
+    if (!events.length) {
+        return { headline: '', overview: '', focus: '', advice: '' };
+    }
+    const top = events.slice(0, 3);
+    const lead = top[0];
+    const uniqueMeanings = [...new Map(top
+        .map(event => String(event?.interpretation?.meaning || '').trim())
+        .filter(Boolean)
+        .map(meaning => [meaning.toLocaleLowerCase('ru-RU'), meaning])).values()];
+    const overview = uniqueMeanings[0] || '';
+    const focus = uniqueMeanings.slice(1).join(' ');
+    const advice = lead?.interpretation?.advice || '';
+    const headline = lead ? (lead.transitPlanet + ' задаёт главный акцент периода') : '';
+    return { headline, overview, focus, advice };
+}
+
 function renderLifeSpheres() {
     const container = document.getElementById('lifeSpheresContent');
     if (!container) return;
@@ -2233,7 +2250,8 @@ function renderLifeSpheres() {
     } else {
         const events = (Array.isArray(lifeSpheresData.events) ? lifeSpheresData.events : [])
             .filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)));
-        const narrative = lifeSpheresData.narrative || {};
+        const narrative = buildSphereNarrative(events, currentLifePeriod);
+        const noSphereEventsMessage = 'В выбранном периоде нет выделенных транзитных аспектов в домах этой сферы.';
         const seenSphereTexts = new Set();
         const renderUniqueSphereText = (value, className, prefix) => {
             const text = String(value || '').trim();
@@ -2246,9 +2264,11 @@ function renderLifeSpheres() {
         content += '<section class="sphere-summary"><span class="forecast-label">ТВОЙ ПЕРСОНАЛЬНЫЙ ПРОГНОЗ · ' +
             ({day:'ДЕНЬ',week:'НЕДЕЛЯ',month:'МЕСЯЦ'}[currentLifePeriod]) + '</span>' +
             '<h3>' + sphere.title + '</h3><p>' + sphere.subtitle + '</p>' +
-            renderUniqueSphereText(narrative.overview, 'sphere-overview', '') +
-            renderUniqueSphereText(narrative.focus, 'sphere-focus', '') +
-            renderUniqueSphereText(narrative.advice, 'sphere-advice', '<strong>Практический ориентир:</strong> ') +
+            (events.length
+                ? renderUniqueSphereText(narrative.overview, 'sphere-overview', '') +
+                    renderUniqueSphereText(narrative.focus, 'sphere-focus', '') +
+                    renderUniqueSphereText(narrative.advice, 'sphere-advice', '<strong>Практический ориентир:</strong> ')
+                : '<p>' + noSphereEventsMessage + '</p>') +
             '<p class="sphere-method">Учитываются дома натальной карты: ' + sphere.houseNames + '</p></section>';
         if (events.length) {
             const renderEvent = event => {
@@ -2304,11 +2324,7 @@ function renderLifeSpheres() {
             const matchingEvents = Array.isArray(lifeSpheresData.events)
                 ? lifeSpheresData.events.filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)))
                 : [];
-            const details = matchingEvents.slice(0, 2).map(event => {
-                const reading = event.interpretation || {};
-                return [reading.title, reading.meaning].filter(Boolean).join(': ');
-            }).filter(Boolean).join('  ');
-            const narrative = lifeSpheresData.narrative || {};
+            const narrative = buildSphereNarrative(matchingEvents, currentLifePeriod);
             const periodLabel = ({day:'день',week:'неделя',month:'месяц'}[currentLifePeriod]);
             const focusedDetails = matchingEvents.slice(0, 2).map(event => {
                 const reading = event.interpretation || {};
@@ -2318,10 +2334,11 @@ function renderLifeSpheres() {
             const result = await shareAstroCard({
                 eyebrow: 'Персональный прогноз · ' + periodLabel,
                 title: sphere.title,
-                body: [sphere.subtitle, narrative.overview, narrative.focus ? 'Фокус: ' + narrative.focus : '',
-                    narrative.advice ? 'Практический ориентир: ' + narrative.advice : '',
-                    focusedDetails || (!matchingEvents.length ? 'В выбранном периоде нет выделенных транзитных аспектов в домах этой сферы.' : '')]
-                    .filter(Boolean).join('  '),
+                body: matchingEvents.length
+                    ? [sphere.subtitle, narrative.overview, narrative.focus ? 'Фокус: ' + narrative.focus : '',
+                        narrative.advice ? 'Практический ориентир: ' + narrative.advice : '', focusedDetails]
+                        .filter(Boolean).join('  ')
+                    : [sphere.subtitle, noSphereEventsMessage].join('  '),
                 footer: 'ПЕРСОНАЛЬНАЯ СФЕРА · ASTRO',
                 shareUrl: destination,
                 shareTitle: sphere.title + ' · ASTRO',
