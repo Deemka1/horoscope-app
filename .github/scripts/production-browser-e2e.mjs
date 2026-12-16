@@ -21,11 +21,11 @@ async function captureReviewScreen(key) {
 }
 
 function buildTextCheck(text) {
-  const lines = text.split(/\\r?\\n/);
+  const lines = text.split(/\r?\n/);
   const nonEmptyLines = lines.map(line => line.trim()).filter(Boolean);
   const normalizedCounts = new Map();
   for (const line of lines) {
-    const normalized = line.trim().replace(/\\s+/g, ' ');
+    const normalized = line.trim().replace(/\s+/g, ' ');
     if (normalized.length >= 20) normalizedCounts.set(normalized, (normalizedCounts.get(normalized) || 0) + 1);
   }
   const repeatedLines = [...normalizedCounts.entries()]
@@ -33,7 +33,7 @@ function buildTextCheck(text) {
     .map(([line, count]) => ({ line, count }));
   return {
     textLength: text.length,
-    hasVasha: /\\bваша\\b|\\bваши\\b|\\bваше\\b|\\bвашу\\b/i.test(text),
+    hasVasha: /\bваша\b|\bваши\b|\bваше\b|\bвашу\b/i.test(text),
     hasEllipsisTruncation: /\\S…/u.test(text),
     hasTechStrings: [
       'повторяющихся аспектных тем', 'Самая заметная связка', 'аспектных тем',
