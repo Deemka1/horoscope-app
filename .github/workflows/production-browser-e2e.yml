@@ -55,7 +55,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: astro-mobile-visual-review
-          path: visual-review/*.png
+          path: |
+            visual-review/*.png
+            visual-review/*.txt
+            visual-review/text-checks.json
           if-no-files-found: ignore
       - name: Upload failure screenshot
         if: failure()

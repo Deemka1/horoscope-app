@@ -13,6 +13,7 @@ const reviewTexts = {};
 async function captureReviewScreen(key) {
   const pngPath = `visual-review/${key}.png`;
   const txtPath = `visual-review/${key}.txt`;
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: pngPath, fullPage: true });
   const text = await page.locator('body').innerText();
   await writeFile(txtPath, text, 'utf8');
