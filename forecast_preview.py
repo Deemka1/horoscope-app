@@ -107,13 +107,8 @@ def build_forecast_preview(as_of_date, fallback_dataset, copy_overrides=None):
                 fallback=_fallback_for(fallback_dataset, sign_key, source_period, copy_overrides),
                 max_events={"day": 1, "week": 2, "month": 3}[composer_period],
             )
-            # Apply editorial candidates to the final composed copy, not only to
-            # fallback text. Transit-driven forecasts otherwise bypass overrides.
-            candidate = copy_overrides.get(sign_key, {}).get(source_period, {})
-            field_map = {"focus": "overview", "do": "recommendation", "avoid": "caution"}
-            for source_field, output_field in field_map.items():
-                if source_field in candidate:
-                    forecast[output_field] = candidate[source_field].strip()
+            # Candidate overrides are fallback-only. A calculated transit must
+            # retain its own event-derived interpretation and guidance.
             forecasts.append(forecast)
 
     return {

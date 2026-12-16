@@ -9,7 +9,9 @@ from zoneinfo import ZoneInfo
 
 from astro_engine import SIGN_HOUSE_TOPICS, compact_forecast_copy
 from astro_interpretations import (
+    PLANET_GENITIVE,
     build_aspect_forecast_interpretation,
+    build_aspect_forecast_guidance,
     format_forecast_house_topics,
 )
 
@@ -76,8 +78,9 @@ def _aspect_interpretation(event, period="day"):
         # Fall back to a complete, factual sentence that retains the first
         # activated house; both houses remain available in the event timeline.
         concise = (
-            f'Аспект {event["aspect"]} между {event["planet1"]} и '
-            f'{event["planet2"]} выделяет тему «{format_forecast_house_topics(first_topic, first_topic)}»; '
+            f'{event["aspect"].capitalize()} {PLANET_GENITIVE[event["planet1_key"]]} и '
+            f'{PLANET_GENITIVE[event["planet2_key"]]} выделяет тему '
+            f'«{format_forecast_house_topics(first_topic, first_topic)}»; '
             "проверь детали перед решением."
         )
         return compact_forecast_copy(concise, 145, strict=True)
@@ -103,6 +106,8 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
     events = []
     for item in timeline.get("exact_aspect_events", []):
         date_value = _iso_event_datetime(item["exact_at"])
+        first_topic = SIGN_HOUSE_TOPICS[item["house1"] - 1]
+        second_topic = SIGN_HOUSE_TOPICS[item["house2"] - 1]
         events.append({
             "source_id": (
                 f'exact-aspect:{item["planet1_key"]}:{item["planet2_key"]}:'
@@ -111,7 +116,24 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "exact_aspect",
             "date": date_value,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
+            "summary_title": (
+                f'{item["aspect"]} {PLANET_GENITIVE[item["planet1_key"]]} и '
+                f'{PLANET_GENITIVE[item["planet2_key"]]}'
+            ),
+            "planet1": item["planet1"],
+            "planet2": item["planet2"],
+            "planet1_key": item["planet1_key"],
+            "planet2_key": item["planet2_key"],
+            "aspect": item["aspect"],
+            "house1": item["house1"],
+            "house2": item["house2"],
+            "house1_topic": first_topic,
+            "house2_topic": second_topic,
             "interpretation": _aspect_interpretation(item, period),
+            **build_aspect_forecast_guidance(
+                item["planet1_key"], item["planet2_key"],
+                item["aspect"], first_topic, second_topic, period
+            ),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]), "exact_aspect"
             ),
@@ -131,12 +153,28 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "title": (
                 f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
             ),
+            "summary_title": (
+                f'{item["planet"]}: {item["from_sign"]} → {item["to_sign"]}'
+            ),
+            "planet": item["planet"],
+            "planet_key": item["planet_key"],
+            "from_sign": item["from_sign"],
+            "to_sign": item["to_sign"],
+            **({"house": item["house"]} if item.get("house") is not None else {}),
+            "house_topic": house_topic,
             "interpretation": compact_forecast_copy(interpretation, 190),
+            "recommendation": (
+                f'Проверь, какие новые обстоятельства затрагивают тему «{house_topic}», '
+                "и выбери один следующий шаг."
+            ),
+            "caution": "Не меняй все планы сразу: сначала проверь сроки, ресурсы и последствия.",
             "priority": _priority((item["planet_key"],), "exact_ingress"),
         })
 
     for item in timeline.get("aspect_events", []):
         closest_date = _sample_date(item["closest_date"], period_start, period_end)
+        first_topic = SIGN_HOUSE_TOPICS[item["house1"] - 1]
+        second_topic = SIGN_HOUSE_TOPICS[item["house2"] - 1]
         events.append({
             "source_id": (
                 f'sampled-aspect:{item["planet1_key"]}:{item["planet2_key"]}:'
@@ -145,7 +183,24 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "sampled_aspect_window",
             "date": closest_date,
             "title": f'{item["planet1"]} — {item["planet2"]}: {item["aspect"]}',
+            "summary_title": (
+                f'{item["aspect"]} {PLANET_GENITIVE[item["planet1_key"]]} и '
+                f'{PLANET_GENITIVE[item["planet2_key"]]}'
+            ),
+            "planet1": item["planet1"],
+            "planet2": item["planet2"],
+            "planet1_key": item["planet1_key"],
+            "planet2_key": item["planet2_key"],
+            "aspect": item["aspect"],
+            "house1": item["house1"],
+            "house2": item["house2"],
+            "house1_topic": first_topic,
+            "house2_topic": second_topic,
             "interpretation": _aspect_interpretation(item, period),
+            **build_aspect_forecast_guidance(
+                item["planet1_key"], item["planet2_key"],
+                item["aspect"], first_topic, second_topic, period
+            ),
             "priority": _priority(
                 (item["planet1_key"], item["planet2_key"]),
                 "sampled_aspect_window",
@@ -165,12 +220,23 @@ def adapt_period_timeline(sign, period_start, period_end, timeline, period="day"
             "event_type": "exact_station",
             "date": date_value,
             "title": f'{item["planet"]}: {direction_ru}',
+            "summary_title": f'{item["planet"]}: {direction_ru}',
+            "planet": item["planet"],
+            "planet_key": planet_key,
+            "station": direction,
+            **({"house": item["house"]} if item.get("house") is not None else {}),
+            "house_topic": house_topic,
             "interpretation": compact_forecast_copy(
                 f'Изменение направления движения {item["planet"]} обращает внимание '
                 f'на тему «{house_topic}». Это астрономический поворот цикла, '
                 f'а практический эффект зависит от твоих решений и обстоятельств.',
                 190,
             ),
+            "recommendation": (
+                f'{"Вернись к одному незавершённому вопросу" if direction == "retrograde" else "Возобнови отложенный шаг"} '
+                f'в теме «{house_topic}» и проверь ближайший срок.'
+            ),
+            "caution": "Не пытайся решить все накопившиеся вопросы сразу: выбери один и проверь детали.",
             "priority": _priority((planet_key,), "exact_station"),
         })
 

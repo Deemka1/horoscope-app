@@ -55,6 +55,37 @@ class ForecastReviewTests(unittest.TestCase):
             self.assertIn("Источники расчёта", rendered)
             self.assertIn("Автоматические сигналы для проверки", rendered)
 
+    def test_report_shows_guidance_source_and_house_mapping(self):
+        data = preview()
+        forecast = data["forecasts"][0]
+        forecast["composition"] = "transit_driven"
+        forecast["guidance_source_id"] = "exact-aspect:mercury:mars"
+        forecast["source_events"] = [{
+            "source_id": "exact-aspect:mercury:mars",
+            "event_type": "exact_aspect",
+            "date": "2027-01-15T12:00+03:00",
+            "title": "Меркурий — Марс: квадрат",
+            "priority": 54,
+            "planet1_key": "mercury",
+            "planet2_key": "mars",
+            "aspect": "квадрат",
+            "house1": 3,
+            "house2": 6,
+            "house1_topic": "общение и обучение",
+            "house2_topic": "работа и повседневные привычки",
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "preview.json"
+            report = root / "review.md"
+            approval = root / "approval.json"
+            source.write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
+            build_review_pack(source, report, approval)
+            rendered = report.read_text(encoding="utf-8")
+        self.assertIn("ведущий транзит для рекомендации и осторожности", rendered)
+        self.assertIn("Дома: 3 — общение и обучение", rendered)
+        self.assertIn("6 — работа и повседневные привычки", rendered)
+
     def test_manifest_digest_tracks_exact_input_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

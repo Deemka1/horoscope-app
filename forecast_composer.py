@@ -40,6 +40,9 @@ def _validate_event(event: dict) -> dict:
         raise ValueError(f"{source_id}: date must begin with YYYY-MM-DD") from exc
     interpretation = _require_text(event.get("interpretation"), "interpretation")
     priority = event.get("priority", 0)
+    for guidance_field in ("recommendation", "caution"):
+        if guidance_field in event:
+            _require_text(event[guidance_field], guidance_field)
     if not isinstance(priority, (int, float)):
         raise ValueError(f"{source_id}: priority must be numeric")
     normalized = dict(event)
@@ -115,8 +118,14 @@ def _monthly_overview(events: list[dict], limit: int = 175) -> str:
             if interpretation.find(topic) >= 0
         ]
         topic_positions.sort()
-        topic = ", ".join(topic for _, topic in topic_positions)
-        summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
+        topic = topic_positions[0][1] if topic_positions else ""
+        summary_title = event.get("summary_title")
+        if summary_title and topic:
+            summary = f"{summary_title} — темы {topic}"
+        elif summary_title:
+            summary = summary_title
+        else:
+            summary = f"темы {topic}" if topic else event["title"].split(":")[0].strip()
         fragments.append((date_label, summary))
 
     rendered = ""
@@ -230,8 +239,24 @@ def compose_forecast(
         if period == "month" and len(selected) > 1
         else compact_forecast_copy(event_summaries[0], 175, strict=True)
     )
-    recommendation = selected[0].get("recommendation") or required_fallback["recommendation"]
-    caution = required_fallback["caution"]
+    # Keep the overview chronological, but source practical guidance from the
+    # strongest selected transit. Ties are stable by date and source identity.
+    guidance_event = min(
+        selected,
+        key=lambda item: (-item["priority"], item["date"], item["source_id"]),
+    )
+    recommendation = (
+        guidance_event.get("recommendation")
+        or required_fallback["recommendation"]
+    )
+    caution = guidance_event.get("caution") or required_fallback["caution"]
+
+    trace_fields = (
+        "priority", "planet", "planet_key", "planet1", "planet2",
+        "planet1_key", "planet2_key", "aspect", "from_sign", "to_sign",
+        "station", "house", "house_topic", "house1", "house2",
+        "house1_topic", "house2_topic",
+    )
 
     return {
         "sign": sign,
@@ -241,12 +266,19 @@ def compose_forecast(
         "overview": overview,
         "recommendation": _require_text(recommendation, "recommendation"),
         "caution": caution,
+        "guidance_source_id": guidance_event["source_id"],
         "source_events": [
             {
                 "source_id": event["source_id"],
                 "event_type": event["event_type"],
                 "date": event["date"],
                 "title": event["title"],
+                "is_guidance_source": event["source_id"] == guidance_event["source_id"],
+                **{
+                    field: event[field]
+                    for field in trace_fields
+                    if field in event and event[field] is not None
+                },
             }
             for event in selected
         ],
