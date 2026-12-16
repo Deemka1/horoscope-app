@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 
 const BASE_URL = process.env.ASTRO_BASE_URL || 'https://deemka1.github.io/horoscope-app/';
 const API_URL = 'https://astro-calc.fit-for.workers.dev';
@@ -8,6 +8,48 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 const page = await context.newPage();
 const failures = [];
 const analyticsPayloads = [];
+const reviewTexts = {};
+
+async function captureReviewScreen(key) {
+  const pngPath = `visual-review/${key}.png`;
+  const txtPath = `visual-review/${key}.txt`;
+  await page.screenshot({ path: pngPath, fullPage: true });
+  const text = await page.locator('body').innerText();
+  await writeFile(txtPath, text, 'utf8');
+  reviewTexts[key] = text;
+  return text;
+}
+
+function buildTextCheck(text) {
+  const lines = text.split(/\\r?\\n/);
+  const nonEmptyLines = lines.map(line => line.trim()).filter(Boolean);
+  const normalizedCounts = new Map();
+  for (const line of lines) {
+    const normalized = line.trim().replace(/\\s+/g, ' ');
+    if (normalized.length >= 20) normalizedCounts.set(normalized, (normalizedCounts.get(normalized) || 0) + 1);
+  }
+  const repeatedLines = [...normalizedCounts.entries()]
+    .filter(([, count]) => count >= 2)
+    .map(([line, count]) => ({ line, count }));
+  return {
+    textLength: text.length,
+    hasVasha: /\\bваша\\b|\\bваши\\b|\\bваше\\b|\\bвашу\\b/i.test(text),
+    hasEllipsisTruncation: /\\S…/u.test(text),
+    hasTechStrings: [
+      'повторяющихся аспектных тем', 'Самая заметная связка', 'аспектных тем',
+      'fallback', 'undefined', 'null'
+    ].some(value => text.toLowerCase().includes(value.toLowerCase())),
+    hasForbiddenStamps: [
+      'возможность решить', 'удачный день для', 'легкость в общении',
+      'хороший момент', 'отличный день', 'звёздная болезнь'
+    ].some(value => text.toLowerCase().includes(value.toLowerCase())),
+    repeatedLines,
+    lineCount: lines.length,
+    firstLines: nonEmptyLines.slice(0, 5),
+    lastLines: nonEmptyLines.slice(-5)
+  };
+}
+
 let resolveFirstAnalyticsEvent;
 const firstAnalyticsEvent = new Promise(resolve => { resolveFirstAnalyticsEvent = resolve; });
 // Load the candidate HTML, CSS and application logic while keeping real calculation APIs live.
@@ -123,22 +165,16 @@ try {
 
   // Capture all five primary destinations and the secondary tools grouped under Profile.
   await mkdir('visual-review', { recursive: true });
-  await page.screenshot({ path: 'visual-review/01-today.png', fullPage: true });
-  for (const [screen, file] of [
-    ['ascendant', '02-chart.png'],
-    ['spheres', '03-spheres.png'],
-    ['transits', '04-transits.png']
-  ]) {
+  for (const screen of ['ascendant', 'spheres', 'transits']) {
     await page.locator('.tab-item[data-screen="' + screen + '"]').click();
     await page.locator('#screen-' + screen + '.active').waitFor();
     await page.waitForTimeout(200);
-    await page.screenshot({ path: 'visual-review/' + file, fullPage: true });
   }
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('.figma-home-profile').click();
   await page.locator('#screen-about.active').waitFor();
   await page.waitForTimeout(300);
-  await page.screenshot({ path: 'visual-review/05-profile.png', fullPage: true });
+  await captureReviewScreen('05-profile');
   await page.locator('#screen-about .profile-tool-card').nth(2).click();
   await page.locator('#screen-compatibility.active').waitFor();
   await page.screenshot({ path: 'visual-review/12-compatibility.png', fullPage: true });
@@ -276,6 +312,7 @@ try {
   if (natalCoreCount !== 3) throw new Error('Natal chart summary should show Sun, Moon and Ascendant; found ' + natalCoreCount);
   await page.locator('.natal-wheel-feature').waitFor({ state: 'visible' });
   await page.locator('.natal-wheel').waitFor({ state: 'visible' });
+  await captureReviewScreen('02-chart');
   if (await page.locator('.natal-progressive').filter({ hasText: 'Круг натальной карты' }).count()) {
     throw new Error('Natal wheel should be the primary visible chart, not hidden in a disclosure');
   }
@@ -341,6 +378,7 @@ try {
   // Opening the Spheres subview starts its calculation automatically; wait for that request instead of clicking the disabled loading button.
   await page.locator('#lifeSpheresContent .sphere-summary').waitFor({ timeout: 45000 });
   await page.locator('#lifeSpheresContent .sphere-results-heading, #lifeSpheresContent .sphere-empty').waitFor();
+  await captureReviewScreen('03-spheres');
   if (await page.locator('#lifeSpheresContent [data-sphere][aria-pressed="true"]').count() !== 1) {
     throw new Error('Exactly one life sphere must be marked selected');
   }
@@ -372,6 +410,7 @@ try {
   await page.locator('.tab-item[data-screen="horoscope"]').click();
   await page.locator('#dailyHomeBrief .daily-home-personal').waitFor({ timeout: 60000 });
   await page.waitForTimeout(400);
+  await captureReviewScreen('01-today');
   await page.screenshot({ path: 'visual-review/09-personal-home.png', fullPage: true });
   // The earlier natal journey already generated a personal forecast; verify its saved history.
   await page.locator('.tab-item[data-screen="horoscope"]').click();
@@ -506,6 +545,7 @@ try {
     await page.locator('#transitsForecastResult .transit-result').waitFor({ timeout: 45000 });
     await page.locator('#transitsForecastResult .personal-forecast-hero').waitFor();
   }
+  await captureReviewScreen('04-transits');
   await page.screenshot({ path: 'visual-review/11-transits-populated.png', fullPage: true });
   console.log('BROWSER_DEDICATED_TRANSITS_DAY_WEEK_MONTH_OK');
   await page.locator('.tab-item[data-screen="horoscope"]').click();
@@ -560,6 +600,13 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   console.log('BROWSER_TODAY_MOBILE_LAYOUT_320_360_390_OK');
+  const requiredReviewKeys = ['01-today', '02-chart', '03-spheres', '04-transits', '05-profile'];
+  for (const key of requiredReviewKeys) {
+    if (typeof reviewTexts[key] !== 'string') throw new Error('Missing text snapshot for ' + key);
+  }
+  const textChecks = Object.fromEntries(requiredReviewKeys.map(key => [key, buildTextCheck(reviewTexts[key])]));
+  await writeFile('visual-review/text-checks.json', JSON.stringify(textChecks, null, 2) + '\\n', 'utf8');
+  console.log('BROWSER_TEXT_DUMPS_AND_CHECKS_OK');
 
   // Exercise every primary screen at phone widths, not only the Today dashboard.
   for (const width of [320, 360, 390]) {
