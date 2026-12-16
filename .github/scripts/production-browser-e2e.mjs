@@ -34,7 +34,7 @@ function buildTextCheck(text) {
   return {
     textLength: text.length,
     hasVasha: /\bваша\b|\bваши\b|\bваше\b|\bвашу\b/i.test(text),
-    hasEllipsisTruncation: /\\S…/u.test(text),
+    hasEllipsisTruncation: /\S…/u.test(text),
     hasTechStrings: [
       'повторяющихся аспектных тем', 'Самая заметная связка', 'аспектных тем',
       'fallback', 'undefined', 'null'
