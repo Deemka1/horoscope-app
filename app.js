@@ -2235,6 +2235,7 @@ function renderLifeSpheres() {
     const container = document.getElementById('lifeSpheresContent');
     if (!container) return;
     const sphere = LIFE_SPHERES[currentLifeSphere];
+    const noSphereEventsMessage = 'В выбранном периоде нет выделенных транзитных аспектов в домах этой сферы.';
     const buttons = Object.entries(LIFE_SPHERES).map(([key, item]) =>
         '<button type="button" class="sphere-choice ' + (key === currentLifeSphere ? 'active' : '') +
         '" data-sphere="' + key + '" aria-pressed="' + (key === currentLifeSphere) + '">' + item.title + '</button>'
@@ -2258,7 +2259,6 @@ function renderLifeSpheres() {
         const events = (Array.isArray(lifeSpheresData.events) ? lifeSpheresData.events : [])
             .filter(event => event && sphere.houses.includes(Number.parseInt(event.natalHouse, 10)));
         const narrative = buildSphereNarrative(events, currentLifePeriod);
-        const noSphereEventsMessage = 'В выбранном периоде нет выделенных транзитных аспектов в домах этой сферы.';
         const seenSphereTexts = new Set();
         const renderUniqueSphereText = (value, className, prefix) => {
             const text = String(value || '').trim();
@@ -2354,7 +2354,6 @@ function renderLifeSpheres() {
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
         } catch (error) {
             if (!error || error.name !== 'AbortError') {
-                console.error('ASTRO_SHARE_CARD_ERROR', error && error.name, error && error.message, error && error.stack);
                 alert('Не удалось подготовить карточку. Попробуй ещё раз.');
             }
         } finally {
