@@ -603,6 +603,12 @@ function renderDailyHomeForecast(data, place) {
     const interpretation = first && first.interpretation ? first.interpretation : {};
     const headline = narrative.headline || 'Твой день в контексте натальной карты';
     const overview = narrative.overview || 'Сегодняшний личный прогноз рассчитан по транзитам к планетам и домам твоей натальной карты.';
+    const normalizeForecastText = value => String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('ru-RU');
+    const overviewText = normalizeForecastText(overview);
+    const skyEvent = events.find(event => event && event.interpretation &&
+      normalizeForecastText(event.interpretation.meaning) &&
+      normalizeForecastText(event.interpretation.meaning) !== overviewText);
+    const skyInterpretation = skyEvent && skyEvent.interpretation ? skyEvent.interpretation : {};
     const seenRhythmTexts = new Set();
     const rows = [
       narrative.focus ? {label:'ФОКУС', value:narrative.focus, tone:'lavender'} : null,
@@ -617,12 +623,12 @@ function renderDailyHomeForecast(data, place) {
     const rhythm = rows.length ? '<section class="figma-home-rhythm"><div class="figma-home-section-title"><h3>РИТМ ДНЯ</h3><span>' + rows.length + ' ориентира</span></div>' +
       rows.map(row => '<div class="figma-home-rhythm-row"><i class="' + row.tone + '"></i><div><span>' + row.label + '</span><p>' + escapeHtml(row.value) + '</p></div><b>↗</b></div>').join('') + '</section>' : '';
     const sky = '<section class="figma-home-sky"><div class="figma-home-section-title"><h3>НЕБО СЕЙЧАС</h3><button type="button" class="figma-home-transits-link" id="dailyHomeOpenTransitsBtn">Все транзиты →</button></div>' +
-      (first ? '<article><i></i><div><span>' + escapeHtml([first.transitPlanet, first.aspect, first.natalPlanet].filter(Boolean).join(' · ') || 'АСТРОЛОГИЧЕСКИЙ АКЦЕНТ') + '</span><p>' + escapeHtml(interpretation.meaning || 'Текущий транзит затрагивает темы твоей натальной карты.') + '</p>' +
-        (interpretation.advice ? '<p><strong>Подсказка:</strong> ' + escapeHtml(interpretation.advice) + '</p>' : '') +
-        (interpretation.opportunity ? '<p><strong>Возможность:</strong> ' + escapeHtml(interpretation.opportunity) + '</p>' : '') +
-        (interpretation.risk ? '<p><strong>Риск:</strong> ' + escapeHtml(interpretation.risk) + '</p>' : '') +
+      (skyEvent ? '<article><i></i><div><span>' + escapeHtml([skyEvent.transitPlanet, skyEvent.aspect, skyEvent.natalPlanet].filter(Boolean).join(' · ') || 'АСТРОЛОГИЧЕСКИЙ АКЦЕНТ') + '</span><p>' + escapeHtml(skyInterpretation.meaning) + '</p>' +
+        (skyInterpretation.advice ? '<p><strong>Подсказка:</strong> ' + escapeHtml(skyInterpretation.advice) + '</p>' : '') +
+        (skyInterpretation.opportunity ? '<p><strong>Возможность:</strong> ' + escapeHtml(skyInterpretation.opportunity) + '</p>' : '') +
+        (skyInterpretation.risk ? '<p><strong>Риск:</strong> ' + escapeHtml(skyInterpretation.risk) + '</p>' : '') +
         '</div></article>' :
-      '<p class="figma-home-sky-empty">Пока нет ближайшего точного аспекта. Открой транзиты, чтобы посмотреть текущие положения планет.</p>') + '</section>';
+      '<p class="figma-home-sky-empty">Главный транзит уже отражён в основной карточке. Открой все транзиты, чтобы посмотреть остальные астрологические акценты.</p>') + '</section>';
     return '<section class="daily-home-personal figma-home-card"><span class="daily-home-kicker">СЕГОДНЯ ДЛЯ ТЕБЯ</span><h2>' + escapeHtml(headline) + '</h2><p class="figma-home-overview">' + escapeHtml(overview) + '</p><div class="figma-home-card-footer"><div><span>ПО НАТАЛЬНОЙ КАРТЕ</span><strong>' + escapeHtml(place || 'Твоя карта') + '</strong></div><button type="button" id="dailyHomeOpenForecastBtn">Подробнее ↗</button></div></section>' +
       rhythm + sky +
       '<div class="figma-home-quick-actions"><button type="button" id="dailyHomeSpheresBtn">Сферы</button><button type="button" id="dailyHomeHistoryBtn">История</button><button type="button" id="dailyHomeShareBtn">Поделиться</button></div>' +
