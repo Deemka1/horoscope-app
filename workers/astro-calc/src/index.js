@@ -4,6 +4,7 @@ import tzLookup from "tz-lookup";
 import { Temporal } from "@js-temporal/polyfill";
 import { getDeterministicForecast } from "./deterministic-forecast.js";
 import { getPersonalForecast } from "./personal-forecast.js";
+import synastryLibrary from "./synastry_library.json" with { type: "json" };
 
 const SIGNS = [
   "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -278,11 +279,11 @@ export function calculateNatalChart(input) {
 
 
 const SYNASTRY_ASPECTS = [
-  ["соединение", 0, 8],
-  ["секстиль", 60, 4],
-  ["квадрат", 90, 6],
-  ["трин", 120, 6],
-  ["оппозиция", 180, 8]
+  ["соединение", "conjunction", 0, 8],
+  ["секстиль", "sextile", 60, 4],
+  ["квадрат", "square", 90, 6],
+  ["трин", "trine", 120, 6],
+  ["оппозиция", "opposition", 180, 8]
 ];
 
 const SYNASTRY_THEMES = {
@@ -342,7 +343,7 @@ export function calculateSynastry(input) {
   for (const [firstKey, firstPlanet] of first.byKey) {
     for (const [secondKey, secondPlanet] of second.byKey) {
       const difference = Math.abs(signedAngle(firstPlanet.longitude - secondPlanet.longitude));
-      for (const [aspect, exactAngle, baseOrb] of SYNASTRY_ASPECTS) {
+      for (const [aspect, aspectKey, exactAngle, baseOrb] of SYNASTRY_ASPECTS) {
         const orb = Math.abs(difference - exactAngle);
         const luminaryBonus = firstKey === "sun" || firstKey === "moon" ||
           secondKey === "sun" || secondKey === "moon" ? 2 : 0;
@@ -352,17 +353,23 @@ export function calculateSynastry(input) {
         const category = pair.some((key) => key === "venus" || key === "mars") ? "притяжение" :
           pair.some((key) => key === "moon" || key === "sun") ? "эмоции и близость" :
           pair.includes("mercury") ? "общение" : "долгосрочная динамика";
+        const libraryKey = firstKey + "_" + aspectKey + "_" + secondKey;
+        const entry = synastryLibrary.events[libraryKey];
         aspects.push({
           firstPlanet: firstPlanet.name,
           firstKey,
           secondPlanet: secondPlanet.name,
           secondKey,
           aspect,
+          aspectKey,
           exactAngle,
           orb: Number(orb.toFixed(2)),
           category,
           themes,
-          meaning: SYNASTRY_ASPECT_MEANINGS[aspect]
+          meaning: entry?.meaning || SYNASTRY_ASPECT_MEANINGS[aspect],
+          advice: entry?.advice || "",
+          opportunity: entry?.opportunity || "",
+          risk: entry?.risk || ""
         });
         break;
       }
