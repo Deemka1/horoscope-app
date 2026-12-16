@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "editorial_status": "pilot",
+  "year": 2027,
   "signs": {
     "aries": {
       "10": {

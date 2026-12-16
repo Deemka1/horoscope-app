@@ -969,6 +969,7 @@ document.querySelectorAll('.sign-card').forEach(card => {
 });
 
 function renderEditorialYearForecast(container) {
+    const year = (monthlyForecastData && monthlyForecastData.year) || 2027;
     const months = [
         ['01', 'Янв'], ['02', 'Фев'], ['03', 'Мар'], ['04', 'Апр'],
         ['05', 'Май'], ['06', 'Июн'], ['07', 'Июл'], ['08', 'Авг'],
@@ -983,7 +984,7 @@ function renderEditorialYearForecast(container) {
     if (!monthlyForecastData) {
         html += monthlyForecastLoadError
             ? '<section class="year-forecast-state"><h2>Годовой прогноз пока недоступен</h2><p>Не удалось загрузить редакционный календарь. Проверь подключение и попробуй ещё раз.</p><button type="button" class="primary-btn" data-retry-year>Повторить загрузку</button></section>'
-            : '<section class="year-forecast-state"><span class="year-forecast-kicker">ASTRO · 2027</span><h2>Готовим твой годовой прогноз</h2><p>Загружаем 12 месяцев и календарь астрологических событий.</p><div class="year-forecast-loading" aria-hidden="true"></div></section>';
+            : '<section class="year-forecast-state"><span class="year-forecast-kicker">ASTRO · ' + year + '</span><h2>Готовим твой годовой прогноз</h2><p>Загружаем 12 месяцев и календарь астрологических событий.</p><div class="year-forecast-loading" aria-hidden="true"></div></section>';
         container.innerHTML = html;
         bindYearForecastControls(container);
         const retry = container.querySelector('[data-retry-year]');
@@ -1012,7 +1013,7 @@ function renderEditorialYearForecast(container) {
     html += `
         <section class="year-forecast">
             <header class="year-forecast-header">
-                <div><span class="year-forecast-kicker">ГОДОВОЙ ПРОГНОЗ · 2027</span>
+                <div><span class="year-forecast-kicker">ГОДОВОЙ ПРОГНОЗ · ${year}</span>
                 <h2>${escapeHtml(SIGN_NAMES[currentSign])}: год в 12 главах</h2></div>
                 <span class="year-forecast-count">12 месяцев</span>
             </header>
@@ -1020,7 +1021,7 @@ function renderEditorialYearForecast(container) {
                 ${months.map(([key, label]) => `<button type="button" class="year-month-button ${key === selectedEditorialMonth ? 'active' : ''}" data-year-month="${key}" aria-pressed="${key === selectedEditorialMonth}">${label}</button>`).join('')}
             </nav>
             <article class="year-month-story">
-                <div class="year-month-heading"><span class="year-forecast-kicker">${monthName.toUpperCase()} · 2027</span><h3>${escapeHtml(monthFull)}</h3><p>${escapeHtml(record.theme)}</p></div>
+                <div class="year-month-heading"><span class="year-forecast-kicker">${monthName.toUpperCase()} · ${year}</span><h3>${escapeHtml(monthFull)}</h3><p>${escapeHtml(record.theme)}</p></div>
                 <p class="year-month-overview">${escapeHtml(record.overview)}</p>
             </article>
             <section class="year-content-section">
