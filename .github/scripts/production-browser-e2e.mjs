@@ -388,6 +388,8 @@ try {
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
     Object.defineProperty(navigator, 'share', { configurable: true, value: async payload => { window.__astroSphereSharePayload = payload; } });
   });
+  page.on('console', msg => { if (msg.text().includes('ASTRO_SHARE_CARD_ERROR')) console.log('SHARE_ERROR:', msg.text()); });
+  page.on('dialog', async dialog => { console.log('DIALOG:', dialog.message()); await dialog.dismiss(); });
   await page.locator('#lifeSpheresContent [data-share-sphere]').tap();
   await page.waitForFunction(() => Boolean(window.__astroSphereSharePayload));
   const spherePayload = await page.evaluate(() => ({

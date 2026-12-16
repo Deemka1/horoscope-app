@@ -2353,7 +2353,10 @@ function renderLifeSpheres() {
             });
             if (result === 'downloaded') alert('Карточка сохранена. Её можно опубликовать в соцсетях.');
         } catch (error) {
-            if (!error || error.name !== 'AbortError') alert('Не удалось подготовить карточку. Попробуй ещё раз.');
+            if (!error || error.name !== 'AbortError') {
+                console.error('ASTRO_SHARE_CARD_ERROR', error && error.name, error && error.message, error && error.stack);
+                alert('Не удалось подготовить карточку. Попробуй ещё раз.');
+            }
         } finally {
             shareSphereButton.disabled = false;
             shareSphereButton.textContent = 'Поделиться карточкой';
