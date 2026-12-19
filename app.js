@@ -2635,3 +2635,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (window.location.hash.startsWith('#shared-chart=')) trackEvent('shared_chart_viewed', 'shared');
 });
+// temp trigger 2026-12-19 synastry sample e2e
