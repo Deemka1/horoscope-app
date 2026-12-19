@@ -474,18 +474,6 @@ try {
   const compatibilityResponse = await compatibilityResponsePromise;
   const compatibilityData = await compatibilityResponse.json();
   const compatibilityAspects = Array.isArray(compatibilityData.aspects) ? compatibilityData.aspects : [];
-  const part3Keys = new Set([
-    'sun_conjunction_venus', 'moon_conjunction_venus',
-    'sun_trine_venus', 'moon_trine_venus'
-  ]);
-  const part3Pair = compatibilityAspects.find(item =>
-    part3Keys.has(`${item.firstKey}_${item.aspectKey}_${item.secondKey}`)
-  );
-  if (part3Pair) {
-    console.log('BROWSER_SYNASTRY_NEW_PAIR_OK', part3Pair.firstKey + '_' + part3Pair.aspectKey + '_' + part3Pair.secondKey);
-  } else {
-    console.log('BROWSER_SYNASTRY_NEW_PAIR_MISSING');
-  }
   const newSynastryKeys = new Set([
     'sun_square_sun', 'sun_trine_sun', 'sun_sextile_sun', 'sun_opposition_sun',
     'moon_square_moon', 'moon_trine_moon', 'moon_sextile_moon', 'moon_opposition_moon',
