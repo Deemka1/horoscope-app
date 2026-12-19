@@ -812,7 +812,7 @@ const ANALYTICS_EVENT_NAMES = new Set([
   "personal_transits_succeeded", "personal_transits_failed",
   "natal_chart_saved", "share_link_created", "shared_chart_viewed", "shared_chart_cta_clicked"
 ]);
-const ANALYTICS_PAGE_NAMES = new Set(["horoscope", "natal", "shared", "about"]);
+const ANALYTICS_PAGE_NAMES = new Set(["horoscope", "natal", "shared", "about", "spheres", "transits", "history", "compatibility", "dictionary", "profile"]);
 const ANALYTICS_SOURCE_NAMES = new Set([
   "direct", "youtube", "tiktok", "instagram", "pinterest", "telegram", "vk", "dzen", "search", "other"
 ]);
