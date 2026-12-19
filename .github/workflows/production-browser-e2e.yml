@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - ".github/scripts/production-browser-e2e.mjs"
+      # TEMPORARY SELF-TRIGGER: remove after both runs complete.
       - ".github/workflows/production-browser-e2e.yml"
       - "app.js"
       - "monthly_forecasts.json"
