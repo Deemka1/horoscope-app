@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "workers/astro-calc/**"
+      - ".github/workflows/deploy-astro-calc-production.yml"
 
 permissions:
   contents: read
