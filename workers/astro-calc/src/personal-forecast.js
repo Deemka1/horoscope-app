@@ -1,10 +1,10 @@
 import library from "./library.json" with { type: "json" };
 
 const FALLBACK = Object.freeze({
-  meaning: "Для этой темы пока нет отдельной интерпретации.",
-  advice: "Сопоставь обстоятельства с фактами и не торопись с выводами.",
-  opportunity: "Ты можешь выбрать более осознанный способ действий.",
-  risk: "Не принимай важное решение только под влиянием первого впечатления."
+  meaning: "В выбранном периоде расчёт не обнаружил значимых аспектов к планетам твоей карты. Это описывает результат расчёта, а не все события твоей жизни.",
+  advice: "Ориентируйся на то, что действительно происходит: уточняй договорённости, проверяй сроки и учитывай свои реальные силы.",
+  opportunity: "Выбери одно дело, которое давно откладывал, и определи следующий конкретный шаг, который можно проверить по результату.",
+  risk: "Не пытайся любой ценой связать обычные события с отсутствующим аспектом: так предположение легко принять за факт."
 });
 
 const PLANET_NAMES = Object.freeze({
@@ -19,48 +19,89 @@ const PLANET_GENITIVE = Object.freeze({
   neptune: "Нептуна", pluto: "Плутона"
 });
 
+const PLANET_THEMES = Object.freeze({
+  sun: "самовыражение и воля",
+  moon: "эмоции и потребность в безопасности",
+  mercury: "мышление и общение",
+  venus: "симпатия, близость и ценности",
+  mars: "инициатива, действия и желания",
+  jupiter: "рост и возможности",
+  saturn: "ответственность и границы",
+  uranus: "перемены и свобода",
+  neptune: "мечты и чувствительность",
+  pluto: "глубокие перемены и контроль"
+});
+
 const HOUSE_TOPICS = Object.freeze({
-  1: "личности и инициативы", 2: "личных ресурсов и денег",
-  3: "общения и обучения", 4: "дома и семьи",
-  5: "творчества и романтики", 6: "работы и повседневных привычек",
-  7: "партнёрства и договорённостей", 8: "общих ресурсов и доверия",
-  9: "мировоззрения и путешествий", 10: "карьеры и долгосрочных целей",
-  11: "друзей и совместных планов", 12: "отдыха и восстановления"
+  1: "твоём самовыражении, внешнем образе и личных инициативах",
+  2: "личных деньгах, доходах и покупках",
+  3: "разговорах, переписке и повседневных поездках",
+  4: "доме, семье и ощущении опоры",
+  5: "творческих занятиях, романтических отношениях и досуге",
+  6: "рабочих задачах, рутине и повседневных привычках",
+  7: "партнёрстве, близких отношениях и договорённостях",
+  8: "общих деньгах, доверии и личных границах",
+  9: "обучении, поездках и убеждениях",
+  10: "карьере, репутации и долгосрочных целях",
+  11: "дружбе, сообществах и совместных проектах",
+  12: "отдыхе, восстановлении и незавершённых делах"
 });
 
 const ASPECT_FALLBACKS = Object.freeze({
   conjunction: {
-    meaning: (transit, natal) => `усиливает взаимодействие с темами натальной планеты ${natal}`,
-    advice: (transit, natal) => `Проверь, как тема ${transit} проявляется в твоих решениях, и выбери, что стоит усилить.`
+    meaning: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Соединение ${transitGenitive} с ${natalGenitive} заметно, когда разговор о ${houseTopic} быстро переходит к теме ${transitTheme} и затрагивает ${natalTheme}.`,
+    advice: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Прежде чем принять решение о ${houseTopic}, проговори, чего ты хочешь добиться через ${transitTheme} и что важно сохранить в теме ${natalTheme}.`
   },
   sextile: {
-    meaning: (transit, natal) => `открывает возможность по-новому проявить темы натальной планеты ${natal}`,
-    advice: (transit) => `Заметь возможность, связанную с темой ${transit}, и сделай небольшой практический шаг.`
+    meaning: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Секстиль ${transitGenitive} к ${natalGenitive} проявляется, когда небольшой разговор или предложение по поводу ${houseTopic} помогает попробовать новый способ совместить ${transitTheme} с ${natalTheme}.`,
+    advice: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Не ограничивайся обсуждением ${houseTopic}: предложи один посильный шаг, в котором проявится ${transitTheme}, и заранее проверь, что он не противоречит твоим ценностям и потребности в ${natalTheme}.`
   },
   square: {
-    meaning: (transit, natal) => `создаёт напряжение вокруг тем натальной планеты ${natal}`,
-    advice: (transit, natal, transitGenitive) => `Не отвечай на напряжение автоматически: отдели факты от ожиданий и проверь, что именно требует внимания в теме транзита ${transitGenitive}.`
+    meaning: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Квадрат ${transitGenitive} к ${natalGenitive} заметен, когда в вопросах ${houseTopic} ты пытаешься одновременно настаивать на ${transitTheme} и учитывать ${natalTheme}, а привычный план перестаёт работать.`,
+    advice: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Если разговор о ${houseTopic} переходит в спор, не отвечай резким действием: назови, чего именно тебе нужно в теме ${transitTheme}, и спроси, что важно другой стороне в теме ${natalTheme}.`
   },
   trine: {
-    meaning: (transit, natal) => `поддерживает проявление тем натальной планеты ${natal}`,
-    advice: (transit) => `Используй поддержку в теме ${transit}, но не откладывай действие только потому, что всё даётся легче.`
+    meaning: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Трин ${transitGenitive} к ${natalGenitive} проявляется, когда конкретная договорённость о ${houseTopic} позволяет опереться на ${transitTheme} и одновременно поддержать ${natalTheme}.`,
+    advice: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Возьми одну задачу, связанную с ${houseTopic}, и доведи её до понятного результата: используй свой навык в теме ${transitTheme}, не забывая о том, что для тебя важно в теме ${natalTheme}.`
   },
   opposition: {
-    meaning: (transit, natal) => `показывает различие между темами транзита и натальной планеты ${natal}`,
-    advice: (transit, natal) => `Сравни две стороны ситуации и найди решение, которое учитывает и тему ${transit}, и потребности, связанные с ${natal}.`
+    meaning: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Оппозиция ${transitGenitive} к ${natalGenitive} становится заметной, когда в разговоре о ${houseTopic} одна сторона настаивает на ${transitTheme}, а другая — на ${natalTheme}; уступка только одной стороне оставляет вторую без ответа.`,
+    advice: (transitName, transitGenitive, transitTheme, natalName, natalGenitive, natalTheme, houseTopic) =>
+      `Не заставляй себя немедленно выбирать одну сторону в вопросе ${houseTopic}: отдельно сформулируй, что тебе нужно для ${transitTheme} и что нельзя потерять в теме ${natalTheme}, а затем обсуждай конкретные условия.`
   }
 });
 
 function buildFallback(transitKey, natalPlanet, aspectKey, house) {
   const transitName = PLANET_NAMES[transitKey] || transitKey;
-  const natalName = natalPlanet?.name || PLANET_NAMES[normalizeKeyPart(natalPlanet?.key)] || "натальной планеты";
+  const transitGenitive = PLANET_GENITIVE[transitKey] || transitName;
+  const transitTheme = PLANET_THEMES[transitKey] || "текущая задача";
+  const natalKey = normalizeKeyPart(natalPlanet?.key);
+  const natalName = natalPlanet?.name || PLANET_NAMES[natalKey] || "натальная планета";
+  const natalGenitive = PLANET_GENITIVE[natalKey] || natalName;
+  const natalTheme = PLANET_THEMES[natalKey] || "личные потребности";
   const aspectCopy = ASPECT_FALLBACKS[aspectKey] || ASPECT_FALLBACKS.conjunction;
-  const houseTopic = HOUSE_TOPICS[house] || "важной сферы жизни";
+  const houseTopic = HOUSE_TOPICS[house] || "важной сфере жизни";
+
   return {
-    meaning: `Транзит ${PLANET_GENITIVE[transitKey] || transitName} ${aspectCopy.meaning(transitName, natalName)}. В центре внимания — вопросы ${houseTopic}.`,
-    advice: aspectCopy.advice(transitName, natalName, PLANET_GENITIVE[transitKey] || transitName),
-    opportunity: `Влияние транзита ${PLANET_GENITIVE[transitKey] || transitName} поможет тебе заметить новый подход к вопросам ${houseTopic}.`,
-    risk: `Не упускай из виду вопросы ${houseTopic}, пока разбираешься с влиянием транзита ${PLANET_GENITIVE[transitKey] || transitName}.`
+    meaning: aspectCopy.meaning(
+      transitName, transitGenitive, transitTheme,
+      natalName, natalGenitive, natalTheme, houseTopic
+    ),
+    advice: aspectCopy.advice(
+      transitName, transitGenitive, transitTheme,
+      natalName, natalGenitive, natalTheme, houseTopic
+    ),
+    opportunity: `Если по теме ${houseTopic} остался нерешённый вопрос, начни с одного конкретного действия: так ${transitTheme} получит практическое выражение, а ${natalTheme} не останется без внимания.`,
+    risk: `Не соглашайся на решение по теме ${houseTopic} только ради быстрого завершения разговора: так ты можешь проигнорировать ${natalTheme} и перегрузить себя действиями, которых требует ${transitTheme}.`
   };
 }
 
