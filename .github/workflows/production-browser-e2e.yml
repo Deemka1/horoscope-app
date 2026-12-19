@@ -2,12 +2,10 @@ name: ASTRO Production Browser E2E
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "23 */12 * * *"
   pull_request:
     paths:
       - ".github/scripts/production-browser-e2e.mjs"
-      # TEMPORARY SELF-TRIGGER: remove after both runs complete.
+      # TEMPORARY PUSH-TRIGGER TEST: remove after both runs complete.
       - ".github/workflows/production-browser-e2e.yml"
       - "app.js"
       - "monthly_forecasts.json"
