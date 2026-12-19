@@ -474,17 +474,6 @@ try {
   const compatibilityResponse = await compatibilityResponsePromise;
   const compatibilityData = await compatibilityResponse.json();
   const compatibilityAspects = Array.isArray(compatibilityData.aspects) ? compatibilityData.aspects : [];
-  compatibilityAspects.slice(0, 5).forEach(item => console.log('BROWSER_SYNASTRY_SAMPLE: ' + JSON.stringify({
-    firstKey: item.firstKey,
-    secondKey: item.secondKey,
-    aspect: item.aspect,
-    aspectKey: item.aspectKey,
-    hasAdvice: Boolean(item.advice),
-    hasOpportunity: Boolean(item.opportunity),
-    hasRisk: Boolean(item.risk),
-    meaning: (item.meaning || '').slice(0, 80),
-    advice: (item.advice || '').slice(0, 80)
-  })));
   const newSynastryKeys = new Set([
     'sun_square_sun', 'sun_trine_sun', 'sun_sextile_sun', 'sun_opposition_sun',
     'moon_square_moon', 'moon_trine_moon', 'moon_sextile_moon', 'moon_opposition_moon',
