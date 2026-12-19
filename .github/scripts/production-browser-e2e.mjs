@@ -465,9 +465,37 @@ try {
   await page.locator('#synastryBirthDate').fill('1990-01-01');
   await page.locator('#synastryBirthTime').fill('12:00');
   await page.locator('#synastryConsent').check();
+  const compatibilityResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/compatibility') && response.request().method() === 'POST'
+  );
   await page.locator('#synastryCalculate').click();
   await page.locator('#synastryResult .synastry-result-card').first().waitFor({ timeout: 60000 });
   await page.getByText(/Найдено аспектов:/).waitFor();
+  const compatibilityResponse = await compatibilityResponsePromise;
+  const compatibilityData = await compatibilityResponse.json();
+  const compatibilityAspects = Array.isArray(compatibilityData.aspects) ? compatibilityData.aspects : [];
+  const newSynastryKeys = new Set([
+    'sun_square_sun', 'sun_trine_sun', 'sun_sextile_sun', 'sun_opposition_sun',
+    'moon_square_moon', 'moon_trine_moon', 'moon_sextile_moon', 'moon_opposition_moon',
+    'venus_square_venus', 'venus_trine_venus'
+  ]);
+  const newLibraryAspect = compatibilityAspects.find(item =>
+    newSynastryKeys.has(`${item.firstKey}_${item.aspectKey}_${item.secondKey}`)
+  );
+  const hasIndividualLibraryText = newLibraryAspect &&
+    ['advice', 'opportunity', 'risk'].every(field =>
+      typeof newLibraryAspect[field] === 'string' && newLibraryAspect[field].trim().length > 0
+    );
+  if (hasIndividualLibraryText) {
+    console.log('BROWSER_SYNASTRY_LIBRARY_OK ' + JSON.stringify({
+      key: `${newLibraryAspect.firstKey}_${newLibraryAspect.aspectKey}_${newLibraryAspect.secondKey}`
+    }));
+  } else {
+    console.log('BROWSER_SYNASTRY_LIBRARY_FALLBACK_ONLY ' + JSON.stringify({
+      aspectCount: compatibilityAspects.length,
+      matchingNewPairFound: Boolean(newLibraryAspect)
+    }));
+  }
   console.log('BROWSER_COMPATIBILITY_FLOW_OK');
   await page.locator('.tab-item[data-screen="ascendant"]').click();
   await page.locator('#screen-ascendant.active').waitFor();
