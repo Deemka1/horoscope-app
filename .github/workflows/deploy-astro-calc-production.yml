@@ -5,10 +5,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "workers/astro-calc/**"
-      # TEMPORARY PUSH-TRIGGER TEST: remove after both runs complete.
-      - ".github/workflows/deploy-astro-calc-production.yml"
 
 permissions:
   contents: read
