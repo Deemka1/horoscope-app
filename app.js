@@ -845,7 +845,7 @@ function updateSignPickerSummary() {
 }
 updateSignPickerSummary();
 
-fetch('horoscope.json?v=' + Date.now())
+fetch('horoscope.json?v=' + HOROSCOPE_DATA_VERSION)
     .then(r => r.json())
     .then(data => {
         horoscopeData = data;
