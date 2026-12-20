@@ -474,26 +474,20 @@ try {
   const compatibilityResponse = await compatibilityResponsePromise;
   const compatibilityData = await compatibilityResponse.json();
   const compatibilityAspects = Array.isArray(compatibilityData.aspects) ? compatibilityData.aspects : [];
-  const newSynastryKeys = new Set([
-    'sun_square_sun', 'sun_trine_sun', 'sun_sextile_sun', 'sun_opposition_sun',
-    'moon_square_moon', 'moon_trine_moon', 'moon_sextile_moon', 'moon_opposition_moon',
-    'venus_square_venus', 'venus_trine_venus'
-  ]);
-  const newLibraryAspect = compatibilityAspects.find(item =>
-    newSynastryKeys.has(`${item.firstKey}_${item.aspectKey}_${item.secondKey}`)
-  );
-  const hasIndividualLibraryText = newLibraryAspect &&
+  const libraryAspect = compatibilityAspects.find(item =>
     ['advice', 'opportunity', 'risk'].every(field =>
-      typeof newLibraryAspect[field] === 'string' && newLibraryAspect[field].trim().length > 0
-    );
-  if (hasIndividualLibraryText) {
+      typeof item[field] === 'string' && item[field].trim().length > 0
+    )
+  );
+  if (libraryAspect) {
     console.log('BROWSER_SYNASTRY_LIBRARY_OK ' + JSON.stringify({
-      key: `${newLibraryAspect.firstKey}_${newLibraryAspect.aspectKey}_${newLibraryAspect.secondKey}`
+      firstKey: libraryAspect.firstKey,
+      secondKey: libraryAspect.secondKey,
+      aspectKey: libraryAspect.aspectKey
     }));
   } else {
     console.log('BROWSER_SYNASTRY_LIBRARY_FALLBACK_ONLY ' + JSON.stringify({
-      aspectCount: compatibilityAspects.length,
-      matchingNewPairFound: Boolean(newLibraryAspect)
+      aspectCount: compatibilityAspects.length
     }));
   }
   console.log('BROWSER_COMPATIBILITY_FLOW_OK');
