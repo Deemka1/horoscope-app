@@ -86,3 +86,22 @@ test("uses a library entry when the natal planet house is passed to the resolver
   assert.match(result.meaning, /^Ты будешь заводиться с пол-оборота/);
   assert.match(result.advice, /скажи прямо/i);
 });
+
+test("uses corrected fallback cases for missing library key", () => {
+  const natalChart = { planets: [{ key: "venus", name: "Венера", house: 3 }] };
+  const currentTransits = {
+    aspects: [{ transitKey: "pluto", natalKey: "venus", aspect: "квадрат" }]
+  };
+  const result = getPersonalForecast(natalChart, currentTransits);
+  for (const field of ["meaning", "advice", "opportunity", "risk"]) {
+    assert.equal(typeof result[field], "string", `forecast ${field} must be a string`);
+    assert.ok(result[field].trim(), `forecast ${field} must not be empty`);
+  }
+  assert.match(result.meaning, /Плутона/);
+  assert.match(result.meaning, /Венере/);
+  assert.doesNotMatch(result.meaning, /к Венеры/);
+  assert.doesNotMatch(result.meaning, /с Венеры/);
+  assert.doesNotMatch(result.meaning, /ты чувствуешь/i);
+  assert.doesNotMatch(result.meaning, /В этот период важно быть внимательным/);
+  assert.doesNotMatch(result.meaning, /^Транзит /);
+});
